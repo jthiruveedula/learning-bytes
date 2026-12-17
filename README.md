@@ -4,7 +4,7 @@
 
 **[Start the course →](https://jthiruveedula.github.io/learning-bytes/)**
 
-73 lessons across 12 tracks, plus an Iceberg 101 primer. Free, runs in the browser, nothing to install.
+75 lessons across 12 tracks, plus an Iceberg 101 primer. Free, runs in the browser, nothing to install.
 
 ## How each lesson works
 
@@ -167,12 +167,14 @@ One running case follows a lift company's AI assistant from first customer reque
 | Lesson | What you learn |
 |---|---|
 | [Discovery](https://jthiruveedula.github.io/learning-bytes/fde-01-discovery.html) | From a vague ask to a scoped use case |
+| [Run the engagement](https://jthiruveedula.github.io/learning-bytes/fde-12-run-the-engagement.html) | Plan, ranged estimates, RAID log, weekly cadence, change control |
 | [The agent app, end to end](https://jthiruveedula.github.io/learning-bytes/fde-02-agent-app.html) | Streaming, the loop, typed tools, approvals |
+| [The front end of the agent app](https://jthiruveedula.github.io/learning-bytes/fde-11-front-end.html) | Streaming UI, screen states, a Pay button that cannot charge twice |
 | [Connect the customer's data](https://jthiruveedula.github.io/learning-bytes/fde-03-connect-data.html) | Reading company data without leaking permissions |
 | [Secure the agent](https://jthiruveedula.github.io/learning-bytes/fde-04-secure-agents.html) | Which guards stop prompt injection and which don't |
+| [Pass the review](https://jthiruveedula.github.io/learning-bytes/fde-09-pass-the-review.html) | Privacy reviews and deleting every copy |
 | [Evaluate and optimize](https://jthiruveedula.github.io/learning-bytes/fde-05-evaluate-optimize.html) | Trustworthy scores, one change at a time |
 | [Ship and operate](https://jthiruveedula.github.io/learning-bytes/fde-06-ship-operate.html) | Timeouts, retry storms, running it in production |
+| [Write back to the system of record](https://jthiruveedula.github.io/learning-bytes/fde-10-system-of-record.html) | Safe writes to the ERP: rate limits, retries, reconciliation |
 | [Land it](https://jthiruveedula.github.io/learning-bytes/fde-07-land-it.html) | Demo, fair pilot, readout, handover |
 | [Capstone](https://jthiruveedula.github.io/learning-bytes/fde-08-capstone.html) | Build and run the whole app |
-| [Pass the review](https://jthiruveedula.github.io/learning-bytes/fde-09-pass-the-review.html) | Privacy reviews and deleting every copy |
-| [Write back to the system of record](https://jthiruveedula.github.io/learning-bytes/fde-10-system-of-record.html) | Safe writes to the ERP: rate limits, retries, reconciliation |
