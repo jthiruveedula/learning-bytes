@@ -176,14 +176,3 @@ One running case follows a lift company's AI assistant from first customer reque
 | [Capstone](https://jthiruveedula.github.io/learning-bytes/fde-08-capstone.html) | Build and run the whole app |
 | [Pass the review](https://jthiruveedula.github.io/learning-bytes/fde-09-pass-the-review.html) | Privacy reviews and deleting every copy |
 | [Write back to the system of record](https://jthiruveedula.github.io/learning-bytes/fde-10-system-of-record.html) | Safe writes to the ERP: rate limits, retries, reconciliation |
-
-## Run it locally
-
-Lessons live in `tracks/`, one folder per track. Build the site into one folder, which also checks every link:
-
-```bash
-./scripts/build.sh /tmp/learning-bytes
-open /tmp/learning-bytes/index.html
-```
-
-Pushing to `main` runs the same build and deploys to GitHub Pages.
