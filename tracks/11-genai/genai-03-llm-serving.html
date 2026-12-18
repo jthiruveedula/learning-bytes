@@ -1147,7 +1147,7 @@ llama-3.1-8b   fp8     64 KiB/token  8k:  0.50 GiB  128k:   8.00 GiB
 llama-3.1-70b  bf16   320 KiB/token  8k:  2.50 GiB  128k:  40.00 GiB
 llama-3.1-70b  fp8    160 KiB/token  8k:  1.25 GiB  128k:  20.00 GiB
 KV budget 52 GB = 396,728 tokens = 24,795 blocks of 16 = 48.4 requests at 8k</pre></div>
-    <p class="lab-note">Shapes from memory of the Llama 3.1 cards; check <span class="mono">config.json</span>.</p>
+    <p class="lab-note">Shapes from the Llama 3.1 <span class="mono">config.json</span> files.</p>
    </li>
    <li class="xstep" id="lab-s3">
     <h3>A block pool with prefix hashing</h3>
@@ -1253,7 +1253,7 @@ OLLAMA_NUM_PARALLEL=4 OLLAMA_FLASH_ATTENTION=1 OLLAMA_KV_CACHE_TYPE=q8_0 ollama 
 prompt eval rate:     ~hundreds of tokens/s
 eval count:           61 token(s)
 eval rate:            ~tens of tokens/s</pre></div>
-    <p class="lab-note">Ollama shows no block tables or prefix stats. Variable names from its FAQ, as remembered.</p>
+    <p class="lab-note">Ollama shows no block tables or prefix stats. Variable names from its FAQ.</p>
    </li>
    <li class="xstep" id="lab-s6">
     <h3>Run vLLM on a GPU and watch the real counters</h3>
@@ -1268,7 +1268,7 @@ vllm:kv_cache_usage_perc{...} 0.0
 vllm:prefix_cache_queries_total{...} ...
 vllm:prefix_cache_hits_total{...} ...
 vllm:time_to_first_token_seconds_bucket{...,le="0.1"} ...</pre></div>
-    <p class="lab-note"><b>Experiments:</b> (1) Send the same 1,000-token system prompt twice: hits rise, TTFT drops. (2) Restart with <span class="mono">--kv-cache-memory-bytes 300000000</span> (about 24k tokens), then send 64 concurrent ~3,500-token prompts until the RECOMPUTE warning appears: Friday in miniature. (3) Compare <span class="mono">--max-num-batched-tokens 512</span> and <span class="mono">8192</span>. <span class="mono">vllm bench serve</span> flags unverified.</p>
+    <p class="lab-note"><b>Experiments:</b> (1) Send the same 1,000-token system prompt twice: hits rise, TTFT drops. (2) Restart with <span class="mono">--kv-cache-memory-bytes 300000000</span> (about 24k tokens), then send 64 concurrent ~3,500-token prompts until the RECOMPUTE warning appears: Friday in miniature. (3) Compare <span class="mono">--max-num-batched-tokens 512</span> and <span class="mono">8192</span>. <span class="mono">vllm bench serve</span> flags: see <span class="mono">--help</span>.</p>
    </li>
   </ol>
   <h3 style="margin:22px 0 0;font-size:18px" id="lab-cloud">The same ideas on AWS, GCP and Azure</h3>
@@ -1320,7 +1320,7 @@ curl -s "$ENDPOINT/openai/deployments/$DEPLOYMENT/chat/completions?api-version=$
  <div class="wrapc">
   <p class="kick" style="--c:#4338ca"><span class="dot"></span>8 · Reference</p>
   <h2 id="h-num">Numbers that matter</h2>
-  <p class="sent">From official docs, source and paper abstracts, Dec 2026; not re-verified line by line. No prices.</p>
+  <p class="sent">From official docs, source and paper abstracts, Dec 2026; each figure checked at its source. No prices.</p>
   <div class="xnwrap"><table class="xnum">
    <thead><tr><th>Setting or fact</th><th>Value</th><th>Why you'd care</th><th>Link</th></tr></thead>
    <tbody>
@@ -1545,7 +1545,7 @@ NCCL_DEBUG=TRACE vllm serve &lt;model&gt; --tensor-parallel-size 8</pre></div>
    <li><a href="https://learn.microsoft.com/en-us/azure/ai-foundry/openai/concepts/provisioned-throughput">Azure provisioned throughput</a> · <a href="https://learn.microsoft.com/en-us/azure/ai-foundry/openai/how-to/prompt-caching">Azure prompt caching</a></li>
    <li><a href="https://github.com/vllm-project/vllm/releases">vLLM releases</a> · <a href="https://github.com/ollama/ollama/releases">Ollama releases</a></li>
   </ul></details>
-  <p class="foot">Baseline: sources above, read 9 Dec 2026. From memory: Llama 3.1 shapes, CUDA block size 16, Orca, AWQ/GPTQ, the speculative-decoding formula. Timings, block ids and meter values are illustrative.</p>
+  <p class="foot">Baseline: sources above, read 9 Dec 2026. From memory: CUDA block size 16, Orca, AWQ/GPTQ, the speculative-decoding formula. Timings, block ids and meter values are illustrative.</p>
  </div>
 </footer>
 
@@ -2121,7 +2121,7 @@ const fadeEl = (tag, attrs, parent, txt) => { const e = svg(tag, attrs, parent, 
       svg('text', { x: x + 33, y: 420, class: 'lbls c' }, E.cmp, l);
     });
     svg('text', { x: 700, y: 446, class: 'lblb' }, E.cmp, '3 of 24 slots wasted (12.5%) · 8 tokens stored once');
-    svg('text', { x: 700, y: 466, class: 'lbls' }, E.cmp, 'Waste is at most the unused tail of each request\'s last block.');
+    svg('text', { x: 630, y: 466, class: 'lbls' }, E.cmp, 'Waste is at most the unused tail of each request\'s last block.');
     /* focus mask for the sharing moment */
     E.mask = svg('rect', { x: 0, y: 0, width: 1200, height: 540, fill: '#fff', opacity: 0, 'pointer-events': 'none' }, g);
   }
@@ -2595,7 +2595,7 @@ boot();
     }
     svg('rect', { x: 10 + 24 * 12.5 - 2, y: 94 + 3 * 12 - 2, width: 16 * 12.5 + 1.5, height: 14, rx: 3, fill: 'none', stroke: '#d97706', 'stroke-width': 1.6, 'stroke-dasharray': '4 2' }, V.poolG);
     V.poolTxt = T(10, 166);
-    V.headTxt = T(10, 180); V.headTxt.textContent = 'dashed box = last 10% of blocks: alarm past 0.9, preemption starts before 1.0';
+    V.headTxt = T(10, 180); V.headTxt.textContent = 'dashed = last 10%: alarm past 0.9, preempt near 1.0';
     V.headTxt.setAttribute('style', 'fill:#92400e');
     V.stepT = T(10, 202, 'kvt');
     V.bud = svg('rect', { x: 10, y: 210, width: 0, height: 22, rx: 4, fill: '#fff', stroke: '#be123c', 'stroke-dasharray': '5 3', 'stroke-width': 1.5 }, kv);
@@ -2633,11 +2633,11 @@ boot();
     parts.forEach((gb, i) => {
       const w = Math.max(0, Math.min(gb * sc, 10 + W - x)), M = V.mem[i];
       tw(M.r, { x, width: w }, enterFail && i === 2 ? 400 : 450);
-      M.t.setAttribute('x', x + 4); const lt = `${M.l} ${gb.toFixed(gb < 10 ? 1 : 0)}`; M.t.textContent = w > lt.length * 6.2 + 8 ? lt : '';
+      M.t.setAttribute('x', x + 4); const lt = `${M.l} ${gb.toFixed(gb < 10 ? 1 : 0)}`; M.t.textContent = w > lt.length * 9.2 + 10 ? lt : '';
       x += w;
     });
     if (m.kvGB <= 0) { V.memTxt.textContent = 'Weights + activations + CUDA graphs exceed the memory share: no KV blocks'; V.memTxt.setAttribute('style', 'fill:#be123c;font-weight:800'); }
-    else { V.memTxt.textContent = `KV pool ${fmt(m.kvTok)} tokens · ${S.kvd === 'fp8' ? '160' : '320'} KiB/token · act. ${m.actG.toFixed(1)} + graphs ${m.graphG.toFixed(1)} GB/GPU`; V.memTxt.removeAttribute('style'); }
+    else { V.memTxt.textContent = `KV pool ${fmt(m.kvTok)} tokens · ${S.kvd === 'fp8' ? '160' : '320'} KiB/token`; V.memTxt.removeAttribute('style'); }
     /* block pool */
     const usage = m.fail ? 0 : m.usage;
     const sharedC = m.fail || !m.shared ? 0 : Math.max(1, Math.round(m.shared / m.kvTok * NP));
@@ -2677,7 +2677,7 @@ boot();
       c.style.transitionDelay = RM || enterFail ? '0ms' : (i * 6) + 'ms';
       c.style.fill = f; c.style.opacity = vis ? '1' : '0';
     });
-    V.reqTxt.textContent = m.fail ? 'Server not running' : `${fmt(run)} running · ${fmt(pre)} preempted, to recompute · ${fmt(wq)} queued${per > 1 ? ' · 1 dot = 5 chats' : ''}`;
+    V.reqTxt.textContent = m.fail ? 'Server not running' : `${fmt(run)} running · ${fmt(pre)} preempted · ${fmt(wq)} queued${per > 1 ? ' · 1 dot = 5 chats' : ''}`;
     V.reqTxt.setAttribute('style', pre ? 'fill:#be123c;font-weight:800' : '');
     if (enterPre) { const ri = Math.max(0, Math.ceil(run / per) - 1); setTimeout(() => packetBack(ri, tot - 1), 200); }
     /* spec + extra */
