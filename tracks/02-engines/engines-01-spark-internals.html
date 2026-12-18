@@ -72,9 +72,9 @@ h1{margin:8px 0 6px;font-size:clamp(28px,3.6vw,44px);line-height:1.05;letter-spa
 
 /* svg atoms */
 .bx{fill:var(--f);stroke:var(--b);stroke-width:2}
-.tx{font:700 13px var(--mono);fill:var(--t,#0b1020)}
-.tsm{font:600 11px var(--mono);fill:var(--t,#334155)}
-.tlb{font:800 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;fill:#475569}
+.tx{font:700 15px var(--mono);fill:var(--t,#0b1020)}
+.tsm{font:600 14px var(--mono);fill:var(--t,#334155)}
+.tlb{font:800 14px var(--sans);letter-spacing:.08em;text-transform:uppercase;fill:#475569}
 .tq{font:700 14px var(--mono);fill:#0b1020}
 .c{text-anchor:middle}.r{text-anchor:end}
 .fade{transition:opacity .5s var(--ease),transform .5s var(--ease)}
@@ -279,7 +279,7 @@ pre.sch{margin:0 0 6px;padding:8px 10px;background:#fff;border:1.5px solid #c7d2
 .xscore .lab2{font:700 12px/1.2 var(--sans);text-transform:uppercase;letter-spacing:.07em;color:var(--ink3)}
 
 /* interview */
-.xiv{display:grid;gap:10px;margin-top:14px}
+.xiv{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:14px}
 .xiv details{background:#fff;border:2px solid #cbd5e1;border-radius:12px;box-shadow:3px 4px 0 #cbd5e1}
 .xiv summary{cursor:pointer;list-style:none;display:flex;gap:10px;align-items:flex-start;padding:11px 14px;font:750 15px/1.35 var(--sans)}
 .xiv summary::-webkit-details-marker{display:none}
@@ -353,7 +353,7 @@ pre.sch{margin:0 0 6px;padding:8px 10px;background:#fff;border:1.5px solid #c7d2
 .flashT{animation:ft .9s var(--ease)}
 @keyframes ft{0%,60%{fill:#b45309}}
 .bdg rect{fill:#fef3c7;stroke:#b45309;stroke-width:1.5}
-.bdg text{font:800 11px var(--mono);fill:#78350f}
+.bdg text{font:800 14px var(--mono);fill:#78350f}
 .wire{fill:none;stroke:#94a3b8;stroke-width:2}
 .slt{fill:#f1f5f9;stroke:#cbd5e1;stroke-width:1.2;transition:fill .18s,stroke .18s}
 .slt.run{fill:#fde68a;stroke:#b45309}
@@ -535,7 +535,8 @@ pre.sch{margin:0 0 6px;padding:8px 10px;background:#fff;border:1.5px solid #c7d2
 .knflag li.warn{color:#7c2d12;background:#fff7ed;border-left-color:#c2410c}
 .knflag li.calm{color:#065f46;background:#ecfdf5;border-left-color:#047857}
 /* svg */
-#knv .tsm{font-size:11px}
+#knv .tsm{font-size:12px}
+.knscroll{overflow-x:auto}.knscroll svg{min-width:680px}
 .knn{transition:opacity .45s var(--ease)}
 .knn.off{opacity:0}
 .knhull{fill:#fef3c7;fill-opacity:.5;stroke:#b45309;stroke-width:2;stroke-dasharray:6 4;stroke-linejoin:round;transition:opacity .45s var(--ease)}
@@ -562,6 +563,8 @@ pre.sch{margin:0 0 6px;padding:8px 10px;background:#fff;border:1.5px solid #c7d2
 
 /* tap-fit */@media (pointer:coarse),(max-width:760px){button.term{padding:10px 3px;margin:-10px -3px}.cpy{min-height:40px;min-width:48px}input[type=checkbox]{width:22px;height:22px}}
 </style>
+<link rel="stylesheet" href="lb-visuals.css">
+<script src="lb-visuals.js"></script>
 </head>
 <body>
 <!--edu-nav:start-->
@@ -627,7 +630,8 @@ html{scroll-padding-top:64px}
  <div class="wrapc">
   <p class="kick" style="--c:#4338ca"><span class="dot"></span>Engines 01 · Spark internals</p>
   <h1>Spark internals: Catalyst, Tungsten and AQE</h1>
-  <p class="lede">You write one SQL query. Spark turns it into a tree, rewrites the tree with rules, picks real operators, compiles them into Java loops with <button type="button" class="term" data-t="janino">Janino</button>, cuts the work into stages at every <button type="button" class="term" data-t="exchange">shuffle</button>, then changes its mind halfway using the sizes it actually measured. Meet the 12 pieces, watch one query go through all of them, then drive the <button type="button" class="term" data-t="aqe">AQE</button> simulator yourself. Any <span style="text-decoration:underline dotted;text-underline-offset:.18em">dotted word</span> explains itself on hover, tap or focus. Version baseline: Spark 4.3.0 (30 Oct 2026).</p>
+  <p class="lede"><b>The scenario.</b> A retail chain runs one Spark SQL job every night: revenue by region, from a 2 TB <span class="mono">sales</span> table joined to a 4 MB <span class="mono">stores</span> table. On a normal night it takes about 12 minutes on 20 executors with 4 cores each, and the report is ready before the 06:00 stand-up. One night it takes over an hour. One <button type="button" class="term" data-t="partition">partition</button> holds a hot key with far more rows than the rest, so one task keeps working while 79 cores sit idle. Follow the query through the plan, the <button type="button" class="term" data-t="stage">stages</button> and the straggler, then see how <button type="button" class="term" data-t="aqe">AQE</button> splits the skewed partition. Dotted words explain themselves on hover, tap or focus. Baseline: Spark 4.3.0 (30 Oct 2026).</p>
+  <p class="hedge">Illustrative scenario, built from public docs and issue reports. The company and its timings are made up.</p>
   <nav aria-label="On this page"><ul class="toc">
    <li><a class="home" href="index.html">Curriculum home</a></li>
    <li><a href="#pieces">Pieces</a></li>
@@ -655,6 +659,24 @@ html{scroll-padding-top:64px}
    <h2 id="h-cast">Meet the pieces</h2>
    <p class="flow3"><span class="sr">In order: </span><span class="g" style="--b:#4338ca;--f:#e0e7ff;--t:#1e1b4b">1–5 Text to plan (Catalyst)</span> <span class="ar" aria-hidden="true">→</span> <span class="g" style="--b:#b45309;--f:#fef3c7;--t:#78350f">6–8 Make it fast (Tungsten, AQE)</span> <span class="ar" aria-hidden="true">→</span> <span class="g" style="--b:#047857;--f:#d1fae5;--t:#064e3b">9–12 Run it on a cluster</span></p>
   </div>
+  <figure class="lbv lbv-steps" data-lbv="steps">
+   <div class="lbv-stage">
+    <svg viewBox="0 0 600 300" role="img" aria-label="How the nightly query runs: the driver plans, the DAG scheduler cuts two stages at the shuffle, tasks run one per partition, and the shuffle moves rows between the stages">
+     <g data-step="1"><rect x="20" y="14" width="190" height="52" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.5"/><text x="115" y="48" text-anchor="middle" font-size="22" font-weight="700" fill="#1e3a8a">Driver</text></g>
+     <g data-step="2"><path d="M210 40H250" stroke="#475569" stroke-width="3"/><rect x="250" y="14" width="330" height="52" rx="8" fill="#e0e7ff" stroke="#4338ca" stroke-width="2.5"/><text x="415" y="48" text-anchor="middle" font-size="22" font-weight="700" fill="#1e1b4b">DAG of 2 stages</text></g>
+     <g data-step="3"><rect x="20" y="118" width="250" height="170" rx="10" fill="#f0fdf4" stroke="#047857" stroke-width="2.5"/><text x="145" y="152" text-anchor="middle" font-size="22" font-weight="700" fill="#064e3b">Stage 0: scan</text><rect x="330" y="118" width="250" height="170" rx="10" fill="#f0fdf4" stroke="#047857" stroke-width="2.5"/><text x="455" y="152" text-anchor="middle" font-size="22" font-weight="700" fill="#064e3b">Stage 1: sum</text></g>
+     <g data-step="4"><rect x="38" y="200" width="64" height="44" rx="6" fill="#fff" stroke="#047857" stroke-width="2.5"/><text x="70" y="230" text-anchor="middle" font-size="22" fill="#064e3b">t0</text><rect x="114" y="200" width="64" height="44" rx="6" fill="#fff" stroke="#047857" stroke-width="2.5"/><text x="146" y="230" text-anchor="middle" font-size="22" fill="#064e3b">t1</text><rect x="190" y="200" width="64" height="44" rx="6" fill="#fff" stroke="#047857" stroke-width="2.5"/><text x="222" y="230" text-anchor="middle" font-size="22" fill="#064e3b">t2</text><rect x="360" y="200" width="64" height="44" rx="6" fill="#fff" stroke="#047857" stroke-width="2.5"/><text x="392" y="230" text-anchor="middle" font-size="22" fill="#064e3b">t0</text><rect x="470" y="200" width="64" height="44" rx="6" fill="#fff" stroke="#047857" stroke-width="2.5"/><text x="502" y="230" text-anchor="middle" font-size="22" fill="#064e3b">t1</text></g>
+     <g data-step="5"><path d="M102 244L392 200M146 244L392 200M222 244L502 200M70 244L502 200" stroke="#be123c" stroke-width="2.5" fill="none"/><text x="300" y="104" text-anchor="middle" font-size="22" font-weight="700" fill="#881337">shuffle</text></g>
+    </svg>
+   </div>
+   <ol class="lbv-steplist">
+    <li>The driver turns the nightly query into a plan. It lives in one JVM and does no data work.</li>
+    <li>The DAG scheduler cuts the plan into stages. Every shuffle is a cut, so this query gets two.</li>
+    <li>Stage 0 scans and filters sales. Stage 1 sums revenue per region. Stage 1 waits for stage 0.</li>
+    <li>Each stage runs one task per partition. A task is one slice of data on one executor core.</li>
+    <li>The shuffle moves rows by key. Each map task writes files; each reduce task fetches its bucket from all of them.</li>
+   </ol>
+  </figure>
   <ol class="cards" id="cards"></ol>
   <div class="qsql"><b>The one query used everywhere on this page</b>-- sales: 2 TB Parquet, partitioned by sale_date · stores: 4 MB dimension table
 SELECT s.region, SUM(f.amount * 1.0) AS revenue
@@ -671,11 +693,11 @@ GROUP  BY s.region;</div>
    <div>
     <p class="kick" style="--c:#4338ca"><span class="dot"></span>1 · The tree gets rewritten</p>
     <h2 id="h-b1">Five passes over one tree, from text to compiled loops</h2>
-    <p class="sent">The parser builds a <button type="button" class="term" data-t="logical">logical plan</button>. The analyzer checks every name against the catalog. <button type="button" class="term" data-t="catalyst">Catalyst</button> rules then rewrite the tree until nothing changes: filters slide toward the scans, dead conditions vanish, unused columns are dropped. The planner swaps logical nodes for a <button type="button" class="term" data-t="physical">physical plan</button>, and <button type="button" class="term" data-t="wscg">whole-stage codegen</button> fuses the operators into one Java function.</p>
+    <p class="sent">The parser builds a <button type="button" class="term" data-t="logical">logical plan</button> and the analyzer checks every name. <button type="button" class="term" data-t="catalyst">Catalyst</button> rules rewrite the tree until it stops changing. The planner picks a <button type="button" class="term" data-t="physical">physical plan</button>, and <button type="button" class="term" data-t="wscg">whole-stage codegen</button> fuses operators into one Java function.</p>
    </div>
    <button class="replay" type="button" data-replay="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Replay<span class="sr"> scene 1</span></button>
   </div>
-  <p class="fcap">The running query, read bottom-up: data flows from the two scans at the bottom to the aggregate at the top. <button type="button" class="term" data-t="exprid">Expression ids</button> like <span class="mono">amount#12</span> are illustrative. Use Pause, Prev and Next, or click a pass, to stop on any step.</p>
+  <p class="fcap">Read bottom-up. <button type="button" class="term" data-t="exprid">Expression ids</button> like <span class="mono">amount#12</span> are illustrative.</p>
   <div class="scroll"><div class="stage" id="st1">
    <svg viewBox="0 0 1200 570" role="img" aria-labelledby="t1">
     <title id="t1">A plan tree for the running query. Parse: Aggregate over Filter over Join over two unresolved relations. Analyze: names resolved against the catalog. Optimize: 1 = 1 folds to true and disappears, the country filter moves under stores, the sale_date filter moves under sales, isnotnull(store_id) is inferred on both sides, unused columns are pruned. Plan: the join becomes BroadcastHashJoin BuildRight with a BroadcastExchange, the aggregate splits into partial and final with an Exchange, the sale_date filter becomes a PartitionFilter in the scan. Codegen: operators get star badges marking fused stages.</title>
@@ -693,13 +715,13 @@ GROUP  BY s.region;</div>
     <g id="nEx" class="fade" style="--b:#be123c;--f:#ffe4e6;--t:#881337"><rect class="bx" x="520" y="94" width="440" height="30" rx="7"/><text class="tsm c" x="740" y="114" style="font-weight:800">Exchange hashpartitioning(region#21, 200)</text></g>
     <g id="nPa" class="fade" style="--b:#4338ca;--f:#e0e7ff;--t:#1e1b4b"><rect class="bx" x="520" y="134" width="440" height="30" rx="7"/><text class="tsm c" x="740" y="154" style="font-weight:800">HashAggregate (partial) · per-task sums</text></g>
     <g id="nJoin" class="fade" style="--b:#0f766e;--f:#ccfbf1;--t:#134e4a"><rect class="bx" x="500" y="196" width="480" height="48" rx="9"/><text id="tJoin" class="tx c" x="740" y="225"></text></g>
-    <g id="nBx" class="fade" style="--b:#be123c;--f:#ffe4e6;--t:#881337"><rect class="bx" x="860" y="261" width="300" height="48" rx="7"/><text class="tsm c" x="1010" y="280" style="font-weight:800">BroadcastExchange</text><text class="tsm c" x="1010" y="298" style="font-size:10.5px">collect to driver → torrent to executors</text></g>
+    <g id="nBx" class="fade" style="--b:#be123c;--f:#ffe4e6;--t:#881337"><rect class="bx" x="860" y="261" width="300" height="48" rx="7"/><text class="tsm c" x="1010" y="280" style="font-weight:800">BroadcastExchange</text><text class="tsm c" x="1010" y="298" style="font-size:14.5px">collect to driver → torrent to executors</text></g>
     <g id="sS" class="fade"><rect class="slot" x="300" y="318" width="420" height="56" rx="9"/><text class="tsm" x="310" y="351" style="--t:#4338ca;font-weight:800">Filter</text></g>
     <g id="sT" class="fade"><rect class="slot" x="760" y="318" width="420" height="56" rx="9"/><text class="tsm" x="770" y="351" style="--t:#4338ca;font-weight:800">Filter</text></g>
     <g id="iS" class="fade"><rect class="chipr inf" x="588" y="328" width="128" height="36" rx="8"/><text class="tsm c" x="652" y="350" style="--t:#365314;font-weight:700">isnotnull(store_id)</text></g>
     <g id="iT" class="fade"><rect class="chipr inf" x="1046" y="328" width="128" height="36" rx="8"/><text class="tsm c" x="1110" y="350" style="--t:#365314;font-weight:700">isnotnull(store_id)</text></g>
-    <g id="scS" class="fade" style="--b:#0369a1;--f:#e0f2fe;--t:#0c4a6e"><rect class="bx" x="300" y="400" width="420" height="80" rx="9"/><text id="sS1" class="tx" x="314" y="426"></text><text id="sS2" class="tsm" x="314" y="448" style="font-size:10.5px"></text><text id="sS3" class="tsm" x="314" y="468" style="--t:#9a3412;font-weight:700"></text></g>
-    <g id="scT" class="fade" style="--b:#0369a1;--f:#e0f2fe;--t:#0c4a6e"><rect class="bx" x="760" y="400" width="420" height="80" rx="9"/><text id="sT1" class="tx" x="774" y="426"></text><text id="sT2" class="tsm" x="772" y="448" style="font-size:10.5px"></text><text id="sT3" class="tsm" x="774" y="468" style="--t:#9a3412;font-weight:700"></text></g>
+    <g id="scS" class="fade" style="--b:#0369a1;--f:#e0f2fe;--t:#0c4a6e"><rect class="bx" x="300" y="400" width="420" height="80" rx="9"/><text id="sS1" class="tx" x="314" y="426"></text><text id="sS2" class="tsm" x="314" y="448" style="font-size:14.5px"></text><text id="sS3" class="tsm" x="314" y="468" style="--t:#9a3412;font-weight:700"></text></g>
+    <g id="scT" class="fade" style="--b:#0369a1;--f:#e0f2fe;--t:#0c4a6e"><rect class="bx" x="760" y="400" width="420" height="80" rx="9"/><text id="sT1" class="tx" x="774" y="426"></text><text id="sT2" class="tsm" x="772" y="448" style="font-size:14.5px"></text><text id="sT3" class="tsm" x="774" y="468" style="--t:#9a3412;font-weight:700"></text></g>
     <g id="chC" class="mv"><rect class="chipr" x="495" y="114" width="170" height="36" rx="8"/><text id="tC" class="tsm c" x="580" y="136" style="--t:#1e1b4b;font-weight:700"></text></g>
     <g id="chD" class="mv"><rect class="chipr" x="680" y="114" width="220" height="36" rx="8"/><text id="tD" class="tsm c" x="790" y="136" style="--t:#1e1b4b;font-weight:700"></text></g>
     <g id="chK" class="mv"><rect id="rK" class="chipr" x="915" y="114" width="110" height="36" rx="8"/><text id="tK" class="tsm c" x="970" y="136" style="--t:#1e1b4b;font-weight:700"></text></g>
@@ -753,7 +775,7 @@ q.explain()
                      +- *(1) ColumnarToRow
                         +- FileScan parquet default.stores[store_id#20,region#21,country#22]
                              PushedFilters: [IsNotNull(country), EqualTo(country,IN), IsNotNull(store_id)]</pre>
-   <p>Illustrative and trimmed. Every line with the same <span class="mono">*(n)</span> is one generated function; <span class="mono">FileScan</span> has no star because the vectorized Parquet reader hands column batches to <span class="mono">ColumnarToRow</span>, which is the first step of the loop. More in <a href="#deeper" data-open-deeper>Go deeper: reading EXPLAIN FORMATTED</a>.</p>
+   <p>Trimmed. Lines with the same <span class="mono">*(n)</span> are one generated function. <span class="mono">FileScan</span> has no star: the vectorized reader feeds <span class="mono">ColumnarToRow</span>, the loop's first step.</p>
   </div></details>
  </div>
 </section>
@@ -765,11 +787,20 @@ q.explain()
    <div>
     <p class="kick" style="--c:#0f766e"><span class="dot"></span>2 · Stages cut at the shuffle line</p>
     <h2 id="h-b2">1,280 tasks, 80 cores, 16 waves, one shuffle</h2>
-    <p class="sent">Calling <span class="mono">collect()</span> starts a job. The <button type="button" class="term" data-t="dag">DAG scheduler</button> walks the plan and cuts it wherever an <button type="button" class="term" data-t="exchange">Exchange</button> needs a <button type="button" class="term" data-t="shuffle">shuffle</button>. Each piece is a <button type="button" class="term" data-t="stage">stage</button>, and each stage runs one task per <button type="button" class="term" data-t="partition">partition</button>. Map tasks write a data file and an index file per task, and report the size of every reduce partition to the driver's <button type="button" class="term" data-t="mapout">MapOutputTracker</button>. Those sizes are what AQE reads next.</p>
+    <p class="sent">An action starts a job. The <button type="button" class="term" data-t="dag">DAG scheduler</button> cuts the plan at each <button type="button" class="term" data-t="exchange">Exchange</button> into <button type="button" class="term" data-t="stage">stages</button>, one task per <button type="button" class="term" data-t="partition">partition</button>. Map tasks write one data file and one index file each, and report bucket sizes to the driver's <button type="button" class="term" data-t="mapout">MapOutputTracker</button>.</p>
    </div>
    <button class="replay" type="button" data-replay="2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Replay<span class="sr"> scene 2</span></button>
   </div>
-  <p class="fcap">Same plan as scene 1, laid left to right, with the same <span class="mono">*(n)</span> badges: the stage cut lands exactly where codegen chain *(2) ended. Assumed: the pruned November–December partitions of <span class="mono">sales</span> hold 160 GB, so 160 GB ÷ 128 MB per read task = 1,280 tasks; 20 executors × 4 cores = 80 task slots; India has 4 regions. Bucket numbers are illustrative.</p>
+  <p class="fcap">Assumed: pruned <span class="mono">sales</span> is 160 GB, so 1,280 tasks on 80 slots is 16 waves. Bucket numbers are illustrative.</p>
+  <div class="lbv lbv-predict" data-lbv="predict" data-answer="b">
+   <p class="lbv-q">Predict: the pruned sales data is 160 GB and each read task takes up to 128 MB. How many tasks does stage 0 run?</p>
+   <fieldset><legend class="lbv-sr">Your guess</legend>
+    <label><input type="radio" value="a"> 200, the shuffle partition count</label>
+    <label><input type="radio" value="b"> 1,280</label>
+    <label><input type="radio" value="c"> 80, one per core</label>
+   </fieldset>
+   <div class="lbv-answer"><p>1,280. Read tasks follow input size (160 GB ÷ 128 MB), not the shuffle setting or the core count. The 80 cores only decide how many run at once: 16 waves.</p></div>
+  </div>
   <div class="scroll"><div class="stage" id="st2">
    <svg viewBox="0 0 1200 668" role="img" aria-labelledby="t2">
     <title id="t2">The physical plan runs left to right: scan sales, filter, broadcast hash join with stores broadcast in a separate job, partial aggregate, exchange, final aggregate. A cut at the exchange splits it into stage 0 with 1,280 tasks and stage 1 with 200 tasks. Tasks fill 80 core slots on 20 executors in 16 waves. One map task on executor 7 writes shuffle_0_1437_0.data: 200 buckets, but after the partial aggregate only 4 hold rows, one per region, plus an index of 201 offsets. Sizes go to the MapOutputTracker on the driver. AQE coalesces the 200 planned reduce partitions into 1 task, which fetches the 4 non-empty buckets from every map output. Then executor 7 is reclaimed: its map outputs vanish, the fetch fails, and stage 0 re-runs only its 64 lost tasks.</title>
@@ -842,7 +873,7 @@ Metric          Min     25th    Median   75th    Max
 Duration        4 s     7 s     8 s      9 s     14 s
 Input Size      96 MB   126 MB  128 MB   128 MB  128 MB
 Shuffle Write   0.9 KB  0.9 KB  1.0 KB   1.0 KB  1.0 KB</pre>
-   <p>Illustrative numbers for this page's job; stage ids depend on your session. The partial aggregate shrinks 160 GB of input to about 4 rows per map task, which is why Shuffle Write is tiny. The retry row is what a lost executor looks like (last step of the scene). Max far above Median in Duration is your skew alarm. More in <a href="#deeper" data-open-deeper>Go deeper</a>.</p>
+   <p>The partial aggregate shrinks 160 GB to about 4 rows per map task. The retry row is a lost executor. Max far above Median duration is the skew alarm.</p>
   </div></details>
  </div>
 </section>
@@ -854,15 +885,15 @@ Shuffle Write   0.9 KB  0.9 KB  1.0 KB   1.0 KB  1.0 KB</pre>
    <div>
     <p class="kick" style="--c:#be185d"><span class="dot"></span>3 · AQE looks at the real numbers</p>
     <h2 id="h-b3">The plan changes after the shuffle, not before</h2>
-    <p class="sent">Now join <span class="mono">sales</span> to a 3 GB <span class="mono">store_snapshots</span> table filtered to India. With the <button type="button" class="term" data-t="cbo">cost-based optimizer</button> off (the default), the planner doesn't shrink its size estimate for the filter, so it sees 3 GB and picks a <button type="button" class="term" data-t="smj">sort-merge join</button>. With <button type="button" class="term" data-t="aqe">AQE</button>, both <button type="button" class="term" data-t="shuffle">shuffle</button> stages run first, the driver reads the measured bytes per partition, and the rest of the plan is rebuilt. Two possible outcomes, and the scene pauses between them so you can compare: a broadcast with a <button type="button" class="term" data-t="localread">local shuffle read</button>, or a coalesced, <button type="button" class="term" data-t="skew">skew</button>-split sort-merge join.</p>
+    <p class="sent">Now <span class="mono">sales</span> joins a 3 GB <span class="mono">store_snapshots</span> table. With the <button type="button" class="term" data-t="cbo">cost-based optimizer</button> off (the default) the planner keeps the 3 GB estimate and picks a <button type="button" class="term" data-t="smj">sort-merge join</button>. <button type="button" class="term" data-t="aqe">AQE</button> runs both <button type="button" class="term" data-t="shuffle">shuffles</button> first, reads the measured sizes and re-plans. Outcome A: a broadcast with a <button type="button" class="term" data-t="localread">local shuffle read</button>. Outcome B: coalesce plus a <button type="button" class="term" data-t="skew">skew</button> split, the repair for the slow night.</p>
    </div>
    <button class="replay" type="button" data-replay="3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Replay<span class="sr"> scene 3</span></button>
   </div>
   <div class="qsql qdiff"><b>The running query, one change</b>SELECT s.region, SUM(f.amount * 1.0) AS revenue
 FROM   sales f JOIN <del>stores</del> <ins>store_snapshots</ins> s ON f.store_id = s.store_id   -- <ins>3 GB</ins>, was 4 MB
 WHERE  s.country = 'IN' AND f.sale_date >= DATE'2026-11-01' AND 1 = 1
-GROUP  BY s.region;<span class="qn">Same query, but the dimension is now too big for the planner to broadcast. That's why AQE has work to do.</span></div>
-  <p class="fcap">Partition sizes are illustrative. The rules are Spark 4.3 defaults: convert to broadcast at 10 MB or less, coalesce toward 64 MB, skewed if over 5 × median and over 256 MB. "Demote" is the opposite move: AQE refuses to broadcast a side when fewer than 20% of its partitions are non-empty (<span class="mono">nonEmptyPartitionRatioForBroadcastJoin</span> = 0.2).</p>
+GROUP  BY s.region;<span class="qn">Same query, but the dimension is now too big to broadcast up front.</span></div>
+  <p class="fcap">Sizes are illustrative. Defaults: broadcast at 10 MB or less, coalesce toward 64 MB, skewed if over 5 × median and over 256 MB. AQE refuses to broadcast a side with under 20% non-empty partitions (<span class="mono">nonEmptyPartitionRatioForBroadcastJoin</span> = 0.2).</p>
   <div class="abtog off" id="ab3" role="group" aria-label="Choose which AQE outcome to show"><span class="lab">Compare outcomes</span><button type="button" class="opt" data-o="A" aria-pressed="false">Outcome A · measured 6 MB</button><button type="button" class="opt" data-o="B" aria-pressed="false">Outcome B · measured 900 MB</button><span id="abn" aria-live="polite"></span></div>
   <div class="scroll"><div class="stage" id="st3">
    <svg viewBox="0 0 1200 640" role="img" aria-labelledby="t3">
@@ -906,7 +937,7 @@ GROUP  BY s.region;<span class="qn">Same query, but the dimension is now too big
  └─ Sort
      └─ AQEShuffleRead  coalesced and skewed
           └─ ShuffleQueryStage 1  (store_snapshots)</pre>
-   <p>Illustrative: the SQL / DataFrame tab draws this as boxes with metrics. Spark 4.2+ can show the initial plan next to the final one. More in <a href="#deeper" data-open-deeper>Go deeper: reading EXPLAIN FORMATTED</a>.</p>
+   <p>Illustrative. Spark 4.2+ also shows the initial plan.</p>
   </div></details>
  </div>
 </section>
@@ -916,13 +947,22 @@ GROUP  BY s.region;<span class="qn">Same query, but the dimension is now too big
  <div class="wrapc">
   <p class="kick" style="--c:#be185d"><span class="dot"></span>4 · Your turn</p>
   <h2 id="h-sim" style="margin:4px 0 6px;font-size:clamp(26px,3.4vw,40px);line-height:1.05;letter-spacing:-.03em;font-weight:850">AQE partition simulator</h2>
-  <p class="sent">Scene 3 was a fixed run. Now you control a join between a big fact shuffle and a filtered dimension. Change the data and the config, then watch which join Spark picks (sort-merge or <button type="button" class="term" data-t="bhj">broadcast hash</button>), how many reduce tasks run after <button type="button" class="term" data-t="coalesce">coalescing</button>, whether a <button type="button" class="term" data-t="skew">skewed</button> partition gets split, and how long the slowest task holds up the stage. The rules are Spark's own; the timing is a toy.</p>
+  <p class="sent">Change the data and config. Watch the join strategy, <button type="button" class="term" data-t="coalesce">coalesced</button> task count, <button type="button" class="term" data-t="skew">skew</button> split and slowest task.</p>
+  <div class="lbv lbv-predict" data-lbv="predict" data-answer="b">
+   <p class="lbv-q">Predict: on the slow night one partition is over 5 × the median and over 256 MB. With AQE on and default settings, what happens to it?</p>
+   <fieldset><legend class="lbv-sr">Your guess</legend>
+    <label><input type="radio" value="a"> It stays whole, and its task is still the straggler</label>
+    <label><input type="radio" value="b"> AQE splits it into several smaller tasks</label>
+    <label><input type="radio" value="c"> AQE drops it to save time</label>
+   </fieldset>
+   <div class="lbv-answer"><p>It is split. AQE cuts it into pieces by map output and copies the matching partition from the other side to each piece. Try "Create skew", then AQE off.</p></div>
+  </div>
   <div class="presets" role="group" aria-label="Try this presets"><span class="lab">Try this</span>
    <button type="button" class="opt" data-p="bc">Make it broadcast</button>
    <button type="button" class="opt" data-p="sk">Create skew</button>
    <button type="button" class="opt" data-p="off">Turn AQE off</button>
    <button type="button" class="opt" data-p="oom">Replay incident 1: stale stats</button>
-   <span id="pmsg" style="font:600 13px/1.3 var(--sans);color:var(--ink3)" aria-live="polite">Each preset starts from the defaults and changes one thing.</span></div>
+   <span id="pmsg" style="font:600 13px/1.3 var(--sans);color:var(--ink3)" aria-live="polite">Each preset changes one default.</span></div>
   <div class="simgrid">
    <div class="ctrls">
     <fieldset class="cg"><legend>Big side size</legend><div class="seg3" id="fB">
@@ -966,7 +1006,7 @@ GROUP  BY s.region;<span class="qn">Same query, but the dimension is now too big
     </div>
     <pre class="xpl" id="xpl" aria-live="polite"></pre>
     <p class="why" id="why" aria-live="polite"></p>
-    <p class="assume">Toy model, not a benchmark. The static estimate is what the planner believes before running: with no stats and no CBO it sees the unfiltered 3 GB, so it plans sort-merge; an estimate of 10 MB or less (stale stats, or a BROADCAST hint) plans a broadcast up front with no big-side shuffle, and a measured side over 8 GB then fails (spark.sql.maxBroadcastTableSize). Rows spread evenly except the hot key, which lands in one partition; ±15% noise per partition. Coalescing follows Spark's rule: target = advisory size, or with parallelismFirst on, min(advisory, total ÷ 80 slots) but at least 1 MB; adjacent partitions are merged up to the target. Skew = over 5 × median and over 256 MB, split into about size ÷ max(advisory, average) pieces. A broadcast join reads the big side's shuffle locally, one task per map output (big side ÷ 128 MB). Task time = 1 s + MB ÷ 40 MB/s for sort-merge, MB ÷ 100 MB/s for broadcast; tasks over 1.15 GB spill and run 1.5× slower. 20 executors × 4 cores, 8 GB heap each.</p>
+    <p class="assume">Toy model: Spark's rules, made-up speeds. A measured broadcast side over 8 GB fails (<span class="mono">spark.sql.maxBroadcastTableSize</span>). Coalesce target: min(advisory, total ÷ 80 slots), at least 1 MB. Tasks over 1.15 GB spill. 20 executors × 4 cores, 8 GB heap.</p>
    </div>
   </div>
  </div>
@@ -977,7 +1017,7 @@ GROUP  BY s.region;<span class="qn">Same query, but the dimension is now too big
  <div class="wrapc">
   <p class="kick" style="--c:#be185d"><span class="dot"></span>5 · Knobs that matter</p>
   <h2 id="h-opt">Eight knobs, one live query plan</h2>
-  <p class="sent">Everything above comes down to a few settings you actually choose. Each knob below drives one part of the mechanism: the <button type="button" class="term" data-t="physical">physical plan</button>, the <button type="button" class="term" data-t="exchange">Exchanges</button>, the join-stage tasks or the cores waiting on them. Start with a <b>mission</b>: you get the symptom the Spark UI shows, and you pick the knob. Then pick a workload and flip knobs freely. A coloured outline marks the part of the picture a knob drives, and every meter keeps a ghost of its last value.</p>
+  <p class="sent">Pick a <b>mission</b> (a Spark UI symptom) and find the knob, or pick a workload and flip knobs. A colored outline marks the part of the plan a knob drives.</p>
   <div class="knmis" id="knMis">
    <div class="mh"><span id="knMisH">Missions · diagnose from the symptom</span><span id="knMisP">0 of 3 solved</span></div>
    <ol class="knml" id="knMisL" aria-labelledby="knMisH"></ol>
@@ -998,9 +1038,9 @@ GROUP  BY s.region;<span class="qn">Same query, but the dimension is now too big
   <ol class="knplan" id="knPlan" aria-live="polite" hidden></ol>
   <div class="knwrap">
    <div class="knvis">
-    <svg id="knv" viewBox="0 0 680 560" role="img" aria-labelledby="knvT"><title id="knvT">Live view of the query. Top: the physical plan for a join of the sales side and a dimension, with Exchange, AQEShuffleRead and Sort nodes that appear or vanish as knobs change, and dashed amber outlines for whole-stage codegen. Middle: one bar per join-stage task on a log scale, with the spill line and the skew test line. Bottom: 80 executor cores and a timeline of the query split into broadcast, scan, join and idle tail.</title><g id="knvG"></g></svg>
+    <div class="knscroll"><svg id="knv" viewBox="0 0 680 560" role="img" aria-labelledby="knvT"><title id="knvT">Live view of the query. Top: the physical plan for a join of the sales side and a dimension, with Exchange, AQEShuffleRead and Sort nodes that appear or vanish as knobs change, and dashed amber outlines for whole-stage codegen. Middle: one bar per join-stage task on a log scale, with the spill line and the skew test line. Bottom: 80 executor cores and a timeline of the query split into broadcast, scan, join and idle tail.</title><g id="knvG"></g></svg></div>
     <div class="kngs" id="knGs" aria-live="polite"></div>
-    <p class="illu"><b>Illustrative meters.</b> A toy model gives relative values for one workload. The rules come from Spark 4.3: the config defaults, the broadcast decision, coalescing toward the advisory size, the skew test (over 5 × median and over 256 MB). The spill line is Spark's memory model for an 8 GB executor with 4 cores: (8 GB − 300 MB) × 0.6 ÷ 4 ≈ 1.16 GB per task. It's compared against compressed shuffle bytes, so real tasks spill earlier; a task gets between 1/8 and 1/4 of the pool depending on cache use. The scan and join speeds, the codegen speed-up and the spill penalty are made up. Use the direction of change, not the numbers.</p>
+    <p class="illu"><b>Illustrative meters.</b> Rules follow Spark 4.3. Spill line: (8 GB − 300 MB) × 0.6 ÷ 4 ≈ 1.16 GB per task. Speeds and penalties are made up. Read the direction, not the numbers.</p>
     <ul class="knflag" id="knBites" aria-live="polite"></ul>
     <div class="code" id="knCode"><span class="ctag">PySpark</span><ol></ol><button class="cpy" type="button">Copy</button></div>
    </div>
@@ -1014,12 +1054,14 @@ GROUP  BY s.region;<span class="qn">Same query, but the dimension is now too big
  <div class="wrapc">
   <p class="kick" style="--c:#0369a1"><span class="dot"></span>6 · Same engine, different hosts</p>
   <h2 id="h-cl" style="margin:4px 0 4px;font-size:clamp(24px,3vw,34px);letter-spacing:-.025em;font-weight:850">Spark on AWS, GCP and Azure</h2>
-  <p class="sent">Every service below runs the same <button type="button" class="term" data-t="catalyst">Catalyst</button> → <button type="button" class="term" data-t="physical">physical plan</button> → <button type="button" class="term" data-t="stage">stages</button> pipeline. Three things change: the engine under the physical plan, where shuffle files live, and which <button type="button" class="term" data-t="catalog">catalog</button> the analyzer asks. Status as of 7 Dec 2026. <span class="pip y" aria-hidden="true"></span>documented <span class="pip w" aria-hidden="true" style="margin-left:10px"></span>with a catch <span class="pip u" aria-hidden="true" style="margin-left:10px"></span>not confirmed</p>
-  <div class="ustrip">
-   <div style="--b:#c2410c;--t:#7c2d12"><b>Engine under the plan</b>Catalyst still plans. Photon, Google's Lightning Engine and Fabric's Velox-based Native Execution Engine replace codegen'd JVM operators with native vectorized ones where they can.</div>
-   <div style="--b:#0e7490;--t:#164e63"><b>Where shuffle lives</b>Local executor disk by default. Serverless offerings move shuffle off the node, so losing a worker doesn't lose map output.</div>
-   <div style="--b:#6d28d9;--t:#3b0764"><b>Which catalog</b>Glue Data Catalog, BigLake / Dataproc Metastore, Unity Catalog, OneLake. The analyzer's <span class="mono">ResolveRelations</span> asks whichever is configured.</div>
+  <p class="sent">Every service below runs the same <button type="button" class="term" data-t="catalyst">Catalyst</button> planner and the same AQE rules, so the repair works on all of them. Only the engine under the plan, where shuffle files live and which <button type="button" class="term" data-t="catalog">catalog</button> you use change.</p>
+  <div class="lbv lbv-compare" data-lbv="compare" aria-label="The slow night with AQE off and on">
+   <div class="lbv-panels">
+    <section class="lbv-panel" data-label="AQE off"><p>The hot partition stays whole. One task works alone while 79 cores idle.</p><ul class="lbv-stats"><li><small>Join stage</small><b>64 min</b></li><li><small>Slowest task</small><b>63 min</b></li><li><small>Median task</small><b>20 s</b></li></ul></section>
+    <section class="lbv-panel" data-label="AQE on"><p>AQE cuts the hot partition into pieces, so the cores share the work.</p><ul class="lbv-stats"><li><small>Join stage</small><b>14 min</b></li><li><small>Slowest task</small><b>3 min</b></li><li><small>Median task</small><b>20 s</b></li></ul></section>
+   </div>
   </div>
+  <p class="hedge">Timings are illustrative, from the scenario. Service table: vendor docs as of 7 Dec 2026, not re-checked in this pass.</p>
   <div class="cwrap"><div class="cgrid" role="table" aria-label="Managed Spark comparison" id="cgrid"></div></div>
   <div class="code" id="cd4"><span class="ctag">gcloud</span><ol></ol><button class="cpy" type="button">Copy</button></div>
   <p class="plain" id="pl4"></p>
@@ -1031,12 +1073,12 @@ GROUP  BY s.region;<span class="qn">Same query, but the dimension is now too big
  <div class="wrapc">
   <p class="kick" style="--c:#b45309"><span class="dot"></span>7 · Hands-on</p>
   <h2 id="h-lab">Try it yourself</h2>
-  <p class="sent">Six steps on a laptop with Spark in local mode, no cloud account. You need <b>Java 17, 21 or 25</b> (Spark 4.x won't start without it) and <b>Python 3.11+</b> (PyPI lists <span class="mono">pyspark 4.3.0</span> as requiring 3.11 or newer). Run step 1 once, then paste every later block into the same <span class="mono">pyspark</span> shell, where <span class="mono">spark</span> already exists.</p>
-  <p class="warnbox">The expected outputs below are illustrative. This page was written on a machine without Java, so none of the JVM steps were executed. Shapes and names follow Spark 4.x; ids like <span class="mono">#12</span>, row counts in split metrics and timings will differ on your laptop.</p>
+  <p class="sent">Reproduce the slow night in local mode. Needs <b>Java 17, 21 or 25</b> and <b>Python 3.11+</b>. Paste each block into the same <span class="mono">pyspark</span> shell.</p>
+  <p class="warnbox">Expected outputs are illustrative; the JVM steps were not run. Plan ids, split counts and timings will differ.</p>
   <ol class="xsteps">
    <li class="xstep">
     <h3>Install Spark 4.3 and open a local shell with 4 cores</h3>
-    <p><span class="mono">local[4]</span> runs the driver and 4 task slots inside one JVM. The last line checks that ANSI mode, the 4.x default, is on.</p>
+    <p><span class="mono">local[4]</span> gives 4 task slots in one JVM. The last line checks <button type="button" class="term" data-t="ansi">ANSI mode</button>.</p>
     <div class="snip"><button class="cpy" type="button">Copy</button><pre>java -version                      # must say 17, 21 or 25
 python3 -m venv .venv && source .venv/bin/activate
 pip install pyspark==4.3.0
@@ -1044,7 +1086,7 @@ pyspark --master "local[4]"        # opens a Python shell with `spark` ready
 
 # inside the shell:
 spark.version
-spark.sql("SELECT 1/0").show()</pre><p class="plain"><strong>In plain words:</strong> install the same Spark that powers the managed services, start it on your laptop, and prove it's 4.x by watching divide-by-zero fail under <button type="button" class="term" data-t="ansi">ANSI mode</button> instead of returning NULL.</p></div>
+spark.sql("SELECT 1/0").show()</pre></div>
     <div class="xout"><b>Expected (illustrative)</b><pre>openjdk version "17.0.13" 2024-10-15
 '4.3.0'
 [DIVIDE_BY_ZERO] Division by zero. Use `try_divide` to tolerate divisor being 0
@@ -1052,7 +1094,7 @@ and return NULL instead. ... SQLSTATE: 22012</pre></div>
    </li>
    <li class="xstep">
     <h3>Build a skewed fact table and a small dimension</h3>
-    <p>20 million sales rows, 40% of them on <span class="mono">store_id = 1</span>, partitioned by date into 365 folders. A 1,000-row stores table. Takes a minute or so.</p>
+    <p>20 million sales rows, 40% on <span class="mono">store_id = 1</span> (the hot key), in 365 date folders, plus 1,000 stores.</p>
     <div class="snip"><button class="cpy" type="button">Copy</button><pre>from pyspark.sql import functions as F
 fact = (spark.range(0, 20_000_000)
         .withColumn("store_id", F.when(F.rand(7) &lt; 0.4, F.lit(1))
@@ -1067,12 +1109,12 @@ fact.write.mode("overwrite").partitionBy("sale_date").parquet("/tmp/lab/sales")
   .write.mode("overwrite").parquet("/tmp/lab/stores"))
 sales  = spark.read.parquet("/tmp/lab/sales")
 stores = spark.read.parquet("/tmp/lab/stores")
-print(len(sales.inputFiles()), stores.count())</pre><p class="plain"><strong>In plain words:</strong> each of the 4 writer tasks touches all 365 dates, so you get 4 × 365 files. Every third store is in India.</p></div>
+print(len(sales.inputFiles()), stores.count())</pre></div>
     <div class="xout"><b>Expected (illustrative)</b><pre>1460 1000</pre></div>
    </li>
    <li class="xstep">
     <h3>Watch Catalyst rewrite the tree</h3>
-    <p>Turn on the plan change log first, so every rule that changes the plan is printed. Then read the four plans side by side.</p>
+    <p>The log prints every rule that fires. In the optimized plan <span class="mono">1 = 1</span> is gone and both filters sit under the Join.</p>
     <div class="snip"><button class="cpy" type="button">Copy</button><pre>spark.conf.set("spark.sql.planChangeLog.level", "WARN")
 def build():
     return (sales.join(stores, "store_id")
@@ -1080,7 +1122,7 @@ def build():
             .groupBy("region").agg(F.sum("amount").alias("revenue")))
 q = build()
 q.explain("extended")
-spark.conf.unset("spark.sql.planChangeLog.level")</pre><p class="plain"><strong>In plain words:</strong> the log shows each rule firing (ConstantFolding, PushDownPredicates, ColumnPruning…). In the optimized plan, <span class="mono">1 = 1</span> is gone and both filters sit under the Join.</p></div>
+spark.conf.unset("spark.sql.planChangeLog.level")</pre></div>
     <div class="xout"><b>Expected (illustrative, trimmed)</b><pre>=== Applying Rule org.apache.spark.sql.catalyst.optimizer.ConstantFolding ===
 ...
 == Optimized Logical Plan ==
@@ -1094,10 +1136,10 @@ Aggregate [region#21], [region#21, sum(amount#12) AS revenue#30]
    </li>
    <li class="xstep">
     <h3>Read the physical plan, run it, open the UI</h3>
-    <p>Before running, the plan says <span class="mono">isFinalPlan=false</span>. After <span class="mono">collect()</span>, the SQL tab at <span class="mono">localhost:4040/SQL/</span> shows the final plan with per-operator metrics.</p>
+    <p>Before running: <span class="mono">isFinalPlan=false</span>. After <span class="mono">collect()</span>, <span class="mono">localhost:4040/SQL/</span> shows the final plan. Only 61 of 365 folders are read.</p>
     <div class="snip"><button class="cpy" type="button">Copy</button><pre>q.explain("formatted")
 q.explain("codegen")      # the generated Java, look for processNext()
-q.collect()</pre><p class="plain"><strong>In plain words:</strong> find <span class="mono">BroadcastHashJoin Inner BuildRight</span>, the <span class="mono">*</span> marks for codegen, and <span class="mono">PartitionFilters</span> on the sales scan: only 61 of 365 date folders are read.</p></div>
+q.collect()</pre></div>
     <div class="xout"><b>Expected (illustrative, trimmed)</b><pre>AdaptiveSparkPlan (14)
 +- HashAggregate (13)
    +- Exchange (12)
@@ -1114,11 +1156,11 @@ ReadSchema: struct&lt;store_id:int,amount:decimal(12,2)&gt;
    </li>
    <li class="xstep">
     <h3>Force a sort-merge join, then let AQE flip it back</h3>
-    <p>With the static threshold at -1, the planner can't plan a <button type="button" class="term" data-t="bhj">broadcast hash join</button>, and the adaptive threshold falls back to the same -1. Give AQE its own 10 MB threshold and it converts the join after measuring the stores shuffle.</p>
+    <p>With the static threshold at -1 there is no <button type="button" class="term" data-t="bhj">broadcast hash join</button>, and the adaptive one falls back to -1. Give AQE its own 10 MB and q3 converts to a broadcast after measuring.</p>
     <div class="snip"><button class="cpy" type="button">Copy</button><pre>spark.conf.set("spark.sql.autoBroadcastJoinThreshold", -1)
 q2 = build(); q2.collect(); q2.explain()
 spark.conf.set("spark.sql.adaptive.autoBroadcastJoinThreshold", "10MB")
-q3 = build(); q3.collect(); q3.explain()</pre><p class="plain"><strong>In plain words:</strong> q2 stays a SortMergeJoin end to end. q3 starts as a SortMergeJoin and finishes as a BroadcastHashJoin reading the sales shuffle locally.</p></div>
+q3 = build(); q3.collect(); q3.explain()</pre></div>
     <div class="xout"><b>Expected (illustrative, trimmed)</b><pre>-- q2
 AdaptiveSparkPlan isFinalPlan=true
 +- == Final Plan == ... SortMergeJoin [store_id#10], [store_id#20], Inner
@@ -1130,14 +1172,14 @@ AdaptiveSparkPlan isFinalPlan=true
    </li>
    <li class="xstep">
     <h3>Make AQE split the hot key</h3>
-    <p>Store 1 holds 40% of the rows, so one reduce <button type="button" class="term" data-t="partition">partition</button> is huge: textbook <button type="button" class="term" data-t="skew">skew</button>. Local data is small, so lower the 256 MB threshold and the advisory size to make the rule fire. Then check the Stages tab: compare the max task to the median.</p>
+    <p>Store 1 makes one reduce <button type="button" class="term" data-t="partition">partition</button> huge: <button type="button" class="term" data-t="skew">skew</button>, as on the slow night. Lower the 256 MB threshold so it fires on small data, then compare max and median task in the Stages tab.</p>
     <div class="snip"><button class="cpy" type="button">Copy</button><pre>spark.conf.set("spark.sql.adaptive.autoBroadcastJoinThreshold", "-1")
 spark.conf.set("spark.sql.adaptive.skewJoin.skewedPartitionThresholdInBytes", "8MB")
 spark.conf.set("spark.sql.adaptive.advisoryPartitionSizeInBytes", "8MB")
 dim = spark.range(0, 1000).select(F.col("id").cast("int").alias("store_id"),
                                   F.lit("x" * 50).alias("pad"))
 j = sales.join(dim, "store_id").groupBy("pad").agg(F.sum("amount"))
-j.collect(); j.explain()</pre><p class="plain"><strong>In plain words:</strong> no broadcast allowed, so it's a sort-merge join; AQE sees store 1's partition is far over 5 × the median and over 8 MB, and splits it across several tasks.</p></div>
+j.collect(); j.explain()</pre></div>
     <div class="xout"><b>Expected (illustrative, trimmed)</b><pre>AdaptiveSparkPlan isFinalPlan=true
 +- == Final Plan ==
    ...
@@ -1151,7 +1193,7 @@ number of skewed partition splits: (depends on your data)</pre></div>
   </ol>
 
   <h3 style="margin:22px 0 0;font-size:18px">The same lab on a managed service</h3>
-  <p class="xnote" style="margin-top:4px">Save steps 2–6 as <span class="mono">lab.py</span> with <span class="mono">spark = SparkSession.builder.getOrCreate()</span> at the top and <span class="mono">/tmp/lab</span> changed to a bucket path. Names in CAPITALS are yours to fill in.</p>
+  <p class="xnote" style="margin-top:4px">Save steps 2–6 as <span class="mono">lab.py</span> with <span class="mono">SparkSession.builder.getOrCreate()</span> on top and a bucket path for <span class="mono">/tmp/lab</span>.</p>
   <div class="xtabs" role="tablist" aria-label="Cloud">
    <button type="button" class="xtab" role="tab" id="xt-aws" aria-controls="xp-aws" aria-selected="true">AWS</button>
    <button type="button" class="xtab" role="tab" id="xt-gcp" aria-controls="xp-gcp" aria-selected="false" tabindex="-1">GCP</button>
@@ -1159,7 +1201,7 @@ number of skewed partition splits: (depends on your data)</pre></div>
   </div>
   <div class="xpanel" role="tabpanel" id="xp-aws" aria-labelledby="xt-aws">
    <h3>EMR Serverless</h3>
-   <p>Create an application on the 8.x runtime (AWS renamed it "AWS runtime for Apache Spark"; labels look like <span class="mono">emr-spark-8.2.0</span>, which runs Spark 4.1.3). Pass AQE settings as <span class="mono">--conf</span>, then open the Spark UI from the dashboard link.</p>
+   <p>Runtime <span class="mono">emr-spark-8.2.0</span> runs Spark 4.1.3. Pass AQE settings as <span class="mono">--conf</span>.</p>
    <div class="snip"><button class="cpy" type="button">Copy</button><pre>aws emr-serverless create-application --type SPARK \
   --name spark-internals-lab --release-label emr-spark-8.2.0
 aws s3 cp lab.py s3://YOUR-BUCKET/lab/lab.py
@@ -1167,18 +1209,18 @@ aws emr-serverless start-job-run --application-id APP_ID \
   --execution-role-arn arn:aws:iam::111122223333:role/YOUR-EMR-JOB-ROLE \
   --job-driver '{"sparkSubmit":{"entryPoint":"s3://YOUR-BUCKET/lab/lab.py",
     "sparkSubmitParameters":"--conf spark.sql.adaptive.skewJoin.skewedPartitionThresholdInBytes=8MB --conf spark.sql.adaptive.coalescePartitions.parallelismFirst=false"}}'
-aws emr-serverless get-dashboard-for-job-run --application-id APP_ID --job-run-id RUN_ID</pre><p class="plain"><strong>In plain words:</strong> make a serverless Spark app, upload the script, run it with your AQE settings, and get a link to the same Spark UI you used locally.</p></div>
+aws emr-serverless get-dashboard-for-job-run --application-id APP_ID --job-run-id RUN_ID</pre></div>
    <div class="xout"><b>Expected (illustrative)</b><pre>{ "applicationId": "00fabc123example", "name": "spark-internals-lab", "arn": "arn:aws:emr-serverless:..." }
 { "applicationId": "00fabc123example", "jobRunId": "00fdef456example", "arn": "..." }
 { "url": "https://..." }</pre></div>
   </div>
   <div class="xpanel" role="tabpanel" id="xp-gcp" aria-labelledby="xt-gcp" hidden>
    <h3>Managed Service for Apache Spark, serverless (formerly Dataproc Serverless)</h3>
-   <p>Google renamed Dataproc to Managed Service for Apache Spark in April 2026, but the CLI is still <span class="mono">gcloud dataproc</span>. Runtime 4.0 runs Spark 4.2.0.</p>
+   <p>The CLI is still <span class="mono">gcloud dataproc</span>. Runtime 4.0 runs Spark 4.2.0.</p>
    <div class="snip"><button class="cpy" type="button">Copy</button><pre>gcloud dataproc batches submit pyspark lab.py \
   --region=us-central1 --version=4.0 --deps-bucket=gs://YOUR-BUCKET \
   --properties=spark.sql.adaptive.skewJoin.skewedPartitionThresholdInBytes=8m,spark.sql.adaptive.coalescePartitions.parallelismFirst=false
-gcloud dataproc batches describe BATCH_ID --region=us-central1</pre><p class="plain"><strong>In plain words:</strong> submit the script as a serverless batch on the Spark 4.2 runtime with your AQE settings, then read its state and the link to its Spark UI.</p></div>
+gcloud dataproc batches describe BATCH_ID --region=us-central1</pre></div>
    <div class="xout"><b>Expected (illustrative)</b><pre>Batch [7c1e...] submitted.
 ...
 Batch [7c1e...] finished.
@@ -1188,14 +1230,14 @@ runtimeConfig:
   </div>
   <div class="xpanel" role="tabpanel" id="xp-az" aria-labelledby="xt-az" hidden>
    <h3>Azure Databricks or Microsoft Fabric notebook</h3>
-   <p>Load the two tables, then run this in a SQL cell. On Databricks with Photon, supported operators show up with a <span class="mono">Photon</span> prefix in the plan. On serverless compute only some Spark settings can be changed, so the <span class="mono">SET</span> may be refused.</p>
+   <p>Run in a SQL cell. Photon operators show a <span class="mono">Photon</span> prefix. Serverless compute allows few settings, so <span class="mono">SET</span> may be refused.</p>
    <div class="snip"><button class="cpy" type="button">Copy</button><pre>SET spark.sql.adaptive.skewJoin.skewedPartitionThresholdInBytes = 8MB;
 
 EXPLAIN FORMATTED
 SELECT s.region, SUM(f.amount) AS revenue
 FROM   sales f JOIN stores s ON f.store_id = s.store_id
 WHERE  s.country = 'IN' AND f.sale_date &gt;= DATE'2026-11-01'
-GROUP  BY s.region;</pre><p class="plain"><strong>In plain words:</strong> same query, same Catalyst plan. What differs is the engine running each node.</p></div>
+GROUP  BY s.region;</pre></div>
    <div class="xout"><b>Expected (illustrative)</b><pre>== Physical Plan ==
 AdaptiveSparkPlan (n)
 +- ... (Photon* nodes on Databricks where Photon supports the operator)
@@ -1209,47 +1251,31 @@ AdaptiveSparkPlan (n)
  <div class="wrapc">
   <p class="kick" style="--c:#4338ca"><span class="dot"></span>8 · Reference</p>
   <h2 id="h-num">Numbers that matter</h2>
-  <p class="sent">Defaults, limits and list prices people actually tune for <button type="button" class="term" data-t="smj">joins</button>, <button type="button" class="term" data-t="coalesce">coalescing</button> and <button type="button" class="term" data-t="wscg">codegen</button>, checked against the linked page on 7 Dec 2026 (Spark 4.3 docs and source). Anything we couldn't confirm is left out.</p>
+  <p class="sent">Defaults behind the slow night and its repair, checked against the linked page on 7 Dec 2026 (Spark 4.3 docs and source).</p>
   <div class="xnwrap"><table class="xnum">
    <thead><tr><th>Knob or fact</th><th>Value</th><th>Why you'd care</th><th>Source</th></tr></thead>
    <tbody>
     <tr class="xg" style="--b:#0f766e;--f:#ccfbf1;--t:#134e4a"><td colspan="4">Join selection and broadcast</td></tr>
-    <tr><td><span class="mono">spark.sql.autoBroadcastJoinThreshold</span></td><td class="v">10 MB</td><td>Static planner broadcasts a side estimated at or under this. -1 turns it off.</td><td class="s"><a href="https://spark.apache.org/docs/latest/sql-performance-tuning.html">Tuning guide</a></td></tr>
-    <tr><td><span class="mono">spark.sql.broadcastTimeout</span></td><td class="v">300 s</td><td>A slow build side fails with "Could not execute broadcast in 300 secs".</td><td class="s"><a href="https://spark.apache.org/docs/latest/sql-performance-tuning.html">Tuning guide</a></td></tr>
-    <tr><td>Max broadcast rows</td><td class="v">≈358 million (357,913,941) for hash-join build sides; 512,000,000 only for a single BIGINT key or non-hash broadcasts</td><td>Hard limit; a BROADCAST hint can't get around it.</td><td class="s"><a href="https://github.com/apache/spark/blob/master/sql/core/src/main/scala/org/apache/spark/sql/execution/exchange/BroadcastExchangeExec.scala">BroadcastExchangeExec</a></td></tr>
-    <tr><td><span class="mono">spark.sql.maxBroadcastTableSize</span></td><td class="v">8 GB</td><td>Configurable since 4.1.0; was hard-coded before.</td><td class="s"><a href="https://github.com/apache/spark/blob/master/sql/catalyst/src/main/scala/org/apache/spark/sql/internal/SQLConf.scala">SQLConf</a></td></tr>
-    <tr><td><span class="mono">spark.sql.join.preferSortMergeJoin</span></td><td class="v">true</td><td>Why shuffled hash join rarely appears without a hint or AQE.</td><td class="s"><a href="https://github.com/apache/spark/blob/master/sql/catalyst/src/main/scala/org/apache/spark/sql/internal/SQLConf.scala">SQLConf</a></td></tr>
-    <tr><td><span class="mono">spark.sql.cbo.enabled</span> / <span class="mono">cbo.joinReorder.enabled</span></td><td class="v">false / false</td><td>Without CBO, filters don't shrink size estimates and joins aren't cost-reordered.</td><td class="s"><a href="https://github.com/apache/spark/blob/master/sql/catalyst/src/main/scala/org/apache/spark/sql/internal/SQLConf.scala">SQLConf</a></td></tr>
+    <tr><td><span class="mono">spark.sql.autoBroadcastJoinThreshold</span></td><td class="v">10 MB</td><td>Broadcast if estimated at or under this. -1 is off.</td><td class="s"><a href="https://spark.apache.org/docs/latest/sql-performance-tuning.html">Tuning guide</a></td></tr>
+    <tr><td><span class="mono">spark.sql.broadcastTimeout</span></td><td class="v">300 s</td><td>Slow build side fails: "Could not execute broadcast in 300 secs".</td><td class="s"><a href="https://spark.apache.org/docs/latest/sql-performance-tuning.html">Tuning guide</a></td></tr>
+    <tr><td>Max broadcast rows</td><td class="v">≈358 million (357,913,941) for hash-join build sides; 512,000,000 only for a single BIGINT key or non-hash broadcasts</td><td>Hard limit; a hint can't bypass it.</td><td class="s"><a href="https://github.com/apache/spark/blob/master/sql/core/src/main/scala/org/apache/spark/sql/execution/exchange/BroadcastExchangeExec.scala">BroadcastExchangeExec</a></td></tr>
+    <tr><td><span class="mono">spark.sql.maxBroadcastTableSize</span></td><td class="v">8 GB</td><td>Configurable since 4.1.0.</td><td class="s"><a href="https://github.com/apache/spark/blob/master/sql/catalyst/src/main/scala/org/apache/spark/sql/internal/SQLConf.scala">SQLConf</a></td></tr>
+        <tr><td><span class="mono">spark.sql.cbo.enabled</span> / <span class="mono">cbo.joinReorder.enabled</span></td><td class="v">false / false</td><td>Off: filters don't shrink estimates.</td><td class="s"><a href="https://github.com/apache/spark/blob/master/sql/catalyst/src/main/scala/org/apache/spark/sql/internal/SQLConf.scala">SQLConf</a></td></tr>
     <tr class="xg" style="--b:#1d4ed8;--f:#dbeafe;--t:#1e3a8a"><td colspan="4">Partitions and tasks</td></tr>
-    <tr><td><span class="mono">spark.sql.shuffle.partitions</span></td><td class="v">200</td><td>Reduce tasks per shuffle before AQE coalesces.</td><td class="s"><a href="https://spark.apache.org/docs/latest/sql-performance-tuning.html">Tuning guide</a></td></tr>
-    <tr><td><span class="mono">files.maxPartitionBytes</span> / <span class="mono">files.openCostInBytes</span></td><td class="v">128 MB / 4 MB</td><td>Sets the read-stage task count: 160 GB → ~1,280 tasks.</td><td class="s"><a href="https://spark.apache.org/docs/latest/sql-performance-tuning.html">Tuning guide</a></td></tr>
-    <tr><td><span class="mono">spark.shuffle.sort.bypassMergeThreshold</span></td><td class="v">200</td><td>With no map-side aggregation and at most this many reduce partitions, the writer skips the merge-sort: one temp file per partition, concatenated.</td><td class="s"><a href="https://spark.apache.org/docs/latest/configuration.html">Configuration</a></td></tr>
-    <tr><td><span class="mono">spark.task.maxFailures</span> / <span class="mono">spark.stage.maxConsecutiveAttempts</span></td><td class="v">4 / 4</td><td>A stage that keeps losing shuffle output (FetchFailed) is aborted after 4 consecutive attempts.</td><td class="s"><a href="https://spark.apache.org/docs/latest/configuration.html">Configuration</a></td></tr>
-    <tr><td><span class="mono">spark.decommission.enabled</span> / <span class="mono">storage.decommission.enabled</span></td><td class="v">false / false</td><td>Turn both on to migrate shuffle blocks off an executor that is being decommissioned (<span class="mono">shuffleBlocks.enabled</span> defaults to true).</td><td class="s"><a href="https://spark.apache.org/docs/latest/configuration.html">Configuration</a></td></tr>
+    <tr><td><span class="mono">spark.sql.shuffle.partitions</span></td><td class="v">200</td><td>Reduce tasks per shuffle before coalescing.</td><td class="s"><a href="https://spark.apache.org/docs/latest/sql-performance-tuning.html">Tuning guide</a></td></tr>
+    <tr><td><span class="mono">files.maxPartitionBytes</span> / <span class="mono">files.openCostInBytes</span></td><td class="v">128 MB / 4 MB</td><td>Read tasks: 160 GB → ~1,280.</td><td class="s"><a href="https://spark.apache.org/docs/latest/sql-performance-tuning.html">Tuning guide</a></td></tr>
     <tr class="xg" style="--b:#be185d;--f:#fce7f3;--t:#831843"><td colspan="4">Adaptive Query Execution</td></tr>
     <tr><td><span class="mono">spark.sql.adaptive.enabled</span></td><td class="v">true</td><td>On by default since 3.2.0.</td><td class="s"><a href="https://spark.apache.org/docs/latest/sql-performance-tuning.html">Tuning guide</a></td></tr>
-    <tr><td><span class="mono">advisoryPartitionSizeInBytes</span> / <span class="mono">coalescePartitions.minPartitionSize</span></td><td class="v">64 MB / 1 MB</td><td>Coalesce target and floor. With <span class="mono">parallelismFirst=true</span> (default) the advisory size is relaxed to keep parallelism.</td><td class="s"><a href="https://spark.apache.org/docs/latest/sql-performance-tuning.html">Tuning guide</a></td></tr>
-    <tr><td><span class="mono">skewJoin.skewedPartitionFactor</span> / <span class="mono">ThresholdInBytes</span></td><td class="v">5.0 / 256 MB</td><td>Both must be exceeded for a partition to count as skewed.</td><td class="s"><a href="https://spark.apache.org/docs/latest/sql-performance-tuning.html">Tuning guide</a></td></tr>
-    <tr><td><span class="mono">nonEmptyPartitionRatioForBroadcastJoin</span></td><td class="v">0.2</td><td>AQE won't broadcast a side whose share of non-empty partitions is under 0.2. This is the rule called "demote", the opposite of converting a sort-merge join to broadcast.</td><td class="s"><a href="https://github.com/apache/spark/blob/master/sql/catalyst/src/main/scala/org/apache/spark/sql/internal/SQLConf.scala">SQLConf</a></td></tr>
-    <tr><td><span class="mono">maxShuffledHashJoinLocalMapThreshold</span></td><td class="v">0</td><td>AQE's SMJ → shuffled hash join switch is off unless you set it.</td><td class="s"><a href="https://spark.apache.org/docs/latest/sql-performance-tuning.html">Tuning guide</a></td></tr>
-    <tr class="xg" style="--b:#6d28d9;--f:#ede9fe;--t:#3b0764"><td colspan="4">Pruning at runtime</td></tr>
-    <tr><td>DPP <span class="mono">enabled</span> / <span class="mono">fallbackFilterRatio</span> / <span class="mono">reuseBroadcastOnly</span></td><td class="v">true / 0.5 / true</td><td>DPP only fires when it can reuse the dimension's broadcast.</td><td class="s"><a href="https://github.com/apache/spark/blob/master/sql/catalyst/src/main/scala/org/apache/spark/sql/internal/SQLConf.scala">SQLConf</a></td></tr>
-    <tr><td><span class="mono">optimizer.runtime.bloomFilter.enabled</span></td><td class="v">true</td><td>Shrinks the big side before its shuffle when the join key isn't a partition column.</td><td class="s"><a href="https://github.com/apache/spark/blob/master/sql/catalyst/src/main/scala/org/apache/spark/sql/internal/SQLConf.scala">SQLConf</a></td></tr>
-    <tr class="xg" style="--b:#b45309;--f:#fef3c7;--t:#78350f"><td colspan="4">Tungsten codegen and memory</td></tr>
-    <tr><td><span class="mono">codegen.wholeStage</span> / <span class="mono">hugeMethodLimit</span> / <span class="mono">maxFields</span></td><td class="v">true / 65535 / 100</td><td>Generated methods over 65,535 bytecode bytes or schemas over 100 fields fall back to slower paths.</td><td class="s"><a href="https://github.com/apache/spark/blob/master/sql/catalyst/src/main/scala/org/apache/spark/sql/internal/SQLConf.scala">SQLConf</a></td></tr>
-    <tr><td>Reserved / <span class="mono">memory.fraction</span> / <span class="mono">storageFraction</span></td><td class="v">300 MB / 0.6 / 0.5</td><td>Size of the unified execution + storage pool per executor.</td><td class="s"><a href="https://spark.apache.org/docs/latest/configuration.html">Configuration</a></td></tr>
-    <tr><td><span class="mono">executor.memoryOverheadFactor</span></td><td class="v">0.10, min 384 MB</td><td>0.40 for non-JVM jobs on Kubernetes. Too low → container killed (exit 137).</td><td class="s"><a href="https://spark.apache.org/docs/latest/configuration.html">Configuration</a></td></tr>
-    <tr><td><span class="mono">spark.sql.ansi.enabled</span></td><td class="v">true (4.0+)</td><td>Bad casts and overflow throw instead of returning NULL.</td><td class="s"><a href="https://spark.apache.org/releases/spark-release-4-0-0.html">4.0.0 notes</a></td></tr>
-    <tr><td>Spark UI / History Server port</td><td class="v">4040 / 18080</td><td>Where the SQL tab lives.</td><td class="s"><a href="https://spark.apache.org/docs/latest/monitoring.html">Monitoring</a></td></tr>
-    <tr class="xg" style="--b:#475569;--f:#f1f5f9;--t:#1e293b"><td colspan="4">List prices (US regions)</td></tr>
-    <tr><td>EMR Serverless (Standard, x86)</td><td class="v">$0.052624 vCPU-h · $0.0057785 GB-h</td><td>Per second, 1-minute minimum.</td><td class="s"><a href="https://aws.amazon.com/emr/pricing/">EMR pricing</a></td></tr>
-    <tr><td>EMR on EKS uplift</td><td class="v">$0.007084 vCPU-h · $0.000777875 GB-h</td><td>On top of your EKS/EC2 cost.</td><td class="s"><a href="https://aws.amazon.com/emr/pricing/">EMR pricing</a></td></tr>
-    <tr><td>AWS Glue Spark job</td><td class="v">$0.44 / DPU-h</td><td>1 DPU = 4 vCPU + 16 GB; per second, 1-minute minimum.</td><td class="s"><a href="https://aws.amazon.com/glue/pricing/">Glue pricing</a></td></tr>
-    <tr><td>GCP serverless Spark (us-central1)</td><td class="v">$0.06 / $0.089 DCU-h</td><td>Standard / Premium (Premium adds Lightning Engine); plus shuffle storage.</td><td class="s"><a href="https://cloud.google.com/products/managed-service-for-apache-spark/pricing">GCP pricing</a></td></tr>
-    <tr><td>GCP Spark clusters</td><td class="v">$0.01 / vCPU-h</td><td>On top of Compute Engine.</td><td class="s"><a href="https://cloud.google.com/products/managed-service-for-apache-spark/pricing">GCP pricing</a></td></tr>
-   </tbody>
+    <tr><td><span class="mono">advisoryPartitionSizeInBytes</span> / <span class="mono">coalescePartitions.minPartitionSize</span></td><td class="v">64 MB / 1 MB</td><td>Coalesce target and floor. <span class="mono">parallelismFirst=true</span> (default) relaxes the target.</td><td class="s"><a href="https://spark.apache.org/docs/latest/sql-performance-tuning.html">Tuning guide</a></td></tr>
+    <tr><td><span class="mono">skewJoin.skewedPartitionFactor</span> / <span class="mono">ThresholdInBytes</span></td><td class="v">5.0 / 256 MB</td><td>Both must hold.</td><td class="s"><a href="https://spark.apache.org/docs/latest/sql-performance-tuning.html">Tuning guide</a></td></tr>
+    <tr><td><span class="mono">nonEmptyPartitionRatioForBroadcastJoin</span></td><td class="v">0.2</td><td>No AQE broadcast if under 0.2 of partitions are non-empty.</td><td class="s"><a href="https://github.com/apache/spark/blob/master/sql/catalyst/src/main/scala/org/apache/spark/sql/internal/SQLConf.scala">SQLConf</a></td></tr>
+        <tr class="xg" style="--b:#b45309;--f:#fef3c7;--t:#78350f"><td colspan="4">Tungsten codegen and memory</td></tr>
+    <tr><td><span class="mono">codegen.wholeStage</span> / <span class="mono">hugeMethodLimit</span> / <span class="mono">maxFields</span></td><td class="v">true / 65535 / 100</td><td>Methods over 65,535 bytes or schemas over 100 fields fall back.</td><td class="s"><a href="https://github.com/apache/spark/blob/master/sql/catalyst/src/main/scala/org/apache/spark/sql/internal/SQLConf.scala">SQLConf</a></td></tr>
+    <tr><td>Reserved / <span class="mono">memory.fraction</span> / <span class="mono">storageFraction</span></td><td class="v">300 MB / 0.6 / 0.5</td><td>Unified execution + storage pool.</td><td class="s"><a href="https://spark.apache.org/docs/latest/configuration.html">Configuration</a></td></tr>
+    <tr><td><span class="mono">executor.memoryOverheadFactor</span></td><td class="v">0.10, min 384 MB</td><td>0.40 for non-JVM jobs on Kubernetes. Too low: container killed (137).</td><td class="s"><a href="https://spark.apache.org/docs/latest/configuration.html">Configuration</a></td></tr>
+            </tbody>
   </table></div>
-  <p class="xcalc">Worked example: <span class="mono">spark.executor.memory=8g</span> → (8,192 − 300 MB) × 0.6 ≈ <b>4.6 GB</b> shared by execution and cache, of which ≈ 2.3 GB of cache is protected from eviction. The container asks for 8 GB + max(384 MB, 10% of 8 GB) ≈ 8.8 GB.</p>
+  <p class="xcalc">Worked example, <span class="mono">executor.memory=8g</span>: (8,192 − 300 MB) × 0.6 ≈ <b>4.6 GB</b> shared by execution and cache, ≈ 2.3 GB of it protected cache. Container: 8 GB + max(384 MB, 10%) ≈ 8.8 GB.</p>
  </div>
 </section>
 
@@ -1257,43 +1283,39 @@ AdaptiveSparkPlan (n)
 <section class="xsec xc" id="incidents" aria-labelledby="h-inc">
  <div class="wrapc">
   <p class="kick" style="--c:#be123c"><span class="dot"></span>9 · From the field</p>
-  <h2 id="h-inc">Four incidents, traced to the mechanism</h2>
-  <p class="sent">Composite cases built from well-known failure modes. The numbers are illustrative, not from a named company's postmortem. Every piece above can also hurt you in production. Each root cause is one of them doing exactly what it was built to do.</p>
+  <h2 id="h-inc">The slow night, then three more incidents</h2>
+  <p class="sent">The slow night, then three composite cases. Numbers are illustrative.</p>
+  <ol class="lbv lbv-timeline" aria-label="The slow night, from a normal run to the repair">
+   <li data-phase="normal"><time>Mon-Wed</time><span class="lbv-phase">Normal</span><p>Runs in about 12 minutes. The 4 MB <code>stores</code> table is broadcast; <code>sales</code> is not shuffled for the join.</p></li>
+   <li data-phase="broke"><time>Thu 01:10</time><span class="lbv-phase">Broke</span><p>A flood of rows arrives under <code>store_id = 0</code> and lands in one partition. 1,279 tasks finish; one keeps running.</p></li>
+   <li data-phase="broke"><time>Thu 01:40</time><span class="lbv-phase">Broke</span><p>79 of 80 cores idle. Stages tab: max task time far above median. More memory would not help.</p></li>
+   <li data-phase="broke"><time>Thu 02:15</time><span class="lbv-phase">Broke</span><p>The job ends after over an hour. Reports are late.</p></li>
+   <li data-phase="fix"><time>Fri</time><span class="lbv-phase">Fix</span><p>Confirm AQE and <code>skewJoin.enabled</code> are on. A partition over 5 × median and 256 MB is split near the 64 MB advisory size.</p></li>
+   <li data-phase="fix"><time>Fri 01:30</time><span class="lbv-phase">Fix</span><p>Slowest task drops from about 63 to 3 min (illustrative). Alert on max vs median task time.</p></li>
+  </ol>
   <ul class="xinc">
    <li class="xcard" style="--b:#0f766e;--t:#134e4a">
-    <h3>"The broadcast that ate the driver"</h3>
+    <h3>Broadcast that ate the driver</h3>
     <dl>
-     <dt>Symptom</dt><dd>A nightly job died with <code>java.lang.OutOfMemoryError: Java heap space</code> on the driver, then on retry with <code>Cannot broadcast the table that is larger than 8.0 GiB: 9.0 GiB.</code>.</dd>
-     <dt class="r">Root cause</dt><dd>Someone had raised <code>autoBroadcastJoinThreshold</code> to 100 MB. Year-old <code>ANALYZE</code> stats said <code>customers</code> was 40 MB; it was now 9 GB. JoinSelection trusted the stats and planned a broadcast, which collects the whole side on the driver first (scene 1, planner step).</dd>
-     <dt class="f">Fix</dt><dd>Removed the raised threshold, re-ran <code>ANALYZE TABLE … COMPUTE STATISTICS</code>, and let AQE decide from measured shuffle bytes.</dd>
-     <dt>Prevention</dt><dd>Keep the static threshold low; rely on AQE's runtime conversion. Refresh stats on a schedule, and alert on driver heap.</dd>
+     <dt>Symptom</dt><dd>Driver <code>OutOfMemoryError: Java heap space</code>, then <code>Cannot broadcast the table that is larger than 8.0 GiB: 9.0 GiB.</code></dd>
+     <dt class="r">Root cause</dt><dd><code>autoBroadcastJoinThreshold</code> raised to 100 MB. Year-old stats said <code>customers</code> was 40 MB; it was 9 GB. The planner trusted them and collected it on the driver.</dd>
+     <dt class="f">Fix</dt><dd>Remove the raised threshold, re-run <code>ANALYZE TABLE</code>, let AQE decide from measured bytes.</dd>
     </dl>
    </li>
    <li class="xcard" style="--b:#be185d;--t:#831843">
-    <h3>"The NULL key that held a cluster for 3 hours"</h3>
+    <h3>NULL key held a cluster for 3 hours</h3>
     <dl>
-     <dt>Symptom</dt><dd>One task of 4,000 ran for 3 hours, spilled 600 GB, then its executor was OOM-killed (exit 137) and the stage retried.</dd>
-     <dt class="r">Root cause</dt><dd>A full outer join of 2 B click events to users on <code>user_id</code> (a reconciliation job); 35% of events were anonymous with a NULL key. Every NULL hashed to one reduce partition. AQE's skew split couldn't help: for a full outer join Spark can split neither side, because unmatched rows from both sides must come out exactly once (scene 3, skew rule).</dd>
-     <dt class="f">Fix</dt><dd>Split NULL-key rows out, join the rest, union the NULL rows back. On 4.3, <code>spark.sql.shuffle.spreadNullJoinKeys.enabled</code> is an opt-in alternative.</dd>
-     <dt>Prevention</dt><dd>Check the Stages tab max vs median before adding memory. Profile key distributions, including NULLs, before big joins.</dd>
+     <dt>Symptom</dt><dd>One of 4,000 tasks ran 3 hours, spilled 600 GB, then was OOM-killed (exit 137).</dd>
+     <dt class="r">Root cause</dt><dd>Full outer join of 2 B events to users; 35% had a NULL <code>user_id</code>, all in one partition. AQE can't split either side of a full outer join.</dd>
+     <dt class="f">Fix</dt><dd>Join non-NULL rows, union the NULL rows back. 4.3 also has opt-in <code>spark.sql.shuffle.spreadNullJoinKeys.enabled</code>.</dd>
     </dl>
    </li>
    <li class="xcard" style="--b:#6d28d9;--t:#3b0764">
-    <h3>"The Spark 4 upgrade that started failing on bad data"</h3>
+    <h3>Spark 4 upgrade that failed on bad data</h3>
     <dl>
-     <dt>Symptom</dt><dd>After moving from Spark 3.5 to 4.1, a stable pipeline failed with <code>[CAST_INVALID_INPUT]</code> and then <code>[ARITHMETIC_OVERFLOW]</code>.</dd>
-     <dt class="r">Root cause</dt><dd>ANSI mode is the default in 4.x, so the analyzer uses ANSI rules. <code>CAST(amount_str AS DECIMAL)</code> had silently turned <code>"N/A"</code> into NULL; now it throws. An <code>INT</code> expression like <code>qty * unit_price_cents</code> overflowed: under 3.5 it silently wrapped, now it throws <code>[ARITHMETIC_OVERFLOW]</code> (scene 1, analyzer step).</dd>
-     <dt class="f">Fix</dt><dd><code>try_cast</code> for dirty columns, cast one operand to <code>BIGINT</code> (<code>CAST(qty AS BIGINT) * unit_price_cents</code>), add data-quality checks. <code>spark.sql.ansi.enabled=false</code> only as a short bridge.</dd>
-     <dt>Prevention</dt><dd>Shadow-run golden queries on the new version and compare row counts and checksums before cutting over.</dd>
-    </dl>
-   </li>
-   <li class="xcard" style="--b:#0e7490;--t:#164e63">
-    <h3>"The spot reclaims that aborted a job after four stage attempts"</h3>
-    <dl>
-     <dt>Symptom</dt><dd>A 2-hour job ran its map stage again and again (<code>retry 1</code>, <code>retry 2</code>, …) with <code>FetchFailedException</code> in the reduce tasks, then died: the stage "has failed the maximum allowable number of times: 4".</dd>
-     <dt class="r">Root cause</dt><dd>Shuffle files live on the executor's local disk. Most workers were spot or preemptible VMs; each reclaim deleted the map output those reducers needed, so the DAG scheduler re-ran the lost map tasks, and the next reclaim hit before the reduce stage finished. <code>spark.stage.maxConsecutiveAttempts</code> (4) then aborted it (scene 2, last step).</dd>
-     <dt class="f">Fix</dt><dd>Graceful decommissioning (<code>spark.decommission.enabled</code> + <code>spark.storage.decommission.enabled</code>; <code>shuffleBlocks.enabled</code> is on by default) so shuffle blocks move off a node during the reclaim notice; or a remote or serverless shuffle store; or on-demand nodes for the shuffle-heavy part (Dataproc EFM keeps shuffle on primary workers).</dd>
-     <dt>Prevention</dt><dd>Alert on stage attempt counts and FetchFailed, not just job failure. Size the on-demand share for the biggest shuffle, not the average job.</dd>
+     <dt>Symptom</dt><dd>After 3.5 to 4.1: <code>[CAST_INVALID_INPUT]</code>, then <code>[ARITHMETIC_OVERFLOW]</code>.</dd>
+     <dt class="r">Root cause</dt><dd>ANSI mode is the 4.x default. <code>CAST("N/A" AS DECIMAL)</code> used to give NULL; an <code>INT</code> multiply used to wrap. Both now throw.</dd>
+     <dt class="f">Fix</dt><dd><code>try_cast</code>; cast one operand to <code>BIGINT</code>. <code>ansi.enabled=false</code> only as a short bridge.</dd>
     </dl>
    </li>
   </ul>
@@ -1305,7 +1327,7 @@ AdaptiveSparkPlan (n)
  <div class="wrapc">
   <p class="kick" style="--c:#4338ca"><span class="dot"></span>10 · Check yourself</p>
   <h2 id="h-quiz">Six questions on the internals</h2>
-  <p class="sent">Pick an answer to see why it's right or wrong. One try per question; Try again resets everything.</p>
+  <p class="sent">Pick an answer to see why.</p>
   <div class="xquiz" id="xquiz"></div>
   <div class="xscore" aria-live="polite"><span class="lab2">Score</span><span class="big" id="xscore">0 / 6</span><span id="xprog" style="color:var(--ink3);font-size:14px">0 of 6 answered</span><button type="button" class="rst" id="xretry">Try again</button></div>
  </div>
@@ -1319,69 +1341,42 @@ AdaptiveSparkPlan (n)
   <p class="sent">Try your own answer before opening the model one.</p>
   <div class="xiv">
    <details>
-    <summary>Walk me through what happens between df.groupBy(...).agg(...).write.parquet(...) and bytes on disk.</summary>
+    <summary>Walk through df.groupBy(...).agg(...).write.parquet(...) from call to bytes on disk.</summary>
     <div class="xans">
-     <p>The write is the action. Everything before it only built a plan.</p>
      <ul>
-      <li><b>Parse and analyze:</b> the DataFrame calls form a logical plan; the analyzer resolves columns against the catalog and applies ANSI type rules.</li>
-      <li><b>Optimize:</b> Catalyst batches push filters down, prune columns, fold constants.</li>
-      <li><b>Plan:</b> the aggregate becomes a partial <span class="mono">HashAggregate</span>, an <span class="mono">Exchange hashpartitioning</span>, and a final <span class="mono">HashAggregate</span>. Whole-stage codegen fuses scan → filter → partial agg.</li>
-      <li><b>Schedule:</b> the DAG scheduler cuts two stages at the Exchange. Stage 0 has one task per file split; it writes <span class="mono">.data</span> + <span class="mono">.index</span> shuffle files and reports sizes. AQE may coalesce the 200 reduce partitions.</li>
-      <li><b>Write:</b> stage 1 tasks aggregate and write Parquet files through the output committer, which makes the job's files visible only when the job commits.</li>
+      <li><b>Analyze, optimize:</b> the write is the action. Resolve columns; push filters down, prune columns.</li>
+      <li><b>Plan:</b> partial <span class="mono">HashAggregate</span>, <span class="mono">Exchange</span>, final <span class="mono">HashAggregate</span>.</li>
+      <li><b>Run:</b> two stages. Stage 0 writes shuffle files; AQE may coalesce the 200 partitions. Stage 1 writes Parquet, visible at job commit.</li>
      </ul>
     </div>
    </details>
    <details>
-    <summary>AQE is on. Why can a job still be slow from skew, and what would you do?</summary>
+    <summary>The slow night again, with AQE on. Why can skew still hurt, and what do you do?</summary>
     <div class="xans">
-     <p>Because AQE's skew split has a narrow trigger and scope.</p>
      <ul>
-      <li>It only handles joins (sort-merge and shuffled hash; broadcast joins since 4.2), not aggregations or windows.</li>
-      <li>The partition must beat both 5 × median and 256 MB. A 200 MB hot partition on a cluster tuned for 64 MB tasks still hurts.</li>
-      <li>Join type limits it: an inner join can split either side, a left join only the left, a right join only the right, a full outer join neither.</li>
-      <li>AQE can't re-split the scan stage: its tasks come from file splits (<span class="mono">maxPartitionBytes</span>), not from shuffle statistics.</li>
+      <li>Joins only (broadcast since 4.2), not aggregations or windows; the partition must beat 5 × median and 256 MB.</li>
+      <li>Inner joins split either side; left and right outer only their own side; full outer neither.</li>
+      <li>The scan stage comes from file splits (<span class="mono">maxPartitionBytes</span>), not shuffle stats.</li>
      </ul>
-     <p>Fixes: handle NULL or "unknown" keys separately, salt the hot key, do a two-phase aggregate, use the <span class="mono">REBALANCE</span> hint, or bucket / storage-partition both sides so the join needs no shuffle at all.</p>
+     <p>Fixes: separate NULL keys, salt the hot key, two-phase aggregate, <span class="mono">REBALANCE</span> hint, or bucket both sides.</p>
     </div>
    </details>
    <details>
-    <summary>Stage 1 shows 200 tasks of 3 MB and one of 40 GB. Stage 0 has 90,000 tasks of 2 MB. Walk me through the fixes.</summary>
+    <summary>Stage 0 has 90,000 tasks of 2 MB. Stage 1 has 200 tasks of 3 MB and one of 40 GB. Fixes?</summary>
     <div class="xans">
-     <p>Three separate problems, read straight off the Stages tab.</p>
      <ul>
-      <li><b>Stage 0, small files:</b> Spark's file source normally packs small files into one task up to <span class="mono">maxPartitionBytes</span> (128 MB), charging <span class="mono">openCostInBytes</span> (4 MB) per file, so 2 MB tasks mean it isn't packing: a non-file-source read (Hive SerDe, RDD API), a connector that plans one split per file, or a lowered <span class="mono">maxPartitionBytes</span>. Compact the table (OPTIMIZE, Iceberg <span class="mono">rewrite_data_files</span>, or a compaction job) and fix the writer that made the files.</li>
-      <li><b>Stage 1, one 40 GB task:</b> first check what sits above the Exchange. If it's a sort-merge join with a splittable side, AQE should already split it (40 GB is over 5 × 3 MB and over 256 MB), so look for a full outer join or the wrong side being skewed. If it's an aggregate or a window, AQE's skew split doesn't apply: salt the hot key and aggregate in two phases, or handle NULL or "unknown" keys separately.</li>
-      <li><b>The write:</b> 200 tasks × <span class="mono">partitionBy</span> values can produce tens of thousands of tiny output files, which become the next job's stage-0 problem. Add <span class="mono">/*+ REBALANCE(col) */</span> (or <span class="mono">df.hint("rebalance", col)</span>) before the write so AQE sizes the output partitions toward the advisory size.</li>
+      <li><b>Stage 0:</b> the file source packs small files up to <span class="mono">maxPartitionBytes</span> (128 MB), charging <span class="mono">openCostInBytes</span> (4 MB) per file. 2 MB tasks mean a non-file source, one split per file, or a lowered setting. Compact the table and fix the writer.</li>
+      <li><b>Stage 1:</b> look above the Exchange. A splittable sort-merge join should already be split (40 GB is over both limits), so suspect a full outer join. For an aggregate or window, salt or separate NULLs.</li>
      </ul>
     </div>
    </details>
    <details>
-    <summary>When would you lower or turn off broadcast joins, and when would you raise the threshold?</summary>
-    <div class="xans">
-     <p>Lower it when estimates are unreliable: stale stats, compressed Parquet size standing in for in-memory size, views over sources with no stats. The build side is collected to the driver and copied into every executor, so a bad estimate costs driver heap × 1 and executor memory × every executor.</p>
-     <p>Raise it only with measured sizes and memory headroom, and remember the hard limits: about 358 million rows (512 million for a single BIGINT key) and 8 GB. In most cases leave the static threshold alone and let AQE convert sort-merge joins after it has measured the real shuffle size.</p>
-    </div>
-   </details>
-   <details>
-    <summary>Compare Photon, Fabric's Velox-based Native Execution Engine and Google's Lightning Engine to whole-stage codegen.</summary>
-    <div class="xans">
-     <p>All three keep Catalyst as the planner. They replace the execution of physical operators: instead of generated Java over <span class="mono">UnsafeRow</span>s, they run native vectorized C++ operators over columnar batches.</p>
-     <ul>
-      <li>Coverage matters most. An unsupported expression or operator falls back to the JVM, with row/columnar conversions at the boundary that cost time.</li>
-      <li>Evaluate by reading plans: count native nodes vs fallbacks on your real workload, not a vendor benchmark.</li>
-      <li>Pricing differs: Photon changes the DBU rate, Lightning Engine comes with the Premium tier, the Fabric engine runs inside capacity units.</li>
-     </ul>
-    </div>
-   </details>
-   <details>
-    <summary>You're migrating 300 Spark 3.5 jobs to Spark 4.1 on EMR 8.x, Dataproc image 3.0 or Fabric Runtime 2.0. What's your plan?</summary>
+    <summary>Plan the move of 300 Spark 3.5 jobs to Spark 4.1.</summary>
     <div class="xans">
      <ul>
-      <li><b>Semantics:</b> ANSI is on by default. Find casts and arithmetic on dirty columns; use <span class="mono">try_cast</span> and <span class="mono">try_divide</span> where NULL was the intent.</li>
-      <li><b>Build:</b> Scala 2.13 only, Java 17+; rebuild every JAR and UDF library. Check the Python floor (3.10 in 4.1, 3.11 in 4.3).</li>
-      <li><b>APIs:</b> if you adopt Spark Connect, no RDD or SparkContext, and analysis errors show up at the action, not when you build the DataFrame.</li>
-      <li><b>Plans:</b> diff <span class="mono">EXPLAIN FORMATTED</span> on golden queries before and after; look for changed join strategies.</li>
-      <li><b>Rollout:</b> shadow runs with row-count and checksum comparisons, in waves, with the 3.5 path kept for rollback.</li>
+      <li><b>Semantics:</b> ANSI on; use <span class="mono">try_cast</span> and <span class="mono">try_divide</span> where NULL was intended.</li>
+      <li><b>Build:</b> Scala 2.13, Java 17+; rebuild JARs and UDFs. Python 3.10 floor in 4.1, 3.11 in 4.3.</li>
+      <li><b>Plans:</b> diff <span class="mono">EXPLAIN FORMATTED</span> on golden queries; shadow-run with checksums, in waves, with 3.5 kept for rollback.</li>
      </ul>
     </div>
    </details>
@@ -1398,7 +1393,7 @@ AdaptiveSparkPlan (n)
    <div class="mgrid">
     <section>
      <h3>UnsafeRow, byte by byte</h3>
-     <p>Row <span class="mono">(store_id=42, region="South", amount=19.99)</span> as Tungsten stores it: no Java object per field, so no garbage collector work, and hashing or comparing runs over raw bytes.</p>
+     <p>Row <span class="mono">(store_id=42, region="South", amount=19.99)</span> as Tungsten stores it: no object per field, so no GC work.</p>
      <svg class="rowfig" viewBox="0 0 400 96" role="img" aria-label="40-byte UnsafeRow: 8-byte null bitset, three 8-byte fixed slots, and an 8-byte variable region holding South, pointed to by an offset and size in the region slot.">
       <rect x="2" y="20" width="76" height="34" rx="4" fill="#f1f5f9" stroke="#475569" stroke-width="1.5"/><text class="tsm c" x="40" y="42">bitset 000</text>
       <rect x="80" y="20" width="76" height="34" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/><text class="tsm c" x="118" y="42">42</text>
@@ -1409,7 +1404,7 @@ AdaptiveSparkPlan (n)
       <path d="M196 56C196 84 356 84 356 58" fill="none" stroke="#b45309" stroke-width="1.6" stroke-dasharray="3 3"/>
       <text class="tsm" x="2" y="90">null bits · 8-byte fixed slots · variable tail (8-byte aligned)</text>
      </svg>
-     <p class="hedge">Layout from Spark's <span class="mono">UnsafeRow.java</span>: one bitset word per 64 fields, 8 bytes per field, strings stored as (offset &lt;&lt; 32 | size).</p>
+     <p class="hedge">From <span class="mono">UnsafeRow.java</span>: one bitset word per 64 fields, 8 bytes per field, strings as (offset &lt;&lt; 32 | size).</p>
     </section>
     <section>
      <h3>Executor memory, the arithmetic</h3>
@@ -1418,22 +1413,20 @@ usable        = (heap - 300 MB) * 0.6          # spark.memory.fraction
 storage_safe  = usable * 0.5                   # spark.memory.storageFraction
 container     = heap + max(384 MB, 0.10 * heap)
               + offHeap.size (if enabled) + PySpark memory</pre>
-     <p>Execution (joins, sorts, aggregates) and storage (cache) share <span class="mono">usable</span>. Execution can evict cache down to <span class="mono">storage_safe</span>; cache can't evict execution. Python workers, Arrow buffers and Netty live outside the heap, in the overhead, which is why <span class="mono">OOMKilled</span> (137) usually means overhead, not heap.</p>
+     <p>Execution can evict cache down to <span class="mono">storage_safe</span>; not the reverse. Python workers, Arrow and Netty live in the overhead, so <span class="mono">OOMKilled</span> (137) usually means overhead.</p>
     </section>
     <section>
      <h3>How JoinSelection decides</h3>
      <ol>
-      <li><b>Broadcast hash</b> if equi-join and one buildable side is estimated ≤ 10 MB.</li>
-      <li><b>Shuffled hash</b> only if <span class="mono">preferSortMergeJoin=false</span>, the build side fits per-partition hash maps and is much smaller than the other side.</li>
-      <li><b>Sort-merge</b> if the keys are sortable. The default for big-big joins.</li>
-      <li>No equi keys: <b>broadcast nested loop</b> join if one side is under the broadcast threshold, else <b>Cartesian</b> product (inner-like joins), else <b>broadcast nested loop</b> join as the last resort.</li>
+      <li><b>Broadcast hash</b> if an equi-join side is estimated ≤ 10 MB.</li>
+      <li><b>Shuffled hash</b> only if <span class="mono">preferSortMergeJoin=false</span> and a much smaller build side.</li>
+      <li><b>Sort-merge</b> if keys are sortable: the big-big default.</li>
+      <li>No equi keys: <b>broadcast nested loop</b> if one side is under the threshold, else <b>Cartesian</b> (inner-like), else broadcast nested loop as last resort.</li>
      </ol>
-     <p class="hedge">Hints win in this order: BROADCAST &gt; MERGE &gt; SHUFFLE_HASH &gt; SHUFFLE_REPLICATE_NL. A hint that can't apply (broadcasting the left side of a LEFT OUTER join) is ignored with a warning.</p>
     </section>
     <section>
      <h3>Dynamic partition pruning and runtime Bloom filters</h3>
-     <p>DPP fires when the fact table is <b>partitioned on the join key</b> and the dimension has a selective filter. Spark reuses the dimension's broadcast as a subquery and adds <span class="mono">dynamicpruningexpression(...)</span> to the fact scan's <span class="mono">PartitionFilters</span>, so whole folders are skipped.</p>
-     <p>In our query, <span class="mono">sales</span> is partitioned by <span class="mono">sale_date</span>, not <span class="mono">store_id</span>, so DPP can't fire; the static date filter prunes instead. For non-partition keys, a runtime Bloom filter built from the small side shows up as <span class="mono">might_contain(...)</span> and drops rows before the big side's shuffle.</p>
+     <p>DPP needs the fact table <b>partitioned on the join key</b> and a selective dimension filter. It reuses the broadcast in <span class="mono">PartitionFilters</span>. Here <span class="mono">sales</span> is partitioned by <span class="mono">sale_date</span>, so DPP can't fire; a runtime Bloom filter (<span class="mono">might_contain(...)</span>) can drop rows before the shuffle.</p>
     </section>
     <section>
      <h3>Reading EXPLAIN FORMATTED</h3>
@@ -1451,20 +1444,16 @@ container     = heap + max(384 MB, 0.10 * heap)
                   +- BroadcastQueryStage (3)
 +- == Initial Plan == ... SortMergeJoin ...</pre>
      <ul>
-      <li>Read bottom-up. <span class="mono">*</span> = inside a whole-stage codegen stage.</li>
-      <li><span class="mono">Exchange</span> = stage boundary; <span class="mono">ENSURE_REQUIREMENTS</span> means the planner added it.</li>
-      <li><span class="mono">PartitionFilters</span> skip folders; <span class="mono">PushedFilters</span> skip row groups by min/max, so a Filter still sits above.</li>
-      <li><span class="mono">AQEShuffleRead coalesced / local / skewed</span> tells you what AQE did.</li>
+      <li>Read bottom-up. <span class="mono">*</span> = inside codegen; <span class="mono">Exchange</span> = stage boundary.</li>
+      <li><span class="mono">PartitionFilters</span> skip folders; <span class="mono">PushedFilters</span> skip row groups, so a Filter still sits above.</li>
      </ul>
-     <p class="hedge">Shape follows Spark 3.x/4.x output; node numbers are illustrative.</p>
+     <p class="hedge">Node numbers are illustrative.</p>
     </section>
     <section>
      <h3>Spark 4.x changes that touch this pipeline</h3>
      <table class="mt"><thead><tr><th>change</th><th>ver</th></tr></thead><tbody>
       <tr><td>ANSI mode on by default; analyzer uses ANSI coercion</td><td>4.0</td></tr>
-      <tr><td>JDK 17 default, Scala 2.13 only, Mesos removed</td><td>4.0</td></tr>
-      <tr><td>VARIANT type added (on by default in 4.1)</td><td>4.0</td></tr>
-      <tr><td>Spark Connect: <span class="mono">spark.api.mode</span>, light <span class="mono">pyspark-client</span></td><td>4.0</td></tr>
+      <tr><td>JDK 17 default, Scala 2.13 only; VARIANT type added; Spark Connect <span class="mono">spark.api.mode</span></td><td>4.0</td></tr>
       <tr><td><span class="mono">maxBroadcastTableSize</span> configurable</td><td>4.1</td></tr>
       <tr><td>AQE handles skew in broadcast joins; initial vs final plan view in UI</td><td>4.2</td></tr>
       <tr><td>Union in codegen on by default; opt-in javac codegen backend</td><td>4.3</td></tr>
@@ -1476,10 +1465,11 @@ container     = heap + max(384 MB, 0.10 * heap)
     <section>
      <h3>What AQE can't fix, and what we couldn't confirm</h3>
      <ul>
-      <li>AQE can't re-split the scan stage (its tasks come from file splits, set by <span class="mono">maxPartitionBytes</span>, not shuffle statistics), a query with no Exchange, streaming queries, or skew inside an aggregation.</li>
-      <li>Historical defaults not re-read for this page and so left out of the numbers table: <span class="mono">optimizer.maxIterations</span> (100), <span class="mono">shuffledHashJoinFactor</span> (3), <span class="mono">cbo.joinReorder.dp.threshold</span> (12), the Spark Connect port (15002).</li>
-      <li>Whether VARIANT shredding is on by default in 4.2/4.3; Glue 6.0/6.1 GA dates; the Spark version in Databricks Runtime 19; Athena for Apache Spark's current DPU price; how BigQuery bills Spark stored procedures (sources disagree); the classic HDInsight 5.1 lifecycle; a Synapse Spark 3.5 end-of-support date (Microsoft says not announced).</li>
-      <li>Every <span class="mono">EXPLAIN</span> sample, partition size and incident on this page is illustrative or composite.</li>
+      <li>AQE can't re-split the scan stage, a query with no Exchange, streaming queries, or skew inside an aggregation.</li>
+      
+      <li>Unconfirmed: VARIANT shredding default in 4.2/4.3; Glue 6.0/6.1 GA dates; Databricks Runtime 19 Spark version; Athena Spark price; BigQuery Spark billing; HDInsight 5.1 lifecycle; Synapse Spark 3.5 end of support.</li>
+      <li>Spot reclaims delete map output on executor disks; after <span class="mono">spark.stage.maxConsecutiveAttempts</span> (4) FetchFailed retries the stage aborts. Use decommissioning or a remote shuffle store.</li>
+      <li>Every <span class="mono">EXPLAIN</span> sample, size and incident here is illustrative.</li>
      </ul>
     </section>
    </div>
@@ -1547,17 +1537,17 @@ const SVGNS = 'http://www.w3.org/2000/svg';
 /* ---------- glossary: cards + tooltips share it ---------- */
 const P = (b, f, t) => ({ b, f, t });
 const GL = {
-  parser: { n: 'Parser', no: '01', ic: 'SQL', ...P('#0369a1', '#e0f2fe', '#0c4a6e'), def: 'Turns SQL text or DataFrame calls into an unresolved logical plan: a tree of nodes nobody has checked yet. Built on ANTLR4.', like: 'diagramming a sentence before checking the words exist.' },
+  parser: { n: 'Parser', no: '01', ic: 'SQL', ...P('#0369a1', '#e0f2fe', '#0c4a6e'), def: 'Turns SQL or DataFrame calls into an unresolved logical plan. Built on ANTLR4.', like: 'diagramming a sentence before checking the words exist.' },
   connect: { n: 'Spark Connect', no: '02', ic: 'gRPC', ...P('#475569', '#f1f5f9', '#1e293b'), def: 'Optional client-server split. The client sends the unresolved plan as protobuf over gRPC; the server runs everything below.', like: 'ordering at a counter while the kitchen is in another building.' },
-  analyzer: { n: 'Analyzer', no: '03', ic: '✓', ...P('#6d28d9', '#ede9fe', '#3b0764'), def: 'Looks up every table and column in the catalog, gives each column a unique id, checks types under ANSI rules. TABLE_OR_VIEW_NOT_FOUND comes from here.', like: 'a librarian checking each book on your list is really on the shelf.' },
-  optimizer: { n: 'Catalyst optimizer', no: '04', ic: '⟲', ...P('#4338ca', '#e0e7ff', '#1e1b4b'), def: 'Runs batches of rewrite rules over the tree until it stops changing: push filters down, prune columns, fold constants, reorder joins.', like: 'editing a route to cut detours without changing the destination.' },
-  planner: { n: 'Physical planner', no: '05', ic: 'P', ...P('#0f766e', '#ccfbf1', '#134e4a'), def: 'Swaps each logical node for a real operator (broadcast hash, shuffled hash or sort-merge join; hash aggregate) and inserts an Exchange wherever data must move.', like: 'picking truck, train or plane for each leg of a trip.' },
-  codegen: { n: 'Whole-stage codegen', no: '06', ic: '*(n)', ...P('#b45309', '#fef3c7', '#78350f'), def: 'Fuses a chain of operators into one generated Java method, compiled at runtime by Janino. Marked with * in plans.', like: 'one cook who chops, fries and plates in one motion instead of passing the dish down a line.' },
-  unsafe: { n: 'UnsafeRow + memory', no: '07', ic: '0101', ...P('#c2410c', '#ffedd5', '#7c2d12'), def: "Tungsten's binary row format and memory pages, on or off the JVM heap. No Java object per value, so little garbage collection.", like: 'packing items flat into numbered slots instead of each in its own box.' },
-  aqe: { n: 'AQE', no: '08', ic: 'A', ...P('#be185d', '#fce7f3', '#831843'), def: 'Adaptive Query Execution. Runs the plan stage by stage, reads measured shuffle sizes, and re-plans the rest: coalesce, switch joins, split skew.', like: 'a sat-nav rerouting once it sees the actual traffic.' },
-  dag: { n: 'DAG scheduler', no: '09', ic: 'DAG', ...P('#1d4ed8', '#dbeafe', '#1e3a8a'), def: 'Cuts a job into stages at every shuffle dependency and submits each stage as a set of tasks once its parent stages finish.', like: 'a project plan where each phase waits for the handoff before it.' },
-  tasksched: { n: 'Task scheduler', no: '10', ic: 'T', ...P('#047857', '#d1fae5', '#064e3b'), def: 'Places one task per partition on free executor cores, preferring cores near the data: same process, same node, same rack, then anywhere.', like: 'a dispatcher giving each job to the nearest free driver.' },
-  executor: { n: 'Executors + shuffle', no: '11', ic: 'JVM', ...P('#0e7490', '#ecfeff', '#164e63'), def: 'Worker JVMs that run tasks, cache blocks and write shuffle output: one data file plus one index file per map task.', like: 'warehouse crews sorting parcels into numbered bins for the next shift.' },
+  analyzer: { n: 'Analyzer', no: '03', ic: '✓', ...P('#6d28d9', '#ede9fe', '#3b0764'), def: 'Resolves tables and columns in the catalog; checks types under ANSI rules. TABLE_OR_VIEW_NOT_FOUND comes from here.', like: 'a librarian checking each book on your list is really on the shelf.' },
+  optimizer: { n: 'Catalyst optimizer', no: '04', ic: '⟲', ...P('#4338ca', '#e0e7ff', '#1e1b4b'), def: 'Rewrites the tree until it stops changing: push filters down, prune columns, fold constants.', like: 'editing a route to cut detours without changing the destination.' },
+  planner: { n: 'Physical planner', no: '05', ic: 'P', ...P('#0f766e', '#ccfbf1', '#134e4a'), def: 'Picks a real operator per node (join type, hash aggregate) and adds an Exchange where data moves.', like: 'picking truck, train or plane for each leg of a trip.' },
+  codegen: { n: 'Whole-stage codegen', no: '06', ic: '*(n)', ...P('#b45309', '#fef3c7', '#78350f'), def: 'Fuses operators into one generated Java method (Janino). Marked with * in plans.', like: 'one cook who chops, fries and plates in one motion instead of passing the dish down a line.' },
+  unsafe: { n: 'UnsafeRow + memory', no: '07', ic: '0101', ...P('#c2410c', '#ffedd5', '#7c2d12'), def: "Tungsten's binary row format and memory pages, on or off heap. No Java object per value, so little garbage collection.", like: 'packing items flat into numbered slots instead of each in its own box.' },
+  aqe: { n: 'AQE', no: '08', ic: 'A', ...P('#be185d', '#fce7f3', '#831843'), def: 'Adaptive Query Execution: re-plans from measured shuffle sizes (coalesce, switch joins, split skew).', like: 'a sat-nav rerouting once it sees the actual traffic.' },
+  dag: { n: 'DAG scheduler', no: '09', ic: 'DAG', ...P('#1d4ed8', '#dbeafe', '#1e3a8a'), def: 'Cuts a job into stages at every shuffle dependency.', like: 'a project plan where each phase waits for the handoff before it.' },
+  tasksched: { n: 'Task scheduler', no: '10', ic: 'T', ...P('#047857', '#d1fae5', '#064e3b'), def: 'Places one task per partition on a free core, nearest the data first.', like: 'a dispatcher giving each job to the nearest free driver.' },
+  executor: { n: 'Executors + shuffle', no: '11', ic: 'JVM', ...P('#0e7490', '#ecfeff', '#164e63'), def: 'Worker JVMs: run tasks, write one data and one index shuffle file per map task.', like: 'warehouse crews sorting parcels into numbered bins for the next shift.' },
   ui: { n: 'Spark UI', no: '12', ic: 'UI', ...P('#be123c', '#ffe4e6', '#881337'), def: 'Port 4040 while running, History Server afterwards. The SQL tab shows the plan graph with rows, bytes, spill and what AQE changed.', like: 'the flight recorder you read after landing.' },
   /* tooltip-only terms */
   catalyst: { n: 'Catalyst', ...P('#4338ca', '#e0e7ff', '#1e1b4b'), def: "Spark SQL's tree-rewriting optimizer. Plans are immutable trees; rules pattern-match nodes and return new trees until nothing changes." },
@@ -1611,7 +1601,7 @@ function termify(text) { const seen = new Set(); return text.replace(TERM_RE, w 
 
 /* cards */
 $('#cards').innerHTML = Object.entries(GL).filter(([, g]) => g.no).map(([k, g]) =>
-  `<li class="pc" id="pc-${k}" style="--b:${g.b};--f:${g.f};--t:${g.t}"><div class="hd"><span class="gi" aria-hidden="true">${esc(g.ic)}</span><div><span class="no">${g.no}</span><h3>${esc(g.n)}</h3></div></div><p>${esc(g.def)}</p><p class="like"><b>Like</b> ${esc(g.like)}</p></li>`).join('');
+  `<li class="pc" id="pc-${k}" style="--b:${g.b};--f:${g.f};--t:${g.t}"><div class="hd"><span class="gi" aria-hidden="true">${esc(g.ic)}</span><div><span class="no">${g.no}</span><h3><button type="button" class="term" data-t="${k}">${esc(g.n)}</button></h3></div></div><p>${esc(g.def.split(/(?<=\.)\s/)[0])}</p></li>`).join('');
 
 /* tooltip */
 const tip = $('#tip');
@@ -1662,7 +1652,7 @@ function Code(el, pl, lines, plains) {
   $('.cpy', el).addEventListener('click', e => copy(lines.join('\n'), e.currentTarget));
   const mark = i => {
     [...ol.children].forEach((li, j) => li.classList.toggle('act', j === i));
-    if (pl) { hideTipIn(pl); pl.innerHTML = '<strong>In plain words:</strong> ' + termify(esc(plains[Math.max(0, i)])); }
+    if (pl) { hideTipIn(pl); pl.innerHTML = ''; pl.hidden = true; }
   };
   return { mark };
 }
@@ -2014,7 +2004,7 @@ function start(B, from = 0) {
   const segs = NB.map((r, k) => {
     const g = svg('g', { opacity: 0, style: 'transform-box:fill-box;transform-origin:50% 100%' }, dseg);
     svg('rect', { x: 520 + k * 40, y: 468, width: 38, height: 20, rx: 2, fill: k % 2 ? '#0e7490' : '#67e8f9', stroke: '#0e7490', 'stroke-width': 1, style: 'transform-box:fill-box;transform-origin:50% 100%' }, g);
-    const tx = svg('text', { class: 'tsm c', x: 539 + k * 40, y: 482, style: 'font-size:10px;font-weight:800;--t:' + (k % 2 ? '#fff' : '#164e63') }, g); tx.textContent = 'r' + r;
+    const tx = svg('text', { class: 'tsm c', x: 539 + k * 40, y: 482, style: 'font-size:14.5px;font-weight:800;--t:' + (k % 2 ? '#fff' : '#164e63') }, g); tx.textContent = 'r' + r;
     return g;
   });
   svg('rect', { x: 520, y: 504, width: 480, height: 18, rx: 3, fill: '#fff', stroke: '#0e7490', 'stroke-width': 1.2 }, iseg);
@@ -2220,7 +2210,7 @@ function start(B, from = 0) {
   groups.slice(0, 4).forEach((g, k) => {
     const a = LC[g.idx[0]], wd = g.idx.length * BW;
     svg('path', { class: 'brk2', d: `M${a.toFixed(1)} ${BASE + 5}v5h${wd.toFixed(1)}v-5` }, brkG);
-    const tx = svg('text', { class: 'tsm c', x: (a + wd / 2).toFixed(1), y: BASE + (k % 2 ? 31 : 21), style: 'font-size:10px;font-weight:800;--t:#3730a3' }, brkG); tx.textContent = Math.round(g.sum);
+    const tx = svg('text', { class: 'tsm c', x: (a + wd / 2).toFixed(1), y: BASE + (k % 2 ? 31 : 21), style: 'font-size:14.5px;font-weight:800;--t:#3730a3' }, brkG); tx.textContent = Math.round(g.sum);
   });
   const g3 = groups[3], lg = svg('text', { class: 'tsm', x: (LC[g3.idx[g3.idx.length - 1]] + BW + 8).toFixed(1), y: BASE + 21, style: 'font-weight:700;--t:#3730a3' }, brkG);
   lg.textContent = '← MB each task reads: both sides summed toward 64 MB';
@@ -2556,7 +2546,7 @@ function start(B, from = 0) {
   }
   const PRE = { bc: { mi: 2 }, sk: { hi: 5, B: 512000 }, off: { aqe: false }, oom: { E: 4, mi: 8 } };
   const PMSG = { bc: 'Dimension measured at 8 MB: watch Join strategy, Reduce-side tasks and Big-side shuffle written.', sk: '500 GB with 25% of rows on one key: watch Skew handling and Task time.', off: 'AQE off: watch Reduce-side tasks, Skew handling and Task time.', oom: 'Stale stats say 4 MB, the side is really 10 GB: watch Join strategy.' };
-  const unpre = () => { $$('.presets .opt').forEach(x => x.setAttribute('aria-pressed', 'false')); $('#pmsg').textContent = 'Each preset starts from the defaults and changes one thing.'; };
+  const unpre = () => { $$('.presets .opt').forEach(x => x.setAttribute('aria-pressed', 'false')); $('#pmsg').textContent = 'Each preset changes one default.'; };
   $$('.presets .opt').forEach(b => b.addEventListener('click', () => {
     Object.assign(S, D, PRE[b.dataset.p]); $$('.presets .opt').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
     $('#pmsg').textContent = PMSG[b.dataset.p]; render();
@@ -2574,14 +2564,9 @@ function start(B, from = 0) {
 (() => {
   const H = [['AWS', 'EMR (EC2 · EKS · Serverless)', '#c2410c'], ['AWS', 'Glue Spark ETL', '#9a3412'], ['AWS', 'Athena for Apache Spark', '#b45309'], ['GCP', 'Managed Spark clusters (Dataproc)', '#1a73e8'], ['GCP', 'Managed Spark serverless', '#1557b0'], ['Azure', 'Azure Databricks', '#b91c1c'], ['Azure', 'Microsoft Fabric Spark', '#0078d4']];
   const R = [
-    ['Latest Spark', ['y emr-spark-8.2.0 → Spark 4.1.3; 7.x line stays on 3.5', 'w Glue 6.1 → 4.1.3 (6.0 → 4.1.1); GA dates not confirmed', 'w Spark 3.5.6; no Spark 4 engine found', 'y image 3.0 → Spark 4.1.2', 'y runtime 4.0 → Spark 4.2.0; 2.2 LTS still the default', 'w DBR 18 LTS → Spark 4.1.0; DBR 19 version not confirmed', 'y Runtime 2.0 → Spark 4.1, Java 21']],
-    ['Rough cost of this job (estimate: 80 vCPU × 10 min = 13.3 vCPU-h, 4 GB per vCPU)', ['y Serverless: 13.3 × $0.052624 + 53 GB-h × $0.0057785 ≈ $1.01; on EC2/EKS: instances + uplift', 'y 20 DPU × 1/6 h × $0.44 ≈ $1.47 (Flex $0.29 → ≈ $0.97)', 'u DPU-hour price not re-checked', 'w 13.3 × $0.01 ≈ $0.13 service fee, plus the Compute Engine VMs', 'w ≈ 80 DCU × 1/6 h × $0.06 ≈ $0.80 (Premium $0.089 → ≈ $1.19) + shuffle storage; assumes 1 vCPU + 4 GB ≈ 1 DCU', 'w DBU/h per node × 1/6 h × your SKU $/DBU, plus VMs; rates vary by SKU and Photon', 'w 80 vCores = 40 CU × 1/6 h ≈ 6.7 CU-h × your capacity $/CU-h (1 CU = 2 Spark vCores)']],
-    ['Engine under the plan', ['y Spark with AWS runtime optimizations', 'y Spark', 'y Spark (built on EMR 7.12)', 'y Spark', 'w Premium tier adds Lightning Engine (native, vectorized)', 'y Photon (C++, vectorized) where supported', 'y Native Execution Engine (Gluten + Velox)']],
-    ['Where shuffle lives', ['w local disk on EC2/EKS, and managed scaling avoids removing nodes holding active shuffle data (5.34+ / 6.4+); serverless storage (7.12+) on Serverless', 'w worker local disk by default; --write-shuffle-files-to-s3 moves it to S3 (Cloud Shuffle Storage Plugin)', 'u not checked', 'w worker local disk; Enhanced Flexibility Mode writes it to primary workers only (images 2.0.31+, 2.1.6+, 2.2+)', 'y serverless shuffle storage, billed separately', 'w worker local disk; on spot, decommissioning can migrate shuffle blocks before a reclaim', 'u not checked']],
-    ['Can you set this page\'s AQE knobs?', ['y --conf at submit or spark.conf.set in the session', 'y spark.conf.set in the job script (SQL confs are runtime settings)', 'u not checked', 'y --properties at submit or spark.conf.set', 'y --properties at batch submit', 'w classic compute yes; serverless allows only 6 Spark confs, none of them spark.sql.adaptive.*', 'y %%configure or spark.conf.set; a few platform-managed confs are locked']],
-    ['Spot / preemptible + shuffle safety', ['w Spot task nodes lose local shuffle when reclaimed; managed scaling only protects planned scale-down', 'u not checked', 'u not checked', 'w secondary workers can be preemptible or Spot; EFM keeps shuffle off them', 'y no nodes to manage; shuffle lives in serverless storage', 'w spot workers + spark.decommission.enabled and storage.decommission.enabled; needs the provider\'s reclaim notice', 'u not checked']],
-    ['Catalog', ['y Glue Data Catalog or Hive metastore', 'y Glue Data Catalog', 'y Glue Data Catalog', 'y Dataproc Metastore / BigLake', 'y BigLake / Dataproc Metastore', 'y Unity Catalog', 'y OneLake lakehouses']],
-    ['Watch out', ['w 8.x renamed "AWS runtime for Apache Spark"; Spark Connect announced on EC2', 'w many jobs still on Glue 5.x (Spark 3.5)', 'w new engine runs via Spark Connect in SageMaker Unified Studio; no Calculation API', 'w renamed Apr 2026; CLI and doc URLs still say dataproc', 'w formerly Dataproc Serverless; runtime 3.0+ needed for the Spark Connect client', 'w Photon nodes show as Photon* in EXPLAIN', 'w Runtime 1.3 (Spark 3.5) end of support announced; Synapse Spark 3.4 ended 2026-03-31']]
+    ['Latest Spark', ['y emr-spark-8.2.0 → Spark 4.1.3', 'w Glue 6.1 → Spark 4.1.3', 'w Spark 3.5.6', 'y image 3.0 → Spark 4.1.2', 'y runtime 4.0 → Spark 4.2.0', 'w DBR 18 LTS → Spark 4.1.0', 'y Runtime 2.0 → Spark 4.1']],
+    ['Engine under the plan', ['y Spark with AWS optimizations', 'y Spark', 'y Spark', 'y Spark', 'w Premium: Lightning Engine', 'y Photon (C++, vectorized)', 'y Native Execution Engine (Velox)']],
+    ['Set AQE knobs?', ['y --conf or spark.conf.set', 'y spark.conf.set in the job', 'u not checked', 'y --properties or spark.conf.set', 'y --properties', 'w serverless allows 6 confs, none spark.sql.adaptive.*', 'y %%configure or spark.conf.set']]
   ];
   let h = '<div class="corner" role="columnheader"></div>' + H.map(([p, n, c]) => `<div class="chd" role="columnheader" style="--pc:${c}"><small>${p}</small>${esc(n)}</div>`).join('');
   R.forEach(([lab, cells]) => {
@@ -2593,7 +2578,7 @@ function start(B, from = 0) {
     '  --region=us-central1 --version=4.0 \\',
     '  --properties=spark.sql.adaptive.coalescePartitions.parallelismFirst=false'
   ], [
-    'The AQE settings from this page work on every service. Here: a serverless Spark 4.2 batch on GCP with coalescing tuned for fewer, bigger tasks. On EMR pass them as --conf; on Databricks or Fabric set them in the cluster or session config.'
+    'Same AQE settings, set on a GCP serverless batch. On EMR use --conf; on Databricks or Fabric use the cluster or session config.'
   ]);
   code.mark(0); $$('#cd4 li').forEach(l => l.classList.remove('act'));
 })();
@@ -2611,9 +2596,9 @@ function start(B, from = 0) {
 
   /* ---- workloads: the data, which no knob changes ---- */
   const WL = {
-    nb: { n: 'Interactive notebook', d: 'An analyst joins 20 GB of sales (after the date filter) to stores filtered to India, which measures 6 MB. Without column stats the planner only knows the unfiltered table: 3 GB. Fresh column stats exist, if the cost-based optimizer is allowed to read them.', fact: 20480, dim: 6, est: 3072, cboEst: 6, hot: .01 },
-    etl: { n: 'Nightly ETL', d: 'A nightly rebuild joins 500 GB of sales to the active rows of a 2 GB customer dimension. One key holds 2% of rows. The table size in the catalog is fresh, but the column stats are from before a backfill: they predict the active filter keeps 8 MB, and it keeps 2 GB.', fact: 512000, dim: 2048, est: 2048, cboEst: 8, hot: .02 },
-    sk: { n: 'Skewed join keys', d: '200 GB of click events joined to a 1.5 GB store dimension. 30% of events carry store_id = 0, the "unknown store", so every one of them hashes to the same reduce partition.', fact: 204800, dim: 1536, est: 1536, cboEst: 1536, hot: .30 }
+    nb: { n: 'Interactive notebook', d: '20 GB of sales joined to stores filtered to India (6 MB). Without column stats the planner sees 3 GB.', fact: 20480, dim: 6, est: 3072, cboEst: 6, hot: .01 },
+    etl: { n: 'Nightly ETL', d: '500 GB of sales joined to a 2 GB customer dimension. Column stats predate a backfill and say the filter keeps 8 MB. It keeps 2 GB.', fact: 512000, dim: 2048, est: 2048, cboEst: 8, hot: .02 },
+    sk: { n: 'Skewed join keys', d: 'The slow night, scaled down: 200 GB of sales. 30% of rows carry store_id = 0, so they hash to one reduce partition.', fact: 204800, dim: 1536, est: 1536, cboEst: 1536, hot: .30 }
   };
   const DEF = { aqe: true, coal: true, adv: 64, sp: 200, skew: true, bth: 10, wscg: true, cbo: false };
   const KEYS = Object.keys(DEF);
@@ -2624,21 +2609,21 @@ function start(B, from = 0) {
     def: { ...DEF }
   };
   const WHY = {
-    nb: { cbo: 'Column stats tell the planner the filtered stores side is 6 MB, so it plans a broadcast before running. The 20 GB side is never shuffled.', _note: ['Run ANALYZE TABLE stores COMPUTE STATISTICS FOR COLUMNS store_id, country after each load, or the stats go stale (see Nightly ETL).'] },
-    etl: { sp: '4,000 starting buckets put about 128 MB in each, well under the ≈1.16 GB a task can hold before it spills.', adv: '128 MB lets AQE merge any small buckets into fewer, fuller tasks and cut the hot key into 128 MB-plus pieces.', _note: ['Re-run ANALYZE after every load. Stale table stats mislead the broadcast decision with or without CBO, because Spark reads the catalog sizeInBytes either way. CBO only adds column-level filter and join estimates.', 'On a shared cluster also set coalescePartitions.parallelismFirst=false so the advisory size wins.'] },
-    sk: { sp: '1,000 buckets of about 140 MB give AQE small, even pieces to work with.', adv: '128 MB is the floor for each slice of the hot key. Spark slices at max(advisory, average partition).', _note: ['The defaults already split the hot key. Better still: filter store_id = 0 before the join, or handle it in a separate query.'] },
+    nb: { cbo: 'Stats show the filtered side is 6 MB, so the planner broadcasts it up front and never shuffles the 20 GB side.', _note: ['Re-run ANALYZE TABLE … FOR COLUMNS after each load, or stats go stale (see Nightly ETL).'] },
+    etl: { sp: '4,000 buckets put about 128 MB in each, under the ≈1.16 GB a task holds before it spills.', adv: '128 MB lets AQE merge small buckets and cut the hot key into pieces of at least 128 MB.', _note: ['Re-run ANALYZE after every load. Stale table stats mislead the broadcast decision with or without CBO.', 'On a shared cluster also set coalescePartitions.parallelismFirst=false.'] },
+    sk: { sp: '1,000 buckets of about 140 MB give AQE even pieces.', adv: '128 MB is the floor for each slice of the hot key.', _note: ['The defaults already split the hot key. Better: filter store_id = 0 first.'] },
     def: { _note: ['Spark 4.3 defaults. AQE, coalescing and skew join have been on by default since 3.2.'] }
   };
   const BTH = [[-1, '-1 (off)'], [10, '10 MB'], [100, '100 MB'], [1024, '1 GB']];
   const KN = [
-    { id: 'aqe', key: 'spark.sql.adaptive.enabled', lab: 'AQE', b: '#be185d', f: '#fce7f3', t: '#831843', ctl: 'tg', means: 'Re-plan the rest of the query after each shuffle, using the sizes it measured.', def: 'true (on by default since 3.2.0)', turn: 'Leave it on. Turn it off only to compare plans or to rule AQE out while debugging.', bite: 'It cannot touch the first stage: scan tasks come from file splits (maxPartitionBytes, 128 MB). It also stays off for streaming queries.', foc: [360, 26, 222, 120] },
-    { id: 'coal', key: 'spark.sql.adaptive.coalescePartitions.enabled', lab: 'Coalesce partitions', b: '#4338ca', f: '#e0e7ff', t: '#1e1b4b', ctl: 'tg', dep: true, means: 'Merge neighbouring small shuffle partitions into one task.', def: 'true (needs AQE)', turn: 'Leave it on. If a write must produce exactly N files, call repartition(N): AQE never coalesces a partition count you set yourself.', bite: 'Off with a high partition count: thousands of tiny tasks and thousands of tiny output files.', foc: [36, 186, 640, 166] },
-    { id: 'adv', key: 'spark.sql.adaptive.advisoryPartitionSizeInBytes', lab: 'Advisory partition size', b: '#6d28d9', f: '#ede9fe', t: '#3b0764', ctl: 'seg', o: [[16, '16 MB'], [64, '64 MB'], [128, '128 MB'], [256, '256 MB']], dep: true, means: 'The size AQE aims for when it merges small partitions or cuts a skewed one.', def: '64 MB', turn: 'Raise to 128 to 256 MB for big batch jobs. Lower it for wide rows or joins that build big hash tables.', bite: 'With parallelismFirst at its default (true), the target is capped at total ÷ cores, so on small data it seems to do nothing.', foc: [36, 186, 640, 166] },
-    { id: 'sp', key: 'spark.sql.shuffle.partitions', lab: 'Shuffle partitions', b: '#1d4ed8', f: '#dbeafe', t: '#1e3a8a', ctl: 'seg', o: [[50, '50'], [200, '200'], [1000, '1000'], [4000, '4000']], means: 'How many buckets every shuffle starts with, one reduce task each.', def: '200', turn: 'Raise it for big shuffles so each bucket fits in task memory. With AQE on, start high and let coalescing shrink it.', bite: 'Too low for the data: every task spills to disk. Too high with AQE off: thousands of tiny tasks.', foc: [182, 26, 182, 120] },
-    { id: 'skew', key: 'spark.sql.adaptive.skewJoin.enabled', lab: 'Skew join', b: '#be123c', f: '#ffe4e6', t: '#881337', ctl: 'tg', dep: true, means: 'Cut a partition that is over 5 × the median and over 256 MB into pieces.', def: 'true (needs AQE)', turn: 'Leave it on. Lower skewJoin.skewedPartitionThresholdInBytes (256 MB) if the skew hides below it.', bite: 'Joins only, not aggregations. A full outer join can split neither side. The matching partition on the other side is copied to every piece.', foc: [36, 186, 640, 166] },
-    { id: 'bth', key: 'spark.sql.autoBroadcastJoinThreshold', lab: 'Broadcast threshold', b: '#0f766e', f: '#ccfbf1', t: '#134e4a', ctl: 'seg', o: BTH, means: 'The largest estimated table the planner will copy to every executor instead of shuffling.', def: '10 MB (10485760); -1 turns broadcast off', turn: 'Raise it a little for dimensions of 10 to a few hundred MB when the driver has heap to spare.', bite: 'Too high: a bad estimate collects a big table on the driver (OOM) or trips broadcastTimeout (300 s). -1 also stops AQE converting, because its own threshold falls back to this one.', foc: [182, 92, 496, 56] },
-    { id: 'wscg', key: 'spark.sql.codegen.wholeStage', lab: 'Whole-stage codegen', b: '#b45309', f: '#fef3c7', t: '#78350f', ctl: 'tg', means: 'Fuse a chain of operators into one generated Java loop, marked *(n) in the plan.', def: 'true (internal config, since 2.0.0)', turn: 'Never in production. Turn it off only to check whether a codegen bug is behind a wrong result or a crash.', bite: 'Even when on, a generated method over 64 KB (codegen.hugeMethodLimit, 65535) or a schema over 100 fields (codegen.maxFields) quietly falls back to the slow path.', foc: [2, 22, 676, 128] },
-    { id: 'cbo', key: 'spark.sql.cbo.enabled', lab: 'Cost-based optimizer', b: '#0369a1', f: '#e0f2fe', t: '#0c4a6e', ctl: 'tg', means: 'Use column statistics from ANALYZE TABLE to estimate how much a filter or join keeps.', def: 'false (join reorder, cbo.joinReorder.enabled, is off too)', turn: 'Star joins where a filter shrinks a dimension a lot, and you re-run ANALYZE TABLE … FOR COLUMNS after every load.', bite: 'Stale stats after a reload. Table size comes from the catalog even with CBO off, but CBO also trusts stale row counts and column histograms, so a filtered side can look tiny and get broadcast through the driver.', foc: [2, 22, 676, 150] }
+    { id: 'aqe', key: 'spark.sql.adaptive.enabled', lab: 'AQE', b: '#be185d', f: '#fce7f3', t: '#831843', ctl: 'tg', means: 'Re-plan after each shuffle using measured sizes.', def: 'true (on by default since 3.2.0)', turn: '', bite: 'Leave on. Can\'t touch the first stage (maxPartitionBytes 128 MB). Off for streaming.', foc: [360, 26, 222, 120] },
+    { id: 'coal', key: 'spark.sql.adaptive.coalescePartitions.enabled', lab: 'Coalesce partitions', b: '#4338ca', f: '#e0e7ff', t: '#1e1b4b', ctl: 'tg', dep: true, means: 'Merge small shuffle partitions into one task.', def: 'true (needs AQE)', turn: '', bite: 'Leave on. For exactly N files use repartition(N).', foc: [36, 186, 640, 166] },
+    { id: 'adv', key: 'spark.sql.adaptive.advisoryPartitionSizeInBytes', lab: 'Advisory partition size', b: '#6d28d9', f: '#ede9fe', t: '#3b0764', ctl: 'seg', o: [[16, '16 MB'], [64, '64 MB'], [128, '128 MB'], [256, '256 MB']], dep: true, means: 'Size AQE aims for when merging or cutting.', def: '64 MB', turn: '', bite: '128–256 MB for big batch; lower for wide rows.', foc: [36, 186, 640, 166] },
+    { id: 'sp', key: 'spark.sql.shuffle.partitions', lab: 'Shuffle partitions', b: '#1d4ed8', f: '#dbeafe', t: '#1e3a8a', ctl: 'seg', o: [[50, '50'], [200, '200'], [1000, '1000'], [4000, '4000']], means: 'Buckets each shuffle starts with, one reduce task each.', def: '200', turn: '', bite: 'Raise for big shuffles; with AQE on, start high. Too low: spill.', foc: [182, 26, 182, 120] },
+    { id: 'skew', key: 'spark.sql.adaptive.skewJoin.enabled', lab: 'Skew join', b: '#be123c', f: '#ffe4e6', t: '#881337', ctl: 'tg', dep: true, means: 'Cut a partition over 5 × the median and over 256 MB into pieces.', def: 'true (needs AQE)', turn: '', bite: 'Leave on. Joins only; a full outer join splits neither side. Lower skewedPartitionThresholdInBytes (256 MB) if skew hides below it.', foc: [36, 186, 640, 166] },
+    { id: 'bth', key: 'spark.sql.autoBroadcastJoinThreshold', lab: 'Broadcast threshold', b: '#0f766e', f: '#ccfbf1', t: '#134e4a', ctl: 'seg', o: BTH, means: 'Largest estimated table copied to every executor instead of shuffled.', def: '10 MB (10485760); -1 turns broadcast off', turn: '', bite: 'Raise a little only with driver heap. Too high: a bad estimate OOMs the driver or hits broadcastTimeout (300 s).', foc: [182, 92, 496, 56] },
+    { id: 'wscg', key: 'spark.sql.codegen.wholeStage', lab: 'Whole-stage codegen', b: '#b45309', f: '#fef3c7', t: '#78350f', ctl: 'tg', means: 'Fuse operators into one generated Java loop, marked *(n).', def: 'true (internal config, since 2.0.0)', turn: '', bite: 'Off only to rule out a codegen bug. Over 65535 bytes (hugeMethodLimit) or 100 fields it falls back.', foc: [2, 22, 676, 128] },
+    { id: 'cbo', key: 'spark.sql.cbo.enabled', lab: 'Cost-based optimizer', b: '#0369a1', f: '#e0f2fe', t: '#0c4a6e', ctl: 'tg', means: 'Use column stats from ANALYZE TABLE to estimate filters and joins.', def: 'false (join reorder, cbo.joinReorder.enabled, is off too)', turn: '', bite: 'Use for star joins if you re-run ANALYZE after every load. Stale stats get a big side broadcast via the driver.', foc: [2, 22, 676, 150] }
   ];
   const KM = Object.fromEntries(KN.map(k => [k.id, k]));
 
@@ -2719,7 +2704,7 @@ function start(B, from = 0) {
     if (k.ctl === 'tg') return `<button type="button" class="tg" data-k="${k.id}" aria-pressed="false" style="--c:${k.b}"><span>${esc(k.lab)}<small>on / off</small></span><span class="sw" aria-hidden="true"></span></button>`;
     return `<div class="seg3" role="group" aria-label="${esc(k.lab)}">${k.o.map(([v, l]) => `<button type="button" class="opt" data-k="${k.id}" data-v="${v}" aria-pressed="false">${esc(l)}</button>`).join('')}</div>`;
   };
-  $('#knCards').innerHTML = KN.map(k => `<div class="knob" id="kn-${k.id}" style="--b:${k.b};--f:${k.f};--t:${k.t}"><span class="lamp" aria-hidden="true"></span><h3><small>${esc(k.lab)}</small>${esc(k.key)}</h3><p class="means">${termify(esc(k.means))}</p>${ctlHTML(k)}<p class="depn">Inactive while AQE is off.</p><p class="bitenow" aria-live="polite"></p><dl><dt>Default</dt><dd>${esc(k.def)}</dd><dt>Turn it when</dt><dd>${esc(k.turn)}</dd><dt>When it bites</dt><dd class="bt">${esc(k.bite)}</dd></dl></div>`).join('');
+  $('#knCards').innerHTML = KN.map(k => `<div class="knob" id="kn-${k.id}" style="--b:${k.b};--f:${k.f};--t:${k.t}"><span class="lamp" aria-hidden="true"></span><h3><small>${esc(k.lab)}</small>${esc(k.key)}</h3><p class="means">${termify(esc(k.means))}</p>${ctlHTML(k)}${k.dep ? '<p class="depn">Needs AQE.</p>' : ''}<p class="bitenow" aria-live="polite"></p><dl><dt>Default</dt><dd>${esc(k.def)}</dd>${k.turn ? `<dt>Turn it when</dt><dd>${esc(k.turn)}</dd>` : ''}<dt>When it bites</dt><dd class="bt">${esc(k.bite)}</dd></dl></div>`).join('');
 
   /* ---- the live picture (viewBox 680 x 560) ---- */
   const G = $('#knvG');
@@ -2756,13 +2741,13 @@ function start(B, from = 0) {
   const CX = 48, CW = 622, CY = 200, CH = 130, LO = Math.log(1), HI = Math.log(131072);
   const yOf = mb => CY + CH - CH * (Math.log(Math.max(1, mb)) - LO) / (HI - LO);
   G.append(svg('text', { class: 'tlb', x: 8, y: 188 }, 'Join stage · one bar per task · MB it reads (log scale)'));
-  [[1, '1 MB'], [64, '64 MB'], [1024, '1 GB'], [65536, '64 GB']].forEach(([v, l]) => { G.append(svg('line', { class: 'kngl', x1: CX, x2: CX + CW, y1: yOf(v), y2: yOf(v) })); G.append(svg('text', { class: 'tsm r', x: CX - 4, y: yOf(v) + 4, style: 'font-size:9.5px;--t:#64748b' }, l)); });
+  [[1, '1 MB'], [64, '64 MB'], [1024, '1 GB'], [65536, '64 GB']].forEach(([v, l]) => { G.append(svg('line', { class: 'kngl', x1: CX, x2: CX + CW, y1: yOf(v), y2: yOf(v) })); G.append(svg('text', { class: 'tsm r', x: CX - 4, y: yOf(v) + 4, style: 'font-size:12px;--t:#64748b' }, l)); });
   const barsG = svg('g', {}); G.append(barsG);
   const ghost = svg('path', { class: 'knghost', d: '' }); G.append(ghost);
   const spl = svg('line', { class: 'knsp', x1: CX, x2: CX + CW, y1: yOf(SPILL), y2: yOf(SPILL) }); G.append(spl);
-  G.append(svg('text', { class: 'tsm r', x: CX + CW, y: 188, style: '--t:#9f1239;font-weight:800;font-size:10px' }, '- - spill line ≈ 1.16 GB per task'));
+  G.append(svg('text', { class: 'tsm r', x: CX + CW, y: 188, style: '--t:#9f1239;font-weight:800;font-size:12px' }, '- - spill line ≈ 1.16 GB per task'));
   const skl = svg('line', { class: 'knsk', x1: CX, x2: CX + CW }); G.append(skl);
-  const sklT = svg('text', { class: 'tsm', x: CX + 4, style: '--t:#9d174d;font-weight:800;font-size:10px' }, 'skew test: 5 × median'); G.append(sklT);
+  const sklT = svg('text', { class: 'tsm', x: CX + 4, style: '--t:#9d174d;font-weight:800;font-size:12px' }, 'skew test: 5 × median'); G.append(sklT);
   const empty = svg('text', { class: 'tx c', x: CX + CW / 2, y: CY + CH * .78, style: '--t:#0f766e' }); G.append(empty);
   const chartTxt = svg('text', { class: 'tsm', x: 8, y: 350, style: '--t:#1e1b4b;font-weight:700' }); G.append(chartTxt);
   // cores
@@ -2776,10 +2761,10 @@ function start(B, from = 0) {
   G.append(svg('rect', { x: TX, y: TY, width: TW, height: 24, rx: 6, fill: '#f1f5f9' }));
   const SEG = [['bc', '#c4b5fd', 'broadcast'], ['map', '#5eead4', 'scan stage'], ['join', '#93c5fd', 'join stage'], ['tail', 'url(#knHatch)', 'idle, waiting'], ['fin', '#a5b4fc', 'final agg']].map(([id, fill, l]) => { const r = svg('rect', { class: 'knseg', x: TX, y: TY, width: 0, height: 24, fill }); G.append(r); return { id, r, l, fill }; });
   const tg = svg('rect', { class: 'kntg', x: TX, y: TY - 3, width: 0, height: 30, rx: 6 }); G.append(tg);
-  const tgL = svg('text', { class: 'tsm', y: TY - 6, style: 'font-size:10px;--t:#475569' }); G.append(tgL);
+  const tgL = svg('text', { class: 'tsm', y: TY - 6, style: 'font-size:12px;--t:#475569' }); G.append(tgL);
   const lg = svg('g', {}); let lx = TX;
-  SEG.forEach(s => { lg.append(svg('rect', { x: lx, y: 520, width: 11, height: 11, rx: 2, fill: s.fill, stroke: '#64748b', 'stroke-width': .8 })); lg.append(svg('text', { class: 'tsm', x: lx + 15, y: 530, style: 'font-size:10.5px' }, s.l)); lx += 30 + s.l.length * 6.4; });
-  lg.append(svg('rect', { x: lx, y: 519, width: 22, height: 13, rx: 3, fill: 'none', stroke: '#0b1020', 'stroke-dasharray': '4 3' })); lg.append(svg('text', { class: 'tsm', x: lx + 27, y: 530, style: 'font-size:10.5px' }, 'previous'));
+  SEG.forEach(s => { lg.append(svg('rect', { x: lx, y: 520, width: 11, height: 11, rx: 2, fill: s.fill, stroke: '#64748b', 'stroke-width': .8 })); lg.append(svg('text', { class: 'tsm', x: lx + 15, y: 530, style: 'font-size:12px' }, s.l)); lx += 30 + s.l.length * 7.4; });
+  lg.append(svg('rect', { x: lx, y: 519, width: 22, height: 13, rx: 3, fill: 'none', stroke: '#0b1020', 'stroke-dasharray': '4 3' })); lg.append(svg('text', { class: 'tsm', x: lx + 27, y: 530, style: 'font-size:12px' }, 'previous'));
   G.append(lg);
   const segTxt = svg('text', { class: 'tsm', x: 8, y: 552, style: '--t:#1e1b4b;font-weight:700' }); G.append(segTxt);
   const foc = svg('rect', { class: 'knfoc', x: 0, y: 0, width: 10, height: 10, rx: 10 }); G.append(foc);
@@ -2992,22 +2977,22 @@ function start(B, from = 0) {
 
   /* ---- missions: symptom first, you pick the knob ---- */
   const MIS = [
-    { wl: 'sk', t: 'Stop the straggler', sm: 'Skewed keys · one join task runs for half an hour', start: { ...DEF, skew: false },
+    { wl: 'sk', t: 'Stop the straggler', sm: 'The slow night', start: { ...DEF, skew: false },
       ask: m => `Stages tab: ${fmtN(m.n - 1)} join tasks finish in about ${fmtS(m.medTask)}. One reads ${fmtMB(m.hotMB)} and runs for ${fmtS(m.slowest)}.`,
       goal: 'Slowest task under 2 min', now: m => fmtS(m.slowest), ok: m => m.slowest < 120,
-      win: m => `AQE split the hot partition ${m.split} ways, because it passed both tests: over 5 × the median and over 256 MB. Each piece joins against its own copy of the matching dimension partition.`,
-      hint: 'One knob cuts big partitions at runtime. It needs AQE on.' },
-    { wl: 'nb', t: 'Keep sales off the network', sm: 'Notebook · 20 GB shuffled to join a 6 MB table', start: { ...DEF },
-      ask: m => `SQL tab: the Exchange on sales wrote ${fmtMB(m.shuffleMB)}. Then AQE switched the join to a broadcast anyway.`,
+      win: m => `AQE split the hot partition ${m.split} ways: it passed both tests, over 5 × the median and over 256 MB.`,
+      hint: 'One knob cuts big partitions at runtime. Needs AQE.' },
+    { wl: 'nb', t: 'Keep sales off the network', sm: 'Notebook', start: { ...DEF },
+      ask: m => `SQL tab: the Exchange on sales wrote ${fmtMB(m.shuffleMB)}.`,
       goal: 'Shuffle written under 1 GB', now: m => fmtMB(m.shuffleMB), ok: m => m.shuffleMB < 1024,
-      win: () => 'With column stats the planner knew the filtered side was 6 MB before running, so it planned a broadcast and never put an Exchange on sales. AQE can only switch after the shuffle is already written.',
-      hint: 'The planner thinks the dimension is 3 GB because it cannot see through the filter. Which knob lets it use column statistics?' },
-    { wl: 'etl', t: 'Stop the nightly spill', sm: 'Nightly ETL · every join task spills to disk', start: { ...DEF },
+      win: () => 'Column stats showed the filtered side was 6 MB, so no Exchange on sales. AQE can only switch after the shuffle is written.',
+      hint: 'The planner thinks the dimension is 3 GB. Which knob lets it use column stats?' },
+    { wl: 'etl', t: 'Stop the nightly spill', sm: 'Nightly ETL', start: { ...DEF },
       ask: m => `Stages tab: ${fmtN(m.spillN)} of ${fmtN(m.n)} join tasks show spill (disk). Each reads about ${fmtMB(m.med)}.`,
       goal: 'No task over the spill line, and no broadcast over 100 MB', now: m => `${fmtN(m.spillN)} spill · broadcast ${m.bcMB ? fmtMB(m.bcMB) : 'none'}`, ok: m => m.spillN === 0 && m.bcMB <= 100,
-      bad: m => m.spillN === 0 && m.bcMB > 100 ? `No spill, but only because the planner broadcast ${fmtMB(m.bcMB)} through the driver on stale stats. That is incident 1 waiting to happen. Turn it back and try another knob.` : '',
-      win: () => 'More starting buckets make each one fit in task memory. AQE still merges small ones and cuts the hot key into pieces.',
-      hint: '500 GB over 200 buckets is 2.5 GB per task. Which knob sets how many buckets a shuffle starts with?' }
+      bad: m => m.spillN === 0 && m.bcMB > 100 ? `No spill, but only because ${fmtMB(m.bcMB)} was broadcast through the driver on stale stats. Incident 1. Try another knob.` : '',
+      win: () => 'More buckets fit in task memory. AQE still merges small ones and cuts the hot key.',
+      hint: '500 GB over 200 buckets is 2.5 GB per task. Which knob sets the bucket count?' }
   ];
   let mi = -1;
   const won = new Set();
@@ -3096,36 +3081,39 @@ boot();
   });
 
   var Q = [
-    { q: 'A plan line reads "*(2) BroadcastHashJoin Inner BuildRight". What does *(2) tell you?',
-      o: ['It is the second join in the query',
+    { q: 'Your plan line reads "*(2) BroadcastHashJoin Inner BuildRight". What does *(2) mean?',
+      o: ['The second join in the query',
           'It runs inside whole-stage codegen stage 2, fused into one generated function',
           'The task was retried twice',
-          'The small side was broadcast to 2 executors'],
-      a: 1, e: 'The star and number mark the codegen stage. Every operator with the same number compiles into one Java method; an Exchange ends the chain.' },
-    { q: 'With default settings, which join does Spark plan for two 500 GB tables joined on an equality key?',
-      o: ['Broadcast hash join', 'Shuffled hash join', 'Sort-merge join', 'Broadcast nested loop join'],
-      a: 2, e: 'Neither side is under 10 MB, so no broadcast. Shuffled hash join is skipped because preferSortMergeJoin defaults to true. Sortable keys mean sort-merge.' },
-    { q: 'By default, when does AQE treat a shuffle partition as skewed?',
-      o: ['Over 2 × the median and over 64 MB',
-          'Over 5 × the median and over 256 MB',
-          'Over 10 × the mean and over 1 GB',
-          'Whenever it is larger than advisoryPartitionSizeInBytes'],
-      a: 1, e: 'Both conditions must hold: skewedPartitionFactor (5.0) times the median, and skewedPartitionThresholdInBytes (256 MB).' },
-    { q: 'Where does the DAG scheduler put stage boundaries?',
-      o: ['After every transformation',
-          'At every shuffle dependency, which is an Exchange in the plan',
-          'At every input file',
-          'Every 128 MB of input'],
-      a: 1, e: 'Filter, project and similar narrow steps chain inside one stage. Only a shuffle forces every map task to finish before reducers can start.' },
-    { q: 'The scan shows PushedFilters: [GreaterThan(amount,100)], yet a Filter node still sits above it. Why?',
+          'The small side went to 2 executors'],
+      a: 1, e: 'Star and number mark the codegen stage. Operators with the same number compile into one Java method; an Exchange ends the chain.' },
+    { q: 'A reconciliation job joins two 500 GB tables on an equality key, all defaults. Which join runs, and why?',
+      o: ['Broadcast hash join: joins are broadcast first',
+          'Shuffled hash join: it is cheaper than sorting',
+          'Sort-merge join: nothing is under 10 MB, and preferSortMergeJoin is true',
+          'Broadcast nested loop join'],
+      a: 2, e: 'No side is under 10 MB, so no broadcast. Shuffled hash is skipped because preferSortMergeJoin defaults to true. Sortable keys mean sort-merge.' },
+    { q: 'On the slow night, one task reads 8 GB; the median is 40 MB. AQE is on and skewedPartitionFactor, threshold are default. What happens?',
+      o: ['Nothing: 8 GB is under the advisory size',
+          'AQE splits it: it is over 5 × the median and over 256 MB',
+          'AQE coalesces it with its neighbours',
+          'The stage fails with an OOM'],
+      a: 1, e: 'Both tests pass: skewedPartitionFactor (5.0) × median and skewedPartitionThresholdInBytes (256 MB). Needs a join that allows splitting that side.' },
+    { q: 'The slow night has 1,280 tasks in stage 0 and 200 in stage 2. Where did the boundary come from?',
+      o: ['Every transformation starts a stage',
+          'The shuffle dependency, shown as an Exchange in the plan',
+          'Every 128 MB of input',
+          'Each input file'],
+      a: 1, e: 'Narrow steps chain inside one stage. Only a shuffle makes every map task finish before reducers start.' },
+    { q: 'The scan shows PushedFilters: [GreaterThan(amount,100)], yet a Filter node sits above it. Why?',
       o: ['Spark pushed the filter twice by mistake',
-          'Parquet uses min/max stats to skip whole row groups; rows inside the row groups that survive still have to be checked',
-          'The Filter node is only shown for display',
+          'Parquet min/max stats skip row groups; rows in surviving groups still need checking',
+          'The Filter node is display only',
           'PushedFilters only apply to partition folders'],
-      a: 1, e: 'Pushdown is a coarse skip, not an exact filter. The Filter above it removes the remaining rows that fail the condition.' },
-    { q: 'In Spark 4.x with default settings, what does SELECT CAST(\'abc\' AS INT) return?',
-      o: ['NULL', '0', 'An error, CAST_INVALID_INPUT, because ANSI mode is on by default', 'The string abc'],
-      a: 2, e: 'ANSI mode became the default in 4.0. Use try_cast(\'abc\' AS INT) when NULL is what you want.' }
+      a: 1, e: 'Pushdown is a coarse skip. The Filter above removes the remaining rows that fail.' },
+    { q: 'After moving to Spark 4.x with defaults, what does SELECT CAST(\'abc\' AS INT) return?',
+      o: ['NULL', '0', 'An error, CAST_INVALID_INPUT: ANSI mode is on', 'The string abc'],
+      a: 2, e: 'ANSI is the default since 4.0. Use try_cast when NULL is what you want.' }
   ];
   var box = d.getElementById('xquiz'), scoreEl = d.getElementById('xscore'), progEl = d.getElementById('xprog');
   if (!box) return;
