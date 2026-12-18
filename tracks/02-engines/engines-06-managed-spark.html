@@ -748,7 +748,7 @@ html{scroll-padding-top:64px}
    <summary>For architects: what a production answer adds</summary>
    <ul>
     <li><b>Executor loss vs node loss.</b> With YARN's external shuffle service, files outlive the executor but not the node.</li>
-    <li><b>Notice windows.</b> AWS Spot: 2 min. GCP Spot: best-effort up to 30 s, or a 120 s notice if set at creation. Azure Spot: Scheduled Events up to 30 s. <span class="mono">spark.decommission.enabled</span> and <span class="mono">spark.storage.decommission.enabled</span> (off by default) try to copy blocks in that window. 120 GB rarely fits in 30 s.</li>
+    <li><b>Notice windows.</b> AWS Spot: 2 min. GCP Spot: up to 30 s shutdown period, plus a 120 s preemption notice only if set at creation (default 0 s). Azure Spot: Scheduled Events up to 30 s. <span class="mono">spark.decommission.enabled</span> and <span class="mono">spark.storage.decommission.enabled</span> (off by default) try to copy blocks in that window. 120 GB rarely fits in 30 s.</li>
     <li><b>What re-runs.</b> Only the lost map tasks, unless output is indeterminate (a round-robin <span class="mono">repartition()</span>), which re-runs the whole stage.</li>
     <li><b>Before FetchFailed.</b> <span class="mono">spark.shuffle.io.maxRetries</span> = 3, <span class="mono">retryWait</span> = 5 s, about 15 s. Four failed stage attempts (<span class="mono">spark.stage.maxConsecutiveAttempts</span>) abort the job.</li>
     <li><b>Open-source EFM.</b> Apache Celeborn, Apache Uniffle.</li>
@@ -864,7 +864,7 @@ html{scroll-padding-top:64px}
     <div class="mtrs" id="mtrs"></div>
     <ul class="flag" id="flags" aria-live="polite"></ul>
     <p class="why" id="why" aria-live="polite"></p>
-    <p class="assume">Toy model, US list prices, 7 Dec 2026. Driver: 4 vCPU / 16 GB all run. EMR Serverless: vCPU-h + GB-h, 20 GB disk per worker free. Glue: 1 DPU = 4 vCPU + 16 GB. GCP serverless: DCU = 0.6 per vCPU + 0.1 per GiB, plus shuffle storage; <span class="mono">dataproc.tier=standard</span> gives $0.06 per DCU-h, premium is the default. GCP clusters: $0.01 per vCPU-hour fee (+ $0.0025 Lightning), VMs not priced. Fabric: 0.5 CU-h per VCore-h. <span class="b3p">3P</span> = third-party price (Fabric $0.18 per CU-h, Databricks $0.35 per DBU); read real burn from <span class="mono">system.billing.usage</span>. CUD: $0.054 standard, $0.0801 premium per DCU-h.</p>
+    <p class="assume">Toy model, US list prices, 7 Dec 2026. Driver: 4 vCPU / 16 GB all run. EMR Serverless: vCPU-h + GB-h, 20 GB disk per worker free. Glue: 1 DPU = 4 vCPU + 16 GB. GCP serverless: DCU = 0.6 per vCPU + 0.1 per GiB, plus shuffle storage; <span class="mono">dataproc.tier=standard</span> gives $0.06 per DCU-h, premium is the default. GCP clusters: $0.01 per vCPU-hour fee (+ $0.0025 Lightning), VMs not priced. Fabric: 0.5 CU-h per VCore-h. <span class="b3p">3P</span> = third-party price (Fabric $0.18 per CU-h (US West 2 pay-as-you-go launch price), Databricks $0.35 per DBU (tier unconfirmed)); read real burn from <span class="mono">system.billing.usage</span>. CUD: $0.054 standard, $0.0801 premium per DCU-h.</p>
    </div>
   </div>
  </div>
@@ -1306,8 +1306,8 @@ Databricks      = DBU × $/DBU (+ VMs on classic)</pre>
      <h3>What we couldn't confirm</h3>
      <ul>
       <li>Cold-start times for EMR on EC2, Databricks classic, GCP, Glue and Synapse are not in vendor docs.</li>
-      <li>Databricks $/DBU and Fabric $/CU-hour come from third-party summaries. Photon's DBU multiplier was not verified.</li>
-      <li>Whether Fabric Runtime 2.0, GCP runtime 4.0 and DBR 18/19 override Spark 4's ANSI default was not confirmed.</li>
+      <li>Databricks $/DBU and Fabric $/CU-hour come from third-party summaries. Databricks' Jobs pricing page lists Photon at 2.9× the DBU rate on classic compute; serverless has no separate Photon charge.</li>
+      <li>Fabric Runtime 2.0 turns Spark 4's ANSI default off (<span class="mono">spark.sql.ansi.enabled=false</span>, per Microsoft's Runtime 2.0 migration guide). Whether GCP runtime 4.0 and DBR 18/19 override it was not confirmed.</li>
       <li>Other plan node names are illustrative.</li>
      </ul>
     </section>
@@ -1406,7 +1406,7 @@ const GL = {
   fetchfail: { n: 'FetchFailedException', ...P('#be123c', '#ffe4e6', '#881337'), def: 'A reducer couldn\'t fetch a map output, usually because the executor or node holding it is gone. Spark resubmits the map stage; 4 consecutive failed attempts fail the job.' },
   efm: { n: 'Enhanced Flexibility Mode (EFM)', ...P('#1d4ed8', '#dbeafe', '#1e3a8a'), def: 'GCP cluster mode (dataproc:efm.spark.shuffle=primary-worker) that writes all shuffle to primary workers, so secondaries can vanish safely.' },
   sstore: { n: 'Serverless storage', ...P('#b45309', '#fef3c7', '#78350f'), def: 'EMR Serverless option (7.12+) that keeps shuffle, spill and disk cache in an AWS-managed store. Free, up to 1 TB per job on 7.14+.' },
-  photon: { n: 'Photon', ...P('#be123c', '#ffe4e6', '#881337'), def: 'Databricks\' C++ vectorized query engine. On by default since DBR 9.1 on classic compute and always on for serverless.' },
+  photon: { n: 'Photon', ...P('#be123c', '#ffe4e6', '#881337'), def: 'Databricks\' C++ vectorized query engine. On by default on classic compute and always on for serverless.' },
   gluten: { n: 'Gluten + Velox', ...P('#0f766e', '#ccfbf1', '#134e4a'), def: 'Apache Gluten hands Spark\'s physical operators to Velox, Meta\'s C++ vectorized engine. Powers Fabric\'s NEE and Google\'s NQE.' },
   c2r: { n: 'ColumnarToRow', ...P('#c2410c', '#ffedd5', '#7c2d12'), def: 'A plan node that converts native column batches back to JVM rows. Each one marks a border where native work stops; too many can make a query slower.' },
   ansi: { n: 'ANSI mode', ...P('#be123c', '#ffe4e6', '#881337'), def: 'spark.sql.ansi.enabled: SQL-standard errors on overflow and bad casts instead of nulls. On by default since Spark 4.0. Gluten-based engines fall back to the JVM when it\'s on.' },
