@@ -1261,18 +1261,34 @@ AdaptiveSparkPlan (n)
     <tr><td>Max broadcast rows</td><td class="v">≈358 million (357,913,941) for hash-join build sides; 512,000,000 only for a single BIGINT key or non-hash broadcasts</td><td>Hard limit; a hint can't bypass it.</td><td class="s"><a href="https://github.com/apache/spark/blob/master/sql/core/src/main/scala/org/apache/spark/sql/execution/exchange/BroadcastExchangeExec.scala">BroadcastExchangeExec</a></td></tr>
     <tr><td><span class="mono">spark.sql.maxBroadcastTableSize</span></td><td class="v">8 GB</td><td>Configurable since 4.1.0.</td><td class="s"><a href="https://github.com/apache/spark/blob/master/sql/catalyst/src/main/scala/org/apache/spark/sql/internal/SQLConf.scala">SQLConf</a></td></tr>
         <tr><td><span class="mono">spark.sql.cbo.enabled</span> / <span class="mono">cbo.joinReorder.enabled</span></td><td class="v">false / false</td><td>Off: filters don't shrink estimates.</td><td class="s"><a href="https://github.com/apache/spark/blob/master/sql/catalyst/src/main/scala/org/apache/spark/sql/internal/SQLConf.scala">SQLConf</a></td></tr>
+    <tr><td><span class="mono">spark.sql.join.preferSortMergeJoin</span></td><td class="v">true</td><td>Why shuffled hash join rarely appears without a hint or AQE.</td><td class="s"><a href="https://github.com/apache/spark/blob/master/sql/catalyst/src/main/scala/org/apache/spark/sql/internal/SQLConf.scala">SQLConf</a></td></tr>
     <tr class="xg" style="--b:#1d4ed8;--f:#dbeafe;--t:#1e3a8a"><td colspan="4">Partitions and tasks</td></tr>
     <tr><td><span class="mono">spark.sql.shuffle.partitions</span></td><td class="v">200</td><td>Reduce tasks per shuffle before coalescing.</td><td class="s"><a href="https://spark.apache.org/docs/latest/sql-performance-tuning.html">Tuning guide</a></td></tr>
     <tr><td><span class="mono">files.maxPartitionBytes</span> / <span class="mono">files.openCostInBytes</span></td><td class="v">128 MB / 4 MB</td><td>Read tasks: 160 GB → ~1,280.</td><td class="s"><a href="https://spark.apache.org/docs/latest/sql-performance-tuning.html">Tuning guide</a></td></tr>
+    <tr><td><span class="mono">spark.shuffle.sort.bypassMergeThreshold</span></td><td class="v">200</td><td>No map-side aggregation and at most this many reduce partitions: skip the merge-sort.</td><td class="s"><a href="https://spark.apache.org/docs/latest/configuration.html">Configuration</a></td></tr>
+    <tr><td><span class="mono">spark.task.maxFailures</span> / <span class="mono">stage.maxConsecutiveAttempts</span></td><td class="v">4 / 4</td><td>FetchFailed stage aborts after 4 consecutive attempts.</td><td class="s"><a href="https://spark.apache.org/docs/latest/configuration.html">Configuration</a></td></tr>
+    <tr><td><span class="mono">spark.decommission.enabled</span> / <span class="mono">storage.decommission.enabled</span></td><td class="v">false / false</td><td>Turn both on to migrate shuffle blocks off a decommissioned executor (<span class="mono">shuffleBlocks.enabled</span> is true).</td><td class="s"><a href="https://spark.apache.org/docs/latest/configuration.html">Configuration</a></td></tr>
     <tr class="xg" style="--b:#be185d;--f:#fce7f3;--t:#831843"><td colspan="4">Adaptive Query Execution</td></tr>
     <tr><td><span class="mono">spark.sql.adaptive.enabled</span></td><td class="v">true</td><td>On by default since 3.2.0.</td><td class="s"><a href="https://spark.apache.org/docs/latest/sql-performance-tuning.html">Tuning guide</a></td></tr>
     <tr><td><span class="mono">advisoryPartitionSizeInBytes</span> / <span class="mono">coalescePartitions.minPartitionSize</span></td><td class="v">64 MB / 1 MB</td><td>Coalesce target and floor. <span class="mono">parallelismFirst=true</span> (default) relaxes the target.</td><td class="s"><a href="https://spark.apache.org/docs/latest/sql-performance-tuning.html">Tuning guide</a></td></tr>
     <tr><td><span class="mono">skewJoin.skewedPartitionFactor</span> / <span class="mono">ThresholdInBytes</span></td><td class="v">5.0 / 256 MB</td><td>Both must hold.</td><td class="s"><a href="https://spark.apache.org/docs/latest/sql-performance-tuning.html">Tuning guide</a></td></tr>
     <tr><td><span class="mono">nonEmptyPartitionRatioForBroadcastJoin</span></td><td class="v">0.2</td><td>No AQE broadcast if under 0.2 of partitions are non-empty.</td><td class="s"><a href="https://github.com/apache/spark/blob/master/sql/catalyst/src/main/scala/org/apache/spark/sql/internal/SQLConf.scala">SQLConf</a></td></tr>
+    <tr><td><span class="mono">maxShuffledHashJoinLocalMapThreshold</span></td><td class="v">0</td><td>AQE's SMJ → shuffled hash switch stays off unless set.</td><td class="s"><a href="https://spark.apache.org/docs/latest/sql-performance-tuning.html">Tuning guide</a></td></tr>
+    <tr class="xg" style="--b:#6d28d9;--f:#ede9fe;--t:#3b0764"><td colspan="4">Pruning at runtime</td></tr>
+    <tr><td>DPP <span class="mono">enabled</span> / <span class="mono">fallbackFilterRatio</span> / <span class="mono">reuseBroadcastOnly</span></td><td class="v">true / 0.5 / true</td><td>DPP fires when it can reuse the dimension's broadcast.</td><td class="s"><a href="https://github.com/apache/spark/blob/master/sql/catalyst/src/main/scala/org/apache/spark/sql/internal/SQLConf.scala">SQLConf</a></td></tr>
+    <tr><td><span class="mono">optimizer.runtime.bloomFilter.enabled</span></td><td class="v">true</td><td>Shrinks the big side before its shuffle when the key isn't a partition column.</td><td class="s"><a href="https://github.com/apache/spark/blob/master/sql/catalyst/src/main/scala/org/apache/spark/sql/internal/SQLConf.scala">SQLConf</a></td></tr>
         <tr class="xg" style="--b:#b45309;--f:#fef3c7;--t:#78350f"><td colspan="4">Tungsten codegen and memory</td></tr>
     <tr><td><span class="mono">codegen.wholeStage</span> / <span class="mono">hugeMethodLimit</span> / <span class="mono">maxFields</span></td><td class="v">true / 65535 / 100</td><td>Methods over 65,535 bytes or schemas over 100 fields fall back.</td><td class="s"><a href="https://github.com/apache/spark/blob/master/sql/catalyst/src/main/scala/org/apache/spark/sql/internal/SQLConf.scala">SQLConf</a></td></tr>
     <tr><td>Reserved / <span class="mono">memory.fraction</span> / <span class="mono">storageFraction</span></td><td class="v">300 MB / 0.6 / 0.5</td><td>Unified execution + storage pool.</td><td class="s"><a href="https://spark.apache.org/docs/latest/configuration.html">Configuration</a></td></tr>
     <tr><td><span class="mono">executor.memoryOverheadFactor</span></td><td class="v">0.10, min 384 MB</td><td>0.40 for non-JVM jobs on Kubernetes. Too low: container killed (137).</td><td class="s"><a href="https://spark.apache.org/docs/latest/configuration.html">Configuration</a></td></tr>
+    <tr><td><span class="mono">spark.sql.ansi.enabled</span></td><td class="v">true (4.0+)</td><td>Bad casts and overflow throw instead of returning NULL.</td><td class="s"><a href="https://spark.apache.org/releases/spark-release-4-0-0.html">4.0.0 notes</a></td></tr>
+    <tr><td>Spark UI / History Server port</td><td class="v">4040 / 18080</td><td>Where the SQL tab lives.</td><td class="s"><a href="https://spark.apache.org/docs/latest/monitoring.html">Monitoring</a></td></tr>
+    <tr class="xg" style="--b:#475569;--f:#f1f5f9;--t:#1e293b"><td colspan="4">List prices (US regions)</td></tr>
+    <tr><td>EMR Serverless (Standard, x86)</td><td class="v">$0.052624 vCPU-h · $0.0057785 GB-h</td><td>Per second, 1-minute minimum.</td><td class="s"><a href="https://aws.amazon.com/emr/pricing/">EMR pricing</a></td></tr>
+    <tr><td>EMR on EKS uplift</td><td class="v">$0.007084 vCPU-h · $0.000777875 GB-h</td><td>On top of your EKS/EC2 cost.</td><td class="s"><a href="https://aws.amazon.com/emr/pricing/">EMR pricing</a></td></tr>
+    <tr><td>AWS Glue Spark job</td><td class="v">$0.44 / DPU-h</td><td>1 DPU = 4 vCPU + 16 GB; 1-minute minimum.</td><td class="s"><a href="https://aws.amazon.com/glue/pricing/">Glue pricing</a></td></tr>
+    <tr><td>GCP serverless Spark (us-central1)</td><td class="v">$0.06 / $0.089 DCU-h</td><td>Standard / Premium (adds Lightning Engine); plus shuffle storage.</td><td class="s"><a href="https://cloud.google.com/products/managed-service-for-apache-spark/pricing">GCP pricing</a></td></tr>
+    <tr><td>GCP Spark clusters</td><td class="v">$0.01 / vCPU-h</td><td>On top of Compute Engine.</td><td class="s"><a href="https://cloud.google.com/products/managed-service-for-apache-spark/pricing">GCP pricing</a></td></tr>
             </tbody>
   </table></div>
   <p class="xcalc">Worked example, <span class="mono">executor.memory=8g</span>: (8,192 − 300 MB) × 0.6 ≈ <b>4.6 GB</b> shared by execution and cache, ≈ 2.3 GB of it protected cache. Container: 8 GB + max(384 MB, 10%) ≈ 8.8 GB.</p>
@@ -1371,6 +1387,18 @@ AdaptiveSparkPlan (n)
     </div>
    </details>
    <details>
+    <summary>Lower or raise the broadcast threshold?</summary>
+    <div class="xans">
+     <p>Lower it when estimates are unreliable (stale stats, compressed Parquet size, no-stats views): a bad estimate costs driver heap and every executor's memory. Raise it only with measured sizes; hard limits ≈358 million rows (512 million for one BIGINT key) and 8 GB. Usually leave it and let AQE convert after measuring.</p>
+    </div>
+   </details>
+   <details>
+    <summary>Photon, Fabric's Native Execution Engine or Lightning Engine vs whole-stage codegen?</summary>
+    <div class="xans">
+     <p>Catalyst still plans; native vectorized C++ operators replace generated Java over <span class="mono">UnsafeRow</span>s. Unsupported operators fall back to the JVM with row/columnar conversion cost, so count native nodes vs fallbacks in your own plans. Pricing differs: Photon changes the DBU rate, Lightning comes with Premium, Fabric runs inside capacity units.</p>
+    </div>
+   </details>
+   <details>
     <summary>Plan the move of 300 Spark 3.5 jobs to Spark 4.1.</summary>
     <div class="xans">
      <ul>
@@ -1423,6 +1451,7 @@ container     = heap + max(384 MB, 0.10 * heap)
       <li><b>Sort-merge</b> if keys are sortable: the big-big default.</li>
       <li>No equi keys: <b>broadcast nested loop</b> if one side is under the threshold, else <b>Cartesian</b> (inner-like), else broadcast nested loop as last resort.</li>
      </ol>
+     <p class="hedge">Hints win in this order: BROADCAST &gt; MERGE &gt; SHUFFLE_HASH &gt; SHUFFLE_REPLICATE_NL; a hint that can't apply is ignored with a warning.</p>
     </section>
     <section>
      <h3>Dynamic partition pruning and runtime Bloom filters</h3>
