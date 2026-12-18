@@ -1041,7 +1041,7 @@ GROUP BY TumblingWindow(minute, 1)</pre><p class="plain"><strong>In plain words:
     <tr class="xg" style="--b:#1d4ed8;--f:#dbeafe;--t:#1e3a8a"><td colspan="4">Beam model defaults</td></tr>
     <tr><td>Default window / trigger</td><td class="v">Global / at watermark</td><td>Unbounded GroupByKey with no trigger fails at construction.</td><td class="s"><a href="https://beam.apache.org/documentation/programming-guide/">Beam guide</a></td></tr>
     <tr><td>Sliding copies per element</td><td class="v">size ÷ period</td><td>60 s every 10 s: 6 windows, 6× state.</td><td class="s"><a href="https://beam.apache.org/documentation/programming-guide/">Beam guide</a></td></tr>
-    <tr><td>Python SDK</td><td class="v">Python ≥ 3.11</td><td>apache-beam 2.78.0; 3.10 dropped in 2.77.0.</td><td class="s"><a href="https://pypi.org/project/apache-beam/">PyPI</a></td></tr>
+    <tr><td>Python SDK</td><td class="v">Python ≥ 3.11</td><td>apache-beam 2.78.0; 3.10 dropped in 2.78.0.</td><td class="s"><a href="https://pypi.org/project/apache-beam/">PyPI</a></td></tr>
     <tr><td>Flink runner versions</td><td class="v">Flink 1.19 – 2.2</td><td>2.2 needs Beam ≥ 2.75.0; 1.17/1.18 dropped.</td><td class="s"><a href="https://beam.apache.org/documentation/runners/flink/">Flink runner</a></td></tr>
     <tr class="xg" style="--b:#047857;--f:#d1fae5;--t:#064e3b"><td colspan="4">Dataflow limits</td></tr>
     <tr><td>Workers per job</td><td class="v">2,000 (4,000)</td><td>4,000 with Streaming Engine or service Shuffle, no worker zone set.</td><td class="s"><a href="https://docs.cloud.google.com/dataflow/quotas">Quotas</a></td></tr>
@@ -1056,8 +1056,8 @@ GROUP BY TumblingWindow(minute, 1)</pre><p class="plain"><strong>In plain words:
     <tr><td>Batch vCPU / memory</td><td class="v">$0.056 / $0.003557</td><td>Per vCPU-hour / GiB-hour.</td><td class="s"><a href="https://cloud.google.com/dataflow/pricing">Pricing</a></td></tr>
     <tr><td>Streaming vCPU / memory</td><td class="v">$0.069 / $0.003557</td><td>CUD 1-yr $0.0552, 3-yr $0.0414 per vCPU-hour.</td><td class="s"><a href="https://cloud.google.com/dataflow/pricing">Pricing</a></td></tr>
     <tr><td>Dataflow Shuffle (batch)</td><td class="v">$0.011 / GiB</td><td>First 250 GiB −75%, next 4,870 GiB −50%.</td><td class="s"><a href="https://cloud.google.com/dataflow/pricing">Pricing</a></td></tr>
-    <tr><td>Streaming Engine unit</td><td class="v">$0.089 / unit-hour</td><td>Legacy: $0.018 / GiB.</td><td class="s"><a href="https://cloud.google.com/dataflow/pricing">Pricing</a></td></tr>
-    <tr><td>FlexRS vCPU / memory</td><td class="v">$0.0336 / $0.0021342</td><td>Start delayed up to 6 hours.</td><td class="s"><a href="https://cloud.google.com/dataflow/pricing">Pricing</a></td></tr>
+    <tr><td>Streaming Engine unit</td><td class="v">$0.089 / unit</td><td>Per Streaming Engine compute unit.</td><td class="s"><a href="https://cloud.google.com/dataflow/pricing">Pricing</a></td></tr>
+    <tr><td>FlexRS vCPU / memory</td><td class="v">$0.0336 / $0.0021342</td><td>Delayed start.</td><td class="s"><a href="https://cloud.google.com/dataflow/pricing">Pricing</a></td></tr>
     <tr><td>Dataflow Prime DCU</td><td class="v">$0.06 batch · $0.089 stream</td><td>1 DCU ≈ 1 hour of 1 vCPU / 4 GB.</td><td class="s"><a href="https://cloud.google.com/dataflow/pricing">Pricing</a></td></tr>
    </tbody></table></div>
   <p class="xcalc"><b>Worked:</b> 1,024 GiB batch shuffle bills 250 × 25% + 774 × 50% = 449.5 GiB, about <b>$4.94</b> (pricing page). One streaming worker, 4 vCPU, 15 GB, 730 h: 4 × $0.069 × 730 + 15 × $0.003557 × 730 ≈ <b>$240</b>, before Streaming Engine units and disks.</p>
@@ -1091,16 +1091,16 @@ GROUP BY TumblingWindow(minute, 1)</pre><p class="plain"><strong>In plain words:
     <h3>"Exactly-once, with duplicates"</h3>
     <dl>
      <dt>Symptom</dt><dd>A Java Kafka pipeline on Dataflow Runner v2 counted some records twice in exactly-once mode.</dd>
-     <dt class="r">Root cause</dt><dd>Beam issue <a href="https://github.com/apache/beam/issues/32196">#32196</a>: the SDF-based Kafka read could redistribute and emit duplicates. Dedup by record ID (beat 3) only covers shuffles inside the pipeline; the source must replay deterministically.</dd>
-     <dt class="f">Fix</dt><dd>Upgrade to a fixed release (see CHANGES.md); dedupe at the sink by business key meanwhile. Pin versions.</dd>
+     <dt class="r">Root cause</dt><dd>Beam issue <a href="https://github.com/apache/beam/issues/32196">#32196</a>: in 2.58 the SDF-based Kafka read redistributed and could emit duplicates; fixed in 2.58.1. Dedup by record ID (beat 3) only covers shuffles inside the pipeline; the source must replay deterministically.</dd>
+     <dt class="f">Fix</dt><dd>Upgrade to 2.58.1 or later; dedupe at the sink by business key.</dd>
     </dl>
    </li>
    <li class="xcard" style="--b:#6d28d9;--t:#3b0764">
     <h3>"TaskManagers out of memory"</h3>
     <dl>
-     <dt>Symptom</dt><dd>Python <code>ReadFromKafka(redistribute=True)</code> on Flink grew memory until TaskManagers died.</dd>
+     <dt>Symptom</dt><dd>Python <code>ReadFromKafka(redistribute=True)</code> on Flink (Beam 2.76) grew memory until TaskManagers died.</dd>
      <dt class="r">Root cause</dt><dd>Beam issue <a href="https://github.com/apache/beam/issues/41103">#41103</a>: without <code>redistribute_num_keys</code> the redistribute used one key per record. Each key left timer state behind, so state grew without bound.</dd>
-     <dt class="f">Fix</dt><dd>Set <code>redistribute_num_keys</code>; newer releases default to 32,768 keys, like Java's <code>withRedistribute()</code>. Watch state size per operator.</dd>
+     <dt class="f">Fix</dt><dd>Set <code>redistribute_num_keys=32768</code> explicitly; the default fix is in the 2.79.0 change notes, unreleased. Watch state size per operator.</dd>
     </dl>
    </li>
    <li class="xcard" style="--b:#b45309;--t:#78350f">
@@ -2240,7 +2240,7 @@ const clock = s => { s = Math.round(s); const m = Math.floor(s / 60), r = s - m 
     ['State lives in', ['y Shuffle and Streaming Engine, off the VMs', 'y managed Flink state, checkpoints to S3', 'w Flink state backend you set up', 'w Flink state backend you set up', 'y managed', 'w laptop memory']],
     ['Exactly-once', ['y default', 'y Flink checkpoints; sinks must cooperate', 'w off until --checkpointing_interval', 'w same as EMR', 'w some outputs only', 'u testing only']],
     ['Stop and upgrade', ['y drain, cancel, update', 'y snapshots, in-place version upgrade', 'w savepoints, run by you', 'w savepoints via the operator', 'y restart from last stop', 'u n/a']],
-    ['Versions, Dec 2026', ['y Portable Runner default', 'y Flink 2.2 GA March 2026', 'y emr-7.14.0: Flink 1.20.0', 'w HDInsight on AKS retired 31 Jan 2025', 'u GA (secondary source)', 'y Flink 1.19 to 2.2']],
+    ['Versions, Dec 2026', ['y Portable Runner default', 'y Flink 2.2 from Beam 2.75', 'y emr-7.14.0: Flink 1.20.0', 'w HDInsight on AKS retired 31 Jan 2025', 'u GA (secondary source)', 'y Flink 1.19 to 2.2']],
     ['Pick when', ['y GCP, Python, small team', 'y AWS-first, Java, Kinesis or MSK', 'w Flink tuning, Python on AWS', 'w Azure mandate, platform team', 'w SQL-only', 'y tests and learning']],
     ['Watch out', ['w Java streaming uses the Streaming Java Runner', 'w AWS documents Java only', 'w you own upgrades and checkpoints', 'w no first-party managed Flink on Azure', 'w Power BI output closed to new jobs', 'w TestStream differs by runner']]
   ];
