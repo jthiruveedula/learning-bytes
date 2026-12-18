@@ -887,6 +887,8 @@ pre.sch{margin:0 0 6px;padding:8px 10px;background:#fff;border:1.5px solid #c7d2
 
 /* tap-fit */@media (pointer:coarse),(max-width:760px){button.term{padding:10px 3px;margin:-10px -3px}.cpy{min-height:40px;min-width:48px}input[type=checkbox]{width:22px;height:22px}}
 </style>
+<link rel="stylesheet" href="lb-visuals.css">
+<script src="lb-visuals.js"></script>
 </head>
 <body>
 <!--edu-nav:start-->
@@ -950,8 +952,10 @@ html{scroll-padding-top:64px}
  <div class="wrapc">
   <p class="kick" style="--c:#0f766e"><span class="dot"></span>Streaming 01 · Kafka</p>
   <h1>Kafka log internals: segments, replication and ISR</h1>
-  <p class="lede">Kafka stores every message in a file that only grows at the end, and keeps copies of that file on other servers. Those copies decide whether orders you already acknowledged survive when a server dies. This page shows how the files are cut up, copied, and what happens at that moment.</p>
-  <p class="fcap ledesub">In Kafka's own words: a <button type="button" class="term" data-t="topic">topic</button> is a name, and the <button type="button" class="term" data-t="partition">partition</button> is the append-only log, split into <button type="button" class="term" data-t="segment">segments</button> and copied to other <button type="button" class="term" data-t="broker">brokers</button> by followers that fetch from a <button type="button" class="term" data-t="leader">leader</button>. A write is committed once every <button type="button" class="term" data-t="isr">ISR</button> member has it, and the <button type="button" class="term" data-t="hw">high watermark</button> marks that line. Most durability, latency and disk questions come back to four settings: <span class="mono">acks</span>, <span class="mono">min.insync.replicas</span>, the replication factor, and how segments roll. Baseline: Apache Kafka 4.4.0 (22 Oct 2026), <button type="button" class="term" data-t="kraft">KRaft</button> only.</p>
+  <p class="lede">Kafka stores messages in files that only grow at the end, and copies those files to other servers. The copies decide whether acknowledged orders survive a crash.</p>
+  <p class="sent" style="margin:6px 0 2px"><b>The story we follow:</b> an orders team runs topic <span class="mono">orders</span> with replication factor 3 and <span class="mono">acks=all</span>, and believes no order can be lost. They left <span class="mono">min.insync.replicas</span> at its default of 1. A slow disk, a dead leader and one forced election later, about 40 seconds of acknowledged orders are gone. The beats show the mechanism, the dial reproduces the loss, and the repair closes the story.</p>
+  <p class="fcap">Illustrative scenario, built from public docs and issue reports.</p>
+  <p class="fcap ledesub">A <button type="button" class="term" data-t="topic">topic</button> is a name, and the <button type="button" class="term" data-t="partition">partition</button> is the append-only log, split into <button type="button" class="term" data-t="segment">segments</button> and copied to other <button type="button" class="term" data-t="broker">brokers</button> by followers that fetch from a <button type="button" class="term" data-t="leader">leader</button>. A write is committed once every <button type="button" class="term" data-t="isr">ISR</button> member has it, and the <button type="button" class="term" data-t="hw">high watermark</button> marks that line.</p>
  </div>
 </header>
 <main>
@@ -963,8 +967,9 @@ html{scroll-padding-top:64px}
    <h2 id="h-cast">Meet the pieces</h2>
    <p class="flow3"><span class="sr">In order: </span><span class="g" style="--b:#0f766e;--f:#ccfbf1;--t:#134e4a">1–4 The log on disk</span> <span class="ar" aria-hidden="true">→</span> <span class="g" style="--b:#1d4ed8;--f:#dbeafe;--t:#1e3a8a">5–11 Copies and commit</span> <span class="ar" aria-hidden="true">→</span> <span class="g" style="--b:#c2410c;--f:#ffedd5;--t:#7c2d12">12–13 Clients</span></p>
   </div>
-  <p class="sent" style="margin:10px 0 2px;font-size:15px"><b>The topic we follow on this page:</b> <span class="mono">orders</span>, keyed by order id, replication factor 3, <span class="mono">min.insync.replicas=2</span>, producers on <span class="mono">acks=all</span>. We watch partition 0, which lives in a directory called <span class="mono">orders-0</span> on three brokers. Offsets, sizes and timings in the scenes are illustrative. Config names and defaults come from the Kafka 4.4 docs.</p>
+  <p class="sent" style="margin:10px 0 2px;font-size:15px">We follow partition 0, the directory <span class="mono">orders-0</span> on three brokers. The beats use <span class="mono">min.insync.replicas=2</span>, the safe setup. Offsets, sizes and timings are illustrative; config names and defaults come from the Kafka 4.4 docs.</p>
   <ol class="cards" id="cards"></ol>
+  <figure class="lbv lbv-steps" data-lbv="steps" style="margin-top:22px"><div class="lbv-stage"><svg viewBox="0 0 640 250" role="img" aria-label="One write: the producer sends a batch to the leader, the leader appends it, two followers fetch it, the high watermark moves up, then the producer gets its ack"><g font-family="system-ui,sans-serif" font-size="23" text-anchor="middle"><rect x="20" y="10" width="170" height="50" rx="8" fill="#ffedd5" stroke="#c2410c" stroke-width="2"/><text x="105" y="43">Producer</text><rect x="20" y="150" width="190" height="60" rx="8" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/><text x="115" y="188">Leader</text><rect x="225" y="150" width="190" height="60" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/><text x="320" y="188">Follower 2</text><rect x="430" y="150" width="190" height="60" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/><text x="525" y="188">Follower 3</text><g data-step="1"><path d="M105 62V146" stroke="#c2410c" stroke-width="3"/><text x="150" y="108" text-anchor="start">batch</text></g><g data-step="2"><rect x="30" y="218" width="170" height="26" rx="5" fill="#fde68a" stroke="#92400e" stroke-width="2"/></g><g data-step="3"><path d="M215 170H225M420 170H430" stroke="#1d4ed8" stroke-width="3"/><text x="320" y="238">fetch</text></g><g data-step="4"><path d="M10 138H630" stroke="#be123c" stroke-width="3" stroke-dasharray="8 6"/><text x="520" y="128">HW</text></g><g data-step="5"><path d="M135 146V62" stroke="#047857" stroke-width="3"/><text x="215" y="48" text-anchor="start">ack</text></g></g></svg></div><ol class="lbv-steplist"><li>The producer sends a batch to the leader of <span class="mono">orders-0</span>.</li><li>The leader appends it to the active segment. Nothing is committed yet.</li><li>Followers pull the batch with Fetch. Nobody pushes.</li><li>The high watermark rises to the lowest log end offset in the ISR. Consumers can now read the batch.</li><li>The leader releases the ack. With <span class="mono">acks=all</span> that waits for the whole current ISR.</li></ol></figure>
  </div>
 </section>
 
@@ -975,12 +980,12 @@ html{scroll-padding-top:64px}
    <div>
     <p class="kick" style="--c:#0f766e"><span class="dot"></span>1 · On disk</p>
     <h2 id="h-b1">Append, index, roll, delete whole files</h2>
-    <p class="sent">The leader writes each <button type="button" class="term" data-t="batch">record batch</button> to the end of the <button type="button" class="term" data-t="active">active segment</button>'s <span class="mono">.log</span> file. Every 4 KB it adds one entry to a sparse <button type="button" class="term" data-t="index">.index</button> and <button type="button" class="term" data-t="timeindex">.timeindex</button>. When the segment hits <span class="mono">segment.bytes</span> or <span class="mono">segment.ms</span>, it's sealed and a new file starts, named after its first <button type="button" class="term" data-t="offset">offset</button>. <button type="button" class="term" data-t="retention">Retention</button> never trims single records. It deletes whole sealed segments.</p>
+    <p class="sent">The leader appends each <button type="button" class="term" data-t="batch">record batch</button> to the <button type="button" class="term" data-t="active">active segment</button>, adds a sparse <button type="button" class="term" data-t="index">index</button> entry every 4 KB, and rolls to a new file at <span class="mono">segment.bytes</span> or <span class="mono">segment.ms</span>. <button type="button" class="term" data-t="retention">Retention</button> deletes whole sealed segments, never single records.</p>
    </div>
    <div class="bctl" data-beat="1"></div>
   </div>
-  <div class="primer"><p><b>How to read it.</b> Top left: the producer. Each wide bar is one file (a segment's <span class="mono">.log</span>). Teal and blue ticks underneath are index entries (<span class="mono">.index</span> and <span class="mono">.timeindex</span>). <b>Amber</b> border: the active file, the only one that takes writes. <b>Grey</b>: sealed, read-only. <b>Red dashes</b>: deleted. The two pins under the bars mark the oldest offset still kept (log start) and the next offset to be written (log end).</p></div>
-  <p class="fcap">Scale: with the defaults one bar is 1 GiB, about 262,000 index entries (one per 4 KB), and each small block stands for about 30,000 records, so the counter jumps by ~30k per block · file names, roll triggers and the lookup path follow the Kafka 4.4 topic configs and storage code · base offsets after 368769 are illustrative</p>
+  <div class="primer"><p><b>Key.</b> Each bar is a segment file. Amber border: active. Grey: sealed. Red dashes: deleted. Ticks are index entries.</p></div>
+  <p class="fcap">With defaults one bar is 1 GiB, about 262,000 index entries. Base offsets after 368769 are illustrative.</p>
   <div class="scroll"><div class="stage" id="st1">
    <svg viewBox="0 0 1200 560" role="img" aria-labelledby="t1">
     <title id="t1">A producer sends record batches into partition orders-0. They pile up in the active segment 00000000000000000000.log, and every few batches a tick appears on its .index and .timeindex strips. The segment fills, is sealed, and a new segment 00000000000000368769.log is created, then a third. Retention then renames the oldest segment to .deleted and removes it, moving the log start offset to 368769. Finally a consumer asks for offset 500000: Kafka picks the segment with the largest base offset at or below 500000, binary-searches its index for the nearest entry below, and scans forward a few batches in the .log file before sending the bytes with sendfile.</title>
@@ -993,13 +998,12 @@ html{scroll-padding-top:64px}
   <div class="code" id="cd1"><span class="ctag">Topic config + disk</span><ol></ol><button class="cpy" type="button">Copy</button></div>
   <p class="real"><b>See it for real:</b> <a href="#lab-s2">lab step 2</a> creates a topic with 1 MB segments, fills it, and lists the 20-digit files. <a href="#lab-s3">Step 3</a> dumps the <span class="mono">.index</span>. No Docker? <a href="#lab-s6">Step 6</a> runs the same rules in plain Python.</p>
   <details class="bdeep">
-   <summary>For architects: the retention gotcha, and what "sparse" buys you</summary>
+   <summary>For architects: the retention gotcha</summary>
    <ul>
-    <li><b>Retention deletes a segment only when its newest record is older than <span class="mono">retention.ms</span>.</b> On a low-volume topic that still gets the odd write, the active segment keeps getting fresh records, so its old records stay until it rolls at <span class="mono">segment.ms</span> (7 days by default). A topic that goes completely silent is different: Kafka rolls and deletes the expired active segment at the next retention check. The active segment is never compacted. Lower <span class="mono">segment.ms</span> on low-volume topics with short retention.</li>
-    <li><b>Retention is per partition.</b> <span class="mono">retention.bytes=10GB</span> on a 12-partition topic allows 120 GB per replica, and RF=3 triples that across the cluster.</li>
-    <li><b>Time retention uses the segment's largest timestamp.</b> One record stamped far in the future keeps a whole segment alive. Kafka 4.0 changed <span class="mono">message.timestamp.after.max.ms</span> from unlimited to 1 hour to limit that.</li>
-    <li><b>Sparse means small.</b> One entry per <span class="mono">index.interval.bytes</span> (4096) keeps the index small enough to stay mapped in memory. The cost is a short forward scan after the binary search. A full index (<span class="mono">segment.index.bytes</span>, 10 MiB) forces a roll even below <span class="mono">segment.bytes</span>.</li>
-    <li><b>Deletion is two-phase.</b> The file is renamed <span class="mono">.deleted</span> first, then removed after <span class="mono">file.delete.delay.ms</span> (60 s), so in-flight reads don't break.</li>
+    <li><b>Retention deletes a segment only when its newest record is older than <span class="mono">retention.ms</span>.</b> A low-volume topic keeps its active segment alive until it rolls at <span class="mono">segment.ms</span> (7 days).</li>
+    <li><b>Retention is per partition.</b> <span class="mono">retention.bytes=10GB</span> on 12 partitions allows 120 GB per replica; RF 3 triples it.</li>
+    <li><b>Time uses the newest timestamp.</b> A record stamped in the future keeps a segment alive; <span class="mono">message.timestamp.after.max.ms</span> is 1 hour by default.</li>
+    <li><b>Deletion is two-phase.</b> Rename to <span class="mono">.deleted</span>, remove after <span class="mono">file.delete.delay.ms</span> (60 s).</li>
    </ul>
   </details>
  </div>
@@ -1012,12 +1016,12 @@ html{scroll-padding-top:64px}
    <div>
     <p class="kick" style="--c:#1d4ed8"><span class="dot"></span>2 · Replication</p>
     <h2 id="h-b2">Followers fetch, the high watermark moves, then the ack</h2>
-    <p class="sent">Beat 1 left one copy on one disk, and one copy is not durable. The leader appends the batch and parks the produce request in <button type="button" class="term" data-t="purgatory">purgatory</button>. Nobody pushes data to followers. They pull it with the same Fetch request a consumer uses, and the offset in their next Fetch tells the leader how far they got. The leader sets the <button type="button" class="term" data-t="hw">high watermark</button> to the lowest <button type="button" class="term" data-t="leo">LEO</button> in the <button type="button" class="term" data-t="isr">ISR</button>, because consumers may only read what every in-sync copy already has: then whichever copy takes over as leader still holds every record a consumer saw. Only when the HW passes the batch does the producer get its ack, and only then can consumers read it.</p>
+    <p class="sent">The leader appends the batch and parks the request in <button type="button" class="term" data-t="purgatory">purgatory</button>. Followers pull it with Fetch. The leader sets the <button type="button" class="term" data-t="hw">high watermark</button> to the lowest <button type="button" class="term" data-t="leo">LEO</button> in the <button type="button" class="term" data-t="isr">ISR</button>, so any new leader holds every record a consumer saw. The producer gets its ack only when the HW passes the batch.</p>
    </div>
    <div class="bctl" data-beat="2"></div>
   </div>
-  <div class="primer"><p><b>How to read it.</b> Three rows, one per broker holding a replica of <span class="mono">orders-0</span>. Each square is one offset. Amber: written on that replica but not committed. Green: below the high watermark, so committed. The pink dashed line is the HW. Arrows between rows are Fetch requests and responses, and a dot travels along each one. Each row shows that broker's LEO; the HW is the smallest LEO among the in-sync rows. The <b>leader's view</b> box on the right is what the leader believes each replica has, and it only changes when a Fetch arrives.</p></div>
-  <p class="fcap">Message flow follows Kafka's replica fetcher and DelayedProduce · LEO 998 → 1005, RF 3 and min.insync.replicas=2 come from the worked example in our fact sheet</p>
+  <div class="primer"><p><b>Key.</b> One row per replica; each square is an offset. Amber: written, not committed. Green: below the HW. Pink dashed line: the HW. The box on the right is what the leader knows from Fetch requests.</p></div>
+  <p class="fcap">LEO 998 to 1005, RF 3 and min.insync.replicas=2 are an illustrative worked example.</p>
   <div class="scroll"><div class="stage" id="st2">
    <svg viewBox="0 0 1200 560" role="img" aria-labelledby="t2">
     <title id="t2">A producer with acks=all sends a 7-record batch to broker 1, the leader of orders-0. The leader checks that the ISR has 3 members, at least min.insync.replicas 2, appends offsets 998 to 1004 and parks the request in purgatory. Broker 2 and broker 3 each send Fetch with fetchOffset 998, receive the batch and append it. Their next Fetch carries fetchOffset 1005. After broker 2 reports, the high watermark is still the minimum of 1005, 1005 and 998, which is 998. After broker 3 reports, it moves to 1005. Purgatory completes and the producer receives baseOffset 998. A consumer then reads up to offset 1004, and the followers learn the new high watermark on their next fetch response.</title>
@@ -1029,15 +1033,14 @@ html{scroll-padding-top:64px}
    <ul class="pills" id="p2"><li>Produce + ISR check</li><li>Leader appends</li><li>Followers fetch</li><li>HW = min(LEO)</li><li>Ack, then consumers see it</li></ul></div>
   <div class="code" id="cd2"><span class="ctag">Producer + topic</span><ol></ol><button class="cpy" type="button">Copy</button></div>
   <p class="real"><b>See it for real:</b> <a href="#lab-s5">lab step 5</a> runs three brokers, shows <span class="mono">Isr: 1,2,3</span> in <span class="mono">kafka-topics --describe</span>, then makes the leader refuse a write.</p>
+  <div class="lbv lbv-predict" data-lbv="predict" data-answer="b"><p class="lbv-q">Our team's broker 3 disk goes slow and it stops fetching, but it is still in the ISR. The producers use acks=all. When do their writes complete?</p><fieldset><legend class="lbv-sr">Your guess</legend><label><input type="radio" value="a"> At once, because 2 of 3 copies are enough</label><label><input type="radio" value="b"> Only after the leader drops broker 3 from the ISR</label><label><input type="radio" value="c"> Never, until broker 3 is restarted</label></fieldset><div class="lbv-answer"><p>acks=all waits for the current ISR, not for min.insync.replicas. Writes stall until <span class="mono">replica.lag.time.max.ms</span> (30 s by default) removes broker 3. Beat 3 shows that moment.</p></div></div>
   <details class="bdeep">
-   <summary>For architects: what acks really waits for, and where durability comes from</summary>
+   <summary>For architects: what acks waits for</summary>
    <ul>
-    <li><b>acks=all waits for the current ISR, not for RF.</b> If the ISR has shrunk to just the leader and <span class="mono">min.insync.replicas=1</span> (the default), acks=all behaves like acks=1. RF=3, <span class="mono">min.insync.replicas=2</span>, acks=all is the standard combination.</li>
-    <li><b>Durability comes from copies, not fsync.</b> The leader writes to the OS page cache and acks without flushing. The <span class="mono">log.flush.interval.*</span> settings leave flushing to the OS by default. A copy on another machine is what survives a crash, but only if the copies fail independently. If every ISR replica sits in one zone or power domain, a zone power loss can lose acked writes that were still in page cache. Set <span class="mono">broker.rack</span> and check where replicas landed with <span class="mono">kafka-topics.sh --describe</span>.</li>
-    <li><b>The followers' HW lags by one round trip.</b> They learn the new HW in their next fetch response. That's why consumers read from the leader, or from a follower only up to that follower's HW (KIP-392 fetch-from-follower). Follower reads need brokers to set <span class="mono">replica.selector.class=org.apache.kafka.common.replica.RackAwareReplicaSelector</span> and consumers to set <span class="mono">client.rack</span>, and they add roughly one fetch round trip of end-to-end latency while the HW propagates.</li>
-    <li><b>What if the ISR shrinks while a write waits?</b> Before ELR, a batch already appended when the ISR fell below <span class="mono">min.insync.replicas</span> fails with <span class="mono">NOT_ENOUGH_REPLICAS_AFTER_APPEND</span>: it is on the leader, but the producer is told it failed, and an idempotent retry won't write it twice. With ELR on (4.1+ default for new clusters), the HW simply stops advancing until the ISR recovers. The <a href="#dial">dial</a> has a toggle for both.</li>
-    <li><b>Batches stay compressed end to end</b> when the topic's <span class="mono">compression.type=producer</span> (the default). The broker validates the batch and stamps its base offset and leader epoch, but doesn't recompress unless the topic codec differs.</li>
-    <li><b>The idempotent producer is on by default</b> since 3.0: a producer id plus a per-partition sequence number lets the leader drop a retried duplicate. It allows up to 5 in-flight requests per connection.</li>
+    <li><b>acks=all waits for the current ISR, not for RF.</b> If the ISR shrinks to the leader and <span class="mono">min.insync.replicas=1</span> (the default), acks=all acts like acks=1.</li>
+    <li><b>Durability comes from copies, not fsync.</b> The leader acks from page cache. Copies survive only if they fail independently, so set <span class="mono">broker.rack</span>.</li>
+    <li><b>Followers learn the HW one round trip late.</b> Fetch-from-follower (KIP-392) reads only up to the follower's HW.</li>
+    <li><b>ISR shrinks mid-write:</b> the producer gets <span class="mono">NOT_ENOUGH_REPLICAS_AFTER_APPEND</span> though the batch is on the leader. The idempotent producer, on by default, stops a retry duplicating it.</li>
    </ul>
   </details>
  </div>
@@ -1050,12 +1053,12 @@ html{scroll-padding-top:64px}
    <div>
     <p class="kick" style="--c:#be123c"><span class="dot"></span>3 · Failure</p>
     <h2 id="h-b3">A follower falls behind, then the leader dies</h2>
-    <p class="sent">Beat 2 made the ack wait for the ISR. Now the ISR shrinks. A follower that hasn't caught up within <span class="mono">replica.lag.time.max.ms</span> is dropped from the <button type="button" class="term" data-t="isr">ISR</button>. The leader asks the <button type="button" class="term" data-t="controller">KRaft controller</button> to record the change with <button type="button" class="term" data-t="alterp">AlterPartition</button>. When the leader dies, the controller picks a new one from the ISR and bumps the <button type="button" class="term" data-t="epoch">leader epoch</button>. Nothing committed is lost. The last act shows the exception: an <button type="button" class="term" data-t="unclean">unclean election</button> erases acked records.</p>
+    <p class="sent">A follower that stops catching up is dropped from the <button type="button" class="term" data-t="isr">ISR</button> after <span class="mono">replica.lag.time.max.ms</span>; the leader records it through <button type="button" class="term" data-t="alterp">AlterPartition</button>. When the leader dies, the controller elects a new one from the ISR and bumps the <button type="button" class="term" data-t="epoch">leader epoch</button>. Nothing committed is lost. The last act is the exception: an <button type="button" class="term" data-t="unclean">unclean election</button>.</p>
    </div>
    <div class="bctl" data-beat="3"></div>
   </div>
-  <div class="primer"><p><b>How to read it.</b> Top: the KRaft controller and its <span class="mono">__cluster_metadata</span> log, where every ISR and leader change is a record. Below: the three replicas of <span class="mono">orders-0</span>. Dashed grey row: out of the ISR. Red: a dead broker or lost records. Purple: an offset reused for different data.</p><p><b>Acts 1 and 2</b> are the real timeline: a follower stalls and leaves the ISR, then the leader dies and a clean election loses nothing. <b>Act 3 is a what if.</b> The scene pauses and asks first, then rewinds to the moment broker 1 died, and a purple dashed frame marks everything after that as hypothetical.</p></div>
-  <p class="fcap">Election order (ISR, then ELR, then any replica only if unclean election is on) follows the Kafka 4.x docs · timings compressed · offsets illustrative</p>
+  <div class="primer"><p><b>Key.</b> Top: the KRaft controller log. Below: three replicas. Dashed grey: out of the ISR. Red: dead broker or lost records. Purple: an offset reused for different data. Acts 1 and 2 are the real timeline. Act 3 is a what-if.</p></div>
+  <p class="fcap">Election order is ISR, then ELR, then any replica only if unclean election is on. Timings compressed, offsets illustrative.</p>
   <div class="scroll"><div class="stage" id="st3">
    <svg viewBox="0 0 1200 560" role="img" aria-labelledby="t3">
     <title id="t3">Act 1: broker 3's disk slows down and it stops fetching at offset 1005. The leader keeps appending, but acks=all requests wait because broker 3 is still in the ISR. After replica.lag.time.max.ms the leader sends AlterPartition and the controller writes ISR equals 1 and 2 to the metadata log. The high watermark jumps to 1020 and the waiting acks complete. Act 2: broker 1 dies. The controller fences it, picks broker 2 from the ISR, raises the leader epoch from 5 to 6, and nothing committed is lost. Act 3, what if: broker 2 is also down and unclean.leader.election.enable is true. The controller elects broker 3, whose log ends at 1005. Acked offsets 1005 to 1019 are erased, and the next writes reuse offset 1005 for different data.</title>
@@ -1068,14 +1071,13 @@ html{scroll-padding-top:64px}
   <div class="code" id="cd3"><span class="ctag">Ops view</span><ol></ol><button class="cpy" type="button">Copy</button></div>
   <p class="real"><b>See it for real:</b> <a href="#lab-s5">lab step 5</a> stops a broker and watches <span class="mono">Isr</span> shrink. You can drive this exact failure yourself in the <a href="#dial">durability dial</a> below.</p>
   <details class="bdeep">
-   <summary>For architects: leader epochs, ELR, and why unclean election is off</summary>
+   <summary>For architects: epochs, offline beats wrong, slow beats dead</summary>
    <ul>
-    <li><b>Truncation uses leader epochs, not the HW.</b> Before KIP-101 (Kafka 0.11), a restarting follower truncated to its own HW, and fast leader changes could lose committed data or leave replicas that differed at the same offset. Now a follower asks the new leader where its epoch ended (<span class="mono">OffsetsForLeaderEpoch</span>) and truncates there.</li>
-    <li><b>ELR closes a gap.</b> KIP-966 Eligible Leader Replicas tracks replicas that left the ISR but are provably safe to elect. It's on by default for new clusters since 4.1. With ELR, the HW only advances while the ISR is at least <span class="mono">min.insync.replicas</span>.</li>
-    <li><b>Offline beats wrong.</b> With <span class="mono">unclean.leader.election.enable=false</span> (the default), a partition with no ISR or ELR member alive stays offline until one comes back. Turning it on trades acked data for availability, and consumers can see an offset reused for a different record.</li>
-    <li><b>Slow is worse than dead.</b> A follower that is slow but still fetching stays in the ISR for up to <span class="mono">replica.lag.time.max.ms</span> (30000 ms; KIP-537 raised it from 10000). Every acks=all produce on its partitions waits that long, so p99 jumps to seconds with no broker down. Lowering it shrinks the ISR faster but makes it flap. Watch <span class="mono">IsrShrinksPerSec</span> and produce request time together.</li>
-    <li><b>Producers ride through clean elections.</b> They get <span class="mono">NOT_LEADER_OR_FOLLOWER</span>, refresh metadata and retry. The idempotent producer's sequence numbers stop the retry from writing a duplicate.</li>
-    <li><b>Zombie leaders and network partitions.</b> A leader cut off from the controller keeps taking produce requests until it learns it has been fenced (the controller fences a broker whose heartbeats stop for <span class="mono">broker.session.timeout.ms</span>, 9 s by default). With acks=all it can't commit anything new: the followers now fetch from the new leader, and shrinking the ISR needs an <span class="mono">AlterPartition</span> that the controller rejects because the leader epoch is stale. Those writes time out and nothing wrong is committed. With acks=1 it acks writes on its own, and they are truncated when it rejoins and runs <span class="mono">OffsetsForLeaderEpoch</span> against the new leader. For planned stops, controlled shutdown (<span class="mono">controlled.shutdown.enable=true</span>, the default) moves leadership away before the broker goes down.</li>
+    <li><b>Truncation uses leader epochs, not the HW</b> (KIP-101). A follower asks the new leader where its epoch ended with <span class="mono">OffsetsForLeaderEpoch</span> and truncates there.</li>
+    <li><b>ELR (KIP-966)</b> tracks replicas that left the ISR but are safe to elect. The Kafka version where it became the default is unconfirmed here.</li>
+    <li><b>Offline beats wrong.</b> With <span class="mono">unclean.leader.election.enable=false</span> (default) a partition with no ISR member stays offline. Turning it on trades acked data for availability.</li>
+    <li><b>Slow is worse than dead.</b> A slow follower stays in the ISR up to <span class="mono">replica.lag.time.max.ms</span> (30000), and every acks=all write waits that long.</li>
+    <li><b>Zombie leaders:</b> the controller fences a broker whose heartbeats stop for <span class="mono">broker.session.timeout.ms</span> (9 s). Planned stops use controlled shutdown, on by default.</li>
    </ul>
   </details>
  </div>
@@ -1086,7 +1088,8 @@ html{scroll-padding-top:64px}
  <div class="wrapc">
   <p class="kick" style="--c:#047857"><span class="dot"></span>4 · You drive it</p>
   <h2 id="h-dial" style="margin:4px 0 6px;font-size:clamp(26px,3.4vw,40px);line-height:1.05;letter-spacing:-.03em;font-weight:850">The durability dial: break a partition yourself</h2>
-  <p class="sent">Beats 2 and 3 ran on a script. Now you hold the dials. Set the replication factor, <span class="mono">min.insync.replicas</span>, <span class="mono">acks</span> and unclean election. Produce batches, then kill, stall and revive brokers. The sim runs the real rules: acks=all checks ISR size, the HW is the lowest LEO in the ISR, a stalled follower leaves the ISR, and elections pick from the ISR, then from <button type="button" class="term" data-t="elr">ELR</button>. With ELR on (the 4.1+ default), the HW stops advancing while the ISR is below <span class="mono">min.insync.replicas</span>. Each block is one batch of 10 records.</p>
+  <p class="sent">Our team's setup is the first Try button: RF 3, <span class="mono">acks=all</span>, <span class="mono">min.insync.replicas=1</span>. Press it, stall both followers, produce, then kill the leader and force an unclean election. You will lose acked batches. The last Try button is the repair. Each block is one batch of 10 records.</p>
+  <div class="lbv lbv-predict" data-lbv="predict" data-answer="c"><p class="lbv-q">Both followers are out of the ISR. RF 3, min.insync.replicas=1, acks=all. The leader gets a write. What happens?</p><fieldset><legend class="lbv-sr">Your guess</legend><label><input type="radio" value="a"> The write fails with NOT_ENOUGH_REPLICAS</label><label><input type="radio" value="b"> The write waits for the followers to return</label><label><input type="radio" value="c"> The write is acked with one copy on one disk</label></fieldset><div class="lbv-answer"><p>The ISR is just the leader, and 1 meets min.insync.replicas=1. The producer is told OK. That is the team's gap. Try it below.</p></div></div>
   <div class="trybar" role="group" aria-label="Try these"><span class="lab2">Try</span>
    <button type="button" class="tryc" data-try="lossy">acks=all but min.isr=1: lose acked data</button>
    <button type="button" class="tryc" data-try="stuck">min.isr = RF: one restart blocks writes</button>
@@ -1100,11 +1103,11 @@ html{scroll-padding-top:64px}
     <fieldset class="cg"><legend>min.insync.replicas</legend><div class="seg3" id="dMin"></div></fieldset>
     <fieldset class="cg"><legend>acks (producer)</legend><div class="seg3" id="dAcks"><button type="button" class="opt" data-v="0" aria-pressed="false">0</button><button type="button" class="opt" data-v="1" aria-pressed="false">1</button><button type="button" class="opt" data-v="all" aria-pressed="true">all</button></div></fieldset>
     <button type="button" class="tg" id="dUnc" aria-pressed="false" style="--c:#be123c"><span class="mono" style="overflow-wrap:anywhere">unclean.leader.election.enable<small>false: stay offline rather than lose data</small></span><span class="sw" aria-hidden="true"></span></button>
-    <button type="button" class="tg tg2" id="dElr" aria-pressed="true" style="--c:#047857"><span class="mono" style="overflow-wrap:anywhere">ELR (eligible leader replicas)<small>on: 4.1+ default for new clusters</small><small class="ex">What it does: a copy that dropped out of the ISR but still has every committed record can still be elected leader.</small></span><span class="sw" aria-hidden="true"></span></button>
+    <button type="button" class="tg tg2" id="dElr" aria-pressed="true" style="--c:#047857"><span class="mono" style="overflow-wrap:anywhere">ELR (eligible leader replicas)<small>on: default version unconfirmed</small><small class="ex">What it does: a copy that dropped out of the ISR but still has every committed record can still be elected leader.</small></span><span class="sw" aria-hidden="true"></span></button>
     <div class="prodrow"><button type="button" class="go" id="dProd">Produce 1 batch</button><button type="button" class="rst" id="dReset">Reset</button></div>
     <span class="fbar" aria-hidden="true"><i id="dFbar"></i></span>
     <p class="cdown" id="dCd" aria-live="off"></p>
-    <p class="assume" style="margin:0">Followers fetch every 1.5 s here so you can see the gap. On a real cluster they long-poll and get data within milliseconds, but the gap still exists. A stalled follower leaves the ISR after 2 fetch rounds, standing in for <span class="mono">replica.lag.time.max.ms</span> (30 s by default).</p>
+    <p class="assume" style="margin:0">Followers fetch every 1.5 s here so you can see the gap. A stalled follower leaves the ISR after 2 rounds, standing in for <span class="mono">replica.lag.time.max.ms</span> (30 s).</p>
    </div>
    <div class="ddv">
     <div class="kpis">
@@ -1133,7 +1136,8 @@ html{scroll-padding-top:64px}
  <div class="wrapc">
   <p class="kick" style="--c:#a16207"><span class="dot"></span>5 · Knobs that matter</p>
   <h2 id="h-opt" style="margin:4px 0 6px;font-size:clamp(26px,3.4vw,40px);line-height:1.05;letter-spacing:-.03em;font-weight:850">Nine settings, one partition, watch what moves</h2>
-  <p class="sent">These are the settings people actually choose for a topic. Flip one and the mini partition on the right redraws: batch size, the replicas the ack waits for, the min.isr gate, and the segments on disk. Grey ghost bars show where each meter was before your last change.</p>
+  <p class="sent">Nine settings, one partition. Flip one and the mini partition redraws. Start with <b>Payments / orders</b>: that preset is our team's repair.</p>
+  <div class="lbv lbv-compare" data-lbv="compare" aria-label="Our orders team's setup compared with the repair"><div class="lbv-panels"><section class="lbv-panel" data-label="Before: min.isr 1"><p>RF 3, acks=all, <span class="mono">min.insync.replicas=1</span>. Both followers lag, and writes are still acked.</p><ul class="lbv-stats"><li><small>Copies behind an ack</small><b>1</b></li><li><small>Writes when 2 replicas are down</small><b>accepted</b></li></ul></section><section class="lbv-panel" data-label="After: min.isr 2"><p>RF 3, acks=all, <span class="mono">min.insync.replicas=2</span>, unclean election off. The leader refuses writes it cannot copy.</p><ul class="lbv-stats"><li><small>Copies behind an ack</small><b>2 or more</b></li><li><small>Writes when 2 replicas are down</small><b>rejected</b></li></ul></section></div></div>
   <div class="fixit" role="group" aria-labelledby="mislab"><div class="row"><span class="lab2" id="mislab">Missions</span>
    <button type="button" class="chal" data-m="0" aria-pressed="false">Payments: lose a broker, lose nothing, keep writing</button>
    <button type="button" class="chal" data-m="1" aria-pressed="false">Low-volume audit topic: really forget within 2 hours</button>
@@ -1151,7 +1155,7 @@ html{scroll-padding-top:64px}
     <svg viewBox="0 0 520 470" id="kv" role="img" aria-label="Mini partition: the producer's batch, compressed size, the replicas the ack waits for, the min.insync.replicas gate, and the segments kept on disk over two weeks"></svg>
     <div class="kmet" id="kmet"></div>
     <p class="kmsg" id="kmsg"></p>
-    <p class="knote">Latency, throughput, bytes and disk are <b>illustrative relative values</b> for a JSON workload in one region, not benchmarks. The batching model assumes a busy partition (about 8 MB/s in), so a batch usually fills before <span class="mono">linger.ms</span> runs out. "Brokers you can lose", "oldest data kept" and "retry can duplicate" are computed from the Kafka rules on this page. acks=all waits for every ISR member, not for <span class="mono">min.insync.replicas</span> of them, so raising min.isr adds no latency, but raising RF does at p99: the slowest in-sync follower sets the tail.</p>
+    <p class="knote">Latency, throughput, bytes and disk are <b>illustrative relative values</b>, not benchmarks. acks=all waits for the whole ISR, so raising min.isr adds no latency, but raising RF does at p99.</p>
    </div>
   </div>
  </div>
@@ -1162,14 +1166,12 @@ html{scroll-padding-top:64px}
  <div class="wrapc">
   <p class="kick" style="--c:#4338ca"><span class="dot"></span>6 · Multi-cloud</p>
   <h2 id="h-cl" style="margin:4px 0 4px;font-size:clamp(24px,3vw,34px);letter-spacing:-.025em;font-weight:850">The same log on AWS, GCP and Azure</h2>
-  <p class="sent">Some services run real Kafka brokers, so everything above applies. Others speak the Kafka protocol on a different engine, and some have their own API entirely. The row that matters most: <b>who decides RF and min.isr</b>. Click a row name to compare just that row.</p>
+  <p class="sent">Where does our orders story run on a cloud? Some services run real Kafka brokers, so everything above applies. Others only speak the protocol. The row that matters: <b>who decides RF and min.isr</b>. Click a row name to isolate it.</p>
   <div class="cwrap"><div class="cgrid g9" role="table" aria-label="Kafka and Kafka-like services compared" id="cgrid"></div></div>
-  <p class="fcap" style="margin:8px 0 0">Max record size sources: <a href="https://docs.aws.amazon.com/streams/latest/dev/service-sizes-and-limits.html">Kinesis quotas</a> · <a href="https://docs.cloud.google.com/pubsub/quotas">Pub/Sub quotas</a> · <a href="https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-quotas">Event Hubs quotas</a> (partition scale-out by tier: <a href="https://learn.microsoft.com/en-us/azure/event-hubs/compare-tiers">compare tiers</a>) · MSK Serverless 8 MiB from AWS's quota page · "included" means the service has no separate replication line on its pricing page</p>
+  <p class="fcap" style="margin:8px 0 0">"Included" means the service has no separate replication line on its pricing page.</p>
   <ul class="lgd" aria-label="Legend"><li><span class="pip y" aria-hidden="true"></span>yes / you control it</li><li><span class="pip w" aria-hidden="true"></span>partly, or with a catch</li><li><span class="pip u" aria-hidden="true"></span>not confirmed for this page</li></ul>
   <ul class="chips">
-   <li><b>Pub/Sub Lite</b> is deprecated and turns down on 31 Jan 2027, per Google's deprecations page. Google points users to Managed Service for Apache Kafka or Pub/Sub.</li>
-   <li><b>Kafka versions</b> that MSK and GCP Managed Kafka run today: check each service's versions page. Not confirmed here.</li>
-   <li><b>Microsoft Fabric Eventstream</b> has a Kafka-compatible custom endpoint backed by Event Hubs. Azure Stream Analytics is still GA.</li>
+   <li><b>Pub/Sub Lite</b> is turned down or being turned down. Google's release notes and deprecations page give different dates, so the date is unverified here. Google points users to Managed Service for Apache Kafka or Pub/Sub.</li>
   </ul>
   <div class="code" id="cd5"><span class="ctag">One durable topic, four places</span><ol></ol><button class="cpy" type="button">Copy</button></div>
   <p class="plain" id="pl5"></p>
@@ -1181,16 +1183,15 @@ html{scroll-padding-top:64px}
  <div class="wrapc">
   <p class="kick" style="--c:#b45309"><span class="dot"></span>7 · Hands-on</p>
   <h2 id="h-lab">Try it yourself</h2>
-  <p class="sent">Steps 1 to 5 run on a laptop with Docker and about 2 GB of free RAM. The official <span class="mono">apache/kafka</span> image bundles its own Java, so you don't need a JDK, and it starts a single KRaft node that is both broker and controller. Step 6 needs only Python. No cloud account anywhere.</p>
-  <p class="xnote"><b>Honest note:</b> outputs for steps 1 to 5 are <b>illustrative</b>. The machine that built this page has no Docker, so they show the shape you'll see (file names, field names, error text), not a captured run. Step 6's output is real, captured with Python 3. We couldn't confirm that the <span class="mono">apache/kafka:4.4.0</span> tag is published; if <span class="mono">docker pull</span> fails, use <span class="mono">apache/kafka:latest</span>. Kafka 4.x renamed a few CLI options; if a tool warns that an option is deprecated, use the replacement it names.</p>
+  <p class="sent">Steps 1 to 5 need Docker and about 2 GB of RAM; the <span class="mono">apache/kafka</span> image bundles Java. Step 6 needs only Python. Step 5 reproduces our team's failure.</p>
+  <p class="xnote"><b>Note:</b> outputs for steps 1 to 5 are <b>illustrative</b>: they show the shape, not a captured run. Step 6 is real. The <span class="mono">apache/kafka:4.4.0</span> tag is unconfirmed; if <span class="mono">docker pull</span> fails, use <span class="mono">apache/kafka:latest</span>.</p>
   <ol class="xsteps">
    <li class="xstep" id="lab-s1">
     <h3>Start one broker</h3>
-    <p>The container's data directory is <span class="mono">/tmp/kraft-combined-logs</span> and the tools live in <span class="mono">/opt/kafka/bin</span>. A small shell function <span class="mono">k</span> runs any of them inside the container (it works in bash and zsh).</p>
-    <div class="snip"><button class="cpy" type="button">Copy</button><pre>docker run -d --name k1 -p 9092:9092 apache/kafka:4.4.0
+        <div class="snip"><button class="cpy" type="button">Copy</button><pre>docker run -d --name k1 -p 9092:9092 apache/kafka:4.4.0
 k() { docker exec k1 /opt/kafka/bin/"$@"; }
 sleep 10
-k kafka-metadata-quorum.sh --bootstrap-server localhost:9092 describe --status</pre><p class="plain"><strong>In plain words:</strong> start Kafka, wait a few seconds, then ask the KRaft quorum who leads it. One node, so it leads itself.</p></div>
+k kafka-metadata-quorum.sh --bootstrap-server localhost:9092 describe --status</pre></div>
     <div class="xout"><b>Expected (illustrative)</b><pre>ClusterId:              5L6g3nShT-eMCtK--X86sw
 LeaderId:               1
 LeaderEpoch:            1
@@ -1202,12 +1203,11 @@ CurrentObservers:       []</pre></div>
    </li>
    <li class="xstep" id="lab-s2">
     <h3>Make segments roll, then look at the files</h3>
-    <p>1 MB segments (the minimum since 4.0) and a 1-minute <span class="mono">segment.ms</span>, so rolling and deletion happen while you watch. The perf tool writes 8,000 records of 200 bytes, enough for one sealed segment and an active one.</p>
-    <div class="snip"><button class="cpy" type="button">Copy</button><pre>k kafka-topics.sh --bootstrap-server localhost:9092 --create --topic seglab --partitions 1 \
+        <div class="snip"><button class="cpy" type="button">Copy</button><pre>k kafka-topics.sh --bootstrap-server localhost:9092 --create --topic seglab --partitions 1 \
   --config segment.bytes=1048576 --config segment.ms=60000 --config retention.ms=120000
 k kafka-producer-perf-test.sh --topic seglab --num-records 8000 --record-size 200 \
   --throughput -1 --producer-props bootstrap.servers=localhost:9092 linger.ms=20 compression.type=lz4
-docker exec k1 ls -l /tmp/kraft-combined-logs/seglab-0/</pre><p class="plain"><strong>In plain words:</strong> create a one-partition topic with tiny segments, fill it, and list the partition's directory. Each <span class="mono">.log</span> has an <span class="mono">.index</span> and <span class="mono">.timeindex</span> with the same 20-digit name.</p></div>
+docker exec k1 ls -l /tmp/kraft-combined-logs/seglab-0/</pre></div>
     <div class="xout"><b>Expected (illustrative)</b><pre>-rw-r--r-- 1 appuser appuser    2016 00000000000000000000.index
 -rw-r--r-- 1 appuser appuser 1048387 00000000000000000000.log
 -rw-r--r-- 1 appuser appuser    3024 00000000000000000000.timeindex
@@ -1217,13 +1217,13 @@ docker exec k1 ls -l /tmp/kraft-combined-logs/seglab-0/</pre><p class="plain"><s
 -rw-r--r-- 1 appuser appuser 10485756 00000000000000005040.timeindex
 -rw-r--r-- 1 appuser appuser       8 leader-epoch-checkpoint
 -rw-r--r-- 1 appuser appuser      43 partition.metadata</pre></div>
-    <p class="xnote">Look at the sizes: sealed segments' indexes were trimmed to their real size, while the active segment's index is still preallocated at 10 MiB. Wait up to about 8 minutes (the retention check runs every <span class="mono">log.retention.check.interval.ms</span>, 5 min by default) and run <span class="mono">ls</span> again: old segments show up as <span class="mono">*.deleted</span>, then disappear.</p>
+    <p class="xnote">Sealed segments' indexes are trimmed; the active one is preallocated at 10 MiB. After about 8 minutes (<span class="mono">log.retention.check.interval.ms</span>, 5 min) old segments show as <span class="mono">*.deleted</span>, then vanish.</p>
    </li>
    <li class="xstep" id="lab-s3">
     <h3>Read the index and the batch headers</h3>
     <p><span class="mono">kafka-dump-log.sh</span> reads segment files directly. Point it at the first segment's <span class="mono">.index</span>, then at its <span class="mono">.log</span>.</p>
     <div class="snip"><button class="cpy" type="button">Copy</button><pre>k kafka-dump-log.sh --files /tmp/kraft-combined-logs/seglab-0/00000000000000000000.index | head -5
-k kafka-dump-log.sh --files /tmp/kraft-combined-logs/seglab-0/00000000000000000000.log | head -4</pre><p class="plain"><strong>In plain words:</strong> each index line maps an offset to a byte position in the <span class="mono">.log</span>, and the gaps between entries are about 4 KB. Each log line is one batch header: base and last offset, producer id and sequence, codec, position.</p></div>
+k kafka-dump-log.sh --files /tmp/kraft-combined-logs/seglab-0/00000000000000000000.log | head -4</pre></div>
     <div class="xout"><b>Expected (illustrative)</b><pre>Dumping /tmp/kraft-combined-logs/seglab-0/00000000000000000000.index
 offset: 39 position: 4157
 offset: 59 position: 8302
@@ -1232,12 +1232,11 @@ offset: 79 position: 12466
 Dumping /tmp/kraft-combined-logs/seglab-0/00000000000000000000.log
 Log starting offset: 0
 baseOffset: 0 lastOffset: 19 count: 20 baseSequence: 0 lastSequence: 19 producerId: 0 producerEpoch: 0 partitionLeaderEpoch: 0 isTransactional: false isControl: false deleteHorizonMs: OptionalLong.empty position: 0 CreateTime: 1765190400123 size: 4157 magic: 2 compresscodec: lz4 crc: 1830214519 isvalid: true</pre></div>
-    <p class="xnote">Each index entry maps a batch's <b>last</b> offset to the byte position where that batch starts. The first entry appears only after more than <span class="mono">index.interval.bytes</span> (4 KB) have been written; lookups below it start at position 0.</p>
+    <p class="xnote">Each entry maps a batch's <b>last</b> offset to its start byte. The first appears after <span class="mono">index.interval.bytes</span> (4 KB).</p>
    </li>
    <li class="xstep" id="lab-s4">
     <h3>Compaction and a real tombstone</h3>
-    <p>A compacted topic keeps the latest value per key. <span class="mono">null.marker</span> (KIP-810) makes the console producer send a real null value, which is a tombstone. A bare <span class="mono">u2:</span> would send an empty string instead.</p>
-    <div class="snip"><button class="cpy" type="button">Copy</button><pre>k kafka-topics.sh --bootstrap-server localhost:9092 --create --topic users --partitions 1 \
+        <div class="snip"><button class="cpy" type="button">Copy</button><pre>k kafka-topics.sh --bootstrap-server localhost:9092 --create --topic users --partitions 1 \
   --config cleanup.policy=compact --config segment.ms=10000 \
   --config min.cleanable.dirty.ratio=0.01 --config delete.retention.ms=10000
 printf 'u1:alice\nu2:bob\nu1:alice2\nu2:NULL\n' | docker exec -i k1 /opt/kafka/bin/kafka-console-producer.sh \
@@ -1252,17 +1251,16 @@ printf 'u4:dave\n' | docker exec -i k1 /opt/kafka/bin/kafka-console-producer.sh 
   --bootstrap-server localhost:9092 --topic users --property parse.key=true --property key.separator=:
 sleep 60
 k kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic users --from-beginning \
-  --property print.key=true --property print.offset=true --timeout-ms 5000</pre><p class="plain"><strong>In plain words:</strong> write four records, wait so the segment can roll, write one more so the old segment is no longer active, give the cleaner a minute, write again so a second cleaning pass runs, then read everything back with offsets.</p></div>
+  --property print.key=true --property print.offset=true --timeout-ms 5000</pre></div>
     <div class="xout"><b>Expected (illustrative)</b><pre>Offset:2	u1	alice2
 Offset:4	u3	carol
 Offset:5	u4	dave
 Processed a total of 3 messages</pre></div>
-    <p class="xnote">Offsets 0, 1 and 3 are gone, and nothing was renumbered. The tombstone survives the first cleaning pass (that pass only stamps its delete horizon) and goes on a later pass after <span class="mono">delete.retention.ms</span>, which is why the <span class="mono">u4</span> write is there. Without it you'll still see <span class="mono">Offset:3 u2 null</span>. Cleaner timing varies; run the consumer again if nothing has changed yet.</p>
+    <p class="xnote">Offsets 0, 1 and 3 are gone. The tombstone goes on a later cleaning pass, after <span class="mono">delete.retention.ms</span>. Run the consumer again if nothing changed.</p>
    </li>
    <li class="xstep" id="lab-s5">
     <h3>Three brokers: watch the ISR shrink and a write get refused</h3>
-    <p>Three combined broker-controller nodes. Stopping one keeps a 2-of-3 controller majority, so the cluster stays up. We make two topics: <span class="mono">orders</span> with min.isr 2, and <span class="mono">strict</span> with min.isr 3, which can't accept acks=all writes with one broker down.</p>
-    <div class="snip"><button class="cpy" type="button">Copy</button><pre>cat &gt; compose.yaml &lt;&lt;'EOF'
+        <div class="snip"><button class="cpy" type="button">Copy</button><pre>cat &gt; compose.yaml &lt;&lt;'EOF'
 x-kafka: &amp;kafka
   image: apache/kafka:4.4.0
   environment: &amp;env
@@ -1296,19 +1294,18 @@ b kafka-topics.sh --bootstrap-server kafka-1:9092 --describe --topic strict
 echo hello | docker compose exec -T kafka-1 /opt/kafka/bin/kafka-console-producer.sh \
   --bootstrap-server kafka-1:9092 --topic strict --producer-property acks=all --producer-property retries=0
 echo hello | docker compose exec -T kafka-1 /opt/kafka/bin/kafka-console-producer.sh \
-  --bootstrap-server kafka-1:9092 --topic strict --producer-property acks=1</pre><p class="plain"><strong>In plain words:</strong> start three brokers, create the two topics, look at the ISR, stop one broker, look again, then try to write. <span class="mono">retries=0</span> makes the error show at once instead of after <span class="mono">delivery.timeout.ms</span> (it also quietly turns off idempotence, which is fine for this test). The acks=1 write goes through.</p></div>
+  --bootstrap-server kafka-1:9092 --topic strict --producer-property acks=1</pre></div>
     <div class="xout"><b>Expected (illustrative)</b><pre>Topic: strict  TopicId: q3V0x...  PartitionCount: 1  ReplicationFactor: 3  Configs: min.insync.replicas=3
 	Topic: strict  Partition: 0  Leader: 2  Replicas: 2,3,1  Isr: 2,3,1  Elr:   LastKnownElr:
 Topic: strict  TopicId: q3V0x...  PartitionCount: 1  ReplicationFactor: 3  Configs: min.insync.replicas=3
 	Topic: strict  Partition: 0  Leader: 2  Replicas: 2,3,1  Isr: 2,1  Elr: 3  LastKnownElr:
 ERROR Error when sending message to topic strict with key: null, value: 5 bytes with error:
 org.apache.kafka.common.errors.NotEnoughReplicasException: Messages are rejected since there are fewer in-sync replicas than required.</pre></div>
-    <p class="xnote">Broker 3 moves to ELR because the ISR fell below min.isr (KIP-966). We didn't run this compose file. The environment variable names follow the <span class="mono">apache/kafka</span> image docs, and the <span class="mono">Elr</span> columns may look different in your version. Clean up with <span class="mono">docker compose down -v</span> and <span class="mono">docker rm -f k1</span>.</p>
+    <p class="xnote">Broker 3 moves to ELR because the ISR fell below min.isr (KIP-966). This compose file was not run. Clean up with <span class="mono">docker compose down -v</span> and <span class="mono">docker rm -f k1</span>.</p>
    </li>
    <li class="xstep lab-py" id="lab-s6">
     <h3>No Docker? Run the log rules in plain Python</h3>
-    <p>This model uses Kafka's rules: roll at <span class="mono">segment.bytes</span>, name files by base offset padded to 20 digits, one sparse index entry per 4096 bytes, and find an offset with a floor lookup, a binary search and a short scan. Standard library only. Copy this into a text editor, save it as <span class="mono">kafka_log_sim.py</span>, then run <span class="mono">python3 kafka_log_sim.py</span>.</p>
-    <div class="snip"><button class="cpy" type="button">Copy</button><pre id="pysrc"># kafka_log_sim.py: a toy partition log with Kafka&#x27;s real rules (no broker needed)
+        <div class="snip"><button class="cpy" type="button">Copy</button><pre id="pysrc"># kafka_log_sim.py: a toy partition log with Kafka&#x27;s real rules (no broker needed)
 import bisect, random
 
 SEGMENT_BYTES = 1_048_576       # segment.bytes (1 MiB, the 4.x minimum)
@@ -1344,7 +1341,7 @@ def lookup(target):
     print(f&#x27;offset {target}: segment {seg[&quot;base&quot;]:020d}, index -&gt; offset {seg[&quot;base&quot;] + rel} at byte {pos}, &#x27;
           f&#x27;scan {target - seg[&quot;base&quot;] - rel} records forward&#x27;)
 
-lookup(12_345)</pre><p class="plain"><strong>In plain words:</strong> write 20,000 batches of 150 to 250 bytes into 1 MiB segments, print each file with its index size, then look up offset 12,345 the way a broker does.</p></div>
+lookup(12_345)</pre></div>
     <div class="xout"><b>Real output (python3 kafka_log_sim.py)</b><pre>00000000000000000000.log   1048379 B  index entries: 250
 00000000000000005263.log   1048569 B  index entries: 249
 00000000000000010511.log   1048525 B  index entries: 249
@@ -1361,8 +1358,7 @@ offset 12345: segment 00000000000000010511, index -> offset 12341 at byte 364597
   </div>
   <div class="xpanel" role="tabpanel" id="xp-aws" aria-labelledby="xt-aws">
    <h3>Amazon MSK: real brokers, so the same tools work</h3>
-   <p>MSK runs Apache Kafka, so <span class="mono">kafka-topics --describe</span> shows the same Leader, Replicas and Isr columns. Run the Kafka CLI from a machine inside the cluster's VPC. This sketch uses IAM auth, which needs the <span class="mono">aws-msk-iam-auth</span> jar on the client's classpath. Clusters bill by the hour; delete it when you're done.</p>
-   <div class="snip"><button class="cpy" type="button">Copy</button><pre>aws kafka list-clusters-v2 --query 'ClusterInfoList[].[ClusterName,State,ClusterArn]' --output table
+      <div class="snip"><button class="cpy" type="button">Copy</button><pre>aws kafka list-clusters-v2 --query 'ClusterInfoList[].[ClusterName,State,ClusterArn]' --output table
 ARN=arn:aws:kafka:REGION:ACCOUNT:cluster/NAME/UUID
 BOOTSTRAP=$(aws kafka get-bootstrap-brokers --cluster-arn "$ARN" --query BootstrapBrokerStringSaslIam --output text)
 cat &gt; client.properties &lt;&lt;'EOF'
@@ -1373,20 +1369,19 @@ sasl.client.callback.handler.class=software.amazon.msk.auth.iam.IAMClientCallbac
 EOF
 kafka-topics.sh --bootstrap-server "$BOOTSTRAP" --command-config client.properties --create \
   --topic orders --partitions 6 --replication-factor 3 --config min.insync.replicas=2
-kafka-topics.sh --bootstrap-server "$BOOTSTRAP" --command-config client.properties --describe --topic orders</pre><p class="plain"><strong>In plain words:</strong> find your cluster, get its IAM bootstrap address, then create and describe a topic with RF 3 and min.isr 2, exactly as on your laptop.</p></div>
+kafka-topics.sh --bootstrap-server "$BOOTSTRAP" --command-config client.properties --describe --topic orders</pre></div>
    <div class="xout"><b>Expected (illustrative)</b><pre>Topic: orders  Partition: 0  Leader: 2  Replicas: 2,3,1  Isr: 2,3,1
 Topic: orders  Partition: 1  Leader: 3  Replicas: 3,1,2  Isr: 3,1,2
 ...</pre></div>
   </div>
   <div class="xpanel" role="tabpanel" id="xp-gcp" aria-labelledby="xt-gcp" hidden>
    <h3>Managed Service for Apache Kafka: topics through gcloud</h3>
-   <p>Google runs the brokers; you still choose partitions, replication factor and topic configs. Replace the project and subnet. Cluster creation takes a while, and the cluster bills while it exists.</p>
-   <div class="snip"><button class="cpy" type="button">Copy</button><pre>gcloud managed-kafka clusters create lab-kafka --location=us-central1 \
+      <div class="snip"><button class="cpy" type="button">Copy</button><pre>gcloud managed-kafka clusters create lab-kafka --location=us-central1 \
   --cpu=3 --memory=3GiB \
   --subnets=projects/PROJECT_ID/regions/us-central1/subnetworks/default
 gcloud managed-kafka topics create orders --cluster=lab-kafka --location=us-central1 \
   --partitions=6 --replication-factor=3 --configs=min.insync.replicas=2
-gcloud managed-kafka topics describe orders --cluster=lab-kafka --location=us-central1</pre><p class="plain"><strong>In plain words:</strong> create a small cluster, then a topic with the same durability settings, then read its settings back.</p></div>
+gcloud managed-kafka topics describe orders --cluster=lab-kafka --location=us-central1</pre></div>
    <div class="xout"><b>Expected (illustrative)</b><pre>configs:
   min.insync.replicas: '2'
 name: projects/PROJECT_ID/locations/us-central1/clusters/lab-kafka/topics/orders
@@ -1395,8 +1390,7 @@ replicationFactor: 3</pre></div>
   </div>
   <div class="xpanel" role="tabpanel" id="xp-az" aria-labelledby="xt-az" hidden>
    <h3>Azure Event Hubs: the Kafka protocol on a different engine</h3>
-   <p>Event Hubs speaks the Kafka protocol on Standard, Premium and Dedicated tiers, not Basic. There is no replication factor, min.isr or ISR to set or see: replication is managed by the service. You choose partitions and retention. Kafka clients connect on port 9093 with SASL_SSL and the namespace connection string.</p>
-   <div class="snip"><button class="cpy" type="button">Copy</button><pre>az group create -n rg-kafka-lab -l eastus
+      <div class="snip"><button class="cpy" type="button">Copy</button><pre>az group create -n rg-kafka-lab -l eastus
 az eventhubs namespace create -g rg-kafka-lab -n NAMESPACE --sku Standard -l eastus
 az eventhubs eventhub create -g rg-kafka-lab --namespace-name NAMESPACE -n orders --partition-count 4
 az eventhubs eventhub show -g rg-kafka-lab --namespace-name NAMESPACE -n orders \
@@ -1404,7 +1398,7 @@ az eventhubs eventhub show -g rg-kafka-lab --namespace-name NAMESPACE -n orders 
 # Kafka client settings (put the connection string in a secret store, not a file in git):
 # bootstrap.servers=NAMESPACE.servicebus.windows.net:9093
 # security.protocol=SASL_SSL  sasl.mechanism=PLAIN
-# sasl.jaas.config=...PlainLoginModule required username="$ConnectionString" password="&lt;connection string&gt;";</pre><p class="plain"><strong>In plain words:</strong> create a Standard namespace and an event hub (Kafka calls it a topic) with 4 partitions, then check it. Durability is the service's job, so the ISR part of this page has nothing to point at here.</p></div>
+# sasl.jaas.config=...PlainLoginModule required username="$ConnectionString" password="&lt;connection string&gt;";</pre></div>
    <div class="xout"><b>Expected (illustrative)</b><pre>{
   "ids": ["0", "1", "2", "3"],
   "partitions": 4
@@ -1423,50 +1417,28 @@ az eventhubs eventhub show -g rg-kafka-lab --namespace-name NAMESPACE -n orders 
    <thead><tr><th>Property or fact</th><th>Value</th><th>Why you'd care</th><th>Source</th></tr></thead>
    <tbody>
     <tr class="xg" style="--b:#475569;--f:#f1f5f9;--t:#1e293b"><td colspan="4">Releases</td></tr>
-    <tr><td>Kafka 4.4.0</td><td class="v">22 Oct 2026</td><td>Latest minor. <span class="mono">broker.id</span> is deprecated in favour of <span class="mono">node.id</span>.</td><td class="s"><a href="https://kafka.apache.org/community/downloads/">Kafka downloads</a></td></tr>
-    <tr><td>Kafka 4.0.0</td><td class="v">18 Mar 2025</td><td>ZooKeeper removed. KRaft only. <span class="mono">linger.ms</span> default went from 0 to 5.</td><td class="s"><a href="https://kafka.apache.org/community/downloads/">Kafka downloads</a></td></tr>
+    <tr><td>Kafka 4.4.0</td><td class="v">22 Oct 2026</td><td>Latest release.</td><td class="s"><a href="https://kafka.apache.org/community/downloads/">Kafka downloads</a></td></tr>
+    <tr><td>Kafka 4.0.0</td><td class="v">18 Mar 2025</td><td><span class="mono">linger.ms</span> default went from 0 to 5.</td><td class="s"><a href="https://kafka.apache.org/community/downloads/">Kafka downloads</a></td></tr>
     <tr class="xg" style="--b:#0f766e;--f:#ccfbf1;--t:#134e4a"><td colspan="4">Segments and retention (topic)</td></tr>
     <tr><td><span class="mono">segment.bytes</span></td><td class="v">1073741824 (1 GiB)</td><td>Roll size. 1 MB minimum since 4.0.</td><td class="s"><a href="https://kafka.apache.org/44/configuration/topic-configs/">Topic configs</a></td></tr>
     <tr><td><span class="mono">segment.ms</span></td><td class="v">604800000 (7 d)</td><td>Roll age. Also how long a low-volume topic that still gets writes outlives <span class="mono">retention.ms</span>.</td><td class="s"><a href="https://kafka.apache.org/44/configuration/topic-configs/">Topic configs</a></td></tr>
     <tr><td><span class="mono">retention.ms</span> · <span class="mono">retention.bytes</span></td><td class="v">7 d · -1</td><td>Per partition. -1 means no size limit.</td><td class="s"><a href="https://kafka.apache.org/44/configuration/topic-configs/">Topic configs</a></td></tr>
     <tr><td><span class="mono">index.interval.bytes</span></td><td class="v">4096</td><td>How sparse the offset and time indexes are.</td><td class="s"><a href="https://kafka.apache.org/44/configuration/topic-configs/">Topic configs</a></td></tr>
-    <tr><td><span class="mono">segment.index.bytes</span></td><td class="v">10485760 (10 MiB)</td><td>A full index forces a roll.</td><td class="s"><a href="https://kafka.apache.org/44/configuration/topic-configs/">Topic configs</a></td></tr>
-    <tr><td><span class="mono">file.delete.delay.ms</span></td><td class="v">60000</td><td>Time a <span class="mono">.deleted</span> file waits before removal.</td><td class="s"><a href="https://kafka.apache.org/44/configuration/topic-configs/">Topic configs</a></td></tr>
-    <tr><td><span class="mono">log.retention.check.interval.ms</span> (broker)</td><td class="v">300000 (5 min)</td><td>Deletion isn't instant: an expired segment waits for the next check, then <span class="mono">file.delete.delay.ms</span>.</td><td class="s"><a href="https://kafka.apache.org/44/configuration/broker-configs/">Broker configs</a></td></tr>
-    <tr><td><span class="mono">segment.jitter.ms</span></td><td class="v">0</td><td>No jitter, so partitions created together roll together, and retention deletes land in the same check. Spikes in I/O and file deletes.</td><td class="s"><a href="https://kafka.apache.org/44/configuration/topic-configs/">Topic configs</a></td></tr>
-    <tr><td><span class="mono">log.message.timestamp.type</span> (broker; topic: <span class="mono">message.timestamp.type</span>)</td><td class="v">CreateTime</td><td>Time retention trusts the producer's clock. One far-future timestamp pins a segment (beat 1 gotcha).</td><td class="s"><a href="https://kafka.apache.org/44/configuration/broker-configs/">Broker configs</a></td></tr>
-    <tr><td><span class="mono">max.message.bytes</span></td><td class="v">1048588</td><td>Limits the compressed batch, not single records.</td><td class="s"><a href="https://kafka.apache.org/44/configuration/topic-configs/">Topic configs</a></td></tr>
     <tr class="xg" style="--b:#a16207;--f:#fef9c3;--t:#713f12"><td colspan="4">Compaction (topic)</td></tr>
     <tr><td><span class="mono">min.cleanable.dirty.ratio</span></td><td class="v">0.5</td><td>The cleaner waits until half the log is dirty.</td><td class="s"><a href="https://kafka.apache.org/44/configuration/topic-configs/">Topic configs</a></td></tr>
     <tr><td><span class="mono">delete.retention.ms</span></td><td class="v">86400000 (24 h)</td><td>How long tombstones stay readable after cleaning.</td><td class="s"><a href="https://kafka.apache.org/44/configuration/topic-configs/">Topic configs</a></td></tr>
-    <tr><td><span class="mono">min.compaction.lag.ms</span></td><td class="v">0</td><td>Minimum age before a record can be compacted away.</td><td class="s"><a href="https://kafka.apache.org/44/configuration/topic-configs/">Topic configs</a></td></tr>
-    <tr><td><span class="mono">max.compaction.lag.ms</span></td><td class="v">9223372036854775807 (Long.MAX)</td><td>The only way to bound how long an overwritten or deleted value can wait before the cleaner removes it.</td><td class="s"><a href="https://kafka.apache.org/44/configuration/topic-configs/">Topic configs</a></td></tr>
     <tr class="xg" style="--b:#047857;--f:#d1fae5;--t:#064e3b"><td colspan="4">Replication and durability</td></tr>
     <tr><td><span class="mono">min.insync.replicas</span></td><td class="v">1</td><td>With 1, acks=all can silently mean one copy.</td><td class="s"><a href="https://kafka.apache.org/44/configuration/topic-configs/">Topic configs</a></td></tr>
     <tr><td><span class="mono">unclean.leader.election.enable</span></td><td class="v">false</td><td>Offline rather than lose acked data.</td><td class="s"><a href="https://kafka.apache.org/44/configuration/topic-configs/">Topic configs</a></td></tr>
-    <tr><td><span class="mono">default.replication.factor</span> (broker)</td><td class="v">1</td><td>Auto-created topics get one copy unless you change it.</td><td class="s"><a href="https://kafka.apache.org/44/configuration/broker-configs/">Broker configs</a></td></tr>
-    <tr><td><span class="mono">replica.lag.time.max.ms</span> (broker)</td><td class="v">30000</td><td>Upper bound on how long one slow follower can stall acks=all. Lower means faster shrink, but ISR flapping.</td><td class="s"><a href="https://kafka.apache.org/44/configuration/broker-configs/">Broker configs</a> · <a href="https://cwiki.apache.org/confluence/display/KAFKA/KIP-537%3A+Increase+default+zookeeper+session+timeout">KIP-537</a></td></tr>
-    <tr><td><span class="mono">replica.fetch.wait.max.ms</span> (broker)</td><td class="v">500</td><td>The follower's long poll. The docs say keep it below <span class="mono">replica.lag.time.max.ms</span>, or quiet partitions flap out of the ISR.</td><td class="s"><a href="https://kafka.apache.org/44/configuration/broker-configs/">Broker configs</a></td></tr>
+    <tr><td><span class="mono">replica.lag.time.max.ms</span> (broker)</td><td class="v">30000</td><td>Upper bound on how long one slow follower can stall acks=all. Lower means faster shrink, but ISR flapping.</td><td class="s"><a href="https://kafka.apache.org/44/configuration/broker-configs/">Broker configs</a></td></tr>
     <tr><td><span class="mono">broker.session.timeout.ms</span> (KRaft)</td><td class="v">9000 (9 s)</td><td>Heartbeats stop for this long and the controller fences the broker (beat 3).</td><td class="s"><a href="https://kafka.apache.org/44/configuration/broker-configs/">Broker configs</a></td></tr>
-    <tr><td><span class="mono">num.replica.fetchers</span> (broker)</td><td class="v">1</td><td>Fetcher threads per source broker. Raise it when followers can't keep up on high-throughput brokers.</td><td class="s"><a href="https://kafka.apache.org/44/configuration/broker-configs/">Broker configs</a></td></tr>
-    <tr><td><span class="mono">replica.fetch.max.bytes</span> (broker)</td><td class="v">1048576 (1 MiB)</td><td>Target bytes per partition per follower fetch, not a hard cap. Raise with fetchers when followers lag.</td><td class="s"><a href="https://kafka.apache.org/44/configuration/broker-configs/">Broker configs</a></td></tr>
-    <tr><td><span class="mono">num.recovery.threads.per.data.dir</span> (broker)</td><td class="v">2</td><td>Raised from 1 in 4.0. Speeds log recovery after an unclean shutdown.</td><td class="s"><a href="https://kafka.apache.org/44/configuration/broker-configs/">Broker configs</a></td></tr>
     <tr class="xg" style="--b:#c2410c;--f:#ffedd5;--t:#7c2d12"><td colspan="4">Producer</td></tr>
     <tr><td><span class="mono">acks</span> · <span class="mono">enable.idempotence</span></td><td class="v">all · true</td><td>Both defaults since 3.0.</td><td class="s"><a href="https://kafka.apache.org/44/configuration/producer-configs/">Producer configs</a></td></tr>
     <tr><td><span class="mono">linger.ms</span> · <span class="mono">batch.size</span></td><td class="v">5 · 16384</td><td>How long and how big a batch gets before sending.</td><td class="s"><a href="https://kafka.apache.org/44/configuration/producer-configs/">Producer configs</a></td></tr>
-    <tr><td><span class="mono">buffer.memory</span></td><td class="v">33554432 (32 MiB)</td><td>When full, <span class="mono">send()</span> blocks up to <span class="mono">max.block.ms</span>.</td><td class="s"><a href="https://kafka.apache.org/44/configuration/producer-configs/">Producer configs</a></td></tr>
-    <tr><td><span class="mono">max.in.flight.requests.per.connection</span></td><td class="v">5</td><td>Idempotence needs 5 or fewer.</td><td class="s"><a href="https://kafka.apache.org/44/configuration/producer-configs/">Producer configs</a></td></tr>
-    <tr><td><span class="mono">delivery.timeout.ms</span> · <span class="mono">request.timeout.ms</span></td><td class="v">120000 · 30000</td><td>How long a record can keep retrying, and one request's wait.</td><td class="s"><a href="https://kafka.apache.org/44/configuration/producer-configs/">Producer configs</a></td></tr>
     <tr class="xg" style="--b:#a16207;--f:#fef9c3;--t:#713f12"><td colspan="4">Consumer</td></tr>
-    <tr><td><span class="mono">max.poll.interval.ms</span></td><td class="v">300000</td><td>Miss it and the member is removed from the group.</td><td class="s"><a href="https://kafka.apache.org/44/configuration/consumer-configs/">Consumer configs</a></td></tr>
-    <tr><td><span class="mono">session.timeout.ms</span> (classic protocol)</td><td class="v">45000</td><td>Heartbeat deadline for the classic group protocol.</td><td class="s"><a href="https://kafka.apache.org/44/configuration/consumer-configs/">Consumer configs</a></td></tr>
-    <tr><td><span class="mono">fetch.min.bytes</span> · <span class="mono">fetch.max.wait.ms</span></td><td class="v">1 · 500</td><td>The long poll: return as soon as there's data, or after 500 ms.</td><td class="s"><a href="https://kafka.apache.org/44/configuration/consumer-configs/">Consumer configs</a></td></tr>
-    <tr><td><span class="mono">group.protocol</span></td><td class="v">classic</td><td>Set <span class="mono">consumer</span> for the KIP-848 broker-side protocol.</td><td class="s"><a href="https://kafka.apache.org/44/configuration/consumer-configs/">Consumer configs</a></td></tr>
     <tr class="xg" style="--b:#4338ca;--f:#e0e7ff;--t:#1e1b4b"><td colspan="4">Tiered storage, memory and clouds</td></tr>
     <tr><td><span class="mono">remote.storage.enable</span> · <span class="mono">local.retention.ms</span></td><td class="v">false · -2</td><td>-2 means "use retention.ms". Compacted topics can't be tiered.</td><td class="s"><a href="https://kafka.apache.org/44/configuration/topic-configs/">Topic configs</a></td></tr>
-    <tr><td>Page cache example in the design doc</td><td class="v">28–30 GB on a 32 GB box</td><td>Kafka leans on the OS cache, not a JVM heap cache.</td><td class="s"><a href="https://kafka.apache.org/44/design/design/">Kafka design</a></td></tr>
     <tr><td>Kinesis Data Streams on-demand, per stream</td><td class="v">10 GB/s write · 20 GB/s read</td><td>Ceiling without managing shards. Some Regions need a support request.</td><td class="s"><a href="https://aws.amazon.com/about-aws/whats-new/2024/11/amazon-kinesis-data-streams-on-demand-mode-writing-up-10gbs">AWS what's new</a></td></tr>
-    <tr><td>Pub/Sub Lite turndown</td><td class="v">31 Jan 2027</td><td>Per Google's Pub/Sub Lite deprecations page. The release-notes page still shows the older 18 Mar 2026 date.</td><td class="s"><a href="https://docs.cloud.google.com/pubsub/lite/docs/deprecations">Pub/Sub Lite deprecations</a></td></tr>
    </tbody>
   </table></div>
   <p class="xcalc"><b>Quick math:</b> one partition at default <span class="mono">segment.bytes</span> rolls every 1 GiB. At 5 MB/s into that partition, that's a new segment about every 3.5 minutes, and 7 days of retention is roughly 3 TB per replica, 9 TB at RF 3.</p>
@@ -1477,8 +1449,16 @@ az eventhubs eventhub show -g rg-kafka-lab --namespace-name NAMESPACE -n orders 
 <section class="xsec xc" id="incidents" aria-labelledby="h-inc">
  <div class="wrapc">
   <p class="kick" style="--c:#be123c"><span class="dot"></span>9 · From the field</p>
-  <h2 id="h-inc">Six incidents, traced to the mechanism</h2>
+  <h2 id="h-inc">Our orders incident, then two more</h2>
   <p class="sent">Composite cases built from documented Kafka failure patterns (Apache JIRA issues and KIPs). Numbers are illustrative, not from a named company's postmortem.</p>
+  <ol class="lbv lbv-timeline" aria-label="Our orders team's loss, from a normal day to the repair">
+   <li data-phase="normal"><time>Day 1</time><span class="lbv-phase">Normal</span><p><span class="mono">orders-0</span> has RF 3, <code>acks=all</code> and <code>min.insync.replicas=1</code>, the default. Producers see no errors.</p></li>
+   <li data-phase="broke"><time>Day N</time><span class="lbv-phase">Broke</span><p>A slow EBS volume pushes both followers out of the ISR. The ISR is now just the leader (beat 3).</p></li>
+   <li data-phase="broke"><time>+1 min</time><span class="lbv-phase">Broke</span><p>acks=all waits only for the current ISR, so every ack means one copy (beat 2).</p></li>
+   <li data-phase="broke"><time>+5 min</time><span class="lbv-phase">Broke</span><p>The leader's host dies and the partition goes offline. An operator forces an unclean election to restore writes.</p></li>
+   <li data-phase="broke"><time>+6 min</time><span class="lbv-phase">Broke</span><p>The new leader's log ends about 40 s earlier. Acknowledged orders in that window are gone, and no producer saw an error.</p></li>
+   <li data-phase="fix"><time>Repair</time><span class="lbv-phase">Fix</span><p><code>min.insync.replicas=2</code> with <code>unclean.leader.election.enable=false</code>. Writes now fail with <code>NOT_ENOUGH_REPLICAS</code> when two replicas are down. Alert on <code>UnderMinIsrPartitionCount</code>.</p></li>
+  </ol>
   <ul class="xinc">
    <li class="xcard" style="--b:#be123c;--t:#881337">
     <h3>"acks=all, and we still lost orders"</h3>
@@ -1486,7 +1466,7 @@ az eventhubs eventhub show -g rg-kafka-lab --namespace-name NAMESPACE -n orders 
      <dt>Symptom</dt><dd>After a broker host died, about 40 seconds of acknowledged orders were missing. Producers had <code>acks=all</code> and had seen no errors.</dd>
      <dt class="r">Root cause</dt><dd>RF 3 but <code>min.insync.replicas=1</code>, the default. A slow EBS volume pushed both followers out of the ISR (beat 3). acks=all waits only for the current ISR, which was just the leader, so every ack meant one copy (beat 2). The leader's host then died, the partition went offline, and an operator forced an unclean election to restore writes. The new leader's log ended 40 seconds earlier.</dd>
      <dt class="f">Fix</dt><dd><code>min.insync.replicas=2</code> on every topic that matters, with <code>unclean.leader.election.enable=false</code>. Accept that writes fail with <code>NOT_ENOUGH_REPLICAS</code> when two replicas are down.</dd>
-     <dt>Prevention</dt><dd>Alert on <code>UnderMinIsrPartitionCount</code> and <code>UnderReplicatedPartitions</code>. Lint topic configs in CI. On 4.1+ clusters, ELR (KIP-966) narrows this gap further.</dd>
+     <dt>Prevention</dt><dd>Alert on <code>UnderMinIsrPartitionCount</code> and <code>UnderReplicatedPartitions</code>. Lint topic configs in CI.</dd>
     </dl>
    </li>
    <li class="xcard" style="--b:#a16207;--t:#713f12">
@@ -1498,24 +1478,6 @@ az eventhubs eventhub show -g rg-kafka-lab --namespace-name NAMESPACE -n orders 
      <dt>Prevention</dt><dd>Alert on the cleaner's <code>max-dirty-percent</code> and <code>time-since-last-run-ms</code> metrics, and on cleaner thread liveness. In 4.x the cleaner can't be turned off (<code>log.cleaner.enable</code> is deprecated).</dd>
     </dl>
    </li>
-   <li class="xcard" style="--b:#4338ca;--t:#1e1b4b">
-    <h3>"A backfill made checkout slow"</h3>
-    <dl>
-     <dt>Symptom</dt><dd>Producer p99 latency on the <code>orders</code> topic jumped from single-digit milliseconds to hundreds while a new analytics job replayed 6 days of history. No broker was down.</dd>
-     <dt class="r">Root cause</dt><dd>Consumers that keep up read from the OS page cache, because the data was just written. The backfill read week-old segments from disk, which evicted hot pages and saturated disk I/O on the same brokers. Appends and follower fetches queued behind it, so the HW advanced slowly and acks=all requests sat in purgatory longer (beat 2).</dd>
-     <dt class="f">Fix</dt><dd>Throttle the backfill with a client quota and run it off-peak.</dd>
-     <dt>Prevention</dt><dd>Use tiered storage so old segments are read from object storage by a separate thread pool, or let catch-up consumers read from followers (KIP-392). Watch disk read I/O and the produce request time metrics together.</dd>
-    </dl>
-   </li>
-   <li class="xcard" style="--b:#be185d;--t:#831843">
-    <h3>"Consumers stopped at the same offset for hours"</h3>
-    <dl>
-     <dt>Symptom</dt><dd>Flink and Kafka Streams jobs running exactly-once (<code>isolation.level=read_committed</code>) showed lag growing on one partition. Producers were fine, and a <code>read_uncommitted</code> console consumer saw newer data.</dd>
-     <dt class="r">Root cause</dt><dd>A hanging transaction. A producer's commit or abort marker never landed, so the last stable offset (LSO) couldn't move past that transaction's first offset. <code>read_committed</code> fetches stop at the LSO, not the HW (the fetch path in beat 1, and the <code>.txnindex</code> in Go deeper).</dd>
-     <dt class="f">Fix</dt><dd><code>kafka-transactions.sh find-hanging</code> on the affected broker, then <code>kafka-transactions.sh abort</code> for that transaction.</dd>
-     <dt>Prevention</dt><dd>Run brokers with KIP-890 transaction server-side defense (its second phase completed in 4.0). Alert when the LSO lags the HW: compare a <code>read_committed</code> consumer's lag with a <code>read_uncommitted</code> probe. Keep <code>transaction.timeout.ms</code> short enough that an abandoned transaction is aborted quickly. More in <a href="stream-04-exactly-once.html">Exactly-once end to end</a>.</dd>
-    </dl>
-   </li>
    <li class="xcard" style="--b:#0f766e;--t:#134e4a">
     <h3>"Brokers crash-looped after we lowered segment.ms"</h3>
     <dl>
@@ -1523,15 +1485,6 @@ az eventhubs eventhub show -g rg-kafka-lab --namespace-name NAMESPACE -n orders 
      <dt class="r">Root cause</dt><dd>Every segment has an <code>.index</code> and a <code>.timeindex</code>, and each one can take a memory-map area, plus open file handles for the <code>.log</code> (beat 1). 4,000 partition replicas on a broker × hourly segments × 7 days of retention is about 670,000 segments, so up to 1.3 million map areas. Linux's <code>vm.max_map_count</code> is around 65,530 by default, and the Kafka docs warn this exact limit crashes brokers.</dd>
      <dt class="f">Fix</dt><dd>Raise <code>vm.max_map_count</code> and the <code>nofile</code> ulimit (the docs suggest at least 100,000 file descriptors as a start), and put <code>segment.ms</code> back up on high-retention topics.</dd>
      <dt>Prevention</dt><dd>Budget segments per broker as partitions × (retention ÷ roll interval), times about 3 for files and maps. Set <code>segment.jitter.ms</code> so rolls don't line up. Alert on open file descriptors and map count, not just disk.</dd>
-    </dl>
-   </li>
-   <li class="xcard" style="--b:#a16207;--t:#713f12">
-    <h3>"A consumer silently skipped a day of orders"</h3>
-    <dl>
-     <dt>Symptom</dt><dd>After a long weekend, a reporting job came back and its totals were missing a day. No broker had failed and nothing logged an error.</dd>
-     <dt class="r">Root cause</dt><dd>The consumer group was down longer than <code>retention.ms</code>. Retention deleted the segments under its committed offset, so the offset fell below the log start offset (the pin in beat 1). On restart the fetch got <code>OffsetOutOfRange</code>, and <code>auto.offset.reset=latest</code> (the default) jumped it to the end without complaint.</dd>
-     <dt class="f">Fix</dt><dd>Replay the gap from a sink or backup. Kafka no longer has it.</dd>
-     <dt>Prevention</dt><dd>Alert on consumer lag in time, not records, against <code>retention.ms</code>. Use <code>auto.offset.reset=none</code> on critical consumers so they fail loudly instead. Size retention to the longest realistic consumer outage plus rebuild time.</dd>
     </dl>
    </li>
   </ul>
@@ -1542,7 +1495,7 @@ az eventhubs eventhub show -g rg-kafka-lab --namespace-name NAMESPACE -n orders 
 <section class="xsec xd" id="quiz" aria-labelledby="h-quiz">
  <div class="wrapc">
   <p class="kick" style="--c:#4338ca"><span class="dot"></span>10 · Check yourself</p>
-  <h2 id="h-quiz">Six questions on the internals</h2>
+  <h2 id="h-quiz">Six questions, mostly about our orders team</h2>
   <p class="sent">Pick an answer to see why it's right or wrong. One try per question. Try again resets everything.</p>
   <div class="xquiz" id="xquiz"></div>
   <div class="xscore" aria-live="polite"><span class="lab2">Score</span><span class="big" id="xscore">0 / 6</span><span id="xprog" style="color:var(--ink3);font-size:14px">0 of 6 answered</span><button type="button" class="rst" id="xretry">Try again</button></div>
@@ -1557,85 +1510,23 @@ az eventhubs eventhub show -g rg-kafka-lab --namespace-name NAMESPACE -n orders 
   <p class="sent">Try your own answer before opening the model one.</p>
   <div class="xiv">
    <details>
-    <summary>Why doesn't acks=all on its own guarantee durability? Design the settings for a payments topic across 3 availability zones, and say what ELR changes.</summary>
+    <summary>Our orders team lost acked orders with acks=all. Explain why, and design the settings for a payments topic across 3 availability zones.</summary>
     <div class="xans">
      <ul>
-      <li><b>acks=all means "all of the current ISR".</b> The ISR can shrink to the leader alone. With <span class="mono">min.insync.replicas=1</span>, the leader then acks with one copy, and losing that disk loses acked data.</li>
-      <li><b>Settings:</b> RF 3 with <span class="mono">broker.rack</span> set to the zone, so the three replicas land in three zones. <span class="mono">min.insync.replicas=2</span>, <span class="mono">acks=all</span>, idempotence on (the default), <span class="mono">unclean.leader.election.enable=false</span>. You survive one zone outage with writes still flowing, and two copies of every acked record always exist.</li>
-      <li><b>The cost:</b> every write waits for one cross-zone follower fetch, and cross-zone replication traffic is often the biggest line on the cloud bill. Fetch-from-follower (KIP-392) can at least keep consumer reads inside a zone.</li>
-      <li><b>ELR (KIP-966):</b> replicas that dropped out of the ISR while the ISR was still at least min.isr are kept as eligible leaders. If the ISR members all die, the controller can still elect a replica that provably has every committed record, instead of choosing between offline and unclean. With ELR on, the HW also stops advancing while ISR &lt; min.isr.</li>
-      <li><b>Follow-up, split brain:</b> a leader cut off from the controller can keep accepting writes until it learns it's fenced. With acks=all it can't commit them, because the followers have moved to the new leader and its <span class="mono">AlterPartition</span> to shrink the ISR is rejected for a stale epoch, so those requests time out. With acks=1 it acks them, and they're truncated when it rejoins. That's one more reason payments stay on acks=all.</li>
+      <li><b>acks=all means all of the current ISR.</b> The ISR shrank to the leader alone and <span class="mono">min.insync.replicas=1</span> let it ack with one copy.</li>
+      <li><b>Settings:</b> RF 3 with <span class="mono">broker.rack</span> per zone, <span class="mono">min.insync.replicas=2</span>, <span class="mono">acks=all</span>, idempotence on, <span class="mono">unclean.leader.election.enable=false</span>. One zone can fail and writes still flow.</li>
+      <li><b>Cost:</b> each write waits for a cross-zone fetch, and that traffic is often the biggest cloud line. KIP-392 keeps consumer reads inside a zone.</li>
      </ul>
     </div>
    </details>
    <details>
-    <summary>Walk through a fetch for offset 5,000,000 on a partition with 40 segments. Where does TLS change the cost?</summary>
+    <summary>Design the Kafka topic behind a Debezium CDC feed into a lakehouse. How do you keep per-row ordering and handle deletes?</summary>
     <div class="xans">
      <ul>
-      <li><b>Segment:</b> the broker keeps segments in a skip list keyed by base offset. A floor lookup finds the segment with the largest base offset ≤ 5,000,000.</li>
-      <li><b>Index:</b> it binary-searches that segment's memory-mapped <span class="mono">.index</span> for the largest entry ≤ the target (stored as offset minus base), which gives a byte position.</li>
-      <li><b>Scan:</b> from that position it reads batch headers forward, at most about 4 KB, until it reaches the batch containing the offset. Batches are returned whole, so the consumer may get a few records before 5,000,000 and skip them.</li>
-      <li><b>Send:</b> it also caps the read at the HW (or the last stable offset for <span class="mono">read_committed</span>). Without TLS it calls <span class="mono">sendfile</span>, so bytes go from page cache to socket with no copy into the JVM.</li>
-      <li><b>TLS:</b> bytes must be encrypted in user space, so zero-copy is off: the data is copied into the JVM, encrypted and written. More CPU and memory bandwidth per byte. If the segment isn't in page cache, the read hits disk first either way.</li>
-     </ul>
-    </div>
-   </details>
-   <details>
-    <summary>You need 7 years of retention for audit, but hot reads only for 24 hours. Compare tiered storage, MSK Express, Confluent's infinite storage, and sinking to a lakehouse.</summary>
-    <div class="xans">
-     <ul>
-      <li><b>Kafka tiered storage (KIP-405):</b> <span class="mono">remote.log.storage.system.enable=true</span> on brokers, then per topic <span class="mono">remote.storage.enable=true</span>, <span class="mono">local.retention.ms=86400000</span>, <span class="mono">retention.ms</span> for 7 years. Only rolled segments are copied. Apache ships no S3 or GCS plugin, so you pick one. Compacted topics aren't supported.</li>
-      <li><b>MSK Express and Confluent Cloud</b> move storage into the service: you pay per GB stored and don't size disks. Same Kafka semantics for consumers, less control over where the bytes sit.</li>
-      <li><b>Sink to a lakehouse</b> (Iceberg or Delta via Kafka Connect, Flink, or a managed feature such as Tableflow): best when the 7-year data is queried with SQL rather than replayed as a stream. Kafka retention can then be days.</li>
-      <li><b>Decision:</b> if auditors need to replay the exact stream with offsets, keep it in Kafka with tiering. If they need queries, sink to tables and keep Kafka short. Many teams do both for different topics.</li>
-     </ul>
-    </div>
-   </details>
-   <details>
-    <summary>How do you choose a partition count, and what breaks when you add partitions to a keyed topic later?</summary>
-    <div class="xans">
-     <ul>
-      <li><b>Throughput:</b> divide the target rate by what one partition sustains for your producers and consumers, measured, not guessed. Managed services also cap per-partition rates, so check their quota pages.</li>
-      <li><b>Consumer parallelism:</b> a classic consumer group can't use more consumers than partitions. Share groups (KIP-932, production-ready in 4.2) lift that limit for queue-style work.</li>
-      <li><b>Costs of more:</b> more open files and mmaps, more leader elections on failover, more metadata, longer restarts. KRaft raised the ceiling but didn't remove it.</li>
-      <li><b>Adding partitions to a keyed topic:</b> the default partitioner is <span class="mono">murmur2(key) % numPartitions</span>, so most keys move to a different partition. Ordering per key breaks across the change, and stateful consumers see keys arrive at a new place. Over-provision up front, or create a new topic and migrate.</li>
-     </ul>
-    </div>
-   </details>
-   <details>
-    <summary>You're adding 3 brokers to a 6-broker cluster with 2,000 partitions. Rebalance without hurting producers, then do a rolling restart.</summary>
-    <div class="xans">
-     <ul>
-      <li><b>Move data with a throttle.</b> <span class="mono">kafka-reassign-partitions.sh --execute --throttle</span> sets <span class="mono">leader.replication.throttled.rate</span> and <span class="mono">follower.replication.throttled.rate</span>, so replica copying can't starve normal replication. Move partitions in batches and run <span class="mono">--verify</span> after each; once the move is complete, <span class="mono">--verify</span> also removes the throttle. Forgetting that leaves normal replication throttled.</li>
-      <li><b>Expect a temporary bump.</b> During a move the partition holds both old and new replicas, so disk and network go up until the old ones are dropped.</li>
-      <li><b>Roll one broker at a time</b> with controlled shutdown, and wait until <span class="mono">UnderReplicatedPartitions</span> is 0 and every ISR is full before the next one. With RF 3 and <span class="mono">min.insync.replicas=2</span>, one lagging follower plus one restarting broker means <span class="mono">NOT_ENOUGH_REPLICAS</span> for acks=all producers.</li>
-      <li><b>Fix leader skew afterwards.</b> <span class="mono">auto.leader.rebalance.enable=true</span> (the default) moves leadership back to preferred replicas when a broker passes <span class="mono">leader.imbalance.per.broker.percentage</span>, or run <span class="mono">kafka-leader-election.sh --election-type preferred --all-topic-partitions</span>.</li>
-      <li><b>At this size, automate.</b> Cruise Control (MSK documents it) or your managed service's rebalancer plans moves against disk, network and leader balance instead of by hand.</li>
-     </ul>
-    </div>
-   </details>
-   <details>
-    <summary>You run Kafka 3.x on ZooKeeper with classic consumer groups. Lay out the path to 4.4 with rollback points.</summary>
-    <div class="xans">
-     <ul>
-      <li><b>1. Get to 3.9</b>, the last release with ZooKeeper and the bridge for migration. Rolling upgrade; rollback is a rolling downgrade.</li>
-      <li><b>2. Migrate metadata to KRaft</b> on 3.9: add a controller quorum, run the ZooKeeper-to-KRaft migration with dual writes, then move brokers to KRaft mode. Rollback is possible until you finalize and remove ZooKeeper, not after.</li>
-      <li><b>3. Upgrade to 4.x</b> (Java 17+ for brokers). Bump <span class="mono">metadata.version</span> only after the binaries are stable, because raising feature levels is the one-way step. Decide on features such as <span class="mono">eligible.leader.replicas.version</span> deliberately.</li>
-      <li><b>4. Move consumers</b> to <span class="mono">group.protocol=consumer</span> (KIP-848) group by group. 4.3+ brokers log a warning for classic consumers (KIP-1274). Rollback per group is a client config change.</li>
-      <li><b>Throughout:</b> watch under-replicated partitions, controller health with <span class="mono">kafka-metadata-quorum.sh describe --status</span>, and client error rates.</li>
-     </ul>
-    </div>
-   </details>
-   <details>
-    <summary>Design the Kafka topic behind a Debezium CDC feed into a lakehouse. How do you keep per-row ordering, handle deletes and schema changes, and rebuild a sink from scratch?</summary>
-    <div class="xans">
-     <ul>
-      <li><b>Key = primary key.</b> Every change to one row hashes to one partition, so per-row order holds. Across rows there is no order, and the sink shouldn't need one.</li>
-      <li><b>Compacted topic for the table state.</b> The latest value per key stays forever. Deletes arrive as tombstones, which last only <span class="mono">delete.retention.ms</span> (24 h by default) after cleaning. A sink that bootstraps from offset 0, or is down longer than that, never sees the delete and the row comes back. Set it longer than your worst rebuild or outage. <span class="mono">min.compaction.lag.ms</span> keeps intermediate updates around for consumers that need them, and <span class="mono">max.compaction.lag.ms</span> bounds how long a deleted value can linger (GDPR).</li>
-      <li><b>Durable writes:</b> RF 3, <span class="mono">min.insync.replicas=2</span>, acks=all, idempotence on, so a retry can't duplicate or reorder a row's changes.</li>
-      <li><b>Snapshot plus streaming:</b> Debezium's initial snapshot and the live change stream overlap. The sink must upsert by key and ignore any change older than what it already applied, using the source position (LSN, SCN or binlog offset) carried in each event.</li>
-      <li><b>Partition count up front.</b> Adding partitions later moves keys (<span class="mono">murmur2(key) % n</span>), so one row's old and new changes can sit in different partitions and arrive out of order.</li>
-      <li><b>Schema changes:</b> the schema registry's compatibility mode decides whether a column drop or type change is accepted, and which consumers break. Pick BACKWARD or FULL deliberately and test DDL against it.</li>
+      <li><b>Key = primary key.</b> One row always lands on one partition, so per-row order holds. Pick the partition count up front: adding partitions later moves keys.</li>
+      <li><b>Compacted topic.</b> Deletes are tombstones that last <span class="mono">delete.retention.ms</span> (24 h) after cleaning. A sink down longer than that never sees the delete.</li>
+      <li><b>Durable writes:</b> RF 3, <span class="mono">min.insync.replicas=2</span>, acks=all, idempotence on.</li>
+      <li><b>Snapshot plus stream overlap:</b> the sink upserts by key and ignores changes older than the source position it already applied.</li>
      </ul>
     </div>
    </details>
@@ -1648,7 +1539,7 @@ az eventhubs eventhub show -g rg-kafka-lab --namespace-name NAMESPACE -n orders 
  <div class="wrapc">
   <h2 id="h-deep" class="sr">Go deeper</h2>
   <details class="more">
-   <summary>Go deeper: batch format, the data directory, index entries, compaction, idempotence, group protocols, tiered storage, what we couldn't confirm</summary>
+   <summary>Go deeper: batch format, idempotence, what we couldn't confirm</summary>
    <div class="mgrid">
     <section>
      <h3>Record batch v2 (magic = 2)</h3>
@@ -1669,45 +1560,6 @@ records               [Record]</pre>
      <p class="hedge">Field list from the Kafka protocol docs as we know them; the commonly quoted 61-byte fixed header wasn't checked against source for this page. Records inside use varint deltas for offset and timestamp, so a batch is much smaller than its records sent one by one.</p>
     </section>
     <section>
-     <h3>The data directory</h3>
-     <pre class="sch">/tmp/kraft-combined-logs/       (log.dirs)
-├── meta.properties
-├── __cluster_metadata-0/
-├── recovery-point-offset-checkpoint
-├── replication-offset-checkpoint
-├── __consumer_offsets-17/
-└── orders-0/
-    ├── 00000000000000000000.log
-    ├── 00000000000000000000.index
-    ├── 00000000000000000000.timeindex
-    ├── 00000000000000368769.log
-    ├── 00000000000000368769.snapshot
-    ├── leader-epoch-checkpoint
-    └── partition.metadata</pre>
-     <p class="hedge">Checkpoint file names are from memory. Compare with <span class="mono">ls</span> in lab step 2.</p>
-    </section>
-    <section>
-     <h3>Index entries</h3>
-     <table class="mt"><thead><tr><th>File</th><th>Entry</th><th>Used by</th></tr></thead><tbody>
-      <tr><td>.index</td><td>relative offset int32 + position int32</td><td>fetch by offset</td></tr>
-      <tr><td>.timeindex</td><td>timestamp int64 + relative offset int32</td><td>offsetsForTimes, time retention</td></tr>
-      <tr><td>.txnindex</td><td>aborted transaction ranges</td><td>read_committed</td></tr>
-     </tbody></table>
-     <p class="hedge">Sizes (8 and 12 bytes per entry) are from memory. Relative offsets are 32-bit, which is one more reason a segment has to roll.</p>
-    </section>
-    <section>
-     <h3>Compaction in two passes</h3>
-     <ul>
-      <li>The log splits into a clean head and a dirty tail. The cleaner picks the log with the highest dirty ratio once it passes <span class="mono">min.cleanable.dirty.ratio</span>.</li>
-      <li>Pass 1 builds a map of key → latest offset over the dirty part. Pass 2 recopies segments, keeping a record only if it's the latest for its key, writes <span class="mono">.cleaned</span>, then swaps it in.</li>
-      <li>A tombstone survives <span class="mono">delete.retention.ms</span> after cleaning so slow consumers see the delete.</li>
-      <li>Offsets never change. Records without a key are rejected on compacted topics.</li>
-     </ul>
-     <pre class="sch">before: 0 K1=a | 1 K2=b | 2 K1=c | 3 K3=d | 4 K2=null | 5 K1=e
-after:  3 K3=d | 4 K2=null | 5 K1=e
-later:  3 K3=d | 5 K1=e</pre>
-    </section>
-    <section>
      <h3>Idempotence and transactions</h3>
      <ul>
       <li>The producer gets a producer id and epoch. Each batch carries a base sequence per partition.</li>
@@ -1715,31 +1567,6 @@ later:  3 K3=d | 5 K1=e</pre>
       <li>Producer state is snapshotted in <span class="mono">.snapshot</span> files at segment rolls.</li>
       <li>Scope: one partition, one producer session. Atomic writes across partitions, and consume-transform-produce, need <span class="mono">transactional.id</span>. That's the subject of <a href="stream-04-exactly-once.html">Exactly-once end to end</a>.</li>
      </ul>
-    </section>
-    <section>
-     <h3>Group protocols</h3>
-     <table class="mt"><thead><tr><th>Protocol</th><th>Who assigns</th><th>Stop the world?</th></tr></thead><tbody>
-      <tr><td>classic, eager</td><td>leader client</td><td>yes</td></tr>
-      <tr><td>classic, cooperative</td><td>leader client</td><td>no, two rounds</td></tr>
-      <tr><td>consumer (KIP-848, GA 4.0)</td><td>broker</td><td>no</td></tr>
-      <tr><td>share groups (KIP-932, 4.2)</td><td>broker, per-record acks</td><td>n/a</td></tr>
-     </tbody></table>
-     <p>Committed offsets live in the compacted <span class="mono">__consumer_offsets</span> topic. The group's coordinator is the leader of the partition its <span class="mono">group.id</span> hashes to.</p>
-    </section>
-    <section>
-     <h3>Tiered storage keys</h3>
-     <pre class="sch"># broker
-remote.log.storage.system.enable=true
-remote.log.storage.manager.class.name=&lt;plugin&gt;
-# topic
-remote.storage.enable=true
-local.retention.ms=86400000
-retention.ms=220752000000</pre>
-     <p>Only rolled segments, with their indexes and producer snapshots, are copied. Reads below the local log start offset go to remote storage on a separate thread pool. 4.3 lets new followers start from the tiered offset (KIP-1023).</p>
-    </section>
-    <section>
-     <h3>KRaft in one paragraph</h3>
-     <p>A quorum of 3 or 5 controllers runs Raft on the <span class="mono">__cluster_metadata</span> log. The active controller is the Raft leader. Brokers replay that log, so ISR and leader changes spread as log records, not RPC pushes. Key settings: <span class="mono">process.roles</span>, <span class="mono">node.id</span>, <span class="mono">controller.quorum.bootstrap.servers</span> (or the older <span class="mono">controller.quorum.voters</span>) and <span class="mono">controller.listener.names</span>. Dynamic quorums (add/remove-controller) arrived in 3.9 with KIP-853. 4.4 adds <span class="mono">remove-controller --unregister</span> and <span class="mono">kafka-cluster.sh unregister-controller</span> (KIP-1312).</p>
     </section>
     <section>
      <h3>What we couldn't confirm</h3>
@@ -1800,7 +1627,6 @@ retention.ms=220752000000</pre>
    <li><a href="https://aws.amazon.com/msk/pricing/">Amazon MSK pricing (replication transfer)</a></li>
    <li><a href="https://aws.amazon.com/kinesis/data-streams/faqs/">Kinesis Data Streams FAQ (3-AZ replication)</a></li>
    <li><a href="https://docs.cloud.google.com/pubsub/docs/exactly-once-delivery">Pub/Sub exactly-once delivery</a></li>
-   <li><a href="https://cwiki.apache.org/confluence/display/KAFKA/KIP-537%3A+Increase+default+zookeeper+session+timeout">KIP-537: replica.lag.time.max.ms 10 s to 30 s</a></li>
    <li><a href="https://kafka.apache.org/44/operations/basic-kafka-operations/">Kafka 4.4 basic operations (reassignment throttle, leader balance)</a></li>
    <li><a href="https://learn.microsoft.com/en-us/fabric/real-time-intelligence/event-streams/overview">Fabric Eventstreams</a></li>
    <li><a href="https://docs.confluent.io/cloud/current/clusters/cluster-types.html">Confluent Cloud cluster types</a></li>
@@ -1853,8 +1679,8 @@ const GL = {
   rf: { n: 'Replication factor', ...P('#475569', '#f1f5f9', '#1e293b'), def: 'How many brokers hold a copy of each partition, leader included. Set per topic; the broker default is 1.' },
   unclean: { n: 'Unclean leader election', ...P('#be123c', '#ffe4e6', '#881337'), def: 'Electing an out-of-sync replica when no in-sync one is alive. Restores availability, but acked records it never received are gone and their offsets get reused. Off by default.' },
   epoch: { n: 'Leader epoch', ...P('#6d28d9', '#ede9fe', '#3b0764'), def: 'A counter the controller bumps on every leader change and the leader stamps on every batch. Followers use it to find exactly where to truncate (KIP-101).' },
-  elr: { n: 'ELR', ...P('#047857', '#d1fae5', '#064e3b'), def: 'Eligible Leader Replicas (KIP-966): replicas that left the ISR but provably hold every committed record, so they can still be elected safely. On by default for new clusters since 4.1.' },
-  kraft: { n: 'KRaft', ...P('#6d28d9', '#ede9fe', '#3b0764'), def: 'Kafka\'s built-in Raft metadata quorum. Required from 4.0, when ZooKeeper support was removed.' },
+  elr: { n: 'ELR', ...P('#047857', '#d1fae5', '#064e3b'), def: 'Eligible Leader Replicas (KIP-966): replicas that left the ISR but provably hold every committed record, so they can still be elected safely. The Kafka version where it became the default is unconfirmed here.' },
+  kraft: { n: 'KRaft', ...P('#6d28d9', '#ede9fe', '#3b0764'), def: 'Kafka\'s built-in Raft metadata quorum. Kafka 4.x runs on it; ZooKeeper mode is gone.' },
   alterp: { n: 'AlterPartition', ...P('#6d28d9', '#ede9fe', '#3b0764'), def: 'The request a leader sends to the controller to change a partition\'s ISR. The controller commits it to the metadata log, and every broker learns it from there.' },
   pagecache: { n: 'Page cache', ...P('#475569', '#f1f5f9', '#1e293b'), def: 'The operating system\'s file cache in RAM. Kafka writes into it without fsync and reads recent data from it, which is why consumers that keep up rarely touch disk.' },
   sendfile: { n: 'sendfile (zero-copy)', ...P('#475569', '#f1f5f9', '#1e293b'), def: 'A system call that sends file bytes from the page cache straight to a socket, without copying them into the JVM. Not usable with TLS, because bytes must be encrypted first.' },
@@ -1919,7 +1745,7 @@ function termify(text, self) { const seen = new Set(self ? [self] : []); return 
 
 /* cards */
 $('#cards').innerHTML = Object.entries(GL).filter(([, g]) => g.no).map(([k, g]) =>
-  `<li class="pc" id="pc-${k}" style="--b:${g.b};--f:${g.f};--t:${g.t}"><div class="hd"><span class="gi" aria-hidden="true">${esc(g.ic)}</span><div><span class="no">${g.no}</span><h3>${esc(g.n)}</h3></div></div><p>${termify(esc(g.def), k)}</p><p class="like"><b>Like</b> ${esc(g.like)}</p></li>`).join('');
+  `<li class="pc" id="pc-${k}" style="--b:${g.b};--f:${g.f};--t:${g.t}"><div class="hd"><span class="gi" aria-hidden="true">${esc(g.ic)}</span><div><span class="no">${g.no}</span><h3>${esc(g.n)}</h3></div></div><p>${termify(esc(g.def), k)}</p></li>`).join('');
 
 /* tooltip: hover, focus, tap */
 const tip = $('#tip');
@@ -2447,7 +2273,7 @@ const cap = (g, col) => {
       // the leader's ledger of follower progress: it only changes when a Fetch lands
       this.lv = svg('g', { class: 'fade hid' }, g);
       svg('rect', { x: 1046, y: 130, width: 140, height: 92, rx: 10, fill: '#eff6ff', stroke: '#1d4ed8', 'stroke-width': 2 }, this.lv);
-      svg('text', { class: 'tlb', x: 1056, y: 147, style: 'font-size:10px' }, this.lv, 'leader\'s view');
+      svg('text', { class: 'tlb', x: 1056, y: 147, style: 'font-size:14.5px' }, this.lv, 'leader\'s view');
       this.lvMin = svg('rect', { x: 1051, y: 154, width: 130, height: 20, rx: 6, fill: 'none', stroke: '#be185d', 'stroke-width': 2.5 }, this.lv);
       this.lvT = [0, 1, 2].map(i => svg('text', { class: 'tsm', x: 1058, y: 169 + i * 20, style: 'transform-box:fill-box;transform-origin:center' }, this.lv, `b${i + 1} LEO 998`));
       this.cap = cap(g, '#1d4ed8');
@@ -2596,7 +2422,7 @@ const cap = (g, col) => {
         for (let k = 0; k < N; k++) {
           const o = OFF0 + k;
           cells.push(svg('rect', { class: 'cellr', x: cx(o), y: r.y + 22, width: CW - 4, height: 56, rx: 6 }, gg));
-          svg('text', { class: 'cellt', x: cx(o) + (CW - 4) / 2, y: r.y + 55, style: 'font-size:9.5px' }, gg, String(o).slice(2));
+          svg('text', { class: 'cellt', x: cx(o) + (CW - 4) / 2, y: r.y + 55, style: 'font-size:14.5px' }, gg, String(o).slice(2));
         }
         const x = svg('text', { class: 'bigx fade hid', x: 160, y: r.y + 62 }, g, '✕');
         return { g: gg, bb, role, leo, ex, cells, x };
@@ -3103,7 +2929,7 @@ const cap = (g, col) => {
       `kafka-topics.sh --create --topic orders --partitions 1 --replication-factor ${D.rf} \\`,
       `  --config min.insync.replicas=${D.min} --config unclean.leader.election.enable=${D.unc}`,
       `acks=${D.acks}   # producer config`,
-      `# ELR: ${D.elr ? 'on (default for new 4.1+ clusters, eligible.leader.replicas.version=1)' : 'off (4.0 and older behaviour)'}`
+      `# ELR: ${D.elr ? 'on' : 'off'}`
     ], [verdict()]);
     code.mark(-1);
   }
@@ -3127,7 +2953,7 @@ const cap = (g, col) => {
   function setRF(v) { D.rf = v; $('#dRF').value = v; $('#dRFv').textContent = v; if (D.min > v) D.min = v; paintMin(); $$('#dRF + .ticks span').forEach((s, i) => s.classList.toggle('on', i + 1 === v)); }
   function setAcks(v) { D.acks = v; $$('#dAcks .opt').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v ? 'true' : 'false')); }
   function setUnc(v) { D.unc = v; const t = $('#dUnc'); t.setAttribute('aria-pressed', v ? 'true' : 'false'); $('small', t).textContent = v ? 'true: elect a lagging replica, lose acked data' : 'false: stay offline rather than lose data'; }
-  function setElr(v) { D.elr = v; const t = $('#dElr'); t.setAttribute('aria-pressed', v ? 'true' : 'false'); $('small', t).textContent = v ? 'on: 4.1+ default for new clusters' : 'off: pre-4.1 behaviour'; }
+  function setElr(v) { D.elr = v; const t = $('#dElr'); t.setAttribute('aria-pressed', v ? 'true' : 'false'); $('small', t).textContent = v ? 'on: default version unconfirmed' : 'off: older behaviour'; }
   $('#dRF').addEventListener('input', e => { setRF(+e.target.value); hint = ''; init(); });
   minBox.addEventListener('click', e => { const b = e.target.closest('.opt'); if (!b) return; D.min = +b.dataset.v; paintMin(); hint = ''; init(); });
   $('#dAcks').addEventListener('click', e => { const b = e.target.closest('.opt'); if (!b) return; setAcks(b.dataset.v); ev(`Producer now uses acks=${D.acks}.`); render(); });
@@ -3173,40 +2999,40 @@ const cap = (g, col) => {
   const KN = [
     { id: 'acks', key: 'acks', sc: 'producer', def: 'all', o: ['0', '1', 'all'], c: ['#c2410c', '#7c2d12'],
       mean: 'Which replicas must have the batch before the producer gets its answer.',
-      when: 'Keep all. Use 1 only for data you can afford to lose where every millisecond counts.',
-      bite: '0 or 1: a leader crash right after the ack loses the batch, and nobody is told. acks=0 or 1 also switches off the idempotent producer if you never set enable.idempotence yourself. Set enable.idempotence=true explicitly and acks=1 fails at startup with a ConfigException.' },
+      when: 'Keep all. Use 1 only for data you can lose.',
+      bite: '0 or 1: a leader crash after the ack loses the batch silently.' },
     { id: 'min', key: 'min.insync.replicas', sc: 'topic or broker', def: '1', o: ['1', '2', '3'], c: ['#047857', '#064e3b'],
       mean: 'The smallest ISR that may still accept acks=all writes.',
-      when: 'Set 2 with RF 3 for anything you care about.',
-      bite: '1: acks=all can quietly mean one copy. Equal to RF: one broker restart blocks every write.' },
+      when: 'Set 2 with RF 3. This is the repair for our orders team.',
+      bite: '1: acks=all can mean one copy. Equal to RF: one restart blocks writes.' },
     { id: 'rf', key: 'replication.factor', sc: 'topic (broker default.replication.factor)', def: '1', o: ['1', '2', '3', '5'], c: ['#475569', '#1e293b'],
       mean: 'How many brokers keep a copy of each partition, leader included.',
       when: '3 in production, spread over zones with broker.rack.',
-      bite: '1: a lost disk is lost data. Every extra copy adds disk and cross-zone replication traffic.' },
+      bite: '1: a lost disk is lost data. Each copy adds disk and cross-zone traffic.' },
     { id: 'linger', key: 'linger.ms', sc: 'producer', def: '5', o: ['0', '5', '20', '100'], c: ['#b45309', '#78350f'],
       mean: 'The longest the producer waits for a batch to fill before sending it anyway. A full batch goes at once.',
-      when: 'On busy partitions batches fill first, so linger barely matters. Raise it on quieter ones, where batches would otherwise go out half empty.',
-      bite: '0: lots of tiny requests and CPU-bound brokers. Too high on a quiet partition: every record waits the full linger.' },
+      when: 'Raise it only on quiet partitions with half-empty batches.',
+      bite: '0: many tiny requests. Too high: records wait the full linger.' },
     { id: 'bs', key: 'batch.size', sc: 'producer', def: '16384 (16 KB)', o: ['16 KB', '64 KB', '256 KB'], c: ['#a16207', '#713f12'],
       mean: 'The most bytes one batch for one partition can hold. Once it is full it is sent, whatever linger.ms says.',
-      when: 'Raise to 64–256 KB on high-volume partitions. It is the real throughput lever there, and compression works better on bigger batches.',
-      bite: 'Bigger batches use more of buffer.memory (32 MiB), and if a batch never fills, records wait the whole linger.ms.' },
+      when: 'Raise to 64–256 KB on high-volume partitions.',
+      bite: 'Uses more of buffer.memory (32 MiB); a batch that never fills waits the whole linger.ms.' },
     { id: 'comp', key: 'compression.type', sc: 'producer', def: 'none', o: ['none', 'lz4', 'zstd', 'gzip'], c: ['#0369a1', '#0c4a6e'],
       mean: 'Codec for the whole batch. With the topic left at compression.type=producer, the broker stores it as sent.',
-      when: 'lz4 or zstd for JSON and text, almost always.',
-      bite: 'Set a different codec on the topic and the broker recompresses every batch, burning CPU.' },
+      when: 'lz4 or zstd for JSON and text.',
+      bite: 'A different topic codec makes the broker recompress every batch.' },
     { id: 'ret', key: 'retention.ms / cleanup.policy', sc: 'topic', def: '7 d / delete', o: ['1 h', '1 d', '7 d', '30 d', 'compact'], c: ['#be123c', '#881337'],
       mean: 'How long to keep data, or (compact) keep only the latest value per key.',
-      when: 'Match how far back consumers must replay. Use compact for changelogs and state.',
-      bite: 'Too short: a consumer that is down longer than this hits OffsetOutOfRange, and auto.offset.reset=latest silently skips the gap. Too long: disks fill and the broker stops.' },
+      when: 'Match how far back consumers must replay. Compact for changelogs.',
+      bite: 'Too short: a consumer that is down longer hits OffsetOutOfRange. Too long: disks fill.' },
     { id: 'seg', key: 'segment.ms (with segment.bytes)', sc: 'topic', def: '7 d / 1 GiB', o: ['1 h', '1 d', '7 d'], c: ['#0f766e', '#134e4a'],
       mean: 'The longest the active segment stays open before it rolls.',
-      when: 'Lower it on low-volume topics with short retention, and on compacted topics.',
-      bite: 'Too high on a low-volume topic that still gets writes: data outlives retention.ms by up to a week. Too low: every segment costs memory-map areas and file handles, so brokers can hit vm.max_map_count and crash.' },
+      when: 'Lower it on low-volume topics with short retention.',
+      bite: 'Too high: data outlives retention.ms by up to a week. Too low: brokers can hit vm.max_map_count.' },
     { id: 'unc', key: 'unclean.leader.election.enable', sc: 'topic', def: 'false', o: ['false', 'true'], c: ['#6d28d9', '#3b0764'],
       mean: 'Let an out-of-sync replica become leader when no ISR member is alive.',
-      when: 'Almost never. Maybe for metrics where staying up beats being right.',
-      bite: 'true: acked records disappear and their offsets get reused for different data.' }
+      when: 'Almost never.',
+      bite: 'true: acked records vanish and offsets get reused.' }
   ];
   const DEF = { acks: 'all', min: '1', rf: '1', linger: '5', bs: '16 KB', comp: 'none', ret: '7 d', seg: '7 d', unc: 'false' };
   const PRESETS = {
@@ -3216,10 +3042,10 @@ const cap = (g, col) => {
     chg: { acks: 'all', min: '2', rf: '3', linger: '20', bs: '64 KB', comp: 'zstd', ret: 'compact', seg: '1 d', unc: 'false' }
   };
   const PRE_MSG = {
-    def: 'Kafka defaults: one copy (default.replication.factor=1), acks=all with min.isr 1, no compression, 7-day retention and segments.',
-    pay: 'Payments: RF 3 over three zones, min.isr 2, acks=all, unclean off. One broker can go down with no acked loss and writes still flow. lz4 trims bytes.',
-    tel: 'Metrics and logs: RF 3 so a rolling restart never leaves one copy; acks=1 trades a small loss window for latency. 256 KB batches plus zstd bring the throughput, 1 day of replay. Catch: acks=1 turns idempotence off, so a retry can duplicate a batch and, with 5 in-flight requests, land it out of order. Fine for metrics, wrong for anything keyed and ordered.',
-    chg: 'Changelog / CDC state: compacted so the latest value per key lives forever, durable settings, segment.ms 1 d so the cleaner gets sealed segments to work on. Deletes arrive as tombstones. A consumer that bootstraps or stays down longer than delete.retention.ms (24 h) never sees the delete, so the row comes back in the sink. Set delete.retention.ms longer than your worst rebuild or outage, use min.compaction.lag.ms if consumers need every intermediate update, and max.compaction.lag.ms to bound when a deleted value is physically gone (GDPR).'
+    def: 'Kafka defaults: one copy, acks=all with min.isr 1, no compression, 7-day retention.',
+    pay: 'Payments, and our orders team\'s repair: RF 3, min.isr 2, acks=all, unclean off. One broker can die with no acked loss and writes still flow.',
+    tel: 'Metrics and logs: acks=1 trades a small loss window for latency. Large batches plus zstd add throughput. Fine for metrics, wrong for keyed, ordered data.',
+    chg: 'Changelog / CDC: compacted, durable settings. A consumer down longer than delete.retention.ms (24 h) misses the delete and the row returns in the sink.'
   };
   const V = { ...DEF };
   const days = { '1 h': 1 / 24, '1 d': 1, '7 d': 7, '30 d': 30 };
@@ -3273,7 +3099,7 @@ const cap = (g, col) => {
   const grid = $('#kgrid');
   grid.innerHTML = KN.map((k, i) => `<div class="kc" id="kc-${k.id}" style="--b:${k.c[0]};--t:${k.c[1]}">
     <h3><span class="kn">${i + 1}</span><span class="mono" style="overflow-wrap:anywhere">${esc(k.key)}</span></h3>
-    <p class="mean">${termify(esc(k.mean))}</p>
+    
     <div class="seg3" role="group" aria-label="${esc(k.key)}">${k.o.map(o => `<button type="button" class="opt" data-k="${k.id}" data-v="${esc(o)}" aria-pressed="false">${esc(o)}${o === DEF[k.id] ? '<span class="dfl">default</span>' : ''}</button>`).join('')}</div>
     <dl><dt>Default</dt><dd class="mono">${esc(k.def)} <span style="color:var(--ink3)">(${esc(k.sc)})</span></dd><dt>Pick it when</dt><dd>${termify(esc(k.when))}</dd><dt class="bite">Bites</dt><dd>${termify(esc(k.bite))}</dd></dl></div>`).join('');
   /* meters */
@@ -3297,7 +3123,7 @@ const cap = (g, col) => {
     const r = s('rect', { class: 'kvn', x: BRX(i), y: 118, width: 86, height: 62, rx: 10, fill: '#fff', stroke: '#94a3b8', 'stroke-width': 2 }, g);
     const t = s('text', { class: 'tsm', x: BRX(i) + 10, y: 136 }, g, `broker ${i + 1}`);
     const u = s('text', { class: 'tsm', x: BRX(i) + 10, y: 154 }, g, '');
-    const a = s('text', { class: 'tgood', x: BRX(i) + 10, y: 173, style: 'font-size:11px' }, g, '');
+    const a = s('text', { class: 'tgood', x: BRX(i) + 10, y: 173, style: 'font-size:14.5px' }, g, '');
     return { g, r, t, u, a };
   });
   s('text', { class: 'tlb', x: 14, y: 240 }, null, 'Partition on disk · low-volume topic · last 14 days');
@@ -3308,9 +3134,9 @@ const cap = (g, col) => {
   s('text', { class: 'tsm r', x: 506, y: 350 }, null, 'now');
   const keepT = s('text', { class: 'tsm', x: 14, y: 372 }, null, '');
   const keepT2 = s('text', { class: 'tsm', x: 14, y: 388 }, null, '');
-  const uncT = s('text', { class: 'tbad', x: 14, y: 412, style: 'font-size:11.5px' }, null, '');
+  const uncT = s('text', { class: 'tbad', x: 14, y: 412, style: 'font-size:14.5px' }, null, '');
   const lagT = s('text', { class: 'tsm', x: 14, y: 434 }, null, '');
-  const idemT = s('text', { class: 'tbad', x: 14, y: 456, style: 'font-size:11.5px' }, null, '');
+  const idemT = s('text', { class: 'tbad', x: 14, y: 456, style: 'font-size:14.5px' }, null, '');
   // ack dots and the ghost layer for segment redraws
   const dotG = s('g', {});
   let dotTok = 0;
@@ -3542,18 +3368,9 @@ const cap = (g, col) => {
   ];
   const ROWS = [
     ['Kafka protocol', ['y|native', 'y|native, real brokers', 'y|native', 'w|native, IAM auth only', '–|no, own API', 'y|native', '–|no, own API (can import from Kafka)', 'w|Kafka endpoint on Standard and up', 'y|native (Kora engine)']],
-    ['Unit of parallelism', ['partition', 'partition', 'partition', 'partition', 'shard (partition key)', 'partition', 'none exposed', 'partition', 'partition']],
     ['Who sets RF and min.isr', ['y|you', 'y|you, as topic configs', 'w|AWS-managed storage, 3 AZs', 'w|service-managed', 'w|service, 3-AZ sync', 'y|you choose RF and topic configs', 'w|service, multi-zone', 'w|service, zone-redundant', 'w|service-managed']],
-    ['Retention', ['unlimited with tiered storage', 'EBS, plus MSK tiered storage', 'w|"virtually unlimited", per GB', 'w|unlimited time, 250 GB per partition', '24 h default, up to 365 d', 'Kafka topic configs', 'topic up to 31 d', 'w|1 d Basic, 7 d Standard, 90 d Premium', 'infinite storage']],
-    ['Capacity unit', ['brokers you size', 'broker size + EBS throughput', 'w|up to 3× Standard per broker', 'w|5 MB/s in per partition', 'shard 1 MB/s in; on-demand to 10 GB/s', 'vCPU + RAM', 'none to size', 'w|TU / PU / CU', 'eCKU or CKU']],
     ['What an ack means', ['y|ISR per your acks + min.isr', 'y|ISR per your acks + min.isr', 'u|Kafka acks; service guardrails on key configs', 'u|not confirmed here', 'w|data is replicated synchronously across 3 AZs', 'y|ISR per your acks + min.isr', 'u|service-managed, not confirmed here', 'u|service-managed; effect of Kafka acks not confirmed', 'u|service-managed, not confirmed here']],
     ['Log compaction', ['y|yes', 'y|yes', 'u|not confirmed here', 'u|not confirmed here', '–|no', 'y|yes, Kafka topic config', '–|no', 'w|Standard and up; 1 GB per partition on Standard', 'y|yes']],
-    ['Transactions / EOS', ['y|yes', 'y|yes', 'u|not confirmed here', 'u|not confirmed here', '–|no (dedupe in the consumer)', 'y|yes, real Kafka brokers', 'w|exactly-once delivery: pull subscriptions, same region', 'w|preview, Premium and Dedicated', 'y|yes']],
-    ['Cross-AZ bytes billed to you', ['replication + clients (cloud VM transfer)', 'w|clients only; broker replication is free', 'w|clients only; broker replication is free', 'u|check pricing', 'y|replication included in shard / per-GB price', 'u|check pricing', 'y|replication included in throughput price', 'y|replication included in TU / PU / CU price', 'u|check pricing']],
-    ['Partitions changeable later', ['w|increase only; keyed data reshuffles', 'w|increase only; keyed data reshuffles', 'w|increase only; keyed data reshuffles', 'w|increase only; keyed data reshuffles', 'w|reshard by split / merge; key-to-shard mapping changes', 'w|increase only; keyed data reshuffles', 'n/a: no partitions', 'w|fixed on Basic and Standard; increase on Premium and Dedicated', 'w|increase only; keyed data reshuffles']],
-    ['Ordering and replay', ['per partition; seek by offset or timestamp', 'per partition; seek by offset or timestamp', 'per partition; seek by offset or timestamp', 'per partition; seek by offset or timestamp', 'per shard; AT_SEQUENCE_NUMBER or AT_TIMESTAMP', 'per partition; seek by offset or timestamp', 'per ordering key; seek to a snapshot or timestamp', 'per partition; offset, sequence number or enqueued time', 'per partition; seek by offset or timestamp']],
-    ['Max record size', ['y|max.message.bytes, yours to set (default ~1 MB per batch)', 'w|Kafka config, within MSK limits', 'u|not confirmed here', 'w|8 MiB', '10 MiB per record', 'u|not confirmed here', '10 MB of data per message', 'w|256 KB Basic, 1 MB Standard and Premium, 20 MB Dedicated', 'u|not confirmed here']],
-    ['Watch out', ['ZooKeeper gone: migrate via 3.9', 'cross-AZ replication traffic', '3-AZ clusters only', 'quotas per cluster and partition', 'not a Kafka client target', 'public access and SLA changes in 2026', 'no partitions or offsets to tune', 'w|Kafka compression gzip only; transactions preview', 'cluster types Basic → Freight differ a lot']],
     ['Pick it when', ['you need every knob and can run the ops', 'Kafka on AWS and you still want to tune brokers', 'Kafka on AWS with less disk and broker sizing work', 'spiky or small Kafka workloads; IAM auth is fine', 'AWS-native consumers, no Kafka clients, CDC via DMS', 'Kafka on GCP with your own topic configs', 'fan-out messaging with nothing to partition or size', 'Azure-native ingest; Kafka clients without running brokers', 'multi-cloud Kafka with managed connectors and governance']]
   ];
   const grid = $('#cgrid');
@@ -3612,42 +3429,42 @@ const cap = (g, col) => {
   });
 
   var Q = [
-    { q: 'A topic has RF 3, min.insync.replicas=2, and producers use acks=all. Two of the three brokers die. What happens to writes and reads?',
-      o: ['Writes and reads both keep working on the last broker',
-          'Writes fail with NOT_ENOUGH_REPLICAS; reads of committed data still work from the leader',
+    { q: 'Our orders topic is fixed: RF 3, min.insync.replicas=2, acks=all. Two of the three brokers die. What happens?',
+      o: ['Writes and reads keep working on the last broker',
+          'Writes fail with NOT_ENOUGH_REPLICAS; committed data is still readable from the leader',
           'The partition goes offline for reads and writes',
           'Writes succeed but are not replicated'],
-      a: 1, e: 'With one broker left the ISR has 1 member, below min.insync.replicas 2, so acks=all writes are refused before anything is appended. The leader still serves reads up to the high watermark.' },
-    { q: 'A topic has retention.ms=3600000 (1 hour) and gets a message every minute or so. Why is week-old data still on disk?',
+      a: 1, e: 'One broker left means an ISR of 1, below min.insync.replicas 2, so acks=all writes are refused before anything is appended. The leader still serves reads up to the high watermark.' },
+    { q: 'Before the fix: RF 3, acks=all, min.insync.replicas=1. Both followers leave the ISR, the leader\'s host dies, and an operator forces an unclean election. What can the team lose?',
+      o: ['Nothing, because acks=all means every replica had the write',
+          'Only unacknowledged writes',
+          'Acknowledged orders written after the followers left, and their offsets get reused',
+          'Only the last uncommitted batch'],
+      a: 2, e: 'With the ISR down to the leader, acks=all acked on one copy. The stale replica elected leader never had those records, so they are gone and new writes reuse their offsets.' },
+    { q: 'Which single change closes the team\'s gap?',
+      o: ['acks=1, so the leader acks faster',
+          'min.insync.replicas=2 with unclean.leader.election.enable=false',
+          'RF 5 and nothing else',
+          'linger.ms=0'],
+      a: 1, e: 'min.insync.replicas=2 refuses writes the leader cannot copy. Unclean election off keeps a stale replica from becoming leader. RF alone does not stop acks on a shrunken ISR.' },
+    { q: 'An audit topic has retention.ms of 1 hour and gets a message every minute. Why is week-old data still on disk?',
       o: ['Retention only runs once a week',
           'Retention.ms is measured from when the consumer read the data',
-          'Retention deletes a segment only when its newest record is older than retention.ms. The active segment keeps getting fresh records, so it never qualifies until it rolls at segment.ms (7 days) or 1 GiB',
+          'A segment is deleted only when its newest record is older than retention.ms, and the active segment stays fresh until it rolls at segment.ms (7 days) or 1 GiB',
           'The log cleaner is compacting it instead'],
-      a: 2, e: 'Deletion is per segment and keyed on the segment\'s newest timestamp. Fresh writes keep the active segment young, so lower segment.ms too.' },
-    { q: 'How far can a consumer with isolation.level=read_uncommitted read in a partition?',
-      o: ['Up to the leader\'s log end offset',
-          'Up to the high watermark',
-          'Up to the last stable offset',
-          'Up to the lowest follower LEO, even if that follower is out of the ISR'],
-      a: 1, e: 'Consumers never see records above the HW, because those aren\'t on every ISR member yet. read_committed stops even earlier, at the last stable offset.' },
-    { q: 'Which file maps an offset to a byte position in a segment, and how dense is it?',
-      o: ['.timeindex, one entry per record',
-          '.index, one entry per record',
-          '.index, roughly one entry per 4 KB of log (index.interval.bytes)',
-          'leader-epoch-checkpoint, one entry per batch'],
-      a: 2, e: 'The offset index is sparse. The broker binary-searches it for the nearest entry at or below the target, then scans the .log forward a few KB.' },
-    { q: 'A compacted topic had offsets 0 to 9. After cleaning, a consumer reading from the start sees offsets 3, 5 and 9. Is that a bug?',
-      o: ['Yes, offsets should have been renumbered 0, 1, 2',
-          'No: compaction removes older records per key but never changes offsets, so gaps are normal',
-          'Yes, compaction must keep at least one record per segment',
+      a: 2, e: 'Deletion is per segment, keyed on its newest timestamp. Lower segment.ms too.' },
+    { q: 'Broker 3 has a slow disk but keeps fetching, and produce p99 jumps to about 30 s with no broker down. Which setting bounds the stall?',
+      o: ['min.insync.replicas',
+          'replica.lag.time.max.ms',
+          'retention.ms',
+          'index.interval.bytes'],
+      a: 1, e: 'The slow follower stays in the ISR until replica.lag.time.max.ms (30000 ms by default) passes, and every acks=all write waits for it.' },
+    { q: 'A compacted topic had offsets 0 to 9. After cleaning, a consumer sees offsets 3, 5 and 9. Is that a bug?',
+      o: ['Yes, offsets should be renumbered 0, 1, 2',
+          'No: compaction keeps the latest record per key with its original offset, so gaps are normal',
+          'Yes, compaction must keep one record per segment',
           'No, but only because a tombstone was written'],
-      a: 1, e: 'Compaction keeps the latest record per key with its original offset. Consumers just skip the gaps.' },
-    { q: 'What changed about the producer\'s linger.ms in Kafka 4.0, and what is the effect?',
-      o: ['It was removed in favour of batch.size',
-          'Its default went from 0 to 5 ms, so batches fill more before sending: better throughput and compression for a few ms of latency',
-          'Its default went from 5 to 0 ms to cut latency',
-          'It now applies only to transactional producers'],
-      a: 1, e: 'KIP-1030 raised the default linger.ms from 0 to 5. Producers now wait up to 5 ms to fill a batch, which usually means fewer, bigger requests.' }
+      a: 1, e: 'Consumers just skip the gaps.' }
   ];
   var box = d.getElementById('xquiz'), scoreEl = d.getElementById('xscore'), progEl = d.getElementById('xprog');
   if (!box) return;
