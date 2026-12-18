@@ -3112,8 +3112,8 @@ const cap = (g, col) => {
   s('text', { class: 'tsm', x: 26, y: 54 }, null, 'producer');
   const raw = s('rect', { class: 'kvb', x: 122, y: 30, width: 100, height: 16, rx: 4, fill: '#fde68a', stroke: '#b45309', 'stroke-width': 1.5 });
   const cmp = s('rect', { class: 'kvb', x: 122, y: 52, width: 100, height: 16, rx: 4, fill: '#bae6fd', stroke: '#0369a1', 'stroke-width': 1.5 });
-  const rawT = s('text', { class: 'tsm', x: 400, y: 43 }, null, '');
-  const cmpT = s('text', { class: 'tsm', x: 400, y: 65 }, null, '');
+  const rawT = s('text', { class: 'tsm', x: 366, y: 43 }, null, '');
+  const cmpT = s('text', { class: 'tsm', x: 366, y: 65 }, null, '');
   s('text', { class: 'tlb', x: 14, y: 100 }, null, 'Replicas · what the ack waits for');
   const gate = s('rect', { class: 'kvn kvg', x: 10, y: 108, width: 100, height: 84, rx: 12, fill: '#d1fae5', 'fill-opacity': .35, stroke: '#047857', 'stroke-width': 2, 'stroke-dasharray': '7 5' });
   const gateT = s('text', { class: 'tsm', x: 14, y: 208 }, null, '');
@@ -3137,6 +3137,23 @@ const cap = (g, col) => {
   const uncT = s('text', { class: 'tbad', x: 14, y: 412, style: 'font-size:14.5px' }, null, '');
   const lagT = s('text', { class: 'tsm', x: 14, y: 434 }, null, '');
   const idemT = s('text', { class: 'tbad', x: 14, y: 456, style: 'font-size:14.5px' }, null, '');
+  // long captions wrap into tspans (cap = characters per line) and stack, so nothing runs past the right edge
+  const setLines = (el, str, cap) => {
+    el.textContent = ''; el._n = 0; if (!str) return;
+    let cur = ''; const out = [];
+    str.split(' ').forEach(w => { if (cur && (cur + ' ' + w).length > cap) { out.push(cur); cur = w; } else cur = cur ? cur + ' ' + w : w; });
+    out.push(cur); out.forEach(l => s('tspan', { x: 14, dy: 0 }, el, l)); el._n = out.length;
+  };
+  const flowCaps = () => {
+    let y = 372, last = 456;
+    [[keepT, 16], [keepT2, 24], [uncT, 22], [lagT, 22], [idemT, 22]].forEach(([el, gap]) => {
+      if (!el._n) return;
+      el.setAttribute('y', y);
+      [...el.children].forEach((t, i) => t.setAttribute('dy', i ? 15 : 0));
+      last = y + 15 * (el._n - 1); y = last + gap;
+    });
+    kv.setAttribute('viewBox', `0 0 520 ${Math.max(470, last + 14)}`);
+  };
   // ack dots and the ghost layer for segment redraws
   const dotG = s('g', {});
   let dotTok = 0;
@@ -3176,8 +3193,8 @@ const cap = (g, col) => {
         s('text', { class: 'tsm c', x: x + XW / keys.length / 2, y: Y0 + 32 }, segG, k);
       });
       cut.style.opacity = 0; cutT.textContent = ''; prevDel = new Set();
-      keepT.textContent = 'compact: the cleaner keeps the newest record per key (green).';
-      keepT2.textContent = 'Time-based deletion doesn\'t apply to plain compact topics.';
+      setLines(keepT, 'compact: the cleaner keeps the newest record per key (green).', 70);
+      setLines(keepT2, 'Time-based deletion doesn\'t apply to plain compact topics.', 70);
       return;
     }
     const S = days[v.seg], R = days[v.ret];
@@ -3199,11 +3216,11 @@ const cap = (g, col) => {
     prevDel = nowDel; drawn = true;
     if (cutX > 0) {
       const x = X0 + cutX * px; cut.style.transform = `translateX(${x}px)`; cut.style.opacity = 1;
-      cutT.setAttribute('x', Math.min(x + 4, 380)); cutT.textContent = 'now − retention.ms';
+      cutT.setAttribute('x', Math.min(x + 4, 360)); cutT.textContent = 'now − retention.ms';
     } else { cut.style.opacity = 0; cutT.setAttribute('x', 300); cutT.textContent = 'cut-off is beyond 14 days'; }
     const old = R + S;
-    keepT.textContent = 'Amber = active segment, kept while it still gets fresh writes. Red dashes = deleted.';
-    keepT2.textContent = `Worst case: retention.ms + segment.ms + ~6 min of checks and delete delay ≈ ${old < 1 ? Math.round(old * 24) + ' h' : (Math.round(old * 10) / 10) + ' d'}.`;
+    setLines(keepT, 'Amber = active segment, kept while it still gets fresh writes. Red dashes = deleted.', 70);
+    setLines(keepT2, `Worst case: retention.ms + segment.ms + ~6 min of checks and delete delay ≈ ${old < 1 ? Math.round(old * 24) + ' h' : (Math.round(old * 10) / 10) + ' d'}.`, 70);
   }
   const REG = { batch: [6, 20, 508, 58], rep: [4, 102, 512, 116], disk: [6, 244, 508, 100] };
   const REG_OF = { linger: 'batch', bs: 'batch', comp: 'batch', acks: 'rep', min: 'rep', rf: 'rep', unc: 'rep', ret: 'disk', seg: 'disk' };
@@ -3223,7 +3240,7 @@ const cap = (g, col) => {
   function render(changed) {
     const r = calc(V), rf = +V.rf, mn = +V.min;
     // batch bars
-    const B = r.B, rw = 40 + 230 * Math.sqrt(B.kb / 256); raw.setAttribute('width', rw); cmp.setAttribute('width', rw * r.wire / 100);
+    const B = r.B, rw = 40 + 190 * Math.sqrt(B.kb / 256); raw.setAttribute('width', rw); cmp.setAttribute('width', rw * r.wire / 100);
     rawT.textContent = `batch ~${Math.round(B.kb)} of ${B.bs} KB`; cmpT.textContent = V.comp === 'none' ? 'sent as is' : `~${Math.max(1, Math.round(B.kb * r.wire / 100))} KB with ${V.comp}`;
     // replicas
     brs.forEach((b, i) => {
@@ -3242,10 +3259,10 @@ const cap = (g, col) => {
     gate.setAttribute('stroke', r.never ? '#be123c' : '#047857'); gate.setAttribute('fill', r.never ? '#ffe4e6' : '#d1fae5');
     gateT.textContent = V.acks !== 'all' ? `min.isr ${mn} is ignored: acks=${V.acks} never checks it` : r.never ? `min.isr ${mn} > RF ${rf}: every acks=all write fails` : `acks=all needs ≥ ${mn} replica${mn > 1 ? 's' : ''} in the ISR`;
     gateT.style.fill = r.never ? '#9f1239' : '';
-    uncT.textContent = V.unc === 'true' ? 'unclean=true: a lagging replica may lead and erase acked data' : '';
-    lagT.textContent = V.acks === '0' ? 'acks=0: no response, so no retries on failure either' : V.acks === '1' ? 'acks=1: ack before followers fetch → small loss window on leader crash' : '';
-    idemT.textContent = V.acks !== 'all' ? 'idempotence: off (implicit) · a retry can duplicate or reorder a batch' : '';
-    drawSegs(V, changed === 'ret' || changed === 'seg');
+    setLines(uncT, V.unc === 'true' ? 'unclean=true: a lagging replica may lead and erase acked data' : '', 56);
+    setLines(lagT, V.acks === '0' ? 'acks=0: no response, so no retries on failure either' : V.acks === '1' ? 'acks=1: ack before followers fetch → small loss window on leader crash' : '', 70);
+    setLines(idemT, V.acks !== 'all' ? 'idempotence: off (implicit) · a retry can duplicate or reorder a batch' : '', 56);
+    drawSegs(V, changed === 'ret' || changed === 'seg'); flowCaps();
     if (changed === 'acks' || changed === 'rf' || changed === 'min') { if (!RM) ackDots(V); }
     else if (changed) { dotTok++; dotG.innerHTML = ''; brs.forEach(b => { b.a.style.opacity = ''; }); }
     // meters
