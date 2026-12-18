@@ -2572,12 +2572,13 @@ boot();
   const tws = new WeakMap();
   function tw(el, to, ms, delay = 0) {
     const old = tws.get(el); if (old) { cancelAnimationFrame(old.raf); clearTimeout(old.to); }
-    if (RM || ms <= 0) { for (const a in to) el.setAttribute(a, to[a]); tws.delete(el); return; }
+    if (RM || ms <= 0) { for (const a in to) el.setAttribute(a, (a === 'width' || a === 'height') ? Math.max(0, to[a]) : to[a]); tws.delete(el); return; }
     const from = {}; for (const a in to) from[a] = parseFloat(el.getAttribute(a)) || 0;
     const rec = {}; tws.set(el, rec);
-    const go = () => { const t0 = performance.now(); const f = now => { const p = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - p, 4); for (const a in to) el.setAttribute(a, from[a] + (to[a] - from[a]) * e); if (p < 1) rec.raf = requestAnimationFrame(f); else tws.delete(el); }; rec.raf = requestAnimationFrame(f); };
+    const go = () => { const t0 = performance.now(); const f = now => { const p = Math.max(0, Math.min(1, (now - t0) / ms)), e = 1 - Math.pow(1 - p, 4); for (const a in to) { const v = from[a] + (to[a] - from[a]) * e; el.setAttribute(a, (a === 'width' || a === 'height') ? Math.max(0, v) : v); } if (p < 1) rec.raf = requestAnimationFrame(f); else tws.delete(el); }; rec.raf = requestAnimationFrame(f); };
     if (delay) rec.to = setTimeout(go, delay); else go();
   }
+  function setSpec(l1, l2) { const t = V.specTxt; t.textContent = ''; [l1, l2].forEach((l, k) => { if (!l && k) return; const ts = document.createElementNS('http://www.w3.org/2000/svg', 'tspan'); ts.setAttribute('x', 10); ts.setAttribute('dy', k ? 18 : 0); ts.textContent = l; t.appendChild(ts); }); }
   const T = (x, y, cls = 'kvs', extra = {}) => svg('text', { x, y, class: cls, ...extra }, kv, '');
   function buildVis() {
     kv.textContent = '';
@@ -2606,7 +2607,7 @@ boot();
     V.dots = [];
     for (let i = 0; i < ND; i++) { const c = svg('circle', { cx: 15 + i * 12.5, cy: 282, r: 4.5, class: 'pd2' }, kv); c.style.fill = '#cbd5e1'; V.dots.push(c); }
     V.reqTxt = T(10, 300);
-    V.specTxt = T(10, 322);
+    V.specTxt = T(10, 318);
     V.extraTxt = T(10, 340);
     kv.setAttribute('viewBox', '0 0 520 352');
   }
@@ -2681,11 +2682,12 @@ boot();
     V.reqTxt.setAttribute('style', pre ? 'fill:#be123c;font-weight:800' : '');
     if (enterPre) { const ri = Math.max(0, Math.ceil(run / per) - 1); setTimeout(() => packetBack(ri, tot - 1), 200); }
     /* spec + extra */
-    if (S.spec !== 'off') { V.specTxt.textContent = `${S.spec}: drafts ${S.spec === 'ngram' ? 4 : 5} tokens, target verifies in one pass · ${m.running > 128 ? 'GPU already busy: net slower' : m.running > 48 ? 'small gain' : 'decode is bandwidth-bound: big gain'}`; V.specTxt.setAttribute('style', m.running > 128 ? 'fill:#be123c;font-weight:800' : 'fill:#831843'); }
-    else { V.specTxt.textContent = 'Speculative decoding off'; V.specTxt.setAttribute('style', 'fill:#94a3b8'); }
+    if (S.spec !== 'off') { setSpec(`${S.spec}: drafts ${S.spec === 'ngram' ? 4 : 5} tokens, target verifies in one pass`, `${m.running > 128 ? 'GPU already busy: net slower' : m.running > 48 ? 'small gain' : 'decode is bandwidth-bound: big gain'}`); V.specTxt.setAttribute('style', m.running > 128 ? 'fill:#be123c;font-weight:800' : 'fill:#831843'); }
+    else { setSpec('Speculative decoding off', ''); V.specTxt.setAttribute('style', 'fill:#94a3b8'); }
     if (m.rejected && !m.fail) { V.extraTxt.textContent = `max_model_len ${fmt(S.mml)}: the ${m.rejected}% of 22k-token documents get a 400 error`; V.extraTxt.setAttribute('style', 'fill:#be123c;font-weight:800'); }
     else if (!m.fail && on(S.pfx)) { V.extraTxt.textContent = `router ${RT === 'aware' ? 'prefix-aware' : 'round-robin'} · prefix hits ${Math.round(m.hit * 100)}% of prompt tokens`; V.extraTxt.setAttribute('style', RT === 'aware' ? 'fill:#047857' : 'fill:#b45309;font-weight:800'); }
     else { V.extraTxt.textContent = ''; }
+    [V.memTxt, V.poolTxt, V.extraTxt].forEach(el => { el.style.fontSize = ''; const w = el.getComputedTextLength ? el.getComputedTextLength() : 0; if (w > 498) el.style.fontSize = Math.max(10, 14.5 * 498 / w).toFixed(2) + 'px'; });
     prevState = state;
   }
   let prev = null;
