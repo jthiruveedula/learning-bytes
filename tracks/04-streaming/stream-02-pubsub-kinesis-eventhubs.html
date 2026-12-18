@@ -72,10 +72,10 @@ h1{margin:8px 0 6px;font-size:clamp(28px,3.6vw,44px);line-height:1.05;letter-spa
 
 /* svg atoms */
 .bx{fill:var(--f);stroke:var(--b);stroke-width:2}
-.tx{font:700 13px var(--mono);fill:var(--t,#0b1020)}
-.tsm{font:600 11px var(--mono);fill:var(--t,#334155)}
-.tlb{font:800 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;fill:#475569}
-.tq{font:700 14px var(--mono);fill:#0b1020}
+.tx{font:700 15px var(--mono);fill:var(--t,#0b1020)}
+.tsm{font:600 14.5px var(--mono);fill:var(--t,#334155)}
+.tlb{font:800 14.5px var(--sans);letter-spacing:.08em;text-transform:uppercase;fill:#475569}
+.tq{font:700 15px var(--mono);fill:#0b1020}
 .c{text-anchor:middle}.r{text-anchor:end}
 .fade{transition:opacity .5s var(--ease),transform .5s var(--ease)}
 .hid{opacity:0!important}
@@ -612,6 +612,8 @@ pre.sch{margin:0 0 6px;padding:8px 10px;background:#fff;border:1.5px solid #c7d2
 
 /* tap-fit */@media (pointer:coarse),(max-width:760px){button.term{padding:10px 3px;margin:-10px -3px}.cpy{min-height:40px;min-width:48px}input[type=checkbox]{width:22px;height:22px}}
 </style>
+<link rel="stylesheet" href="lb-visuals.css">
+<script src="lb-visuals.js"></script>
 </head>
 <body>
 <!--edu-nav:start-->
@@ -676,7 +678,8 @@ html{scroll-padding-top:64px}
  <div class="wrapc">
   <p class="kick" style="--c:#1d4ed8"><span class="dot"></span>Stream 02 · Pub/Sub, Kinesis, Event Hubs</p>
   <h1>Pub/Sub vs Kinesis vs Event Hubs</h1>
-  <p class="lede">Kinesis and Event Hubs are logs: records sit in order and each reader keeps its own <button type="button" class="term" data-t="ckpt">bookmark</button>. Pub/Sub is a store that tracks every message until someone <button type="button" class="term" data-t="ack">acks</button> it.</p>
+  <p class="lede">ShopPulse counts clicks for online stores: about 5,000 events a second, read by two apps, billing and fraud. One store runs a flash sale and the stream stalls. Kinesis and Event Hubs are logs with a <button type="button" class="term" data-t="ckpt">bookmark</button> per reader. Pub/Sub is a store that tracks each message until someone <button type="button" class="term" data-t="ack">acks</button> it.</p>
+  <p class="sent" style="margin:8px 0 0;font-size:14px">Illustrative scenario, built from public docs and issue reports.</p>
  </div>
 </header>
 <main>
@@ -688,20 +691,21 @@ html{scroll-padding-top:64px}
    <h2 id="h-cast">Meet the pieces</h2>
    <p class="flow3"><span class="sr">Groups: </span><span class="g" style="--b:#1d4ed8;--f:#dbeafe;--t:#1e3a8a">1–5 Pub/Sub: a store with acks</span> <span class="ar" aria-hidden="true">·</span> <span class="g" style="--b:#c2410c;--f:#ffedd5;--t:#7c2d12">6–9 Kinesis: a sharded log</span> <span class="ar" aria-hidden="true">·</span> <span class="g" style="--b:#0f766e;--f:#ccfbf1;--t:#134e4a">10–12 Event Hubs: a partitioned log</span></p>
   </div>
-  <p class="sent" style="margin:10px 0 2px;font-size:15px">Kinesis and Event Hubs are logs: the <button type="button" class="term" data-t="producer">producer</button>'s <button type="button" class="term" data-t="pkey">partition key</button> picks one <button type="button" class="term" data-t="shard">shard</button> or <button type="button" class="term" data-t="partition">partition</button>, records stay there in order until <button type="button" class="term" data-t="retention">retention</button> deletes them, and each <button type="button" class="term" data-t="consumer">consumer</button> keeps its own <button type="button" class="term" data-t="ckpt">checkpoint</button>. Pub/Sub is a store: every <button type="button" class="term" data-t="sub">subscription</button> keeps its own <button type="button" class="term" data-t="backlog">backlog</button>, and a message leaves once it's <button type="button" class="term" data-t="ack">acked</button>.</p>
-  <figure class="lvs" aria-labelledby="lvs-t"><svg viewBox="0 0 960 196" role="img" aria-labelledby="lvs-t"><title id="lvs-t">Left, a log as used by Kinesis and Event Hubs: eight numbered records stay in place while two readers, billing and fraud, each keep their own bookmark at a different position. Right, a store as used by Pub/Sub: a subscription backlog holds three messages; m1 has been acked and leaves, m2 and m3 wait.</title>
-<rect x="6" y="6" width="468" height="184" rx="12" fill="#fff7ed" stroke="#fed7aa"/>
-<text x="24" y="34" class="lt" fill="#9a3412">Log · Kinesis, Event Hubs</text>
-<rect x="30" y="58" width="48" height="40" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/><text x="54" y="83" text-anchor="middle" class="tsm" style="font-weight:800;fill:#7c2d12">#1</text><rect x="84" y="58" width="48" height="40" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/><text x="108" y="83" text-anchor="middle" class="tsm" style="font-weight:800;fill:#7c2d12">#2</text><rect x="138" y="58" width="48" height="40" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/><text x="162" y="83" text-anchor="middle" class="tsm" style="font-weight:800;fill:#7c2d12">#3</text><rect x="192" y="58" width="48" height="40" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/><text x="216" y="83" text-anchor="middle" class="tsm" style="font-weight:800;fill:#7c2d12">#4</text><rect x="246" y="58" width="48" height="40" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/><text x="270" y="83" text-anchor="middle" class="tsm" style="font-weight:800;fill:#7c2d12">#5</text><rect x="300" y="58" width="48" height="40" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/><text x="324" y="83" text-anchor="middle" class="tsm" style="font-weight:800;fill:#7c2d12">#6</text><rect x="354" y="58" width="48" height="40" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/><text x="378" y="83" text-anchor="middle" class="tsm" style="font-weight:800;fill:#7c2d12">#7</text><rect x="408" y="58" width="48" height="40" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/><text x="432" y="83" text-anchor="middle" class="tsm" style="font-weight:800;fill:#7c2d12">#8</text><text x="456" y="50" text-anchor="end" class="tsm" style="fill:#7c2d12">new records go on the end →</text>
-<polygon points="153,118 171,118 162,104" fill="#be185d"/><text x="162" y="136" text-anchor="middle" class="tsm" style="font-weight:800;fill:#831843">billing reads #3</text><polygon points="315,118 333,118 324,104" fill="#be185d"/><text x="324" y="136" text-anchor="middle" class="tsm" style="font-weight:800;fill:#831843">fraud reads #6</text>
-<text x="24" y="174" class="lc2" style="font-weight:800">Records stay. Each reader keeps its own bookmark.</text>
-<rect x="486" y="6" width="468" height="184" rx="12" fill="#eff6ff" stroke="#bfdbfe"/>
-<text x="504" y="34" class="lt" fill="#1e3a8a">Store · Pub/Sub</text>
-<rect x="510" y="54" width="420" height="86" rx="12" fill="#fff" stroke="#93c5fd" stroke-width="1.5"/><text x="924" y="70" text-anchor="end" class="tsm" style="fill:#1e3a8a">one subscription's backlog</text>
-<rect x="530" y="78" width="110" height="46" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3"/><text x="585" y="98" text-anchor="middle" class="tsm" style="font-weight:800;fill:#047857">m1 ✓</text><text x="585" y="115" text-anchor="middle" class="tsm" style="fill:#64748b">acked: removed</text><path d="M585,76 L585,44" stroke="#047857" stroke-width="2" stroke-dasharray="3 3" fill="none"/><polygon points="579,48 591,48 585,38" fill="#047857"/><rect x="655" y="78" width="110" height="46" rx="8" fill="#e0e7ff" stroke="#4338ca" stroke-width="2"/><text x="710" y="98" text-anchor="middle" class="tsm" style="font-weight:800;fill:#1e1b4b">m2</text><text x="710" y="115" text-anchor="middle" class="tsm" style="fill:#334155">waiting</text><rect x="780" y="78" width="110" height="46" rx="8" fill="#e0e7ff" stroke="#4338ca" stroke-width="2"/><text x="835" y="98" text-anchor="middle" class="tsm" style="font-weight:800;fill:#1e1b4b">m3</text><text x="835" y="115" text-anchor="middle" class="tsm" style="fill:#334155">waiting</text>
-<text x="504" y="174" class="lc2" style="font-weight:800">A message leaves once it's acked.</text>
-</svg></figure>
-  <p class="sent" style="margin:10px 0 2px;font-size:15px"><b>The record we follow on this page:</b> a click event <span class="mono">{"u":17}</span> with key <span class="mono">user-17</span>, sent to a Kinesis stream <span class="mono">clicks</span>, an event hub <span class="mono">telemetry</span> and a Pub/Sub topic <span class="mono">orders</span>. Limits, defaults and prices come from the providers' docs as read on 8 Dec 2026. Timings and traffic in the animations are illustrative.</p>
+  <figure class="lbv lbv-steps" data-lbv="steps">
+   <div class="lbv-stage"><svg viewBox="0 0 360 300" role="img" aria-label="A log keeps eight records in place while billing reads record 3 and fraud reads record 6. A store holds message m1 acked and removed, m2 and m3 waiting.">
+    <g data-step="1"><rect x="8" y="10" width="344" height="76" rx="10" fill="#fff7ed" stroke="#fed7aa"/><text x="18" y="32" font-size="15" font-weight="700" fill="#9a3412">Log: Kinesis, Event Hubs</text><g font-size="14" font-weight="700" fill="#7c2d12" text-anchor="middle"><rect x="18" y="42" width="34" height="34" rx="5" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/><text x="35" y="65">#1</text><rect x="58" y="42" width="34" height="34" rx="5" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/><text x="75" y="65">#2</text><rect x="98" y="42" width="34" height="34" rx="5" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/><text x="115" y="65">#3</text><rect x="138" y="42" width="34" height="34" rx="5" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/><text x="155" y="65">#4</text><rect x="178" y="42" width="34" height="34" rx="5" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/><text x="195" y="65">#5</text><rect x="218" y="42" width="34" height="34" rx="5" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/><text x="235" y="65">#6</text><rect x="258" y="42" width="34" height="34" rx="5" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/><text x="275" y="65">#7</text><rect x="298" y="42" width="34" height="34" rx="5" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/><text x="315" y="65">#8</text></g></g>
+    <g data-step="2"><polygon points="115,98 105,112 125,112" fill="#be185d"/><text x="115" y="132" text-anchor="middle" font-size="14" font-weight="700" fill="#831843">billing at #3</text><polygon points="235,98 225,112 245,112" fill="#be185d"/><text x="250" y="132" text-anchor="middle" font-size="14" font-weight="700" fill="#831843">fraud at #6</text></g>
+    <g data-step="3"><rect x="8" y="150" width="344" height="140" rx="10" fill="#eff6ff" stroke="#bfdbfe"/><text x="18" y="174" font-size="15" font-weight="700" fill="#1e3a8a">Store: Pub/Sub, one subscription</text><rect x="18" y="190" width="100" height="84" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3"/><text x="68" y="226" text-anchor="middle" font-size="15" font-weight="700" fill="#047857">m1 ✓</text><text x="68" y="250" text-anchor="middle" font-size="14" fill="#475569">acked, gone</text></g>
+    <g data-step="4"><rect x="130" y="190" width="100" height="84" rx="8" fill="#e0e7ff" stroke="#4338ca" stroke-width="2"/><text x="180" y="226" text-anchor="middle" font-size="15" font-weight="700" fill="#1e1b4b">m2</text><text x="180" y="250" text-anchor="middle" font-size="14" fill="#334155">waiting</text><rect x="242" y="190" width="100" height="84" rx="8" fill="#e0e7ff" stroke="#4338ca" stroke-width="2"/><text x="292" y="226" text-anchor="middle" font-size="15" font-weight="700" fill="#1e1b4b">m3</text><text x="292" y="250" text-anchor="middle" font-size="14" fill="#334155">waiting</text></g>
+   </svg></div>
+   <ol class="lbv-steplist">
+    <li>A log keeps records in order. A <button type="button" class="term" data-t="pkey">partition key</button> picks the <button type="button" class="term" data-t="shard">shard</button> or <button type="button" class="term" data-t="partition">partition</button>; <button type="button" class="term" data-t="retention">retention</button> deletes them later.</li>
+    <li>Each <button type="button" class="term" data-t="consumer">consumer</button> keeps its own <button type="button" class="term" data-t="ckpt">checkpoint</button>. Billing is at #3, fraud at #6.</li>
+    <li>Pub/Sub is a store. Each <button type="button" class="term" data-t="sub">subscription</button> has its own <button type="button" class="term" data-t="backlog">backlog</button>. m1 is <button type="button" class="term" data-t="ack">acked</button> and leaves.</li>
+    <li>m2 and m3 wait until they are acked.</li>
+   </ol>
+  </figure>
+  <p class="sent" style="margin:10px 0 2px;font-size:15px"><b>The record we follow:</b> <span class="mono">{"u":17}</span> with key <span class="mono">user-17</span>, sent to Kinesis stream <span class="mono">clicks</span>, event hub <span class="mono">telemetry</span> and Pub/Sub topic <span class="mono">orders</span>. ShopPulse keys real traffic by store id. Limits and prices: provider docs, 18 Dec 2026. Animation timings are illustrative.</p>
   <ol class="cards" id="cards"></ol>
  </div>
 </section>
@@ -713,15 +717,24 @@ html{scroll-padding-top:64px}
    <div>
     <p class="kick" style="--c:#1d4ed8"><span class="dot"></span>1 · Write path</p>
     <h2 id="h-b1">Where does my key go?</h2>
-    <p class="sent">Send the same record to all three. Kinesis runs <button type="button" class="term" data-t="md5">MD5</button> on the <button type="button" class="term" data-t="pkey">partition key</button> and gets a 128-bit number. Each <button type="button" class="term" data-t="shard">shard</button> owns a slice of that number space (its <button type="button" class="term" data-t="hashrange">hash key range</button>), so the number picks the shard. Event Hubs hashes the key inside the service and picks one <button type="button" class="term" data-t="partition">partition</button>. Pub/Sub doesn't pick anything: the <button type="button" class="term" data-t="topic">topic</button> copies the message into every <button type="button" class="term" data-t="sub">subscription</button>, and the <button type="button" class="term" data-t="okey">ordering key</button> is just a tag.</p>
+    <p class="sent">ShopPulse tags every click with a <button type="button" class="term" data-t="pkey">partition key</button>. Kinesis runs <button type="button" class="term" data-t="md5">MD5</button> on it; the <button type="button" class="term" data-t="shard">shard</button> whose <button type="button" class="term" data-t="hashrange">hash key range</button> holds the number takes the record. Event Hubs hashes it inside the service to one <button type="button" class="term" data-t="partition">partition</button>. Pub/Sub picks nothing: the <button type="button" class="term" data-t="topic">topic</button> copies the message to every <button type="button" class="term" data-t="sub">subscription</button>; the <button type="button" class="term" data-t="okey">ordering key</button> is a tag. Store-42's flash sale sends everything under one key.</p>
    </div>
    <div class="bctl"><button class="replay" type="button" data-replay="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Replay<span class="sr"> scene 1</span></button><button class="pausb" type="button" data-pause="1" aria-pressed="false">Pause<span class="sr"> scene 1</span></button><button class="stepb" type="button" data-step="1" aria-pressed="false" title="Stop after each stage of the scene">Step<span class="sr"> through scene 1</span></button><button class="nextb" type="button" data-next="1" hidden>Next step &#8250;</button></div>
   </div>
-  <div class="primer"><p><b>How to read it.</b> Left: the producer and its record. Three lanes, one per service. <b>Orange</b>: Kinesis, with the 0 to 2<sup>128</sup> hash space as a bar cut into 4 shards and each shard's log below it. <b>Teal</b>: Event Hubs, 16 partition logs. <b>Blue</b>: Pub/Sub, one topic and three subscription backlogs. A yellow cell is our record landing.</p></div>
-  <p class="fcap">The MD5 number and shard are real: computed with Python's <span class="mono">hashlib</span> for 4 evenly split shards (lab step 1). The Event Hubs partition is illustrative, because its hash is internal.</p>
+  <div class="lbv lbv-predict" data-lbv="predict" data-answer="b">
+   <p class="lbv-q">Predict: store-42 sends 3 MB/s under one key to a 5-shard provisioned Kinesis stream (1 MB/s write per shard). What happens?</p>
+   <fieldset><legend class="lbv-sr">Pick one</legend>
+    <label><input type="radio" value="a"> All five shards share the load. Nothing breaks.</label>
+    <label><input type="radio" value="b"> One shard throttles. The other four sit mostly idle.</label>
+    <label><input type="radio" value="c"> Kinesis splits the shard fast enough to absorb it.</label>
+   </fieldset>
+   <div class="lbv-answer"><p>b. One key always hashes to one shard, and a shard takes 1 MB/s or 1,000 records/s of writes. Five shards give 5 MB/s in total, but a single key can use only one of them. Watch where the key lands.</p></div>
+  </div>
+  <div class="primer"><p><b>Read it.</b> Orange: Kinesis, hash space cut into 4 shards. Teal: Event Hubs, 16 partitions. Blue: Pub/Sub, three subscriptions. Yellow: our record.</p></div>
+  <p class="fcap">Real: the MD5 number and shard, from Python <span class="mono">hashlib</span> (lab step 1). Illustrative: the Event Hubs partition, because its hash is internal.</p>
   <div class="scroll"><div class="stage" id="st1">
    <svg viewBox="0 0 1200 580" role="img" aria-labelledby="t1">
-    <title id="t1">A producer sends a record with key user-17. In the Kinesis lane, MD5 of user-17 is 131231798207106452350421944546920341682, which falls in the second quarter of the 0 to 2 to the 128 hash space, so it lands in shardId-000000000001 and gets a sequence number. In the Event Hubs lane the service hashes the key and appends the event to one of 16 partitions. In the Pub/Sub lane the topic stores the message once and puts a copy in each of three subscription backlogs; the ordering key is only a tag. Then a second user-17 record lands right behind the first in the same shard, the same partition and every subscription, while a user-99 record lands in shard 3 and a different partition: order exists only per key.</title>
+    <title id="t1">Key user-17 goes to three services. Kinesis: MD5 of the key picks shardId-000000000001. Event Hubs: the service hashes the key to one of 16 partitions. Pub/Sub: the topic copies the message to three subscriptions. A second user-17 record lands behind the first; user-99 lands elsewhere. Order exists only per key.</title>
     <g id="g1"></g>
    </svg>
   </div></div>
@@ -733,15 +746,11 @@ html{scroll-padding-top:64px}
   <details class="bdeep">
    <summary>For architects: what the key really controls</summary>
    <ul>
-    <li><b>The key is your ordering scope and your throughput ceiling.</b> One key always lands on one shard, and a shard takes 1 MB/s or 1,000 records/s of writes. No scaling setting moves that number for a single key.</li>
-    <li><b>Kinesis lets you skip the hash.</b> <span class="mono">ExplicitHashKey</span> on <span class="mono">PutRecord</span> sets the 128-bit number yourself, which is how you pin traffic to a shard you split on purpose.</li>
-    <li><b>Event Hubs gives three choices:</b> a partition key (the service hashes it), an explicit partition id, or neither, and then the service spreads events round-robin. Adding partitions later changes which partition a key maps to, so per-key order breaks across that change.</li>
-    <li><b>Keys trade availability for order.</b> On Event Hubs, a send with a partition key or partition id gets an error while that partition is unavailable, but a send with neither goes to the next available partition; Microsoft recommends sending without partition information unless you need the order. A failed Pub/Sub ordered publish pauses that key until you resume it. Kinesis always needs a key, so if you don't need order, use a random one and no shard runs hot.</li>
-    <li><b>Pub/Sub ordering keys are meant to be many.</b> Same-key messages must be published in the same region, and each key carries at most 1 MBps. Different keys have no order relative to each other.</li>
-    <li><b>The write path fails too: Kinesis.</b> <span class="mono">PutRecords</span> can return HTTP 200 with <span class="mono">FailedRecordCount</span> above 0. A producer that doesn't retry just the failed entries drops data, and retrying a failed entry after later same-key entries succeeded reorders that key. For strict order use <span class="mono">PutRecord</span> with <span class="mono">SequenceNumberForOrdering</span>, or the KPL.</li>
-    <li><b>The write path fails too: Pub/Sub.</b> When a publish with an ordering key fails, the client pauses that key and rejects later publishes for it until you call <span class="mono">resume_publish(key)</span> (Python) or <span class="mono">resumePublish</span> (Java). Only one batch per ordering key is outstanding at a time, so per-key throughput also depends on round-trip time.</li>
-    <li><b>The line is blurring a little.</b> Kafka 4.2 made share groups (KIP-932, "queues for Kafka") production-ready. They add per-record acks on top of a log, so a Kafka topic can behave more like a Pub/Sub subscription.</li>
-    <li><b>Every producer retry can write a duplicate.</b> A timed-out publish that actually landed comes back as a second record with a new message id or sequence number. Put an idempotency key in the payload.</li>
+    <li><b>The key sets your order scope and throughput ceiling.</b> One key lands on one shard: 1 MB/s or 1,000 records/s, and no scaling setting moves that. Fix: salt it (<span class="mono">store-42#0</span> to <span class="mono">#7</span>) and give up order across salts.</li>
+    <li><b>Kinesis:</b> <span class="mono">ExplicitHashKey</span> on <span class="mono">PutRecord</span> sets the 128-bit number yourself. <span class="mono">PutRecords</span> can return HTTP 200 with <span class="mono">FailedRecordCount</span> above 0: retry only the failed entries. For strict order use <span class="mono">PutRecord</span> with <span class="mono">SequenceNumberForOrdering</span>, or the KPL.</li>
+    <li><b>Event Hubs:</b> partition key, partition id, or neither (round-robin). Adding partitions later remaps keys and breaks per-key order across the change.</li>
+    <li><b>Pub/Sub ordering keys:</b> publish same-key messages in one region, 1 MBps per key. A failed ordered publish pauses the key until <span class="mono">resume_publish(key)</span>.</li>
+    <li><b>Producer retries can write duplicates.</b> Put an idempotency key in the payload.</li>
    </ul>
   </details>
  </div>
@@ -754,14 +763,23 @@ html{scroll-padding-top:64px}
    <div>
     <p class="kick" style="--c:#c2410c"><span class="dot"></span>2 · Read path</p>
     <h2 id="h-b2">A consumer falls behind</h2>
-    <p class="sent">Beat 1 got the record in. Now a reader stalls, and the services answer very differently. On a log, the reader owns its position. It stores a <button type="button" class="term" data-t="ckpt">checkpoint</button> (a <button type="button" class="term" data-t="seq">sequence number</button> or <button type="button" class="term" data-t="offset">offset</button>) and the service never waits for it. If the reader stalls, its <button type="button" class="term" data-t="iterage">iterator age</button> (how far behind it is) keeps growing, and once the <button type="button" class="term" data-t="retention">retention</button> edge passes its checkpoint those records are gone. In Pub/Sub, the service owns the position. It <button type="button" class="term" data-t="lease">leases</button> each message for the <button type="button" class="term" data-t="ack">ack deadline</button>, takes it back if no ack arrives, and after enough attempts moves it to a <button type="button" class="term" data-t="dlt">dead-letter topic</button>.</p>
+    <p class="sent">Billing's Lambda hits a bad record and stops making progress. On a log the reader owns its position, a <button type="button" class="term" data-t="ckpt">checkpoint</button> (<button type="button" class="term" data-t="seq">sequence number</button> or <button type="button" class="term" data-t="offset">offset</button>), and the service never waits. <button type="button" class="term" data-t="iterage">Iterator age</button> grows; once <button type="button" class="term" data-t="retention">retention</button> passes the checkpoint, those records are gone. In Pub/Sub the service owns the position: it <button type="button" class="term" data-t="lease">leases</button> each message for the <button type="button" class="term" data-t="ack">ack deadline</button>, takes it back without an ack, and after enough attempts sends it to a <button type="button" class="term" data-t="dlt">dead-letter topic</button>.</p>
    </div>
    <div class="bctl"><button class="replay" type="button" data-replay="2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Replay<span class="sr"> scene 2</span></button><button class="pausb" type="button" data-pause="2" aria-pressed="false">Pause<span class="sr"> scene 2</span></button><button class="stepb" type="button" data-step="2" aria-pressed="false" title="Stop after each stage of the scene">Step<span class="sr"> through scene 2</span></button><button class="nextb" type="button" data-next="2" hidden>Next step &#8250;</button></div>
   </div>
-  <div class="primer"><p><b>How to read it.</b> Top: one Kinesis shard (an Event Hubs partition behaves the same), each cell is 2 hours of records, retention is 24 hours. <b>Green</b> cells were read. <b>Grey dashed</b> cells were read, then deleted by retention, which is normal. <b>Red</b> cells expired before anyone read them. Bottom: one Pub/Sub subscription with a dead-letter topic and <span class="mono">maxDeliveryAttempts=5</span>. The box on the right is the <button type="button" class="term" data-t="spull">StreamingPull</button> client, your subscriber process. The bar under a leased message is its ack deadline running out.</p></div>
+  <div class="lbv lbv-predict" data-lbv="predict" data-answer="c">
+   <p class="lbv-q">Predict: billing's Lambda reads a Kinesis shard with the default retry settings and hits one poison record that always throws. What do the records behind it do?</p>
+   <fieldset><legend class="lbv-sr">Pick one</legend>
+    <label><input type="radio" value="a"> Lambda skips the bad record after three tries.</label>
+    <label><input type="radio" value="b"> The shard moves on and the record goes to a dead-letter queue.</label>
+    <label><input type="radio" value="c"> They wait behind it. Iterator age climbs until the record expires.</label>
+   </fieldset>
+   <div class="lbv-answer"><p>c. The event source mapping defaults to <span class="mono">MaximumRetryAttempts=-1</span> and <span class="mono">MaximumRecordAgeInSeconds=-1</span>: it retries until the record expires. Set both, plus bisect-on-error and an on-failure destination.</p></div>
+  </div>
+  <div class="primer"><p><b>Read it.</b> Top: one Kinesis shard, a cell is 2 h, retention 24 h. Green: read. Grey dashed: read then deleted. Red: expired unread. Bottom: Pub/Sub with <span class="mono">maxDeliveryAttempts=5</span>; the bar under a message is its ack deadline.</p></div>
   <div class="scroll"><div class="stage" id="st2">
    <svg viewBox="0 0 1200 500" role="img" aria-labelledby="t2">
-    <title id="t2">Top: a shard log fills from left to right. The consumer's checkpoint follows the write head, then the consumer stops at hour 12. Writes continue. Once the log is older than 24 hours, the retention edge moves right, passes the stalled checkpoint, and the records from hour 12 to hour 30 expire unread. Iterator age grows to 42 hours. Bottom: a Pub/Sub subscriber leases messages; most are acked and removed. Message m3 keeps failing; its ack deadline runs out, it is redelivered with a higher delivery attempt, and after the fifth attempt it is forwarded to the dead-letter topic orders-dlq.</title>
+    <title id="t2">Top: a shard log fills while the consumer stalls at hour 12. After 24 hours the retention edge passes its checkpoint and records from hour 12 to 30 expire unread; iterator age reaches 42 hours. Bottom: Pub/Sub message m3 keeps failing, is redelivered, and after attempt 5 goes to the dead-letter topic orders-dlq.</title>
     <g id="g2"></g>
    </svg>
   </div></div>
@@ -773,13 +791,11 @@ html{scroll-padding-top:64px}
   <details class="bdeep">
    <summary>For architects: lag signals and what each one means</summary>
    <ul>
-    <li><b>Kinesis:</b> <span class="mono">GetRecords.IteratorAgeMilliseconds</span> for polling consumers, <span class="mono">SubscribeToShardEvent.MillisBehindLatest</span> for enhanced fan-out. Zero means caught up. Alarm well before it nears the retention period.</li>
-    <li><b>Pub/Sub:</b> <span class="mono">subscription/num_undelivered_messages</span> and <span class="mono">oldest_unacked_message_age</span>. Unacked messages are kept for the subscription's <span class="mono">messageRetentionDuration</span> (default 7 days, 10 minutes to 31 days).</li>
-    <li><b>Kinesis + Lambda retries forever by default.</b> The event source mapping defaults to <span class="mono">MaximumRetryAttempts=-1</span> and <span class="mono">MaximumRecordAgeInSeconds=-1</span>: one poison record blocks its shard until it expires (AWS warns this can be up to a week), and iterator age climbs the whole time. Set retries, <span class="mono">BisectBatchOnFunctionError</span> and an on-failure destination (SQS and SNS get only metadata: shard and sequence numbers; S3 also gets the payload).</li>
-    <li><b>Azure Functions + Event Hubs moves on silently.</b> The trigger advances its checkpoint whether or not the function threw, so an unhandled exception loses those events. Use a retry policy (Event Hubs extension 5.x+), catch errors and write failures somewhere yourself.</li>
-    <li><b>Slow handlers are a flow-control problem, not a deadline problem.</b> The high-level clients extend each lease with <span class="mono">modifyAckDeadline</span> (Python, Go and Java size extensions from the 99th-percentile ack time) for up to an hour by default (<span class="mono">max_lease_duration</span> in Python, <span class="mono">maxAckExtensionPeriod</span> in Java). Storms come from buffered work (outstanding × handler time ÷ threads) longer than that, or from a client too starved to send its extensions.</li>
-    <li><b>The dead-letter topic needs IAM.</b> The Pub/Sub service agent needs publisher on the dead-letter topic and subscriber on the source subscription, or messages are never forwarded. Delivery attempt counting is best effort.</li>
-    <li><b>A subscription can vanish.</b> By default an inactive subscription expires after 31 days. Standby subscriptions need <span class="mono">--expiration-period=never</span>.</li>
+    <li><b>Lag metrics.</b> Kinesis: <span class="mono">GetRecords.IteratorAgeMilliseconds</span> (polling), <span class="mono">SubscribeToShardEvent.MillisBehindLatest</span> (EFO). Pub/Sub: <span class="mono">num_undelivered_messages</span> and <span class="mono">oldest_unacked_message_age</span>; unacked messages are kept 7 days by default (10 minutes to 31 days).</li>
+    <li><b>Kinesis + Lambda retries forever by default.</b> Set retries, <span class="mono">BisectBatchOnFunctionError</span> and an on-failure destination (SQS and SNS get metadata only; S3 also gets the payload).</li>
+    <li><b>Azure Functions + Event Hubs moves on silently.</b> The checkpoint advances even if the function threw. Add a retry policy and record failures yourself.</li>
+    <li><b>Dead-letter topic needs IAM:</b> publisher on the topic and subscriber on the source subscription, for the Pub/Sub service agent.</li>
+    <li><b>Idle subscriptions expire after 31 days.</b> Standby ones need <span class="mono">--expiration-period=never</span>.</li>
    </ul>
   </details>
  </div>
@@ -792,14 +808,14 @@ html{scroll-padding-top:64px}
    <div>
     <p class="kick" style="--c:#0f766e"><span class="dot"></span>3 · Scaling</p>
     <h2 id="h-b3">Traffic doubles. Who resizes what?</h2>
-    <p class="sent">Once a shard is past its limit, Kinesis <button type="button" class="term" data-t="throttle">throttles</button> writes, and you scale by <button type="button" class="term" data-t="reshard">resharding</button>: the hot shard splits into two <button type="button" class="term" data-t="parent">children</button>, each with half its hash range. The <button type="button" class="term" data-t="kcl">KCL</button> finishes the closed parent before reading the children, so records for one key stay in order across the split. On Event Hubs Standard the partition count is fixed, so you add <button type="button" class="term" data-t="tu">throughput units</button>, by hand or with <button type="button" class="term" data-t="inflate">Auto-Inflate</button>. On Pub/Sub there's nothing to resize: you add <button type="button" class="term" data-t="instance">subscriber instances</button> and they share the backlog.</p>
+    <p class="sent">Black Friday doubles ShopPulse's traffic. Past the limit, Kinesis <button type="button" class="term" data-t="throttle">throttles</button> writes and you <button type="button" class="term" data-t="reshard">reshard</button>: the hot shard splits into two <button type="button" class="term" data-t="parent">children</button>, each with half its hash range. The <button type="button" class="term" data-t="kcl">KCL</button> finishes the closed parent first, so one key stays in order. On Event Hubs Standard the partition count is fixed, so you add <button type="button" class="term" data-t="tu">throughput units</button>, by hand or with <button type="button" class="term" data-t="inflate">Auto-Inflate</button>. On Pub/Sub you add <button type="button" class="term" data-t="instance">subscriber instances</button>.</p>
    </div>
    <div class="bctl"><button class="replay" type="button" data-replay="3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Replay<span class="sr"> scene 3</span></button><button class="pausb" type="button" data-pause="3" aria-pressed="false">Pause<span class="sr"> scene 3</span></button><button class="stepb" type="button" data-step="3" aria-pressed="false" title="Stop after each stage of the scene">Step<span class="sr"> through scene 3</span></button><button class="nextb" type="button" data-next="3" hidden>Next step &#8250;</button></div>
   </div>
-  <div class="primer"><p><b>How to read it.</b> Three columns, one per service. Bars are write load against capacity, the red dashed line is the limit. Kinesis: a provisioned stream, shard 1 is over its 1 MB/s. Event Hubs: a Standard namespace with 2 TUs and Auto-Inflate on. Pub/Sub: one subscription's backlog and its subscriber instances, with no limit line because nothing rejects writes. Traffic doubles in all three at once, then each column gets its fix in turn; the other two dim while you watch one.</p></div>
+  <div class="primer"><p><b>Read it.</b> One column per service. Bars are write load; the red dashed line is the limit. Pub/Sub has no limit line: nothing rejects writes. Traffic doubles, then each column gets its fix.</p></div>
   <div class="scroll"><div class="stage" id="st3">
    <svg viewBox="0 0 1200 520" role="img" aria-labelledby="t3">
-    <title id="t3">Left: Kinesis shard 1 receives more than 1 MB per second and throttles. SplitShard closes it and creates shards 4 and 5, each owning half of its hash range. A KCL worker finishes the closed parent first, then reads both children. Middle: an Event Hubs Standard namespace with 16 fixed partitions and 2 throughput units receives 2.6 MB per second, gets ServerBusy errors, and Auto-Inflate adds a third throughput unit. Right: a Pub/Sub subscription backlog drains faster when subscriber instances grow from 2 to 6; nothing else changes.</title>
+    <title id="t3">Kinesis: shard 1 exceeds 1 MB/s and throttles; SplitShard makes shards 4 and 5, and KCL finishes the parent first. Event Hubs: 16 fixed partitions, 2 TUs, ServerBusy; Auto-Inflate adds a third TU. Pub/Sub: more subscriber instances drain the backlog faster.</title>
     <g id="g3"></g>
    </svg>
   </div></div>
@@ -810,13 +826,13 @@ html{scroll-padding-top:64px}
   <details class="bdeep">
    <summary>For architects: what scaling can't fix</summary>
    <ul>
-    <li><b>A split helps many keys, never one.</b> On-demand Kinesis splits a shard when it sees more than 500 KB/s on it, and it splits evenly. It does not isolate a hot hash key, so one key above 1 MB/s or 1,000 records/s always throttles.</li>
-    <li><b>On-demand follows your history.</b> A new on-demand stream starts at 4 MB/s write. It takes up to twice the peak of the last 30 days. Going past that within 15 minutes throttles for about 15 minutes.</li>
-    <li><b>Event Hubs partitions cap consumer parallelism.</b> One owner per partition per consumer group at a time. Premium and Dedicated can add partitions later; Basic and Standard can't. Auto-Inflate only scales up.</li>
-    <li><b>Pub/Sub ordering keys still serialize.</b> More subscriber instances drain more keys at once, but messages for one ordering key are still delivered one after another.</li>
-    <li><b>Provisioned resharding is slow to react.</b> <span class="mono">UpdateShardCount</span> can at most double or halve the count per call and, by default, runs at most ten times per rolling 24 hours per stream. Pre-scale on a schedule before known peaks. Merges only join adjacent hash ranges.</li>
-    <li><b>Limits are per second, dashboards are per minute.</b> Kinesis enforces 1 MB/s and 1,000 records/s on each shard every second, but CloudWatch receives Kinesis metrics once a minute, so <span class="mono">IncomingBytes</span> is a one-minute Sum. A shard that averages 40% can still throttle on sub-second bursts. Watch the throttle counters (<span class="mono">WriteProvisionedThroughputExceeded</span>), not utilization, and let producers retry with backoff and jitter. Event Hubs is the same story: don't count on Auto-Inflate to absorb the first seconds of a sharp spike, so producers still need retries.</li>
-    <li><b>Event Hubs deploys move ownership.</b> The processor rebalances partitions on a load-balancing interval (30 s by default in the .NET SDK) and treats ownership as expired after 2 minutes without renewal, so a rolling deploy shuffles partitions for a while and each move replays from the last checkpoint.</li>
+    <li><b>A split helps many keys, never one.</b> On-demand Kinesis splits a shard past 500 KB/s, evenly. One key above 1 MB/s or 1,000 records/s still throttles.</li>
+    <li><b>On-demand follows history.</b> A new stream starts at 4 MB/s write and takes up to twice the 30-day peak. Past that within 15 minutes it throttles for about 15 minutes.</li>
+    <li><b>Event Hubs partitions cap consumer parallelism</b> (one owner per partition per group). Only Premium and Dedicated add partitions. Auto-Inflate only scales up.</li>
+    <li><b>Pub/Sub ordering keys still serialize:</b> more subscribers drain more keys, not one key faster.</li>
+    <li><b>Provisioned resharding is slow.</b> <span class="mono">UpdateShardCount</span> at most doubles or halves per call, by default ten times per rolling 24 h. Pre-scale before known peaks.</li>
+    <li><b>Limits are per second, dashboards per minute.</b> Watch <span class="mono">WriteProvisionedThroughputExceeded</span> and retry with backoff and jitter.</li>
+    <li><b>Event Hubs deploys move ownership.</b> Rebalance every 30 s (.NET default); ownership expires after 2 minutes unrenewed. Each move replays from the last checkpoint.</li>
    </ul>
   </details>
  </div>
@@ -827,7 +843,7 @@ html{scroll-padding-top:64px}
  <div class="wrapc">
   <p class="kick" style="--c:#b45309"><span class="dot"></span>4 · Your turn</p>
   <h2 id="h-sim" style="margin:4px 0 6px;font-size:clamp(26px,3.4vw,40px);line-height:1.05;letter-spacing:-.03em;font-weight:850">Size one workload on all three, and find the key that breaks it</h2>
-  <p class="sent">You have watched each service resize. Now size one yourself. Set your traffic. The page sizes a provisioned Kinesis stream (shards), an Event Hubs Standard namespace (<button type="button" class="term" data-t="tu">TUs</button>) and Pub/Sub (no units), then prices each at list price. Then raise the share of traffic carried by your busiest key and watch the per-key ceiling: one key, one shard, 1 MB/s.</p>
+  <p class="sent">Size ShopPulse yourself: provisioned Kinesis (shards), Event Hubs Standard (<button type="button" class="term" data-t="tu">TUs</button>) and Pub/Sub (no units), and prices each. Raise the busiest key's share, as store-42 did, and watch the per-key ceiling: 1 MB/s.</p>
   <div class="trybar" role="group" aria-label="Guided experiments"><span class="lab2">Try this</span>
    <button type="button" class="tryc" data-try="worked">The worked example: 5 MB/s, 2 apps</button>
    <button type="button" class="tryc" data-try="hot">One hot device</button>
@@ -842,15 +858,15 @@ html{scroll-padding-top:64px}
      <button type="button" class="opt" data-v="1" aria-pressed="true">1 KB</button>
      <button type="button" class="opt" data-v="4" aria-pressed="false">4 KB</button>
      <button type="button" class="opt" data-v="30" aria-pressed="false">30 KB</button></div></fieldset>
-    <div class="cg"><label for="cHot">Busiest key's share of traffic: <span class="mono" id="cHotV">1%</span></label><input type="range" id="cHot" min="0" max="6" step="1" value="1"><div class="ticks" aria-hidden="true"><span>0.1%</span><span>5%</span><span>60%</span></div><small class="hint">One customer, device or tenant id. Its records all hash to the same shard or partition.</small></div>
+    <div class="cg"><label for="cHot">Busiest key's share of traffic: <span class="mono" id="cHotV">1%</span></label><input type="range" id="cHot" min="0" max="6" step="1" value="1"><div class="ticks" aria-hidden="true"><span>0.1%</span><span>5%</span><span>60%</span></div><small class="hint">One store, device or tenant id. All its records hash to one shard or partition.</small></div>
     <div class="cg"><label for="cCon">Consumer apps reading everything: <span class="mono" id="cConV">2</span></label><input type="range" id="cCon" min="1" max="8" step="1" value="2"><div class="ticks" aria-hidden="true"><span>1</span><span>8</span></div></div>
     <fieldset class="cg"><legend>Need per-key order?</legend><div class="seg3" id="cOrd">
      <button type="button" class="opt" data-v="1" aria-pressed="true">yes</button>
-     <button type="button" class="opt" data-v="0" aria-pressed="false">no</button></div><small class="hint">On Pub/Sub, ordering keys add a 1 MBps per-key cap. Logs always order per shard or partition.</small></fieldset>
+     <button type="button" class="opt" data-v="0" aria-pressed="false">no</button></div><small class="hint">Pub/Sub ordering keys add a 1 MBps per-key cap.</small></fieldset>
     <fieldset class="cg"><legend>Target utilization</legend><div class="seg3" id="cUt">
      <button type="button" class="opt" data-v="1" aria-pressed="false">100%</button>
      <button type="button" class="opt" data-v="0.8" aria-pressed="true">80%</button>
-     <button type="button" class="opt" data-v="0.7" aria-pressed="false">70%</button></div><small class="hint">Headroom for bursts. Shards and TUs are sized so traffic fills only this share of them. Pick 70% or lower for bursty producers: per-minute averages hide per-second bursts.</small></fieldset>
+     <button type="button" class="opt" data-v="0.7" aria-pressed="false">70%</button></div><small class="hint">Headroom for bursts. Use 70% or lower for bursty producers: per-minute averages hide per-second bursts.</small></fieldset>
     <fieldset class="cg"><legend>Retention</legend><div class="seg3" id="cRt">
      <button type="button" class="opt" data-v="1" aria-pressed="true">24 h</button>
      <button type="button" class="opt" data-v="7" aria-pressed="false">7 d</button>
@@ -866,7 +882,7 @@ html{scroll-padding-top:64px}
     <div class="hk" id="hk" aria-label="Busiest key against per-key ceilings"></div>
     <div class="bars2" id="costbars" aria-label="Monthly list price"></div>
     <p class="why" id="cWhy" aria-live="polite"></p>
-    <p class="assume">List-price arithmetic from the providers' pages on 8 Dec 2026 (Kinesis and Event Hubs in us-east-1 / eastus), 730-hour month, 1 KB = 1,000 bytes. No discounts, egress or free tiers (except Pub/Sub's 10 GiB). Shards and TUs are divided by the target utilization before rounding up. Kinesis: shards = ceil(max(write MB/s, events/s ÷ 1,000, read MB/s ÷ 2) ÷ utilization); with more than 2 apps it switches to enhanced fan-out and adds its charges. PUT payload units are 25 KB; on-demand ingest rounds each record up to 1 KB. Event Hubs: TUs = ceil(max(in MB/s, events/s ÷ 1,000, out MB/s ÷ 2, out events/s ÷ 4,096)), ingress billed per million 64 KB events. Pub/Sub: $40 per TiB published plus $40 per TiB delivered to each subscription. Retention past 24 h: Kinesis provisioned adds $0.020 per shard-hour up to 7 days and $0.023 per GB-month for data kept past 7 days (<a href="https://aws.amazon.com/kinesis/data-streams/pricing/">Kinesis pricing</a>; on-demand retention charges are not modelled); Pub/Sub topic retention is billed as storage at $0.27 per GiB-month; Event Hubs Standard retention up to 7 days is not priced separately here, and 30 days needs Premium or Dedicated.</p>
+    <p class="assume">List-price arithmetic, pages checked 18 Dec 2026 (Kinesis us-east-1, Event Hubs eastus), 730-hour month, 1 KB = 1,000 bytes, no discounts or egress. Shards and TUs are divided by target utilization, then rounded up. Kinesis: ceil(max(write MB/s, events/s ÷ 1,000, read MB/s ÷ 2)); above 2 apps it adds enhanced fan-out; PUT units are 25 KB. Event Hubs: TUs = ceil(max(in MB/s, events/s ÷ 1,000, out MB/s ÷ 2, out events/s ÷ 4,096)); ingress per million 64 KB events. Pub/Sub: $40 per TiB published plus $40 per TiB delivered per subscription. Retention past 24 h: Kinesis $0.020 per shard-hour to 7 days, $0.023 per GB-month beyond (<a href="https://aws.amazon.com/kinesis/data-streams/pricing/">pricing</a>); Pub/Sub $0.27 per GiB-month.</p>
    </div>
   </div>
   <div class="code" id="cd4"><span class="ctag">Provision it</span><ol></ol><button class="cpy" type="button">Copy</button></div>
@@ -879,7 +895,7 @@ html{scroll-padding-top:64px}
  <div class="wrapc">
   <p class="kick" style="--c:#a16207"><span class="dot"></span>5 · Knobs that matter</p>
   <h2 id="h-opt" style="margin:4px 0 6px;font-size:clamp(26px,3.4vw,40px);line-height:1.05;letter-spacing:-.03em;font-weight:850">Eleven settings, three streams, watch what moves</h2>
-  <p class="sent">Each setting here pulls on one of the fundamentals from the scenes: <b style="color:#1d4ed8">who owns the read position</b> (Pub/Sub leases versus log checkpoints), <b style="color:#c2410c">how much capacity one shard or TU gives</b>, and <b style="color:#be123c">what happens to a message nobody can process</b>. Turn on a problem, then flip a card and the mini system on the right re-runs: a Pub/Sub subscription, a Kinesis stream and an Event Hubs namespace carrying the same 2.5 MB/s of 1 KB clicks.</p>
+  <p class="sent">ShopPulse has to fix three things: <b style="color:#1d4ed8">who owns the read position</b>, <b style="color:#c2410c">how much one shard or TU carries</b>, and <b style="color:#be123c">what happens to a poison record</b>. Turn on a problem, then flip a card.</p>
   <div class="qbar" role="group" aria-label="Step 1: turn on problems for the workload, you can combine them"><span class="lab2"><b class="stepn">1</b> Turn on problems (you can combine them)</span>
    <button type="button" class="qtg" data-w="slow" aria-pressed="true">handler takes 45 s</button>
    <button type="button" class="qtg" data-w="poison" aria-pressed="false">one poison message</button>
@@ -888,7 +904,7 @@ html{scroll-padding-top:64px}
    <button type="button" class="qtg" data-w="restart" aria-pressed="false">consumers redeploy</button>
    <button type="button" class="qtg" data-w="lam" aria-pressed="false">Lambda takes 500 ms per batch</button>
   </div>
-  <p class="qhint">Each problem you turn on breaks something on the right, and the cards that can fix it get a green "fixes" badge; the rest fade back. "handler takes 45 s" starts on, so your first click shows a change.</p>
+  <p class="qhint">Cards that fix a problem get a green "fixes" badge.</p>
   <p class="step2"><b class="stepn">2</b> Turn the knobs below</p>
   <div class="kwrap">
    <div class="kgrid" id="kgrid"></div>
@@ -896,7 +912,7 @@ html{scroll-padding-top:64px}
     <svg viewBox="0 0 520 430" id="kv" role="img" aria-label="Mini system: a Pub/Sub subscription with its client buffer and dead-letter topic, a Kinesis stream with shards and consumer apps, and an Event Hubs namespace with throughput units, partitions and checkpoints"></svg>
     <div class="kmet" id="kmet"></div>
     <p class="kmsg" id="kmsg"></p>
-    <p class="knote">Meter bars are illustrative relative values for this toy workload; the dashed outline is where the bar was before your last change. The three price rows are list-price arithmetic from this page's facts (2.5 MB/s, 1 KB events, 730 hours): what you would pay if you chose that one service, shown to compare settings, not to quote a bill. The Pub/Sub client is assumed to run 10 worker threads. In the Event Hubs lane, the small squares are 8 processor instances in one consumer group. Limits and behaviours follow the docs.</p>
+    <p class="knote">Bars are illustrative. Prices: list-price arithmetic, 2.5 MB/s of 1 KB events, 730 hours. The Pub/Sub client runs 10 threads; Event Hubs squares are 8 processor instances.</p>
    </div>
   </div>
   <h3 class="orhead">Or try a mission / see a recommended setup</h3>
@@ -904,7 +920,7 @@ html{scroll-padding-top:64px}
    <button type="button" class="chal" data-m="storm" aria-pressed="false">Stop the redelivery storm</button>
    <button type="button" class="chal" data-m="fan" aria-pressed="false">Five apps, under 200 ms</button>
    <button type="button" class="chal" data-m="spike" aria-pressed="false">Survive a 3× spike</button></div>
-   <p class="goal" id="kgoal" aria-live="polite"></p><p class="mnote">A mission switches on its problem and starts from the default settings. The cards to look at get a dashed outline.</p></div>
+   <p class="goal" id="kgoal" aria-live="polite"></p><p class="mnote">A mission resets the settings.</p></div>
   <div class="presets" role="group" aria-label="Recommended presets"><span class="lab2">Recommended for</span>
    <button type="button" class="pre" data-p="slow" aria-pressed="false">Slow handlers on Pub/Sub</button>
    <button type="button" class="pre" data-p="fan" aria-pressed="false">Low-latency fan-out on AWS</button>
@@ -919,7 +935,7 @@ html{scroll-padding-top:64px}
  <div class="wrapc">
   <p class="kick" style="--c:#0369a1"><span class="dot"></span>6 · Side by side</p>
   <h2 id="h-cl" style="margin:4px 0 4px;font-size:clamp(24px,3vw,34px);letter-spacing:-.025em;font-weight:850">GCP, AWS, Azure, and the Kafka column</h2>
-  <p class="sent"><span class="pip y" aria-hidden="true"></span>documented <span class="pip w" aria-hidden="true" style="margin-left:12px"></span>works with a catch <span class="pip u" aria-hidden="true" style="margin-left:12px"></span>from prior knowledge, not re-checked · status 8 Dec 2026. Click a row name to focus it, or pick a workload to light up a column.</p>
+  <p class="sent"><span class="pip y" aria-hidden="true"></span>documented <span class="pip w" aria-hidden="true" style="margin-left:12px"></span>works with a catch, checked 18 Dec 2026. Click a row name to focus it.</p>
   <div class="cvt" role="group" aria-label="Pick a column for a workload"><span class="lab2" style="font:800 12px/1.2 var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--ink3)">Pick for me</span>
    <button type="button" class="tryc" data-pick="zero">zero capacity planning, built-in DLQ</button>
    <button type="button" class="tryc" data-pick="aws">AWS-native, ordered by key, Lambda/Flink</button>
@@ -931,10 +947,10 @@ html{scroll-padding-top:64px}
   <p class="ghint" id="pickwhy" aria-live="polite">Pick a workload to highlight a column.</p>
   <div class="cwrap"><div class="cgrid g4" role="table" aria-label="Pub/Sub, Kinesis, Event Hubs and Kafka compared" id="cgrid"></div></div>
   <ul class="chips" aria-label="Companion services">
-   <li><b>GCP:</b> Dataflow for processing, Datastream for CDC (into BigQuery or Cloud Storage, not Pub/Sub), BigQuery and Cloud Storage subscriptions as sinks. Pub/Sub Lite shuts down 31 Jan 2027.</li>
-   <li><b>AWS:</b> Amazon Managed Service for Apache Flink, Amazon Data Firehose, AWS DMS for CDC.</li>
-   <li><b>Azure:</b> Stream Analytics, Event Hubs Capture to Blob or ADLS, Fabric Real-Time Intelligence (each eventstream creates an Event Hubs namespace behind it).</li>
-   <li><b>Kafka anywhere:</b> Amazon MSK, Google Cloud Managed Service for Apache Kafka, Confluent Cloud. Apache Kafka 4.4.0 is the current release.</li>
+   <li><b>GCP:</b> BigQuery and Cloud Storage subscriptions as sinks. Pub/Sub Lite was turned down on 18 Mar 2026.</li>
+   <li><b>AWS:</b> Amazon Data Firehose for delivery.</li>
+   <li><b>Azure:</b> Event Hubs Capture to Blob or ADLS.</li>
+   <li><b>Kafka anywhere:</b> Amazon MSK, Google Cloud Managed Service for Apache Kafka, Confluent Cloud.</li>
   </ul>
   <div class="code" id="cd5"><span class="ctag">Same replay, four ways</span><ol></ol><button class="cpy" type="button">Copy</button></div>
   <p class="plain" id="pl5"></p>
@@ -946,7 +962,7 @@ html{scroll-padding-top:64px}
  <div class="wrapc">
   <p class="kick" style="--c:#b45309"><span class="dot"></span>7 · Hands-on</p>
   <h2 id="h-lab">Try it yourself</h2>
-  <p class="sent">Feel the log-versus-store split on a laptop, at zero cloud cost. Step 1 is pure Python. Steps 2 to 5 use free local emulators in Docker: LocalStack for Kinesis, Google's Pub/Sub emulator image, and Microsoft's Event Hubs emulator. You need Python 3, Docker, the AWS CLI and a free LocalStack account for its auth token. No Java on the host and no cloud provider account.</p>
+  <p class="sent">Feel the log-versus-store split on a laptop, free. Step 1 is Python. Steps 2 to 5 use Docker emulators: LocalStack for Kinesis, Google's Pub/Sub emulator, Microsoft's Event Hubs emulator. You need Python 3, Docker, the AWS CLI and a free LocalStack account. No cloud account.</p>
   <p class="xnote"><b>Honest note:</b> step 1's output is <b>real</b>, captured on 8 Dec 2026. Every other output is <b>illustrative</b>: it shows the shape you'll see, not a captured run. Since March 2026 LocalStack needs a free account and auth token (<span class="mono">LOCALSTACK_AUTH_TOKEN</span>; Hobby plan, non-commercial use), or pin an old pre-2026.3 community tag that no longer gets updates. The Pub/Sub emulator doesn't promise every production feature, so don't test exactly-once or dead-lettering on it.</p>
   <div class="xtabs" role="tablist" aria-label="Where to run the lab">
    <button type="button" class="xtab" role="tab" id="tb-loc" aria-controls="tp-loc" aria-selected="true">Local (free)</button>
@@ -1080,7 +1096,7 @@ python3 eh.py   # stop with Ctrl+C after the events print</pre><p class="plain">
 partition 1 key user-17 seq 1
 partition 1 key user-17 seq 2
 partition 0 key user-18 seq 0</pre></div>
-    <p class="xnote">The emulator is for dev and test only and has no Capture. Its Kafka endpoint takes <span class="mono">SASL_PLAINTEXT</span> with <span class="mono">PLAIN</span>, unlike the cloud's port 9093 with <span class="mono">SASL_SSL</span>.</p>
+    <p class="xnote">The emulator is dev and test only; no Capture. Its Kafka endpoint takes <span class="mono">SASL_PLAINTEXT</span> with <span class="mono">PLAIN</span>, unlike the cloud's port 9093 with <span class="mono">SASL_SSL</span>.</p>
    </li>
   </ol>
   <p class="xnote">Clean up: <span class="mono">docker rm -f localstack pubsub</span>, and <span class="mono">docker compose down</span> in the emulator folder.</p>
@@ -1140,9 +1156,16 @@ az group delete -n rg-stream-lab --yes --no-wait</pre><p class="plain"><strong>I
  <div class="wrapc">
   <p class="kick" style="--c:#4338ca"><span class="dot"></span>8 · Reference</p>
   <h2 id="h-num">Numbers that matter</h2>
-  <p class="sent">Defaults, limits and list prices, each read from the official page on 8 Dec 2026. Where a number wasn't verifiable that day, it's left out.</p>
+  <p class="sent">Official limits and list prices, 18 Dec 2026. Four ceilings decide ShopPulse's design:</p>
+  <figure class="lbv lbv-scale" data-lbv="scale"><ul>
+   <li data-v="1" data-tone="warn"><span class="lbv-k">Kinesis shard write</span><span class="lbv-v">1 MB/s</span></li>
+   <li data-v="1" data-tone="warn"><span class="lbv-k">Event Hubs TU in</span><span class="lbv-v">1 MB/s</span></li>
+   <li data-v="1" data-tone="warn"><span class="lbv-k">Pub/Sub ordering key</span><span class="lbv-v">1 MBps</span></li>
+   <li data-v="2" data-tone="ok"><span class="lbv-k">Kinesis shard read, shared</span><span class="lbv-v">2 MB/s</span></li>
+   <li data-v="10" data-tone="ok"><span class="lbv-k">Pub/Sub StreamingPull stream</span><span class="lbv-v">10 MBps</span></li>
+  </ul><figcaption>Store-42 sent about 3 MB/s under one key. Three of these five ceilings are 1 MB/s.</figcaption></figure>
   <div class="xnwrap"><table class="xnum" id="numt"><thead><tr><th scope="col">What</th><th scope="col">Value</th><th scope="col">Why it matters</th><th scope="col">Source</th></tr></thead><tbody></tbody></table></div>
-  <p class="xcalc"><b>Worked month, list price:</b> 5 MB/s of 1 KB events (5,000/s), 2 consumer apps, 24 h retention. Sized at 100% utilization; the calculator defaults to 80%, which adds headroom and cost. Kinesis provisioned, 5 shards: about <b>$239</b>. Kinesis on-demand Standard: about <b>$2,131</b>. Event Hubs Standard, 5 TUs: about <b>$477</b>. Pub/Sub, 11.95 TiB published plus 2 × 11.95 TiB delivered: about <b>$1,434</b>. No discounts, egress or extended retention. Use the calculator above to change the inputs.</p>
+  <p class="xcalc"><b>Worked month, list price:</b> ShopPulse at 5 MB/s of 1 KB events, 2 apps, 24 h retention, sized at 100% utilization. Kinesis provisioned, 5 shards: about <b>$239</b>. Kinesis on-demand Standard: about <b>$2,131</b>. Event Hubs Standard, 5 TUs: about <b>$477</b>. Pub/Sub: about <b>$1,434</b>. No discounts or egress.</p>
  </div>
 </section>
 
@@ -1151,9 +1174,15 @@ az group delete -n rg-stream-lab --yes --no-wait</pre><p class="plain"><strong>I
  <div class="wrapc">
   <p class="kick" style="--c:#be123c"><span class="dot"></span>9 · From the field</p>
   <h2 id="h-inc">Four incidents, traced to the mechanism</h2>
-  <p class="sent">These are <b>composites</b>: realistic patterns built from documented behaviour, not one company's postmortem. Each ties back to a scene above.</p>
+  <p class="sent">Composites of documented behaviour, not one postmortem. ShopPulse's flash sale:</p>
+  <ol class="lbv lbv-timeline" aria-label="ShopPulse store-42 flash sale timeline">
+   <li data-phase="normal"><time>10:00</time><span class="lbv-phase">Normal</span><p>5,000 clicks/s over 5 shards. Billing and fraud keep up.</p></li>
+   <li data-phase="broke"><time>10:05</time><span class="lbv-phase">Broke</span><p>Store-42 sends 3 MB/s under one key. One shard throttles at 1 MB/s.</p></li>
+   <li data-phase="broke"><time>10:20</time><span class="lbv-phase">Broke</span><p>A poison record freezes billing's Lambda. IteratorAge climbs.</p></li>
+   <li data-phase="fix"><time>11:00</time><span class="lbv-phase">Fix</span><p>Salt the key to 8 suffixes. Cap retries and add an on-failure destination.</p></li>
+  </ol>
   <ul class="xinc" id="incl"></ul>
-  <p class="xnote">For a real, public one: AWS's <a href="https://aws.amazon.com/message/11201/">summary of the 25 Nov 2020 Kinesis event in us-east-1</a> describes a small front-end capacity add that pushed every server past its OS thread limit, because each server kept a thread per peer. It took down shard-map caches and, with them, services that depend on Kinesis.</p>
+  <p class="xnote">Public example: AWS's <a href="https://aws.amazon.com/message/11201/">summary of the 25 Nov 2020 Kinesis event in us-east-1</a>.</p>
  </div>
 </section>
 
@@ -1161,7 +1190,7 @@ az group delete -n rg-stream-lab --yes --no-wait</pre><p class="plain"><strong>I
 <section class="xsec xd" id="quiz" aria-labelledby="h-quiz">
  <div class="wrapc">
   <p class="kick" style="--c:#4338ca"><span class="dot"></span>10 · Check yourself</p>
-  <h2 id="h-quiz">Six questions on the internals</h2>
+  <h2 id="h-quiz">Six questions, four of them ShopPulse decisions</h2>
   <div class="xquiz" id="quizq"></div>
   <div class="xscore" aria-live="polite"><span class="lab2">Score</span><span class="big" id="qscore">0 / 6</span><button type="button" class="rst" id="qreset">Try again</button></div>
  </div>
@@ -1184,58 +1213,30 @@ az group delete -n rg-stream-lab --yes --no-wait</pre><p class="plain"><strong>I
    <summary>Go deeper</summary>
    <div class="mgrid">
     <section>
-     <h3>The exact hash ranges</h3>
-     <p>Four even shards split 2<sup>128</sup> into quarters. A split of shard 1 at its midpoint passes this starting hash key:</p>
-     <pre class="sch">shard 0  0 .. 85070591730234615865843651857942052863
-shard 1  85070591730234615865843651857942052864 .. 170141183460469231731687303715884105727
-shard 2  170141183460469231731687303715884105728 .. 255211775190703847597530955573826158591
-shard 3  255211775190703847597530955573826158592 .. 340282366920938463463374607431768211455
-
-split shard 1 at 127605887595351923798765477786913079296</pre>
-     <p>Provisioned sizing: <span class="mono">shards = ceil(max(write KiB/s ÷ 1024, read KiB/s ÷ 2048))</span>, and check records/s against 1,000 per shard.</p>
+     <h3>Hash ranges</h3>
+     <p>Four even shards split 2<sup>128</sup> into quarters. Provisioned sizing: <span class="mono">shards = ceil(max(write KiB/s ÷ 1024, read KiB/s ÷ 2048))</span>, then check records/s against 1,000 per shard.</p>
     </section>
     <section>
-     <h3>Exactly-once on Pub/Sub, read the fine print</h3>
+     <h3>Exactly-once on Pub/Sub</h3>
      <ul>
-      <li>It's a subscription flag, regional, pull and StreamingPull only.</li>
-      <li>The ack returns a result. Success means it won't be redelivered. Failure means expect it again. Only the latest ack id counts.</li>
-      <li>It's about delivery, not publishing: a publisher retry can still create a second message with a new id. Keep an idempotency key in the payload.</li>
-      <li>It adds publish-to-subscribe latency and has per-region throughput quotas.</li>
+      <li>Subscription flag, regional, pull and StreamingPull only.</li>
+      <li>Covers delivery, not publishing: a publisher retry gets a new message id.</li>
+      <li>Adds latency.</li>
      </ul>
     </section>
     <section>
      <h3>Event Hubs speaks Kafka</h3>
-     <p>Standard, Premium and Dedicated namespaces accept Kafka clients (1.0 and later) on port 9093:</p>
      <pre class="sch">bootstrap.servers=NAMESPACENAME.servicebus.windows.net:9093
 security.protocol=SASL_SSL
-sasl.mechanism=PLAIN
-sasl.jaas.config=org.apache.kafka.common.security.plain.PlainLoginModule required username="$ConnectionString" password="&lt;connection string&gt;";</pre>
-     <p class="hedge">Kafka Streams and transactions are public preview on Premium and Dedicated only. Client compression is gzip only, also Premium and Dedicated. OAUTHBEARER with Entra ID works instead of the connection string.</p>
+sasl.mechanism=PLAIN</pre>
+     <p class="hedge">Standard and up. Kafka Streams and transactions: public preview, Premium and Dedicated only.</p>
     </section>
     <section>
      <h3>Where the read position lives</h3>
      <ul>
-      <li><b>Kinesis + KCL:</b> a DynamoDB lease table, one lease per shard, holding the checkpointed sequence number and the owning worker.</li>
-      <li><b>Event Hubs SDK:</b> ownership and checkpoint records in an Azure Blob container, one container per consumer group. Keep soft delete, versioning and hierarchical namespace off on that account.</li>
-      <li><b>Kafka clients on Event Hubs:</b> offsets are committed to the service through the Kafka consumer group protocol, not to Blob.</li>
-      <li><b>Pub/Sub:</b> nowhere in your code. Ack state lives in the subscription; a snapshot saves it for up to 7 days.</li>
-     </ul>
-    </section>
-    <section>
-     <h3>Seek is not an offset reset</h3>
-     <ul>
-      <li>A snapshot keeps the unacked set at creation plus everything published after. Its life is 7 days minus the age of the oldest unacked message.</li>
-      <li>Seek to a time only replays acked messages if the subscription retains them (or the topic has retention).</li>
-      <li>Seek is eventually consistent and can take about a minute to fully apply.</li>
-      <li>A snapshot works on any subscription of the same topic, including a brand-new one, which is how you test a fix on a copy.</li>
-     </ul>
-    </section>
-    <section>
-     <h3>Push to sinks without code</h3>
-     <ul>
-      <li><b>Pub/Sub:</b> BigQuery and Cloud Storage subscriptions ($50/TiB), Bigtable in preview.</li>
-      <li><b>Event Hubs:</b> Capture writes Avro per partition to Blob or ADLS Gen2 when a time or size window fills, whichever first. By default it writes empty files when idle (you can turn that off), and it doesn't use your TU egress.</li>
-      <li><b>Kinesis:</b> Amazon Data Firehose, and in 2026 delivery channels straight to S3 and S3 Tables (on-demand streams only).</li>
+      <li><b>Kinesis + KCL:</b> a DynamoDB lease table.</li>
+      <li><b>Event Hubs SDK:</b> Azure Blob checkpoints, one container per group.</li>
+      <li><b>Pub/Sub:</b> in the subscription; a snapshot saves it for up to 7 days.</li>
      </ul>
     </section>
    </div>
@@ -1257,7 +1258,7 @@ sasl.jaas.config=org.apache.kafka.common.security.plain.PlainLoginModule require
    <li><a href="engines-03-beam-dataflow.html"><small>engines 03</small><b>Beam and Dataflow</b></a></li>
    <li><a href="engines-04-flink-state.html"><small>engines 04</small><b>Flink state and checkpoints</b></a></li>
   </ul>
-  <details class="src"><summary>Sources (checked 8 Dec 2026)</summary><ul>
+  <details class="src"><summary>Sources (checked 18 Dec 2026)</summary><ul>
    <li><a href="https://docs.cloud.google.com/pubsub/quotas">Pub/Sub quotas and limits</a></li>
    <li><a href="https://cloud.google.com/pubsub/pricing">Pub/Sub pricing</a></li>
    <li><a href="https://docs.cloud.google.com/pubsub/docs/subscription-properties">Pub/Sub subscription properties</a></li>
@@ -1287,7 +1288,7 @@ sasl.jaas.config=org.apache.kafka.common.security.plain.PlainLoginModule require
    <li><a href="https://www.confluent.io/confluent-cloud/pricing/">Confluent Cloud pricing</a></li>
    <li><a href="https://downloads.apache.org/kafka/">Apache Kafka downloads</a></li>
   </ul></details>
-  <p class="foot">Baseline: provider documentation and price pages as read on 8 Dec 2026. Animations, the knobs panel's meters and every lab output except step 1 are illustrative and marked as such; the limits, defaults, config names and prices they use come from the sources.</p>
+  <p class="foot">Baseline: provider documentation and price pages as read on 18 Dec 2026. Animations, the knobs panel's meters and every lab output except step 1 are illustrative and marked as such; the limits, defaults, config names and prices they use come from the sources.</p>
  </div>
 </footer>
 
@@ -1309,18 +1310,18 @@ const money = n => '$' + (n >= 100 ? fmt(n) : n.toFixed(2));
 /* ---------- glossary: cards + tooltips share it ---------- */
 const P = (b, f, t) => ({ b, f, t });
 const GL = {
-  topic: { n: 'Topic', no: '01', ic: 'T', ...P('#1d4ed8', '#dbeafe', '#1e3a8a'), def: 'The named thing publishers write to. Pub/Sub stores each message once and returns a messageId. Optional topic retention keeps messages up to 31 days.', like: 'a mailbox address everyone posts to. (Kafka: a topic with no partitions you can see.)' },
-  sub: { n: 'Subscription', no: '02', ic: 'S', ...P('#4338ca', '#e0e7ff', '#1e1b4b'), def: 'Its own backlog over a topic. Every subscription gets every message. Pull, StreamingPull, push to HTTPS, or export straight to BigQuery or Cloud Storage. Up to 10,000 per topic.', like: 'each team getting its own copy of the inbox. (Kafka: a consumer group, but the server tracks each message, not an offset.)' },
-  ack: { n: 'Ack deadline (lease)', no: '03', ic: '10s', ...P('#0369a1', '#e0f2fe', '#0c4a6e'), def: 'A per-message timer. Default 10 s, from 10 to 600 s. No ack in time means the message is delivered again. Client libraries keep extending it while your handler runs.', like: 'borrowing a library book: bring it back (ack) before the due date or it goes back on the shelf. (SQS: the visibility timeout.)' },
-  okey: { n: 'Ordering key', no: '04', ic: 'K', ...P('#6d28d9', '#ede9fe', '#3b0764'), def: 'An optional string on a message. With ordering on the subscription, same-key messages arrive in publish order. Up to 1 MBps per key. Different keys have no order.', like: 'a label that says "keep these in line". (Kafka: a message key, without a partition behind it.)' },
-  dlt: { n: 'Dead-letter topic', no: '05', ic: 'DLQ', ...P('#be123c', '#ffe4e6', '#881337'), def: 'After a set number of delivery attempts (5 to 100, default 5) Pub/Sub forwards the message to this topic so the rest can flow.', like: 'the returns shelf for parcels nobody could deliver. (SQS: a dead-letter queue.)' },
-  pkey: { n: 'Partition key', no: '06', ic: 'MD5', ...P('#b45309', '#fef3c7', '#78350f'), def: 'A string the producer sends with each record. Kinesis hashes it with MD5 into a 128-bit number; the shard whose hash key range holds that number gets the record.', like: 'the surname that decides which checkout lane you queue in. (Kafka: the record key.)' },
-  shard: { n: 'Shard', no: '07', ic: '▤', ...P('#c2410c', '#ffedd5', '#7c2d12'), def: 'The unit of capacity and order in Kinesis. Writes up to 1 MB/s or 1,000 records/s. Reads 2 MB/s, shared by every polling consumer, 5 GetRecords calls/s.', like: 'one checkout lane with a fixed speed. (Kafka: a partition.)' },
-  efo: { n: 'Enhanced fan-out', no: '08', ic: 'EFO', ...P('#a16207', '#fef9c3', '#713f12'), def: 'A registered consumer gets records pushed over HTTP/2 (SubscribeToShard) with its own 2 MB/s per shard, about 70 ms typical. Up to 20 per stream (50 on On-demand Advantage).', like: 'a dedicated read replica for each app.' },
-  kcl: { n: 'KCL lease + checkpoint', no: '09', ic: 'DDB', ...P('#be185d', '#fce7f3', '#831843'), def: 'The Kinesis Client Library: workers lease shards through a DynamoDB table and checkpoint the last processed sequence number there. After a restart they resume from it.', like: 'a bookmark saved in a database. (Kafka: committed offsets.)' },
-  partition: { n: 'Event hub + partition', no: '10', ic: 'P5', ...P('#0f766e', '#ccfbf1', '#134e4a'), def: 'An event hub is the topic; partitions are its ordered logs. 32 max on Basic/Standard, 100 on Premium, 1,024 on Dedicated. Fixed at creation on Standard.', like: 'a set of numbered lanes under one name. (Kafka: a topic and its partitions; Event Hubs even speaks the Kafka protocol.)' },
-  tu: { n: 'Throughput unit', no: '11', ic: 'TU', ...P('#047857', '#d1fae5', '#064e3b'), def: 'Capacity on Basic/Standard: 1 MB/s or 1,000 events/s in, 2 MB/s or 4,096 events/s out, per TU. Bought per namespace, up to 40. Premium uses processing units instead.', like: 'a Kinesis shard, but shared by every hub in the namespace.' },
-  cg: { n: 'Consumer group + checkpoint store', no: '12', ic: 'CG', ...P('#0e7490', '#cffafe', '#164e63'), def: 'An independent read position over a hub. The SDK keeps ownership and checkpoints (offset + sequence number) in Blob Storage, one owner per partition at a time.', like: 'each team keeping its own bookmark, saved in Blob Storage. (Kafka: a consumer group.)' },
+  topic: { n: 'Topic', no: '01', ic: 'T', ...P('#1d4ed8', '#dbeafe', '#1e3a8a'), def: 'Where publishers write. Pub/Sub stores each message once. Topic retention: up to 31 days.', like: 'a Kafka topic with no visible partitions.' },
+  sub: { n: 'Subscription', no: '02', ic: 'S', ...P('#4338ca', '#e0e7ff', '#1e1b4b'), def: 'Its own backlog over a topic; each gets every message. Pull, StreamingPull, push, or export to BigQuery or Cloud Storage. Up to 10,000 per topic.', like: 'a Kafka consumer group, but the server tracks each message.' },
+  ack: { n: 'Ack deadline (lease)', no: '03', ic: '10s', ...P('#0369a1', '#e0f2fe', '#0c4a6e'), def: 'Per-message timer, 10 to 600 s (default 10). No ack in time means redelivery. Client libraries keep extending it.', like: 'SQS visibility timeout.' },
+  okey: { n: 'Ordering key', no: '04', ic: 'K', ...P('#6d28d9', '#ede9fe', '#3b0764'), def: 'Optional string. With ordering on, same-key messages arrive in publish order, 1 MBps per key. No order across keys.', like: 'a Kafka message key, without a partition.' },
+  dlt: { n: 'Dead-letter topic', no: '05', ic: 'DLQ', ...P('#be123c', '#ffe4e6', '#881337'), def: 'After 5 to 100 delivery attempts (default 5) Pub/Sub forwards the message here so the rest can flow.', like: 'an SQS dead-letter queue.' },
+  pkey: { n: 'Partition key', no: '06', ic: 'MD5', ...P('#b45309', '#fef3c7', '#78350f'), def: 'Sent with each record. Kinesis hashes it with MD5 into a 128-bit number; the shard whose hash key range holds it gets the record.', like: 'the Kafka record key.' },
+  shard: { n: 'Shard', no: '07', ic: '▤', ...P('#c2410c', '#ffedd5', '#7c2d12'), def: 'Kinesis unit of capacity and order. Writes 1 MB/s or 1,000 records/s. Reads 2 MB/s shared by all polling consumers, 5 GetRecords calls/s.', like: 'a Kafka partition.' },
+  efo: { n: 'Enhanced fan-out', no: '08', ic: 'EFO', ...P('#a16207', '#fef9c3', '#713f12'), def: 'A registered consumer gets records pushed over HTTP/2, its own 2 MB/s per shard, about 70 ms. Up to 20 per stream (50 on On-demand Advantage).', like: 'a dedicated read replica per app.' },
+  kcl: { n: 'KCL lease + checkpoint', no: '09', ic: 'DDB', ...P('#be185d', '#fce7f3', '#831843'), def: 'Workers lease shards through a DynamoDB table and checkpoint the last sequence number there.', like: 'Kafka committed offsets.' },
+  partition: { n: 'Event hub + partition', no: '10', ic: 'P5', ...P('#0f766e', '#ccfbf1', '#134e4a'), def: 'The hub is the topic; partitions are its ordered logs. Max 32 Basic/Standard, 100 Premium, 1,024 Dedicated. Fixed at creation on Standard.', like: 'a Kafka topic; Event Hubs also speaks the Kafka protocol.' },
+  tu: { n: 'Throughput unit', no: '11', ic: 'TU', ...P('#047857', '#d1fae5', '#064e3b'), def: 'Basic/Standard capacity: 1 MB/s or 1,000 events/s in, 2 MB/s or 4,096 events/s out. Bought per namespace, up to 40. Premium uses processing units.', like: 'a Kinesis shard shared by every hub in the namespace.' },
+  cg: { n: 'Consumer group + checkpoint store', no: '12', ic: 'CG', ...P('#0e7490', '#cffafe', '#164e63'), def: 'An independent read position over a hub. The SDK keeps ownership and checkpoints in Blob Storage, one owner per partition.', like: 'a Kafka consumer group.' },
   /* tooltip-only terms */
   retention: { n: 'Retention', ...P('#475569', '#f1f5f9', '#1e293b'), def: 'How long the service keeps records whether or not anyone read them. Kinesis 24 h to 365 days. Event Hubs 1, 7 or 90 days by tier. Pub/Sub unacked 10 min to 31 days.' },
   ckpt: { n: 'Checkpoint', ...P('#be185d', '#fce7f3', '#831843'), def: 'A consumer\'s saved position (offset and sequence number) in one shard or partition. A restart resumes from it, so everything after it is read again.' },
@@ -1356,7 +1357,7 @@ const T = (k, txt) => `<button type="button" class="term" data-t="${k}">${txt}</
 
 /* cards */
 $('#cards').innerHTML = Object.entries(GL).filter(([, g]) => g.no).map(([k, g]) =>
-  `<li class="pc" id="pc-${k}" style="--b:${g.b};--f:${g.f};--t:${g.t}"><div class="hd"><span class="gi" aria-hidden="true">${esc(g.ic)}</span><div><span class="no">${g.no}</span><h3>${esc(g.n)}</h3></div></div><p>${esc(g.def)}</p><p class="like"><b>Like</b> ${esc(g.like)}</p></li>`).join('');
+  `<li class="pc" id="pc-${k}" style="--b:${g.b};--f:${g.f};--t:${g.t}"><div class="hd"><span class="gi" aria-hidden="true">${esc(g.ic)}</span><div><span class="no">${g.no}</span><h3>${esc(g.n)}</h3></div></div><p>${esc(g.def)}</p><p class="like"><b>Equivalent:</b> ${esc(g.like)}</p></li>`).join('');
 
 /* tooltip */
 const tip = $('#tip');
@@ -1549,7 +1550,7 @@ function build1(B) {
     const x = 560 + i * 38;
     s += R(x, 236, 32, 116, `id="b1-p${i}" rx="5" class="pcol"`);
     for (let k = 0; k < B1C.ecnt[i]; k++) s += R(x + 4, 352 - 6 - (k + 1) * 22, 24, 18, 'rx="3" class="lc c-e"');
-    s += Tx(x + 16, 368, 'P' + i, 'class="tsm c" style="font-size:10px"');
+    s += Tx(x + 16, 368, 'P' + i, 'class="tsm c" style="font-size:15px"');
   }
   s += R(754, 352 - 6 - 4 * 22, 24, 18, 'id="b1-enew" rx="3" class="lc c-new op hid"') + R(754, 352 - 6 - 5 * 22, 24, 18, 'id="b1-enew2" rx="3" class="lc c-new op hid"');
   s += R(982, 352 - 6 - 5 * 22, 24, 18, 'id="b1-e99" rx="3" class="lc op hid" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5"');
@@ -1558,8 +1559,8 @@ function build1(B) {
   s += Tx(1176, 228, 'P5 is illustrative: the service hash picks it', 'id="b1-ecap" class="tsm r op hid" style="font-weight:800;fill:#134e4a"');
   /* Pub/Sub lane */
   s += `<g id="b1-topic">${R(296, 440, 200, 64, 'rx="10" class="bx" ' + sty('topic'))}${Tx(396, 466, 'topic orders', 'class="tx c"')}${Tx(396, 488, 'stored once', 'id="b1-tsub" class="tsm c"')}</g>`;
-  s += `<g id="b1-otag" class="op hid">${R(296, 520, 200, 26, 'rx="13" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"')}${Tx(396, 538, 'orderingKey user-17 (a tag)', 'class="tsm c" style="fill:#3b0764;font-weight:800"')}</g>`;
-  s += R(290, 514, 212, 38, 'id="b1-sc2" rx="16" class="scope"');
+  s += `<g id="b1-otag" class="op hid">${R(266, 520, 260, 26, 'rx="13" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"')}${Tx(396, 538, 'orderingKey user-17 (a tag)', 'class="tsm c" style="fill:#3b0764;font-weight:800"')}</g>`;
+  s += R(260, 514, 272, 38, 'id="b1-sc2" rx="16" class="scope"');
   const subs = ['orders-billing · pull', 'orders-fraud · StreamingPull', 'orders-bq · BigQuery subscription'];
   subs.forEach((nm, j) => {
     const y0 = 410 + j * 52;
@@ -1694,7 +1695,7 @@ function build2(B) {
   s += `<g id="b2-ck" class="mvf"><polygon points="50,158 66,158 58,146" id="b2-ckp" fill="#be185d"/>${Tx(58, 176, 'checkpoint', 'id="b2-ckt" class="tsm c" style="font-weight:800;fill:#831843"')}</g>`;
   s += `<g id="b2-re" class="mvf op hid"><line id="b2-rel" x1="38" y1="58" x2="38" y2="128" stroke="#be123c" stroke-width="3" stroke-dasharray="6 4"/>${Tx(42, 52, 'retention edge', 'class="tsm" style="font-weight:800;fill:#be123c"')}</g>`;
   s += `<g id="b2-bk" class="bkt" style="opacity:0"><line id="b2-bkl" x1="58" y1="190" x2="58" y2="190" stroke="#c2410c" stroke-width="2.5"/><line id="b2-bk0" x1="58" y1="183" x2="58" y2="197" stroke="#c2410c" stroke-width="2.5"/><line id="b2-bk1" x1="58" y1="183" x2="58" y2="197" stroke="#c2410c" stroke-width="2.5"/></g>`;
-  s += Tx(58, 210, 'IteratorAge ≈ 0 h', 'id="b2-age" class="tx c"');
+  s += Tx(82, 210, 'IteratorAge ≈ 0 h', 'id="b2-age" class="tx c"');
   s += Tx(420, 230, '', 'id="b2-lost" class="warnt" style="transform-box:fill-box;transform-origin:center"');
   s += '</g>';
   /* Pub/Sub panel */
@@ -1715,7 +1716,7 @@ function build2(B) {
   s += Tx(640, 482, 'm3 deliveryAttempt: –', 'id="b2-att" class="tx"');
   for (let k = 1; k <= 8; k++) {
     const [x, y] = home(k);
-    s += `<g id="b2-m${k}" class="mv" style="transform:translate(${x}px,${y}px)">${R(0, 0, 56, 40, `${k === 3 ? 'id="b2-m3r" ' : ''}rx="8" fill="${k === 3 ? '#fef3c7' : '#e0e7ff'}" stroke="${k === 3 ? '#b45309' : '#4338ca'}" stroke-width="2" style="transition:fill .35s;transform-box:fill-box;transform-origin:center bottom"`)}${Tx(28, 25, 'm' + k, 'class="tx c"')}${k === 3 ? `<g id="b2-bdg" class="op hid" style="transform-box:fill-box;transform-origin:center"><circle cx="56" cy="0" r="9" fill="#be123c"/>${Tx(56, 4, '1', 'id="b2-bdgt" class="tsm c" style="fill:#fff;font-weight:900;font-size:11px"')}</g>` : ''}</g>`;
+    s += `<g id="b2-m${k}" class="mv" style="transform:translate(${x}px,${y}px)">${R(0, 0, 56, 40, `${k === 3 ? 'id="b2-m3r" ' : ''}rx="8" fill="${k === 3 ? '#fef3c7' : '#e0e7ff'}" stroke="${k === 3 ? '#b45309' : '#4338ca'}" stroke-width="2" style="transition:fill .35s;transform-box:fill-box;transform-origin:center bottom"`)}${Tx(28, 25, 'm' + k, 'class="tx c"')}${k === 3 ? `<g id="b2-bdg" class="op hid" style="transform-box:fill-box;transform-origin:center"><circle cx="56" cy="0" r="9" fill="#be123c"/>${Tx(56, 4, '1', 'id="b2-bdgt" class="tsm c" style="fill:#fff;font-weight:900;font-size:15px"')}</g>` : ''}</g>`;
   }
   s += '</g>';
   B.g.innerHTML = s;
@@ -1733,7 +1734,7 @@ async function run2(B, t) {
   const X = i => 58 + 40 * i;
   const setAge = () => {
     const a = Math.max(0, head - ck) * 2, x0 = X(ck), x1 = X(Math.max(head, ck)), lost = edgeNow > ck;
-    g('age').textContent = `IteratorAge ≈ ${a} h`; g('age').setAttribute('x', (x0 + x1) / 2); B.m.textContent = `${a} h behind`;
+    g('age').textContent = `IteratorAge ≈ ${a} h`; g('age').setAttribute('x', Math.max((x0 + x1) / 2, g('age').textContent.length * 4.5 + 6)); B.m.textContent = `${a} h behind`;
     g('bkl').setAttribute('x1', x0); g('bkl').setAttribute('x2', x1); g('bk0').setAttribute('x1', x0); g('bk0').setAttribute('x2', x0); g('bk1').setAttribute('x1', x1); g('bk1').setAttribute('x2', x1);
     g('bk').style.opacity = a > 0 ? '1' : '0';
     ['bkl', 'bk0', 'bk1'].forEach(k => g(k).setAttribute('stroke', lost ? '#be123c' : '#c2410c'));
@@ -1903,10 +1904,10 @@ function build3(B) {
   s += R(820, 68, 350, 24, 'rx="6" fill="#e2e8f0"') + R(820, 68, 350, 24, 'id="b3-pg" rx="6" class="gauge" fill="#93c5fd" style="transform:scaleX(.25)"');
   s += Tx(1170, 112, 'backlog: 25k', 'id="b3-pv" class="tsm r" style="font-weight:800"');
   for (let i = 0; i < 6; i++) {
-    const x = 830 + (i % 3) * 114, y = 130 + Math.floor(i / 3) * 62;
-    s += `<g id="b3-i${i}" class="sinst ${i < 2 ? '' : 'hid'}">${R(x, y, 100, 46, 'rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"')}${Tx(x + 50, y + 28, 'subscriber ' + (i + 1), 'class="tsm c" style="font-weight:800;fill:#1e3a8a"')}</g>`;
+    const x = 820 + (i % 3) * 120, y = 130 + Math.floor(i / 3) * 62;
+    s += `<g id="b3-i${i}" class="sinst ${i < 2 ? '' : 'hid'}">${R(x, y, 110, 46, 'rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"')}${Tx(x + 55, y + 28, 'subscriber ' + (i + 1), 'class="tsm c" style="font-weight:800;fill:#1e3a8a"')}</g>`;
   }
-  s += Tx(820, 254, 'No limit line: Pub/Sub doesn\'t reject writes,', 'id="b3-pw" class="tsm op hid" style="font-weight:800;fill:#b45309"') + Tx(820, 270, 'the backlog just grows.', 'id="b3-pw2" class="tsm op hid" style="font-weight:800;fill:#b45309"');
+  s += Tx(820, 254, 'No limit line: Pub/Sub doesn\'t', 'id="b3-pw" class="tsm op hid" style="font-weight:800;fill:#b45309"') + Tx(820, 270, 'reject writes, the backlog just grows.', 'id="b3-pw2" class="tsm op hid" style="font-weight:800;fill:#b45309"');
   s += Tx(820, 290, 'No shards, partitions or TUs to buy.', 'class="tsm" style="font-weight:800"');
   s += Tx(820, 310, 'More instances on the same subscription', 'class="tsm"') + Tx(820, 328, 'share its backlog.', 'class="tsm"');
   s += Tx(820, 440, 'Messages for one ordering key are still', 'class="tsm"') + Tx(820, 458, 'delivered one after another.', 'class="tsm"');
@@ -2126,54 +2127,50 @@ const INST = 8, THREADS = 10;
 const PS = { b: '#1d4ed8', f: '#dbeafe', t: '#1e3a8a' }, KI = { b: '#c2410c', f: '#ffedd5', t: '#7c2d12' }, EH = { b: '#0f766e', f: '#ccfbf1', t: '#134e4a' };
 const KN = [
   { id: 'ack', lane: 'ps', c: PS, svc: 'Pub/Sub', name: 'Ack deadline', type: 'seg', opts: [[10, '10 s'], [60, '60 s'], [600, '600 s']],
-    mean: `How long Pub/Sub waits for an ${T('ack', 'ack')} before it hands the message out again. StreamingPull clients keep pushing it out for you while your handler runs.`, key: 'ackDeadlineSeconds (--ack-deadline)', def: '10 s (10 to 600)',
-    when: `${T('rawpull', 'Raw pull')}, lease extension turned off, or ${T('eos', 'exactly-once subscriptions')}. With ${T('rawpull', 'StreamingPull')} clients it mostly sets how fast a crashed client's messages come back.`,
-    bite: `Too low with raw pull: duplicates mid-work. Too high: a crashed client's messages stay hidden until it passes. The client libraries extend leases with modifyAckDeadline (sized from the ${T('p99', 'p99')} ack time in Python, Go and Java), for up to an hour by default.`,
-    hint: { 10: 'StreamingPull clients that extend leases for you', 60: 'raw pull, or handlers that take up to a minute', 600: 'raw pull with very slow handlers; a crashed client hides its messages for 10 min' } },
+    mean: `How long Pub/Sub waits for an ${T('ack', 'ack')} before it redelivers. StreamingPull clients extend it for you.`, key: 'ackDeadlineSeconds (--ack-deadline)', def: '10 s (10 to 600)',
+    bite: `Raw pull, too low: duplicates mid-work. Too high: a crashed client's messages stay hidden.`,
+    hint: { 10: 'StreamingPull, which extends leases', 60: 'raw pull, handlers up to a minute', 600: 'raw pull, very slow handlers; a crash hides messages 10 min' } },
   { id: 'flow', lane: 'ps', c: PS, svc: 'Pub/Sub', name: 'Flow control (max outstanding)', type: 'seg', opts: [[100, '100'], [1000, '1,000'], [10000, '10,000']],
-    mean: `How many messages your one process pulls in and holds before it has finished them. Pub/Sub's lease timer is already running on each one while it waits. This is ${T('flow', 'flow control')}.`, key: 'Java maxOutstandingElementCount, Python FlowControl(max_messages), Go MaxOutstandingMessages', def: '1,000 messages in the Java, Python and Go clients; byte limits differ',
-    when: 'Set it to about (messages per second one process can finish) × (seconds per message).',
-    bite: `Buffered work (outstanding × handler time ÷ worker threads) runs past the maximum lease extension, or a starved client (CPU, the Python ${T('gil', 'GIL')}) can't send its lease extensions in time. Leases lapse and messages come back as duplicates. Too low: idle workers.`,
-    hint: { 100: 'slow handlers, seconds per message', 1000: 'default: handlers finish in under a second', 10000: 'tiny fast messages and many threads' } },
+    mean: `How many messages one process holds before it finishes them. Each lease timer is already running. This is ${T('flow', 'flow control')}.`, key: 'Java maxOutstandingElementCount, Python FlowControl(max_messages), Go MaxOutstandingMessages', def: '1,000 messages (Java, Python, Go)',
+    bite: `Buffered work outlasts the lease extension, or a starved client (${T('gil', 'GIL')}) can't extend in time: duplicates. Too low: idle workers.`,
+    hint: { 100: 'slow handlers', 1000: 'default; handlers under a second', 10000: 'tiny fast messages' } },
   { id: 'dlt', lane: 'ps', c: { b: '#be123c', f: '#ffe4e6', t: '#881337' }, svc: 'Pub/Sub', name: 'Dead-letter topic', type: 'seg', opts: [[0, 'none'], [5, '5 tries'], [20, '20 tries']],
-    mean: `After N failed deliveries, move the message to a ${T('dlt', 'dead-letter topic')}.`, key: 'deadLetterPolicy.maxDeliveryAttempts (--dead-letter-topic, --max-delivery-attempts)', def: 'off; 5 attempts once set (5 to 100)',
-    when: 'Every production subscription.', bite: 'There is none: a poison message redelivers forever and, with ordering, blocks its key. The service agent lacks IAM on the topics: nothing is forwarded.',
-    hint: { 0: 'never in production', 5: 'the usual pick: give up fast, keep the rest flowing', 20: 'failures are often brief and a retry is cheap' } },
+    mean: `After N failed deliveries, move the message to a ${T('dlt', 'dead-letter topic')}.`, key: 'deadLetterPolicy.maxDeliveryAttempts', def: 'off; 5 attempts once set (5 to 100)',
+    bite: 'None: a poison message redelivers forever and, with ordering, blocks its key.',
+    hint: { 0: 'never in production', 5: 'usual: give up fast', 20: 'brief failures, cheap retry' } },
   { id: 'retain', lane: 'ps', c: PS, svc: 'Pub/Sub', name: 'Retain acked messages', type: 'tog', tlab: 'retainAckedMessages',
-    mean: `Keep acked messages so you can ${T('seek', 'seek')} back to a time and replay.`, key: 'retainAckedMessages + messageRetentionDuration', def: 'false; retention 7 days',
-    when: 'You want to rewind after a bad deploy without a pre-made snapshot.', bite: 'You forget the bill: retained bytes are storage, $0.27 per GiB-month.',
-    hint: { 0: 'you only ever replay messages nobody acked yet', 1: 'you want to rewind after a bad deploy' } },
+    mean: `Keep acked messages so you can ${T('seek', 'seek')} back and replay.`, key: 'retainAckedMessages + messageRetentionDuration', def: 'false; retention 7 days',
+    bite: 'Retained bytes are storage: $0.27 per GiB-month.',
+    hint: { 0: 'you replay only unacked messages', 1: 'you may rewind after a bad deploy' } },
   { id: 'kmode', lane: 'k', c: KI, svc: 'Kinesis', name: 'Capacity mode', type: 'seg', opts: [['OD', 'ON_DEMAND'], ['P4', 'PROVISIONED 4'], ['P8', 'PROVISIONED 8']],
-    mean: `Let Kinesis size shards (${T('ondemand', 'on-demand')}) or pick a shard count yourself. On-demand shows 5 shards here because AWS keeps write capacity for about twice your recent peak (2 × 2.5 MB/s).`, key: 'StreamModeDetails.StreamMode, shard count', def: 'chosen at create',
-    when: 'On-demand for unknown or spiky traffic. Provisioned for steady traffic, cheaper per GB, and to control splits.', bite: `On-demand: traffic passes 2× the 30-day peak within 15 minutes and ${T('throttle', 'throttles')} for about 15 minutes. Provisioned: traffic passes shards × 1 MB/s.`,
-    hint: { OD: 'unknown or spiky traffic, nothing to plan', P4: 'steady traffic under 4 MB/s, lowest price', P8: 'steady traffic with room for a 3× spike' } },
+    mean: `Let Kinesis size shards (${T('ondemand', 'on-demand')}) or pick a count. On-demand shows 5 shards, about twice the recent peak.`, key: 'StreamModeDetails.StreamMode, shard count', def: 'chosen at create',
+    bite: `On-demand: over 2× the 30-day peak within 15 minutes ${T('throttle', 'throttles')}. Provisioned: over shards × 1 MB/s.`,
+    hint: { OD: 'unknown or spiky traffic', P4: 'steady, under 4 MB/s', P8: 'steady, room for a 3× spike' } },
   { id: 'kcons', lane: 'k', c: { b: '#a16207', f: '#fef9c3', t: '#713f12' }, svc: 'Kinesis', name: 'Consumer type', type: 'seg', opts: [['SH', 'shared'], ['EFO', 'enhanced fan-out']],
-    mean: `Shared: all apps take turns asking the shard for data, and they split its 2 MB/s. ${T('efo', 'Enhanced fan-out')}: AWS pushes data to each app over its own 2 MB/s pipe.`, key: 'GetRecords vs RegisterStreamConsumer + SubscribeToShard', def: 'shared polling',
-    when: 'More than one or two apps, or you need about 70 ms.', bite: `Shared with many apps: 5 calls/s and 2 MB/s split across them, ReadProvisionedThroughputExceeded, rising iterator age. EFO you don't need: billed per ${T('csh', 'consumer-shard-hour')}.`,
-    hint: { SH: '1 or 2 apps, latency in seconds is fine', EFO: '3+ apps, or you need about 70 ms' } },
+    mean: `Shared: apps split one 2 MB/s read pipe per shard. ${T('efo', 'Enhanced fan-out')}: each app gets its own 2 MB/s.`, key: 'GetRecords vs RegisterStreamConsumer + SubscribeToShard', def: 'shared polling',
+    bite: `Shared with many apps: 5 calls/s and 2 MB/s split, ReadProvisionedThroughputExceeded, rising iterator age. EFO bills per ${T('csh', 'consumer-shard-hour')}.`,
+    hint: { SH: '1 or 2 apps, seconds are fine', EFO: '3+ apps, or about 70 ms' } },
   { id: 'esm', lane: 'k', c: { b: '#9a3412', f: '#fff7ed', t: '#7c2d12' }, svc: 'Kinesis', name: 'Lambda event source mapping', type: 'seg', opts: [[1, 'factor 1'], [5, '5'], [10, '10']],
-    mean: 'If a Lambda function reads the stream: how many batches it works on at once per shard (ParallelizationFactor). Records with the same partition key still go in order.', key: 'ParallelizationFactor, BatchSize, MaximumBatchingWindowInSeconds', def: 'ParallelizationFactor 1 (1 to 10), BatchSize 100 (up to 10,000), batching window 0 s',
-    when: 'The function is slow and IteratorAge climbs while the shard still has read capacity to spare.', bite: 'At 1 with a slow handler, IteratorAge climbs even though the shard has spare read capacity. At 10, Lambda concurrency and downstream connections go up 10× per shard (shards × factor).',
-    hint: { 1: 'the handler is fast compared with the record rate', 5: 'slow handler and the shard has read capacity to spare', 10: 'very slow handler; downstream must take 10× the connections' } },
+    mean: 'Batches Lambda works on at once per shard (ParallelizationFactor). Same-key records stay in order.', key: 'ParallelizationFactor, BatchSize, MaximumBatchingWindowInSeconds', def: 'factor 1 (1 to 10), BatchSize 100 (up to 10,000), window 0 s',
+    bite: 'At 1, a slow handler lets IteratorAge climb. At 10, concurrency and connections grow 10× per shard.',
+    hint: { 1: 'fast handler', 5: 'slow handler, spare read capacity', 10: 'very slow handler; 10× connections downstream' } },
   { id: 'tu', lane: 'e', c: { b: '#047857', f: '#d1fae5', t: '#064e3b' }, svc: 'Event Hubs', name: 'Throughput units + Auto-Inflate', type: 'tu',
-    mean: `Capacity of the whole namespace: each ${T('tu', 'TU')} is 1 MB/s in, 2 MB/s out.`, key: 'sku.capacity, isAutoInflateEnabled, maximumThroughputUnits', def: 'chosen at create; Auto-Inflate off',
-    when: 'Size to peak MB/s and events/s, in and out.', bite: `Traffic passes TU capacity: ${T('serverbusy', 'ServerBusy')} throttling. Auto-Inflate never scales back down, so the bill stays at the peak. TUs are shared by every hub in the namespace, so one noisy hub throttles the rest: put hubs with different SLAs in separate namespaces.`,
-    hint: { 0: 'Auto-Inflate off: traffic is steady and you sized TUs for the peak', 1: 'Auto-Inflate on: traffic grows or spikes; it never scales back down' } },
+    mean: `Namespace capacity: each ${T('tu', 'TU')} is 1 MB/s in, 2 MB/s out.`, key: 'sku.capacity, isAutoInflateEnabled, maximumThroughputUnits', def: 'chosen at create; Auto-Inflate off',
+    bite: `Over capacity: ${T('serverbusy', 'ServerBusy')}. Auto-Inflate never scales down. One noisy hub throttles the namespace.`,
+    hint: { 0: 'steady traffic sized for peak', 1: 'growing traffic; never shrinks' } },
   { id: 'parts', lane: 'e', c: EH, svc: 'Event Hubs', name: 'Partition count', type: 'seg', opts: [[4, '4'], [16, '16'], [32, '32']],
-    mean: `How many ordered logs (${T('partition', 'partitions')}) the event hub has. Each one is read by one instance per consumer group and carries about 1 MB/s.`, key: 'partitionCount (--partition-count)', def: 'chosen at create; fixed on Basic and Standard',
-    when: 'At least your peak consumer instances per group, and at least peak MB/s ÷ ~1 MB/s per partition.',
-    bite: 'Too few: parallelism and the per-key ceiling are capped for good on Standard. Too many: more checkpoint blobs, more ownership churn on deploys, smaller batches. Adding partitions on Premium or Dedicated changes which partition a key maps to.',
-    hint: { 4: 'a small hub: few consumers, a few MB/s', 16: 'up to 16 instances per group and about 16 MB/s', 32: 'the Standard maximum: you expect growth' } },
+    mean: `Number of ordered logs (${T('partition', 'partitions')}). One reader per group each, about 1 MB/s.`, key: 'partitionCount (--partition-count)', def: 'chosen at create; fixed on Basic and Standard',
+    bite: 'Too few: parallelism stays capped on Standard. Too many: more checkpoint blobs and ownership churn. Adding partitions (Premium, Dedicated) remaps keys.',
+    hint: { 4: 'few consumers, a few MB/s', 16: 'up to 16 instances', 32: 'Standard maximum; growth expected' } },
   { id: 'ckpt', lane: 'e', c: { b: '#0e7490', f: '#cffafe', t: '#164e63' }, svc: 'Event Hubs', name: 'Checkpoint every…', type: 'seg', opts: [[1, '1 event'], [100, '100 events'], [10000, '10,000']],
-    mean: `How often a consumer saves its ${T('ckpt', 'checkpoint')}. Everything after it is read again on restart.`, key: 'updateCheckpoint(event) cadence; KCL checkpoint(); Kafka auto.commit.interval.ms', def: 'your code decides',
-    when: 'Balance replay size after a restart against writes to the checkpoint store.', bite: 'Rarely: a big replay on every deploy. Every event: one Blob write per event, slow and costly.',
-    hint: { 1: 'replay must be near zero and volume is low', 100: 'a good default', 10000: 'only if replaying is cheap' } },
+    mean: `How often a consumer saves its ${T('ckpt', 'checkpoint')}. Restart rereads everything after it.`, key: 'updateCheckpoint(event) cadence; KCL checkpoint(); Kafka auto.commit.interval.ms', def: 'your code decides',
+    bite: 'Rare: big replay on every deploy. Every event: one Blob write per event.',
+    hint: { 1: 'low volume, no replay', 100: 'a good default', 10000: 'only if replay is cheap' } },
   { id: 'batch', lane: 'ps', c: { b: '#475569', f: '#f1f5f9', t: '#1e293b' }, svc: 'All three', name: 'Producer batching', type: 'seg', opts: [[0, 'off'], [10, '10 ms'], [100, '100 ms']],
-    mean: `How long the ${T('producer', 'producer')} waits to fill a batch before it sends. Bigger batches mean fewer requests and fewer billed units, and a little more delay.`, key: 'Pub/Sub BatchSettings; KPL RecordMaxBufferedTime + AggregationEnabled; Event Hubs EventHubBufferedProducerClient MaximumWaitTime',
-    def: 'Pub/Sub Python: max_latency 0.01 s, max_messages 100, max_bytes 1 MB. KPL: RecordMaxBufferedTime 100 ms, aggregation on. Event Hubs buffered producer (.NET): MaximumWaitTime 1 s',
-    when: 'Many small events, or a per-record limit or bill (Kinesis 1,000 records/s per shard, 25 KB PUT units, Pub/Sub\'s 1 KB minimum per request).',
-    bite: 'Off: tiny events pay Pub/Sub\'s 1 KB minimum per request and burn Kinesis\' 1,000 records/s per shard. High: adds that much publish latency, and a crash loses whatever is still in the buffer.',
-    hint: { 0: 'every millisecond of publish latency counts', 10: 'the Pub/Sub client default: small delay, far fewer requests', 100: 'small events at high volume; the KPL default' } }
+    mean: `How long the ${T('producer', 'producer')} waits to fill a batch. Bigger batches mean fewer requests and billed units, a little more delay.`, key: 'Pub/Sub BatchSettings; KPL RecordMaxBufferedTime + AggregationEnabled; Event Hubs EventHubBufferedProducerClient MaximumWaitTime',
+    def: 'Pub/Sub Python: 0.01 s, 100 messages, 1 MB. KPL: 100 ms, aggregation on',
+    bite: 'Off: tiny events burn Kinesis\' 1,000 records/s per shard. High: more latency; a crash loses the buffer.',
+    hint: { 0: 'latency first', 10: 'Pub/Sub client default', 100: 'small events, high volume; KPL default' } }
 ];
 const segBtns = k => k.opts.map(([v, l]) => `<button type="button" class="opt" data-k="${k.id}" data-v="${v}" aria-pressed="${String(K[k.id]) === String(v)}">${l}</button>`).join('');
 $('#kgrid').innerHTML = KN.map((k, i) => {
@@ -2181,7 +2178,7 @@ $('#kgrid').innerHTML = KN.map((k, i) => {
   if (k.type === 'seg') ctl = `<div class="seg3" role="group" aria-label="${esc(k.name)}">${segBtns(k)}</div>`;
   else if (k.type === 'tog') ctl = `<button type="button" class="tg" data-k="${k.id}" aria-pressed="false" style="--c:${k.c.b}"><span class="mono">${k.tlab}</span><span class="sw" aria-hidden="true"></span></button>`;
   else ctl = `<div class="rng"><label class="sr" for="kTu">Throughput units</label><input type="range" id="kTu" min="1" max="10" step="1" value="${K.tu}"><b id="kTuV">${K.tu} TU</b></div><button type="button" class="tg" data-k="infl" aria-pressed="false" style="--c:${k.c.b}"><span>Auto-Inflate up to 10</span><span class="sw" aria-hidden="true"></span></button>`;
-  return `<div class="kc" id="kc-${k.id}" data-lane="${k.lane}" style="--b:${k.c.b};--f:${k.c.f};--t:${k.c.t}"><span class="svc" style="--sc:${k.c.b}">${k.svc}</span><span class="kfix" hidden></span><h3><span class="kn">${i + 1}</span>${esc(k.name)}</h3><p class="mean">${k.mean}</p>${ctl}<p class="kpick" id="kp-${k.id}" aria-live="polite"></p><details class="kdet"><summary>Details</summary><dl><dt>Key</dt><dd class="mono">${esc(k.key)}</dd><dt>Default</dt><dd>${esc(k.def)}</dd><dt>Turn it</dt><dd>${k.when}</dd><dt class="bite">Goes wrong when</dt><dd>${k.bite}</dd></dl></details></div>`;
+  return `<div class="kc" id="kc-${k.id}" data-lane="${k.lane}" style="--b:${k.c.b};--f:${k.c.f};--t:${k.c.t}"><span class="svc" style="--sc:${k.c.b}">${k.svc}</span><span class="kfix" hidden></span><h3><span class="kn">${i + 1}</span>${esc(k.name)}</h3><p class="mean">${k.mean}</p>${ctl}<p class="kpick" id="kp-${k.id}" aria-live="polite"></p><details class="kdet"><summary>Details</summary><dl><dt>Default</dt><dd>${esc(k.def)}</dd><dt class="bite">Goes wrong when</dt><dd>${k.bite}</dd></dl></details></div>`;
 }).join('');
 /* "pick this when" caption follows the selected option */
 const pickCap = id => {
@@ -2666,39 +2663,27 @@ if (mq.addEventListener) mq.addEventListener('change', ambGo);
 /* ================= CLOUD GRID ================= */
 const COLS = [['GCP', 'Pub/Sub', '#1d4ed8'], ['AWS', 'Kinesis Data Streams', '#c2410c'], ['Azure', 'Event Hubs', '#0f766e'], ['Any cloud', 'Kafka: MSK, Managed Kafka, Confluent', '#334155']];
 const ROWS = [
-  ['Storage model', 'Per-subscription backlog, per-message ack|y', 'Partitioned log of shards|y', 'Partitioned log of partitions|y', 'Partitioned log, segment files on brokers|y'],
   ['Ordering', 'Per ordering key, opt-in, 1 MBps per key|y', 'Per shard, so per key|y', 'Per partition, so per key|y', 'Per partition|y'],
-  ['Scaling unit', 'None exposed; automatic|y', 'Shard (1 MB/s in, 2 MB/s out) or on-demand|y', 'TU (1 MB/s in, 2 MB/s out), PU on Premium, CU on Dedicated|y', 'Broker, DCU (GCP), eCKU or CKU (Confluent)|y'],
-  ['Max consumer parallelism', 'Unbounded per subscription|y', 'One lease owner per shard per app (one worker can hold many leases)|y', 'One owner per partition per group; 5 readers per partition cap|y', 'Partitions per consumer group; share groups (production-ready in Kafka 4.2) allow more consumers than partitions, with per-record acks|y'],
-  ['Max message', '10 MB|y', '10 MiB with burst, but 1 MB/s per shard still applies|w', '256 KB Basic, 1 MB Standard/Premium, 20 MB Dedicated (whole batch)|y', '8 MiB on MSK Serverless; configurable elsewhere|y'],
-  ['Retention', 'Unacked 10 min to 31 days; topic up to 31 days|y', '24 h to 365 days|y', '1 day Basic, 7 days Standard, 90 days Premium/Dedicated|y', 'Unlimited on MSK Serverless; tiered storage elsewhere|y'],
-  ['Replay', 'Seek to a snapshot (up to 7 days) or a timestamp|y', 'New iterator AT_TIMESTAMP or at a sequence number|y', 'Start from an offset or enqueued time per partition|y', 'Reset group offsets, e.g. --to-datetime|u'],
-  ['Delivery', 'At-least-once; exactly-once per region, pull only|w', 'At-least-once; your app checkpoints|y', 'At-least-once|y', 'At-least-once; exactly-once with transactions|u'],
-  ['Producer dedupe', 'No; a retry gets a new message id|y', 'No; a retry gets a new sequence number|y', 'Idempotent publishing in some SDKs (check tier and status)|u', 'enable.idempotence=true by default since 3.0, per partition and producer session|u'],
-  ['Dead-letter queue', 'Built in: dead-letter topic|y', 'None in the stream; the Lambda event source mapping has MaximumRetryAttempts, MaximumRecordAgeInSeconds, BisectBatchOnFunctionError and an on-failure destination (SQS/SNS get metadata only, S3 also the payload)|w', 'None; the Azure Functions trigger checkpoints even when the function throws, so failures are lost unless you add a retry policy or write them out yourself|w', 'None in the broker; Connect has one for sink errors; share groups count delivery attempts and give up on a record after a limit|u'],
-  ['Push to sinks', 'BigQuery and Cloud Storage subscriptions; Bigtable in preview|y', 'Firehose; 2026 delivery channels to S3 and S3 Tables|y', 'Capture to Blob or ADLS Gen2 (Avro)|y', 'Kafka Connect, MSK Connect, Confluent connectors|y'],
-  ['Kafka protocol', 'No; Managed Kafka is a separate service|y', 'No; MSK is a separate service|y', 'Yes, port 9093, Standard and up; Streams and transactions in preview|w', 'Native|y'],
-  ['Pricing unit', '$40 per TiB, 10 GiB a month free|y', 'Shard-hour + PUT units, or per GB on-demand|y', 'TU-hour + per million events, or PU / CU-hour|y', 'Broker / DCU / eCKU-hour + storage|y'],
-  ['Processing companion', 'Dataflow (Apache Beam)|u', 'Managed Service for Apache Flink|u', 'Stream Analytics, Fabric Real-Time Intelligence|w', 'Apache Flink (2.3.1 current)|y'],
-  ['CDC companion', 'Datastream writes to BigQuery, Cloud Storage or Iceberg tables in BigQuery, not Pub/Sub; Debezium Server has a Pub/Sub sink|w', 'AWS DMS can target Kinesis directly; Debezium Server has a Kinesis sink|u', 'Fabric eventstream connectors; Debezium Server has an Event Hubs sink|u', 'Debezium on Kafka Connect|y'],
-  ['Region scope / DR', 'Global endpoint; a message storage policy pins which regions store data|u', 'Regional; cross-region means your own replicator (Lambda, Flink)|u', 'Geo-DR alias copies metadata only; Geo-replication copies data on Premium and Dedicated|w', 'MirrorMaker 2, MSK Replicator, Confluent Cluster Linking|u'],
-  ['Private networking', 'VPC Service Controls; Private Service Connect for Google APIs|u', 'Interface VPC endpoint (PrivateLink)|u', 'Private endpoints, not on Basic|y', 'VPC-native on MSK and Managed Kafka; Private Link on Confluent|u'],
-  ['Schema registry', 'Schemas on topics (Avro, Protocol Buffers)|u', 'AWS Glue Schema Registry|u', 'Azure Schema Registry in the namespace|u', 'Confluent Schema Registry, Apicurio|u'],
-  ['Idle cost floor', '$0 throughput charge; storage only if you retain messages|y', 'On-demand Standard about $29 a month per stream ($0.04 × 730 h); provisioned $10.95 per shard-month|y', 'Standard: 1 TU is about $22 a month ($0.03 × 730 h)|y', 'Brokers or DCUs run around the clock: typically hundreds of dollars a month at minimum|u'],
-  ['Cost of one more consumer app', '+$40 per TiB delivered to its subscription|y', 'Shared reads: no charge, until 2 MB/s per shard is split too thin. EFO: $0.015 per consumer-shard-hour + $0.013/GB|y', 'Its egress counts against TUs (2 MB/s out each); 20 consumer groups on Standard|y', 'Close to nothing beyond broker egress and network|u'],
-  ['Log compaction', 'No; replay comes from retention and seek|u', 'No|u', 'Standard and up, not Basic; a compacted hub holds 1 GB per partition on Standard, 250 GB on Premium and Dedicated|y', 'Native: cleanup.policy=compact|y'],
-  ['Typical publish-to-deliver latency', 'Tens of ms; more with ordering or exactly-once|u', '~200 ms polling with one app, ~70 ms with EFO|y', 'Tens of ms|u', 'Single-digit ms on a tuned cluster|u'],
-  ['Server-side filtering', 'Attribute filters per subscription|u', 'None in the stream; Lambda event source mapping filter criteria|w', 'None; filter in the consumer|u', 'None in the broker; filter in the consumer or Kafka Streams|u']
+  ['Scaling unit', 'None exposed|y', 'Shard (1 MB/s in, 2 MB/s out) or on-demand|y', 'TU (1 MB/s in, 2 MB/s out); PU on Premium, CU on Dedicated|y', 'Broker or cluster units|y'],
+  ['Max consumer parallelism', 'Unbounded per subscription|y', 'One lease owner per shard per app|y', 'One owner per partition per group|y', 'Partitions per consumer group|y'],
+  ['Max message', '10 MB|y', '10 MiB, but 1 MB/s per shard still applies|w', '256 KB Basic, 1 MB Standard/Premium, 20 MB Dedicated|y', '8 MiB on MSK Serverless|y'],
+  ['Retention', 'Unacked up to 7 days by default; topic up to 31 days|y', '24 h to 365 days|y', '1 day Basic, 7 Standard, 90 Premium/Dedicated|y', 'Unlimited on MSK Serverless|y'],
+  ['Delivery', 'At-least-once; exactly-once per region, pull only|w', 'At-least-once; your app checkpoints|y', 'At-least-once|y', 'At-least-once; transactions optional|y'],
+  ['Dead-letter queue', 'Built in: dead-letter topic|y', 'None in the stream; Lambda event source mapping has retry caps and an on-failure destination|w', 'None; you add retry and a sink|w', 'None in the broker|y'],
+  ['Push to sinks', 'BigQuery and Cloud Storage subscriptions|y', 'Firehose|y', 'Capture to Blob or ADLS Gen2|y', 'Kafka Connect|y'],
+  ['Kafka protocol', 'No|y', 'No|y', 'Yes, port 9093, Standard and up|y', 'Native|y'],
+  ['Idle cost floor', 'No throughput charge; storage if you retain|y', 'On-demand about $29 a month ($0.04 × 730 h); provisioned $10.95 per shard-month|y', 'Standard: 1 TU about $22 a month ($0.03 × 730 h)|y', 'Always-on brokers|y'],
+  ['Cost of one more reader', '+$40 per TiB delivered to its subscription|y', 'Shared: free until 2 MB/s is split too thin. EFO: $0.015 per consumer-shard-hour + $0.013/GB|y', 'Counts against 2 MB/s out per TU; 20 groups on Standard|y', 'Broker egress|y']
 ];
 const PICK = {
-  zero: [0, 'Pub/Sub: no shards or TUs to plan, per-message acks, a built-in dead-letter topic, and push to HTTPS or straight into BigQuery.'],
-  aws: [1, 'Kinesis: an AWS-native log ordered by key, with Lambda, Managed Flink and Firehose wired in. Start on-demand, move to provisioned or Advantage once traffic is steady.'],
-  azk: [2, 'Event Hubs: Kafka clients connect on port 9093 without you running Kafka, and Capture archives to ADLS. Watch the Kafka feature gaps.'],
-  full: [3, 'A real Kafka (MSK, GCP Managed Kafka or Confluent Cloud): long or unlimited retention, compaction, transactions and the Connect ecosystem.'],
-  small: [0, 'Pub/Sub: no idle floor. A topic with no traffic costs nothing, while every Kinesis stream bills a stream-hour or shard-hours and every Event Hubs namespace bills its TUs, busy or not. Hundreds of quiet streams add up.'],
-  one: [3, 'Kafka, or Kinesis with enhanced fan-out. On Kafka another consumer group costs little beyond broker egress. On Kinesis each EFO app adds $0.015 per consumer-shard-hour plus $0.013/GB, and on Pub/Sub each subscription adds $40 per TiB it receives.']
+  zero: [0, 'Pub/Sub: no shards or TUs to plan, per-message acks, a built-in dead-letter topic.'],
+  aws: [1, 'Kinesis: ordered by key, with Lambda, Flink and Firehose wired in. Start on-demand, move to provisioned once steady.'],
+  azk: [2, 'Event Hubs: Kafka clients connect on port 9093 without running Kafka; Capture archives to ADLS.'],
+  full: [3, 'Real Kafka: unlimited retention on MSK Serverless, compaction, transactions, Connect.'],
+  small: [0, 'Pub/Sub: no idle floor. Every Kinesis stream and Event Hubs namespace bills while idle.'],
+  one: [3, 'Kafka, or Kinesis with EFO. Each EFO app adds $0.015 per consumer-shard-hour plus $0.013/GB; each Pub/Sub subscription adds $40 per TiB.']
 };
-const pipT = { y: 'documented', w: 'works with a catch', u: 'from prior knowledge, not re-checked' };
+const pipT = { y: 'documented', w: 'works with a catch', u: 'not re-checked' };
 function renderGrid() {
   let h = '<div class="corner" role="columnheader"></div>' + COLS.map(([c, n, col], i) => `<div class="chd" role="columnheader" data-col="${i}" style="--pc:${col}"><small>${c}</small>${esc(n)}</div>`).join('');
   ROWS.forEach((r, ri) => {
@@ -2725,7 +2710,7 @@ Code($('#cd5'), $('#pl5'), [
   'aws kinesis get-shard-iterator --stream-name clicks --shard-id shardId-000000000001 --shard-iterator-type AT_TIMESTAMP --timestamp 2026-12-08T09:00:00Z',
   'client.receive(on_event=handle, starting_position=datetime(2026, 12, 8, 9, 0, tzinfo=timezone.utc))   # azure-eventhub',
   'kafka-consumer-groups.sh --bootstrap-server localhost:9092 --group billing --topic orders --reset-offsets --to-datetime 2026-12-08T09:00:00.000 --execute'
-], ['the same "replay from 9:00" four ways. Pub/Sub rewinds ack state for the whole subscription (it needs retained acked messages). Kinesis and Event Hubs open a new read position per shard or partition. Kafka moves the group\'s committed offsets, with the consumers stopped.']);
+], ['replay from 9:00, four ways. Pub/Sub rewinds ack state for the whole subscription. Kinesis and Event Hubs open a read position per shard or partition. Kafka moves the group offsets.']);
 
 /* ================= LAB TABS ================= */
 const tabs = $$('.xtab');
@@ -2749,47 +2734,27 @@ const SRC = {
 const SRCN = { psq: 'Pub/Sub quotas', psp: 'Pub/Sub pricing', pss: 'Subscription properties', psf: 'Handling failures', pso: 'Ordering', psr: 'Replay overview', psl: 'Pub/Sub Lite docs', kl: 'Kinesis limits', ks: 'Capacity modes', ke: 'Enhanced fan-out', kp: 'Kinesis pricing', eq: 'Event Hubs quotas', ek: 'Event Hubs for Kafka', ep: 'Azure Retail Prices API', msk: 'MSK quotas', gmk: 'Managed Kafka pricing', ak: 'Apache downloads' };
 const NUMS = [
   ['Pub/Sub', PS],
-  ['Ack deadline', '10 s default, 10 to 600 s', 'A slow handler past it without extension gets a duplicate.', 'pss'],
-  ['Unacked message retention', '7 days default, 10 min to 31 days', 'How long a stalled subscriber can be down before messages go.', 'pss'],
-  ['Topic retention', 'up to 31 days', 'Lets a brand-new subscription seek into the past.', 'pss'],
-  ['Max delivery attempts (dead-letter)', '5 default, 5 to 100', 'How many tries a poison message gets.', 'psf'],
-  ['Publish per ordering key', '1 MBps', 'The per-key ceiling when ordering is on.', 'pso'],
-  ['StreamingPull stream', '10 MBps per open stream', 'A busy subscriber opens several streams.', 'psq'],
-  ['Publish request', '1,000 messages, 10 MB', 'Batch size ceiling on the client.', 'psq'],
+  ['Ack deadline', '10 s default, 10 to 600 s', 'Past it without extension: duplicate.', 'pss'],
+  ['Max delivery attempts', '5 default, 5 to 100', 'Tries a poison message gets.', 'psf'],
+  ['Publish per ordering key', '1 MBps', 'Per-key ceiling.', 'pso'],
+  ['StreamingPull', '10 MBps per open stream', 'Busy subscribers open several.', 'psq'],
   ['Subscriptions per topic', '10,000', 'Fan-out width.', 'psq'],
-  ['Snapshot lifetime', 'up to 7 days', 'Your rewind window for a pre-deploy restore point.', 'psr'],
-  ['Throughput price', '$40 per TiB, first 10 GiB/month free', 'Publish and every subscription\'s delivery are billed.', 'psp'],
-  ['Storage price', '$0.27 per GiB-month', 'Retained acked messages, topic retention, snapshots, unacked over 24 h.', 'psp'],
-  ['Minimum billed per request', '1 KB', 'Unbatched tiny messages cost more than their size.', 'psp'],
-  ['Pub/Sub Lite turn-down', '31 Jan 2027', 'Migrate to Pub/Sub or Managed Kafka before then.', 'psl'],
+  ['Retention', 'topic up to 31 days', 'New subscriptions can seek back.', 'psq'],
+  ['Price', '$40 per TiB; $0.27 per GiB-month stored', 'First 10 GiB a month free.', 'psp'],
   ['Kinesis Data Streams', KI],
-  ['Shard write', '1 MB/s or 1,000 records/s', 'Per shard, so per key. The hot-key ceiling.', 'kl'],
-  ['Shard read (shared)', '2 MB/s, 5 GetRecords calls/s', 'Split across every polling consumer.', 'kl'],
-  ['GetRecords response', 'up to 10 MB or 10,000 records', 'A 10 MB call uses the shard\'s read budget for about 5 s.', 'kl'],
-  ['PutRecords request', '500 records, 10 MiB', 'Producer batch ceiling.', 'kl'],
-  ['Retention', '24 h to 8,760 h (365 days)', 'Your consumer outage budget.', 'kl'],
-  ['Shard iterator expiry', '5 minutes', 'Idle pollers must ask for a new one.', 'kl'],
-  ['Enhanced fan-out', '2 MB/s per consumer per shard, ~70 ms', 'Versus ~200 ms (1 app) to ~1,000 ms (5 apps) when polling.', 'ke'],
-  ['Registered consumers', '20 per stream (50 on On-demand Advantage)', 'Max EFO apps.', 'kl'],
-  ['On-demand start and headroom', '4 MB/s write; up to 2× the 30-day peak', 'Past that within 15 min: throttled for ~15 min.', 'ks'],
-  ['Provisioned price (us-east-1)', '$0.015 per shard-hour; $0.014 per million 25 KB PUT units', 'Cheap at steady load.', 'kp'],
-  ['On-demand Standard price (us-east-1)', '$0.040 per stream-hour; $0.08/GB in; $0.040/GB out', 'Pay per byte, nothing to size.', 'kp'],
-  ['EFO price (provisioned)', '$0.015 per consumer-shard-hour + $0.013/GB', 'Latency has a per-app cost.', 'kp'],
+  ['Shard write', '1 MB/s or 1,000 records/s', 'The hot-key ceiling.', 'kl'],
+  ['Shard read (shared)', '2 MB/s, 5 GetRecords calls/s', 'Split across pollers.', 'kl'],
+  ['Retention', '24 h to 8,760 h (365 days)', 'Your outage budget.', 'kl'],
+  ['Enhanced fan-out', '2 MB/s per consumer per shard', 'Up to 20 consumers (50 on Advantage).', 'kl'],
+  ['On-demand headroom', '4 MB/s write to start; 2× the 30-day peak', 'Past that in 15 min: throttled.', 'ks'],
+  ['Price (us-east-1)', '$0.015 per shard-hour; $0.014 per million 25 KB PUT units', 'On-demand: $0.04 per stream-hour, $0.08/GB in.', 'kp'],
   ['Event Hubs', EH],
-  ['Throughput unit', '1 MB/s or 1,000 events/s in; 2 MB/s or 4,096 events/s out', 'Basic/Standard capacity block, per namespace.', 'eq'],
-  ['TUs per namespace', 'up to 40', 'Past that: Premium or Dedicated.', 'eq'],
-  ['Partitions per event hub', '32 Basic/Standard, 100 Premium, 1,024 Dedicated', 'Ceiling on consumer parallelism.', 'eq'],
-  ['Consumer groups per hub', '1 Basic, 20 Standard, 100 Premium, 1,000 Dedicated', 'How many independent apps.', 'eq'],
-  ['Readers per partition per group', '5 (non-epoch)', 'A sixth gets a quota error.', 'eq'],
-  ['Retention', '1 day Basic, 7 days Standard, 90 days Premium/Dedicated', 'Replay and outage budget.', 'eq'],
-  ['Publication size (whole batch)', '256 KB Basic, 1 MB Standard/Premium, 20 MB Dedicated', 'Big events need Dedicated or a claim-check.', 'eq'],
-  ['Kafka endpoint', 'port 9093, SASL_SSL', 'Standard, Premium and Dedicated only.', 'ek'],
-  ['Standard price (eastus)', '$0.03 per TU-hour; $0.028 per million events', 'Ingress events counted in 64 KB units.', 'ep'],
-  ['Premium price (eastus)', '$1.027 per PU-hour', 'Single-tenant-ish capacity, 90-day retention.', 'ep'],
-  ['Kafka services', { b: '#334155', f: '#f1f5f9', t: '#1e293b' }],
-  ['Apache Kafka current release', '4.4.0', 'On downloads.apache.org, 8 Dec 2026.', 'ak'],
-  ['MSK Serverless per cluster', '200 MBps in, 400 MBps out, 8 MiB message, 2,400 partitions', 'Hard caps before you need provisioned.', 'msk'],
-  ['GCP Managed Kafka compute', '$0.09 per DCU-hour (us-central1)', '1 vCPU = 0.6 DCU, 1 GiB RAM = 0.1 DCU.', 'gmk']
+  ['Throughput unit', '1 MB/s or 1,000 events/s in; 2 MB/s or 4,096 events/s out', 'Per namespace; up to 40 TUs.', 'eq'],
+  ['Partitions per hub', '32 Basic/Standard, 100 Premium, 1,024 Dedicated', 'Caps consumer parallelism.', 'eq'],
+  ['Consumer groups', '1 / 20 / 100 / 1,000 by tier', 'Independent apps.', 'eq'],
+  ['Retention', '1 / 7 / 90 / 90 days by tier', 'Replay budget.', 'eq'],
+  ['Publication size', '256 KB Basic, 1 MB Standard/Premium, 20 MB Dedicated', 'Whole batch.', 'eq'],
+  ['Price (eastus)', '$0.03 per TU-hour; $0.028 per million events', 'Premium: $1.027 per PU-hour.', 'ep']
 ];
 $('#numt tbody').innerHTML = NUMS.map(r => typeof r[1] === 'object'
   ? `<tr class="xg" style="--f:${r[1].f};--t:${r[1].t};--b:${r[1].b}"><td colspan="4">${esc(r[0])}</td></tr>`
@@ -2797,33 +2762,29 @@ $('#numt tbody').innerHTML = NUMS.map(r => typeof r[1] === 'object'
 
 /* ================= INCIDENTS ================= */
 const INC = [
-  { c: KI, t: 'Composite · The one tenant that throttled a whole stream', sym: 'After a big customer launched, producers logged <code>ProvisionedThroughputExceededException</code>. Stream-level metrics showed throttling but not where, and average utilization looked fine. Once someone turned on shard-level metrics (<code>EnableEnhancedMonitoring</code>, which is off by default and billed per shard per metric), CloudWatch showed <code>WriteProvisionedThroughputExceeded</code> on one shard while the others were half idle. The stream was on-demand, so the team expected it to scale.',
-    root: 'The partition key was the tenant id. One tenant sent about 3 MB/s, and MD5 sends one key to one shard, which takes 1 MB/s (scene 1). On-demand splits shards evenly and never isolates a single hot key.',
-    fix: 'Salted the key for that tenant (<code>tenant-42#0</code> to <code>#7</code>) so it spreads over 8 hash ranges, and moved per-tenant ordering to the consumer, which only needed order per device anyway. Salting gives up order across the 8 suffixes, so the producer stamps a per-device sequence number and the consumer re-sorts within a short window.',
-    prev: 'Pick the key from the order you need, not from the id you have. Load-test with your real top-key share (the calculator above), and alarm on per-shard write throttling. Turn on shard-level metrics for <code>IncomingBytes</code> and <code>WriteProvisionedThroughputExceeded</code> before launch: stream-level metrics add all shards together and hide which one is hot.' },
-  { c: PS, t: 'Composite · The ordered subscription that stopped draining', sym: 'After a consumer deploy, one customer\'s orders stopped flowing while others were fine. <code>num_undelivered_messages</code> climbed and billing processed the same orders again and again.',
-    root: 'The new handler threw on one malformed message. With ordering on, its redelivery also re-sent every later message for that key (scene 2). Flow control allowed thousands outstanding, so leases ran out in the client buffer and duplicates multiplied. No dead-letter topic was set.',
-    fix: 'Added a dead-letter topic with 5 attempts (and the IAM roles for the service agent), cut max outstanding messages, and seeked the subscription to the snapshot taken before the deploy.',
-    prev: 'Every production subscription gets a dead-letter topic. Take a snapshot before each consumer deploy. Make handlers idempotent; exactly-once delivery doesn\'t cover publisher retries.' },
-  { c: EH, t: 'Composite · Every deploy replays twenty minutes of telemetry', sym: 'Each rolling deploy of the Event Hubs consumers was followed by duplicate rows in the sink and a CPU spike. Partition ownership also flapped between instances for minutes.',
-    root: 'The processor checkpointed every 10,000 events per partition and didn\'t checkpoint on shutdown, so a restart re-read everything since the last checkpoint (the knobs panel shows it). The checkpoint storage account was shared and had soft delete and versioning on, which slowed ownership updates.',
-    fix: 'Checkpoint per batch or every few seconds and in the close handler. Upsert in the sink keyed on partition and sequence number. Moved checkpoints to a dedicated account, one container per consumer group, with those features off.',
-    prev: 'Treat at-least-once as a design input: measure replayed events per deploy, and keep the checkpoint store boring.' },
-  { c: KI, t: 'Composite · One bad record froze a shard for a day', sym: 'IteratorAge on one shard climbed steadily to about 24 h while the other shards sat near zero. The Lambda function logged the same error every few seconds. The alarm on the stream average never fired.',
-    root: 'A malformed record reached a Lambda function behind a Kinesis event source mapping left on its defaults, <code>MaximumRetryAttempts=-1</code> and <code>MaximumRecordAgeInSeconds=-1</code>. Lambda retried that batch until the record expired at the 24 h retention, and nothing behind it on that shard was processed (scene 2: on a log, the reader owns its position). Pub/Sub fails the other way: it would have dead-lettered the message after 5 attempts.',
-    fix: 'Set <code>BisectBatchOnFunctionError</code>, <code>MaximumRetryAttempts=3</code> and an on-failure SQS destination. SQS gets only the shard id and sequence numbers, so the team added a small replay tool that re-reads the failed record by sequence number while it is still in retention.',
-    prev: 'Alarm on the Maximum of IteratorAge (or per-shard metrics), never the average. Every event source mapping gets a retry cap, a maximum record age and an on-failure destination.' }
+  { c: KI, t: 'Composite · One tenant throttled a whole stream', sym: 'Producers logged <code>ProvisionedThroughputExceededException</code> while average utilization looked fine. Shard-level metrics (off by default, billed) showed one hot shard.',
+    root: 'The key was the tenant id. One tenant sent about 3 MB/s, and one key lands on one shard at 1 MB/s. On-demand never isolates a single hot key.',
+    fix: 'Salted the key (<code>tenant-42#0</code> to <code>#7</code>). Salting gives up order across suffixes, so a per-device sequence number restores it.',
+    prev: 'Alarm on per-shard write throttling. Load-test with your real top-key share.' },
+  { c: PS, t: 'Composite · The ordered subscription that stopped draining', sym: 'After a deploy, one customer\'s orders stopped. <code>num_undelivered_messages</code> climbed and billing reprocessed the same orders.',
+    root: 'The handler threw on one malformed message. With ordering on, redelivery also re-sent every later message for that key. No dead-letter topic was set.',
+    fix: 'Added a dead-letter topic with 5 attempts, cut max outstanding messages, seeked to the pre-deploy snapshot.',
+    prev: 'Dead-letter topic on every production subscription. Snapshot before each deploy. Idempotent handlers.' },
+  { c: KI, t: 'Composite · One bad record froze a shard for a day', sym: 'IteratorAge on one shard climbed to about 24 h while others sat near zero. The average alarm never fired.',
+    root: 'A malformed record hit a Lambda event source mapping on defaults, <code>MaximumRetryAttempts=-1</code> and <code>MaximumRecordAgeInSeconds=-1</code>. Lambda retried it until retention expired.',
+    fix: 'Set <code>BisectBatchOnFunctionError</code>, <code>MaximumRetryAttempts=3</code> and an on-failure destination.',
+    prev: 'Alarm on the Maximum of IteratorAge. Cap retries on every mapping.' }
 ];
 $('#incl').innerHTML = INC.map(x => `<li class="xcard" style="--b:${x.c.b};--t:${x.c.t}"><h3>${esc(x.t)}</h3><dl><div><dt>Symptom</dt><dd>${x.sym}</dd></div><div><dt class="r">Root cause</dt><dd>${x.root}</dd></div><div><dt class="f">Fix</dt><dd>${x.fix}</dd></div><div><dt>Prevention</dt><dd>${x.prev}</dd></div></dl></li>`).join('');
 
 /* ================= QUIZ ================= */
 const QZ = [
-  { q: 'An on-demand Kinesis stream peaked at 40 MB/s last month. Traffic jumps to 100 MB/s within five minutes. What happens?', o: ['It scales instantly; on-demand has no limit', 'Writes over about 80 MB/s throttle for up to roughly 15 minutes', 'The stream switches itself to provisioned', 'Records over 1 MB are dropped'], a: 1, e: 'On-demand handles up to twice the peak of the previous 30 days right away. Going past that within 15 minutes throttles while it adds capacity.' },
-  { q: 'One partition key carries 3 MB/s into an on-demand Kinesis stream. Will auto-scaling fix it?', o: ['Yes, it splits the hot shard until it fits', 'Yes, after about 15 minutes', 'No: one key maps to one shard, capped at 1 MB/s', 'No, because on-demand has no shards'], a: 2, e: 'MD5 of one key is one number, which lives in one shard\'s hash range. On-demand splits evenly and cannot isolate a hot key.' },
-  { q: 'A Pub/Sub subscription has ordering on. Message 2 for key A is redelivered after message 3 was already acked. What arrives?', o: ['Only 2', '2, then 3 again', '3, then 2', 'Nothing; 3 was acked'], a: 1, e: 'Redelivering a message for an ordering key also redelivers the messages after it for that key, acked or not, so the handler sees them in order again.' },
-  { q: 'An Event Hubs Standard namespace has 2 TUs. What is its maximum ingress?', o: ['2 MB/s or 2,000 events/s, whichever comes first', '4 MB/s', '2 MB/s per partition', 'Unlimited with 32 partitions'], a: 0, e: 'Each TU allows 1 MB/s or 1,000 events/s in (2 MB/s out), for the whole namespace, not per partition.' },
-  { q: 'You turned on exactly-once delivery in Pub/Sub and still see two copies of one order. A likely cause?', o: ['Exactly-once is only for push subscriptions', 'The publisher retried and created a second message with a new id', 'The ack deadline was 600 s', 'Ordering was off'], a: 1, e: 'Exactly-once is about delivery of one message id in one region. A publisher retry creates a new message id, so keep an idempotency key in the payload.' },
-  { q: 'An event hub has 16 partitions. How many EventProcessorClient instances in one consumer group can actively process at once?', o: ['5', '16', '20', 'As many as you start'], a: 1, e: 'Ownership gives one owner per partition at a time, so 16 instances. Extra instances wait to steal a partition from a dead owner.' }
+  { q: 'ShopPulse\'s on-demand stream peaked at 40 MB/s last month. Black Friday jumps to 100 MB/s within five minutes. What happens?', o: ['It scales instantly; on-demand has no limit', 'Writes over about 80 MB/s throttle for up to roughly 15 minutes', 'The stream switches itself to provisioned', 'Records over 1 MB are dropped'], a: 1, e: 'On-demand takes up to 2x the 30-day peak. Beyond that it throttles for up to 15 minutes.' },
+  { q: 'Store-42\'s flash sale puts 3 MB/s under one partition key on an on-demand stream. The on-call engineer says "auto-scaling will split the shard." What do you do?', o: ['Wait about 15 minutes for the split', 'Salt the key into 8 suffixes so it spreads over 8 shards', 'Switch to Pub/Sub ordering keys, which have no per-key cap', 'Raise the retention period'], a: 1, e: 'One key is one shard at 1 MB/s. On-demand does not split a hot key. Pub/Sub ordering keys cap at 1 MBps too.' },
+  { q: 'A Pub/Sub subscription has ordering on. Message 2 for key A is redelivered after message 3 was acked. What arrives?', o: ['Only 2', '2, then 3 again', '3, then 2', 'Nothing; 3 was acked'], a: 1, e: 'Redelivery of one message replays later messages for that key, acked or not.' },
+  { q: 'Billing\'s Lambda is stuck on one malformed record behind a Kinesis event source mapping on defaults. IteratorAge on one shard is at 20 hours. What do you change first?', o: ['Add shards', 'Set MaximumRetryAttempts, MaximumRecordAgeInSeconds and an on-failure destination', 'Switch to enhanced fan-out', 'Shorten retention to 24 h'], a: 1, e: 'Defaults are -1: retry until expiry. Caps and a destination free the shard. Shards or EFO do not.' },
+  { q: 'An Event Hubs Standard namespace has 2 TUs. What is its maximum ingress?', o: ['2 MB/s or 2,000 events/s, whichever comes first', '4 MB/s', '2 MB/s per partition', 'Unlimited with 32 partitions'], a: 0, e: 'Each TU: 1 MB/s or 1,000 events/s in, namespace-wide.' },
+  { q: 'An event hub has 16 partitions. How many EventProcessorClient instances in one consumer group process at once?', o: ['5', '16', '20', 'As many as you start'], a: 1, e: 'One owner per partition. Extras idle.' }
 ];
 let score = 0, answered = 0;
 function renderQuiz() {
@@ -2843,12 +2804,11 @@ renderQuiz();
 
 /* ================= INTERVIEW ================= */
 const IV = [
-  { q: 'We need per-customer ordering for 50,000 customers with unpredictable spikes, on GCP. Pub/Sub ordering keys or Managed Kafka?', a: '<p>Start with Pub/Sub ordering keys. They are built for high cardinality: no partition count to plan, scaling is automatic, and each key gets up to 1 MBps. Publish same-key messages from one region, enable ordering on the subscription, and add a dead-letter topic so one bad message can\'t freeze a customer forever.</p><p>Pick Managed Kafka if you also need long replay beyond 31 days, log compaction, transactions, or the Kafka Connect ecosystem. Then you own the partition count, and the key-to-partition map changes if you add partitions.</p><p>Two publisher details to plan for: after a failed publish the client pauses that ordering key until you call <span class="mono">resume_publish</span> (Python) or <span class="mono">resumePublish</span> (Java), and only one batch per key is in flight, so per-key throughput also depends on round-trip time. Ordering and exactly-once delivery both add latency.</p>' },
-  { q: 'Design fan-out from Kinesis to 8 independent consumers with under 200 ms latency.', a: '<p>Shared polling won\'t do it: 2 MB/s and 5 GetRecords calls per shard are split across all pollers, and latency grows from ~200 ms toward ~1,000 ms with more consumers. Register each app as an enhanced fan-out consumer: each gets 2 MB/s per shard pushed over HTTP/2, about 70 ms.</p><ul><li>Stay under the registered-consumer limit: 20 per stream, 50 on On-demand Advantage.</li><li>Cost: $0.015 per consumer-shard-hour plus $0.013/GB on provisioned. At 8 apps compare that with On-demand Advantage, where EFO has no price premium.</li><li>Alternative: one EFO consumer that republishes to SNS/EventBridge if the apps tolerate more latency.</li></ul>' },
-  { q: 'Our Event Hubs consumers reprocess a burst of events after every deploy. Why, and what do you change?', a: '<p>Event Hubs is at-least-once: a restarted processor resumes from the last checkpoint, so everything after it is read again. Bursts mean checkpoints are rare or not written on shutdown.</p><ul><li>Checkpoint per batch or every few seconds, and in the close or partition-lost handler.</li><li>Make the sink idempotent, keyed on partition + sequence number or an event id.</li><li>Rolling deploys move partition ownership; give the checkpoint store its own storage account with soft delete and versioning off.</li></ul>' },
-  { q: 'How do you replay the last 6 hours after a bad consumer deploy on each platform?', a: '<ul><li><b>Pub/Sub:</b> seek the subscription to a timestamp (needs retained acked messages or topic retention), or to a snapshot taken before the deploy. Test on a new subscription first: snapshots work on any subscription of the same topic.</li><li><b>Kinesis:</b> get shard iterators with AT_TIMESTAMP, or with KCL reset the checkpoints in the lease table, for every open shard and any closed parents still in retention.</li><li><b>Event Hubs:</b> start receivers from an enqueued time, or overwrite the checkpoint blobs, per partition.</li><li><b>Kafka:</b> stop the group, then <span class="mono">kafka-consumer-groups --reset-offsets --to-datetime</span>.</li></ul><p>In every case the sink must tolerate duplicates.</p>' },
-  { q: 'Name the three alarms you set on each platform before go-live.', a: '<ul><li><b>Kinesis:</b> the Maximum (not Average) of <span class="mono">GetRecords.IteratorAgeMilliseconds</span>, plus per-shard <span class="mono">WriteProvisionedThroughputExceeded</span> and <span class="mono">ReadProvisionedThroughputExceeded</span> (shard-level metrics need enhanced monitoring).</li><li><b>Pub/Sub:</b> <span class="mono">subscription/oldest_unacked_message_age</span> (the <span class="mono">_by_region</span> version survives a regional outage), <span class="mono">subscription/expired_ack_deadlines_count</span>, which catches a lease storm before duplicates pile up, and <span class="mono">subscription/dead_letter_message_count</span>.</li><li><b>Event Hubs:</b> <span class="mono">ThrottledRequests</span> on the namespace, per-partition lag computed as the last enqueued sequence number minus your checkpoint (turn on <span class="mono">TrackLastEnqueuedEventProperties</span>), and checkpoint age per partition.</li></ul><p>Alarm on the worst shard or partition, never the average.</p>' },
-  { q: 'An Azure shop runs Kafka apps. Event Hubs Kafka endpoint, Confluent Cloud on Azure, or self-managed Kafka?', a: '<p>The Event Hubs endpoint speaks the Kafka protocol but isn\'t Kafka. Check the gaps against your apps:</p><ul><li>Kafka Streams and transactions are preview on Premium and Dedicated only; client compression is gzip only.</li><li>Message size is 1 MB on Standard and Premium; retention tops out at 7 days on Standard, 90 on Premium.</li><li>No broker config, no Connect cluster; you get Capture and Azure IAM instead.</li></ul><p>If you need full semantics, ksqlDB or Flink, or long retention and compaction at scale, Confluent Cloud on Azure fits. Self-managed Kafka only if you have the team to run it.</p>' }
+  { q: 'ShopPulse needs per-customer ordering for 50,000 customers with unpredictable spikes, on GCP. Pub/Sub ordering keys or Managed Kafka?', a: '<p>Pub/Sub ordering keys: no partition count to plan, 1 MBps per key. Publish from one region. Add a dead-letter topic so one bad message cannot freeze a customer.</p><p>Managed Kafka for retention beyond 31 days, compaction, transactions or Connect. You then own partition count.</p>' },
+  { q: 'Fan out Kinesis to 8 independent consumers at under 200 ms.', a: '<p>Shared polling splits 2 MB/s and 5 calls/s per shard across pollers. Give each app enhanced fan-out: 2 MB/s per shard each, about 70 ms.</p><ul><li>Limit: 20 registered consumers per stream, 50 on On-demand Advantage.</li><li>Cost: $0.015 per consumer-shard-hour plus $0.013/GB on provisioned.</li></ul>' },
+  { q: 'Replay the last 6 hours after a bad deploy, per platform.', a: '<ul><li><b>Pub/Sub:</b> seek to a timestamp or a pre-deploy snapshot.</li><li><b>Kinesis:</b> shard iterators with AT_TIMESTAMP.</li><li><b>Event Hubs:</b> start receivers from an enqueued time.</li></ul><p>Sinks must tolerate duplicates.</p>' },
+  { q: 'Which alarms before go-live?', a: '<ul><li><b>Kinesis:</b> Maximum of <span class="mono">GetRecords.IteratorAgeMilliseconds</span>, per-shard write throttling.</li><li><b>Pub/Sub:</b> <span class="mono">subscription/oldest_unacked_message_age</span>, <span class="mono">expired_ack_deadlines_count</span>.</li><li><b>Event Hubs:</b> <span class="mono">ThrottledRequests</span>, per-partition lag.</li></ul><p>Alarm on the worst shard.</p>' },
+  { q: 'An Azure shop runs Kafka apps. Event Hubs Kafka endpoint or Confluent Cloud?', a: '<p>The endpoint speaks the Kafka protocol but is not Kafka. Streams and transactions are preview, Premium and Dedicated only. For full semantics, use Confluent Cloud.</p>' }
 ];
 $('#ivq').innerHTML = IV.map(x => `<details><summary>${esc(x.q)}</summary><div class="xans">${x.a}</div></details>`).join('');
 })();
