@@ -2391,7 +2391,7 @@ const GUEST = '#0f172a';
     wNote.textContent = pick === 'broadcast' ? 'fact stays put: even load, hot key or not' : (hotOn ? `worker 1 owns the hot key: ${ratio.toFixed(1)}× the average` : 'hash spreads keys evenly');
     wNote2.textContent = pick === 'broadcast' ? `each worker holds all ${fB(D)} of customer` : hotOn ? 'everyone waits for this one' : '';
     wNote2.style.fill = hotOn ? '#9f1239' : '';
-    wNote3.textContent = S.fix === 'salt' && m.sRaw > 0.02 ? 'salted: the hot key is split over 8 workers; its customer row is copied 7 more times' : S.fix === 'split' && m.sRaw > 0.02 ? 'split: guest rows run as a separate small query, then UNION ALL' : '';
+    { const L = S.fix === 'salt' && m.sRaw > 0.02 ? ['salted: the hot key is split over 8 workers;', 'its customer row is copied 7 more times'] : S.fix === 'split' && m.sRaw > 0.02 ? ['split: guest rows run as a separate small', 'query, then UNION ALL'] : []; wNote3.textContent = ''; L.forEach((t, i) => { const e = document.createElementNS('http://www.w3.org/2000/svg', 'tspan'); e.setAttribute('x', 620); if (i) e.setAttribute('dy', '15'); e.textContent = t; wNote3.appendChild(e); }); }
     // KPIs
     kpi('jkB', fB(bc), `≈ (N − 1) × D = ${N - 1} × ${fB(D)}${fits ? '' : ' · won\'t fit'}`, pick === 'broadcast' ? '' : 'dim');
     kpi('jkS', fB(sh), `≈ (F + D) × (N − 1) ÷ N`, pick === 'shuffle' ? '' : 'dim');
@@ -2690,11 +2690,11 @@ function fT2(s) { return s < 60 ? s.toFixed(s < 10 ? 1 : 0) + ' s' : s < 3600 ? 
   const fUse = svg('text', { class: 'tsm', x: 14, y: FB0 + 34, style: 'font-weight:700' }, V, '');
   const lamp = svg('circle', { cx: 500, cy: 268, r: 15, fill: '#22c55e', stroke: '#15803d', 'stroke-width': 2 }, V);
   const stT = svg('text', { class: 'tsm', x: 524, y: 264, style: 'font-weight:800' }, V, '');
-  const stT2 = svg('text', { class: 'tsm', x: 524, y: 280 }, V, '');
+  const stT2 = svg('text', { class: 'tsm', x: 524, y: 280, style: 'font-size:12px' }, V, '');
   svg('text', { class: 'vlab', x: 486, y: 310 }, V, 'SQL pools');
   const pSel = svg('rect', { x: 486, y: 318, width: 90, height: 22, fill: '#15803d' }, V);
   const pNon = svg('rect', { x: 576, y: 318, width: 90, height: 22, fill: '#a3e635' }, V);
-  const pT = svg('text', { class: 'tsm', x: 486, y: 356 }, V, '');
+  const pT = svg('text', { class: 'tsm', x: 486, y: 356, style: 'font-size:11.5px' }, V, '');
   const vB = svg('rect', { x: 486, y: 368, width: 180, height: 26, rx: 13, fill: '#cffafe', stroke: '#0e7490', 'stroke-width': 2 }, V);
   const vT = svg('text', { class: 'tsm c', x: 576, y: 386, style: 'font-weight:800' }, V, '');
   // BigQuery panel y 432..638
