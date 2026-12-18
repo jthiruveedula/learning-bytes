@@ -72,9 +72,9 @@ h1{margin:8px 0 6px;font-size:clamp(28px,3.6vw,44px);line-height:1.05;letter-spa
 
 /* svg atoms */
 .bx{fill:var(--f);stroke:var(--b);stroke-width:2}
-.tx{font:700 13px var(--mono);fill:var(--t,#0b1020)}
-.tsm{font:600 11px var(--mono);fill:var(--t,#334155)}
-.tlb{font:800 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;fill:#475569}
+.tx{font:700 15px var(--mono);fill:var(--t,#0b1020)}
+.tsm{font:600 14px var(--mono);fill:var(--t,#334155)}
+.tlb{font:800 14px var(--sans);letter-spacing:.08em;text-transform:uppercase;fill:#475569}
 .tq{font:700 14px var(--mono);fill:#0b1020}
 .c{text-anchor:middle}.r{text-anchor:end}
 .fade{transition:opacity .5s var(--ease),transform .5s var(--ease)}
@@ -454,7 +454,9 @@ pre.sch{margin:0 0 6px;padding:8px 10px;background:#fff;border:1.5px solid #c7d2
 .kplan .ph{list-style:none;margin-left:-18px;font-weight:800;color:var(--ink)}
 .kwrap{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(14px,2.2vw,26px);margin-top:14px;align-items:start}
 .kvis{background:#fff;border:2px solid #cbd5e1;border-radius:16px;box-shadow:5px 6px 0 #cbd5e1;padding:10px}
-.kvis svg{display:block;width:100%;height:auto}
+.kvis{overflow-x:auto}
+.kvis svg{display:block;width:100%;min-width:680px;height:auto}
+#kv .tsm{font-size:12.5px}
 @media (min-width:1101px) and (min-height:900px){.kvis{position:sticky;top:8px}}
 .kcards{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 .knob{position:relative;background:#fff;border:2px solid var(--b);border-radius:14px;box-shadow:3px 4px 0 var(--b);padding:10px 11px;min-width:0;display:flex;flex-direction:column;gap:7px}
@@ -512,6 +514,8 @@ pre.sch{margin:0 0 6px;padding:8px 10px;background:#fff;border:1.5px solid #c7d2
 
 /* tap-fit */@media (pointer:coarse),(max-width:760px){button.term{padding:10px 3px;margin:-10px -3px}.cpy{min-height:40px;min-width:48px}input[type=checkbox]{width:22px;height:22px}}
 </style>
+<link rel="stylesheet" href="lb-visuals.css">
+<script src="lb-visuals.js"></script>
 </head>
 <body>
 <!--edu-nav:start-->
@@ -578,7 +582,8 @@ html{scroll-padding-top:64px}
  <div class="wrapc">
   <p class="kick"><span class="dot"></span>Engines 02 · Shuffle, memory and spill</p>
   <h1>Spark shuffle, memory and spill</h1>
-  <p class="lede">A <button type="button" class="term" data-t="shuffle">shuffle</button> moves every row to the task that owns its key. Spark does it by writing sorted files to local disk on the map side and fetching slices of them on the reduce side, all inside a fixed memory budget. Meet the 12 pieces, watch one map task write its file, watch an 8 GB executor run out of memory two different ways, then see why losing an executor hurts and how push and remote shuffle fix it. Any <span style="text-decoration:underline dotted;text-underline-offset:.18em">dotted word</span> explains itself on hover, tap or focus.</p>
+  <p class="lede">A <button type="button" class="term" data-t="shuffle">shuffle</button> moves every row to the task that owns its key, through sorted files on local disk, inside a fixed memory budget. Follow one night: a marketplace's sales rollup runs fine, then a new pandas UDF ships and executors start dying. Dotted words explain themselves on hover, tap or focus.</p>
+  <p class="lede" style="font-size:15px"><em>Illustrative scenario, built from public docs and issue reports.</em></p>
   <nav aria-label="On this page"><ul class="toc">
    <li><a class="home" href="index.html">Curriculum home</a></li>
    <li><a href="#pieces">Pieces</a></li>
@@ -604,8 +609,29 @@ html{scroll-padding-top:64px}
  <div class="wrapc">
   <div class="casthead">
    <h2 id="h-cast">Meet the pieces</h2>
-   <p class="flow3"><span class="sr">In order: </span><span class="g" style="--b:#0f766e;--f:#ccfbf1;--t:#134e4a">1–5 Map side writes</span> <span class="ar" aria-hidden="true">→</span> <span class="g" style="--b:#be123c;--f:#ffe4e6;--t:#881337">6–8 Reduce side reads</span> <span class="ar" aria-hidden="true">→</span> <span class="g" style="--b:#4338ca;--f:#e0e7ff;--t:#1e1b4b">9–11 Memory and spill</span> <span class="ar" aria-hidden="true">→</span> <span class="g" style="--b:#b45309;--f:#fef3c7;--t:#78350f">12 Re-planning</span></p>
   </div>
+  <figure class="lbv lbv-steps" data-lbv="steps">
+   <div class="lbv-stage">
+    <svg viewBox="0 0 640 320" role="img" aria-label="One 8g executor container drawn to scale: reserved 300 MiB, M 4,735 MiB with R 2,368 MiB inside, user memory 3,157 MiB, and overhead 819 MiB outside the 8,192 MiB heap">
+     <g data-step="1"><rect x="20" y="120" width="600" height="80" fill="#f1f5f9" stroke="#475569" stroke-width="2"/><path d="M20 268V280H620V268" fill="none" stroke="#1e1b4b" stroke-width="2"/><text x="320" y="310" text-anchor="middle" font-size="23" fill="#1e1b4b">Container 9,011 MiB</text></g>
+     <g data-step="2"><rect x="20" y="120" width="545" height="80" fill="#e0e7ff" stroke="#4338ca" stroke-width="2"/><path d="M20 218V230H565V218" fill="none" stroke="#1e1b4b" stroke-width="2"/><text x="292" y="256" text-anchor="middle" font-size="23" fill="#1e1b4b">Heap 8,192</text></g>
+     <g data-step="3"><rect x="20" y="120" width="20" height="80" fill="#94a3b8" stroke="#475569" stroke-width="2"/><text x="20" y="100" font-size="23" fill="#1e1b4b">Reserved 300</text></g>
+     <g data-step="4"><rect x="355" y="120" width="210" height="80" fill="#ffedd5" stroke="#c2410c" stroke-width="2"/><text x="460" y="168" text-anchor="middle" font-size="23" fill="#7c2d12">User 3,157</text><rect x="40" y="120" width="315" height="80" fill="#c7d2fe" stroke="#4338ca" stroke-width="2"/><text x="197" y="152" text-anchor="middle" font-size="23" fill="#1e1b4b">M 4,735</text></g>
+     <g data-step="5"><rect x="40" y="162" width="158" height="38" fill="#7dd3fc" stroke="#0369a1" stroke-width="2"/><text x="119" y="190" text-anchor="middle" font-size="23" fill="#0c4a6e">R 2,368</text></g>
+     <g data-step="6"><rect x="565" y="120" width="55" height="80" fill="#f5d0fe" stroke="#c026d3" stroke-width="2"/><text x="620" y="100" text-anchor="end" font-size="23" fill="#701a75">Overhead 819</text></g>
+     <g data-step="7"><rect x="40" y="10" width="78" height="46" fill="#fff" stroke="#4338ca" stroke-width="2"/><rect x="118" y="10" width="79" height="46" fill="#fff" stroke="#4338ca" stroke-width="2"/><rect x="197" y="10" width="79" height="46" fill="#fff" stroke="#4338ca" stroke-width="2"/><rect x="276" y="10" width="79" height="46" fill="#fff" stroke="#4338ca" stroke-width="2"/><text x="79" y="42" text-anchor="middle" font-size="23" fill="#1e1b4b">1,184</text><text x="157" y="42" text-anchor="middle" font-size="23" fill="#1e1b4b">1,184</text><text x="236" y="42" text-anchor="middle" font-size="23" fill="#1e1b4b">1,184</text><text x="315" y="42" text-anchor="middle" font-size="23" fill="#1e1b4b">1,184</text></g>
+    </svg>
+   </div>
+   <ol class="lbv-steplist">
+    <li>An 8g executor on YARN asks for a 9,011 MiB container: heap plus overhead. YARN rounds that up to its step (9,216 MiB here).</li>
+    <li>The JVM heap is 8,192 MiB. The other 819 MiB, max(384 MiB, 10% of heap), is overhead outside the heap.</li>
+    <li>Spark sets aside 300 MiB reserved. The remaining 7,892 MiB is split by spark.memory.fraction.</li>
+    <li>M is (8,192 − 300) × 0.6 = 4,735 MiB, shared by execution and cache. User memory keeps the other 3,157 MiB for your objects.</li>
+    <li>R is M × 0.5 = 2,368 MiB. Cached blocks inside R cannot be evicted by execution. Execution can borrow the rest of M.</li>
+    <li>Overhead holds Netty buffers, native code and Python workers. Spark does not track it, so the cluster manager kills the container when it runs over.</li>
+    <li>With 4 cores, 4 tasks share M. Each gets between M ÷ 8 and M ÷ 4 (592 to 1,184 MiB) while all are active.</li>
+   </ol>
+  </figure>
   <ol class="cards" id="cards"></ol>
  </div>
 </section>
@@ -613,11 +639,20 @@ html{scroll-padding-top:64px}
 <!-- ============ BEAT 1 ============ -->
 <section class="beat b1" id="beat1" aria-labelledby="h-b1">
  <div class="wrapc">
+  <div class="lbv lbv-predict" data-lbv="predict" data-answer="b">
+   <p class="lbv-q">The rollup has 1,000 map tasks and 2,000 reducers. How many shuffle files does sort shuffle write?</p>
+   <fieldset><legend class="lbv-sr">Your guess</legend>
+    <label><input type="radio" value="a"> About 2,000,000, one per map and reducer pair</label>
+    <label><input type="radio" value="b"> About 2,000: one <span class="mono">.data</span> and one <span class="mono">.index</span> per map task</label>
+    <label><input type="radio" value="c"> 2,000, one per reducer</label>
+   </fieldset>
+   <div class="lbv-answer"><p>One data file and one index file per map task: 2,000 files (3,000 with checksums). Hash shuffle wrote 2,000,000.</p></div>
+  </div>
   <div class="bhead">
    <div>
     <p class="kick" style="--c:#0f766e"><span class="dot"></span>1 · Map side</p>
     <h2 id="h-b1">Sort by partition, write one file</h2>
-    <p class="sent">A map task doesn't write a file per reducer. Its <button type="button" class="term" data-t="writer">shuffle writer</button> serializes rows into a <button type="button" class="term" data-t="page">Tungsten page</button>, keeps an 8-byte pointer per row, <button type="button" class="term" data-t="radix">radix-sorts</button> the pointers by partition id, <button type="button" class="term" data-t="spill">spills</button> a sorted run when memory runs out, then merges the runs into one <span class="mono">.data</span> file plus an <span class="mono">.index</span> of byte offsets.</p>
+    <p class="sent">A map task writes one file, not one per reducer. Its <button type="button" class="term" data-t="writer">shuffle writer</button> keeps an 8-byte pointer per row in a <button type="button" class="term" data-t="page">Tungsten page</button>, <button type="button" class="term" data-t="radix">radix-sorts</button> by partition id, <button type="button" class="term" data-t="spill">spills</button> sorted runs, then merges them into a <span class="mono">.data</span> file plus an <span class="mono">.index</span>.</p>
    </div>
    <div class="bctl">
     <button class="ctl" type="button" data-pause="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><span>Pause</span><span class="sr"> scene 1</span></button>
@@ -633,11 +668,11 @@ html{scroll-padding-top:64px}
    <div class="bbx ex" data-b="1" id="bEx"><b>Exchange (shuffle)</b>rows move between tasks</div>
    <span class="bar2" aria-hidden="true">→</span>
    <div class="bbx" data-b="2"><b>Stage 2</b>reduce tasks sum each country</div>
-   <p class="bcap" id="bcap">Every row for UK has to end up in the same task, so rows move here. The scene below is one map task doing its half of that move.</p>
+   <p class="bcap" id="bcap">Every UK row must land in one task, so rows move.</p>
   </div>
-  <p class="fcap">shuffleId 3 · map task 17 · 400 reduce partitions, first 4 shown (p0–p3) · 12 chips stand in for the task's rows · the offsets are a real-sized example · not to scale</p>
+  <p class="fcap">Map task 17 · 400 reduce partitions, first 4 shown · 12 chips stand in for rows · not to scale</p>
   <div class="scroll"><div class="stage" id="st1">
-   <svg viewBox="0 0 1200 620" role="img" aria-labelledby="t1">
+   <svg viewBox="0 0 1200 640" role="img" aria-labelledby="t1">
     <title id="t1">Twelve rows enter map task 17 of a shuffle with 400 reduce partitions; the first four, p0 to p3, are drawn. The partitioner gives each row a partition id; no row lands in partition 1. Each row flies into a memory page as serialized bytes, and an 8-byte pointer per row records which partition it belongs to and where it sits in the page. After six rows the task's memory grant runs out: the pointers lift and reorder by partition id while the rows stay put, and the run is poured to disk in partition order. The second six rows make a second run. For each partition the bytes from run 1 and then run 2 are copied back to back into shuffle_3_17_0.data. shuffle_3_17_0.index holds 401 offsets; the first five are 0, 1048576, 1048576, 5242880 and 5300000, so partition 1 is empty. A MapStatus with the block sizes goes to the driver, then a checksum file is written. With 200 or fewer partitions Spark would use the bypass writer instead, which writes one temp file per partition and concatenates them without sorting. At 1,000 maps and 2,000 reducers the old hash shuffle made 2,000,000 files; sort shuffle makes 3,000, about 667 times fewer.</title>
     <text class="tlb" x="20" y="40">1 · rows in</text>
     <text class="tsm" x="20" y="58">map task 17</text>
@@ -653,7 +688,7 @@ html{scroll-padding-top:64px}
     <text class="tsm" x="790" y="124" style="font-weight:800">pointer array · 8 bytes per row</text>
     <rect x="786" y="132" width="398" height="50" rx="6" fill="#fff" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4"/>
     <g id="ptrs"></g>
-    <text id="ptrLab" class="tsm fade" x="786" y="232" style="--t:#1e1b4b;font-weight:800">each pointer = which partition + where the row sits</text>
+    <text id="ptrLab" class="tsm fade" x="786" y="232" style="--t:#1e1b4b;font-weight:800"><tspan x="786">each pointer = which partition</tspan><tspan x="786" dy="15">+ where the row sits</tspan></text>
 
     <text class="tlb" x="20" y="262">3 · memory grant</text>
     <text class="tsm" x="20" y="280">acquireMemory()</text>
@@ -664,7 +699,7 @@ html{scroll-padding-top:64px}
     <text class="tlb" x="20" y="320">4 · spill runs</text>
     <text class="tsm" x="20" y="338">local disk</text>
     <g id="runs"></g>
-    <text id="sortTx" class="tsm fade" x="786" y="292" style="--t:#9f1239;font-weight:800"></text>
+    <text id="sortTx" class="tsm fade" x="880" y="300" style="--t:#9f1239;font-weight:800"></text>
 
     <text class="tlb" x="20" y="396">5 · merge</text>
     <text class="tsm" x="20" y="414">blockmgr-…/0e/</text>
@@ -672,15 +707,15 @@ html{scroll-padding-top:64px}
     <g id="dataSegs"></g>
     <text id="dataName" class="tx fade" x="196" y="372" style="--t:#134e4a">shuffle_3_17_0.data · one file, partitions back to back</text>
     <g id="idx" class="fade"></g>
-    <g id="mst" class="fade" style="--b:#be185d;--f:#fce7f3;--t:#831843"><rect class="bx" x="920" y="374" width="262" height="52" rx="8"/><text class="tsm" x="932" y="394" style="font-weight:800">MapStatus → driver</text><text class="tsm" x="932" y="414">p0–p3: 1 MiB · 0 · 4 MiB · 56 KB …</text></g>
+    <g id="mst" class="fade" style="--b:#be185d;--f:#fce7f3;--t:#831843"><rect class="bx" x="920" y="374" width="276" height="52" rx="8"/><text class="tsm" x="932" y="394" style="font-weight:800">MapStatus → driver</text><text class="tsm" x="932" y="414" style="font-size:12px">p0–p3: 1 MiB · 0 · 4 MiB · 56 KB …</text></g>
     <g id="cks" class="fade" style="--b:#475569;--f:#f1f5f9;--t:#1e293b"><title>shuffle_3_17_0.checksum.ADLER32: one checksum per partition, so a corrupt block can be traced to disk or network</title><rect class="bx" x="920" y="440" width="262" height="34" rx="8"/><text class="tsm" x="932" y="462" style="font-weight:800">checksum file</text></g>
     <text id="idxTx" class="tsm fade" x="196" y="490" style="--t:#1e1b4b;font-weight:800">shuffle_3_17_0.index · (reducers + 1) × 8 bytes = 401 offsets, first 5 shown · p1 is empty, so two offsets are equal</text>
     <text id="cpTx" class="tsm fade" x="196" y="508" style="--t:#0f766e;font-weight:800">merge = copy each partition's bytes from run 1, then run 2, back to back: no re-sort</text>
-    <text id="byTx" class="tsm fade" x="196" y="526" style="--t:#475569;font-weight:800">With 200 or fewer partitions and no map-side combine, Spark picks the bypass writer: one temp file per partition, concatenated, no sort.</text>
+    <text id="byTx" class="tsm fade" x="196" y="524" style="--t:#475569;font-weight:800"><tspan x="196">With 200 or fewer partitions and no map-side combine, Spark picks the bypass writer:</tspan><tspan x="196" dy="16">one temp file per partition, concatenated, no sort.</tspan></text>
 
-    <text class="tlb" x="20" y="558">6 · file count</text>
-    <text class="tsm" x="20" y="574">1,000 maps ×</text><text class="tsm" x="20" y="588">2,000 reducers</text>
-    <g id="cnt" class="fade">
+    <text class="tlb" x="20" y="578">6 · file count</text>
+    <text class="tsm" x="20" y="594">1,000 maps ×</text><text class="tsm" x="20" y="608">2,000 reducers</text>
+    <g id="cnt" class="fade" transform="translate(0,20)">
      <text class="tsm" x="196" y="546" style="font-weight:800">hash shuffle (gone since Spark 2.0): one file per map per reducer</text>
      <rect x="196" y="552" width="760" height="18" rx="4" fill="#f1f5f9"/>
      <rect id="cntA" class="grow z" x="196" y="552" width="760" height="18" rx="4" fill="#fda4af" stroke="#be123c" style="transition:transform 1.4s cubic-bezier(.22,1,.36,1)"/>
@@ -695,7 +730,6 @@ html{scroll-padding-top:64px}
   </div></div>
   <ol class="pills" id="pills1" style="margin-top:12px"><li>SQL → shuffle</li><li>partition</li><li>serialize + pointer</li><li>grant runs out</li><li>radix sort</li><li>spill run</li><li>merge</li><li>index + MapStatus</li><li>file count</li></ol>
   <div class="code" id="cd1"><span class="ctag">PySpark</span><ol></ol><button class="cpy" type="button">Copy</button></div>
-  <p class="plain" id="pl1"></p>
   <div class="uim" style="--b:#0f766e;--f:#ccfbf1;--t:#134e4a"><b>Where you'll see this · Spark UI, Stages tab · illustrative</b>
    <div class="uimr"><span class="k">Shuffle Write Size / Records</span><span class="v">5.1 MiB / 12</span><span class="ar">→ this task's <span class="mono">.data</span> file: 5,300,000 bytes, 12 rows</span></div>
   </div>
@@ -709,7 +743,7 @@ html{scroll-padding-top:64px}
    <div>
     <p class="kick" style="--c:#4338ca"><span class="dot"></span>2 · Memory</p>
     <h2 id="h-b2">One 8 GB executor, two ways to die</h2>
-    <p class="sent">That spill comes from the memory budget. The heap is split into 300 MiB reserved, <button type="button" class="term" data-t="usermem">user memory</button> and the <button type="button" class="term" data-t="unified">unified pool M</button>. Execution and cache share M: execution can evict cache down to the floor <button type="button" class="term" data-t="rfloor">R</button>, cache can never evict execution, and a task that can't get more memory spills. Outside the heap sits <button type="button" class="term" data-t="overhead">memory overhead</button>. Outgrow that and the cluster manager kills the whole container, with a heap that was fine.</p>
+    <p class="sent">The heap splits into 300 MiB reserved, <button type="button" class="term" data-t="usermem">user memory</button> and the <button type="button" class="term" data-t="unified">unified pool M</button>. Execution can evict cache down to the floor <button type="button" class="term" data-t="rfloor">R</button>; cache can never evict execution. A task that can't get memory spills. Outside the heap, <button type="button" class="term" data-t="overhead">memory overhead</button> overrun gets the container killed.</p>
    </div>
    <div class="bctl">
     <button class="ctl" type="button" data-pause="2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><span>Pause</span><span class="sr"> scene 2</span></button>
@@ -718,9 +752,9 @@ html{scroll-padding-top:64px}
    </div>
   </div>
   <p class="fcap"><span class="mono">spark.executor.memory=8g</span> · 4 cores · YARN · defaults for fraction 0.6, storageFraction 0.5, overhead 10% · drawn to scale (MiB)</p>
-  <p class="legend2">In this scene <b>M</b> = the unified memory pool, <b>R</b> = the cache floor inside it, <b>N</b> = tasks running at once.</p>
+  <p class="legend2"><b>M</b> = unified pool, <b>R</b> = cache floor, <b>N</b> = tasks running at once.</p>
   <div class="scroll"><div class="stage" id="st2">
-   <svg viewBox="0 0 1200 560" role="img" aria-labelledby="t2">
+   <svg viewBox="0 0 1200 600" role="img" aria-labelledby="t2">
     <title id="t2">A YARN container of 9,216 MiB holds an 8,192 MiB heap and 819 MiB of overhead, plus 205 MiB of rounding. The heap holds 300 MiB reserved, 3,157 MiB user memory and a 4,735 MiB unified pool M with a storage floor R at 2,368 MiB. Cached blocks fill M. Four tasks start and execution evicts cached blocks until it reaches R. Four tasks share execution memory: each is guaranteed at least M over 2N, 592 MiB, and can grow to at most M over N, 1,184 MiB. Task 3 grows to that cap, still needs more, and the excess bytes drop to local disk as two spill files. A new cache block tries to grow into execution and is refused. User objects churn and garbage collection slows tasks. Then four Python workers of about 600 MB each, separate processes outside the Java heap, push non-heap use far past the 819 MiB overhead. The heap is marked fine, yet the container turns red and collapses: YARN kills it with exit 143, or OOMKilled with exit 137 on Kubernetes. Then the second death: user objects overflow user memory and the JVM throws a heap OutOfMemoryError, exit 52.</title>
     <text class="tsm" x="196" y="36" style="font-weight:800">heap: -Xmx 8g = 8,192 MiB</text>
     <path d="M196 44 L196 50 L996 50 L996 44" fill="none" stroke="#1e1b4b" stroke-width="1.5"/>
@@ -752,7 +786,7 @@ html{scroll-padding-top:64px}
     <text class="tsm r" x="1186" y="200" style="--t:#475569">+205 rounding (Hadoop default)</text>
     <text class="tsm c" x="764.9" y="200" style="--t:#1e1b4b">M = (8,192 − 300) × 0.6 = 4,735 MiB</text>
     <text id="evTx" class="tsm fade" x="420" y="222" style="--t:#0369a1;font-weight:800">execution evicts cached blocks, but only down to R</text>
-    <text id="bnTx" class="tsm fade" x="800" y="222" style="--t:#9f1239;font-weight:800">cache can't evict execution: refused</text>
+    <text id="bnTx" class="tsm fade" x="866" y="222" style="--t:#9f1239;font-weight:800">cache can't evict execution: refused</text>
 
     <text class="tlb" x="20" y="262">4 tasks</text>
     <text class="tsm" x="20" y="280">execution grants</text>
@@ -762,31 +796,30 @@ html{scroll-padding-top:64px}
     <text class="tsm c" x="596" y="256" style="font-weight:800">M/N = 1,184</text>
     <line x1="396" y1="260" x2="396" y2="356" stroke="#475569" stroke-width="1.5" stroke-dasharray="4 3"/>
     <line id="mnLine" x1="596" y1="260" x2="596" y2="356" stroke="#1e1b4b" stroke-width="2"/>
-    <g id="disk" class="fade" style="--b:#475569;--f:#f1f5f9;--t:#1e293b"><rect class="bx" x="790" y="262" width="392" height="94" rx="10"/><text class="tsm" x="804" y="282" style="font-weight:800">local disk · spark.local.dir</text></g>
+    <g id="disk" class="fade" style="--b:#475569;--f:#f1f5f9;--t:#1e293b"><rect class="bx" x="790" y="262" width="396" height="94" rx="10"/><text class="tsm" x="804" y="282" style="font-weight:800">local disk · spark.local.dir</text></g>
     <g id="spillF" class="fade" style="--b:#0f766e;--f:#ccfbf1;--t:#134e4a"><rect class="bx" x="804" y="294" width="236" height="26" rx="5"/><text class="tsm" x="812" y="312" style="font-weight:800">temp_shuffle_9a2e… · run 1</text></g>
     <g id="spillG" class="fade" style="--b:#0f766e;--f:#ccfbf1;--t:#134e4a"><rect class="bx" x="804" y="324" width="236" height="26" rx="5"/><text class="tsm" x="812" y="342" style="font-weight:800">temp_shuffle_4c71… · run 2</text></g>
-    <text id="spTx" class="tsm fade" x="1050" y="318" style="--t:#78350f;font-weight:800">task 3 spilled</text>
-    <text id="spTx2" class="tsm fade" x="1050" y="336" style="--t:#475569">then merges runs</text>
+    <text id="spTx" class="tsm fade" x="1046" y="318" style="--t:#78350f;font-weight:800">task 3 spilled</text>
+    <text id="spTx2" class="tsm fade" x="1046" y="336" style="--t:#475569">then merges runs</text>
 
-    <text id="gcTx" class="tsm fade" x="196" y="386" style="--t:#9a3412;font-weight:800">GC pressure: user objects churn · GC over 10% of task time shows red in the Executors tab · heaps over ~32 GB lose compressed oops</text>
+    <text id="gcTx" class="tsm fade" x="196" y="386" style="--t:#9a3412;font-weight:800"><tspan x="196">GC pressure: user objects churn · GC over 10% of task time shows red in the Executors tab</tspan><tspan x="196" dy="16">· heaps over ~32 GB lose compressed oops</tspan></text>
     <text class="tlb" x="20" y="402">off-heap</text>
     <text class="tsm" x="20" y="420">who uses overhead</text>
     <g id="ovChips"></g>
-    <text id="pySub" class="tsm fade" x="986" y="434" style="--t:#701a75;font-weight:700;font-size:10.5px"><tspan x="986">PySpark runs Python in its own</tspan><tspan x="986" dy="13">processes, outside the Java heap</tspan></text>
+    <text id="pySub" class="tsm fade" x="1034" y="430" style="--t:#701a75;font-weight:700;font-size:12.5px"><tspan x="1034">PySpark runs Python</tspan><tspan x="1034" dy="15">in its own processes,</tspan><tspan x="1034" dy="15">outside the Java heap</tspan></text>
     <text class="tsm" x="196" y="470" style="font-weight:800">non-heap use vs the 819 MiB overhead budget</text>
     <rect x="196" y="478" width="300" height="22" rx="5" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
     <rect id="ovUse" class="grow z" x="196" y="478" width="900" height="22" rx="5" fill="#fb7185" stroke="#be123c" stroke-width="1.5"/>
     <line x1="496" y1="470" x2="496" y2="508" stroke="#1e1b4b" stroke-width="2.5"/>
-    <text class="tsm" x="500" y="520" style="font-weight:800">819 MiB budget</text>
-    <text id="ovN" class="tx" x="1104" y="494" style="--t:#9f1239">0 MiB</text>
-    <g id="kill" class="fade" style="--b:#be123c;--f:#ffe4e6;--t:#881337"><rect class="bx" x="610" y="510" width="576" height="44" rx="8"/><text class="tsm" x="622" y="528" style="font-weight:800">Killed by YARN: exceeding physical memory limits · exit 143 (K8s: OOMKilled, 137)</text></g>
-    <text id="kill2" class="tsm fade" x="622" y="546" style="--t:#881337">Not a heap OOM (exit 52): there the JVM throws; here the cluster kills the process.</text>
+    <text class="tsm" x="488" y="522" style="font-weight:800;text-anchor:end">819 MiB budget</text>
+    <text id="ovN" class="tx" x="1197" y="494" style="--t:#9f1239;text-anchor:end">0 MiB</text>
+    <g id="kill" class="fade" style="--b:#be123c;--f:#ffe4e6;--t:#881337"><rect class="bx" x="520" y="508" width="670" height="84" rx="8"/><text class="tsm" x="534" y="528" style="font-weight:800"><tspan x="534">Killed by YARN: exceeding physical memory limits</tspan><tspan x="534" dy="16">· exit 143 (K8s: OOMKilled, 137)</tspan></text></g>
+    <text id="kill2" class="tsm fade" x="534" y="566" style="--t:#881337"><tspan x="534">Not a heap OOM (exit 52): there the JVM throws;</tspan><tspan x="534" dy="16">here the cluster kills the process.</tspan></text>
     <g id="fx2"></g>
    </svg>
   </div></div>
   <ol class="pills" id="pills2" style="margin-top:12px"><li>cache fills M</li><li>execution evicts to R</li><li>each task gets a share</li><li>task spills</li><li>cache refused</li><li>GC pressure</li><li>overhead overflows</li><li>container killed</li><li>second death: user memory</li></ol>
   <div class="code" id="cd2"><span class="ctag">spark-submit</span><ol></ol><button class="cpy" type="button">Copy</button></div>
-  <p class="plain" id="pl2"></p>
   <div class="uim" style="--b:#4338ca;--f:#e0e7ff;--t:#1e1b4b"><b>Where you'll see this · Spark UI and driver log · illustrative</b>
    <div class="uimr"><span class="k">Spill (memory)</span><span class="v">1.4 GiB</span><span class="k">Spill (disk)</span><span class="v">310 MiB</span><span class="ar">→ task 3's two <span class="mono">temp_shuffle</span> runs (memory is the deserialized size, disk the compressed bytes)</span></div>
    <div class="uimr"><span class="ar">driver log →</span><code>ExecutorLostFailure (executor 2 exited caused by one of the running tasks) Reason: Container killed by YARN for exceeding physical memory limits … Exit status: 143</code></div>
@@ -801,7 +834,7 @@ html{scroll-padding-top:64px}
    <div>
     <p class="kick" style="--c:#be123c"><span class="dot"></span>3 · Reduce side</p>
     <h2 id="h-b3">Every reducer reads from every map</h2>
-    <p class="sent">The map side has written its files. Now the reducers come looking. Each reduce task asks the driver's <button type="button" class="term" data-t="mapstatus">MapStatus</button> registry where its blocks are, then pulls one slice from every map output: maps × reducers small reads. If the node holding those files dies, or the executor dies with no <button type="button" class="term" data-t="ess">External Shuffle Service</button> to keep serving them, the fetch ends in <button type="button" class="term" data-t="fetchfailed">FetchFailedException</button> and the parent stage reruns. <button type="button" class="term" data-t="push">Push-based</button> and remote shuffle merge blocks per partition somewhere that outlives the executor.</p>
+    <p class="sent">Each reduce task asks the driver's <button type="button" class="term" data-t="mapstatus">MapStatus</button> where its blocks are, then pulls a slice from every map output. If the files vanish with no <button type="button" class="term" data-t="ess">External Shuffle Service</button>, the fetch ends in <button type="button" class="term" data-t="fetchfailed">FetchFailedException</button> and the parent stage reruns. <button type="button" class="term" data-t="push">Push-based</button> shuffle merges blocks somewhere that outlives the executor.</p>
    </div>
    <div class="bctl">
     <button class="ctl" type="button" data-pause="3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><span>Pause</span><span class="sr"> scene 3</span></button>
@@ -809,9 +842,9 @@ html{scroll-padding-top:64px}
     <button class="replay" type="button" data-replay="3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Replay<span class="sr"> scene 3</span></button>
    </div>
   </div>
-  <p class="fcap">6 map tasks on 3 executors · 4 reduce partitions · first pass has no <span class="mono">External Shuffle Service</span> (as on Spark on Kubernetes) · second pass runs the same job with push shuffle on</p>
+  <p class="fcap">6 map tasks, 3 executors, 4 reduce partitions · pass 1 has no <span class="mono">External Shuffle Service</span> · pass 2 turns push shuffle on</p>
   <div class="scroll"><div class="stage" id="st3">
-   <svg viewBox="0 0 1200 540" role="img" aria-labelledby="t3">
+   <svg viewBox="0 0 1200 572" role="img" aria-labelledby="t3">
     <title id="t3">Six map outputs on three executors and four reducers. Each reducer fetches one block from each of the six maps, 24 small reads in total. Node 2 is lost (or executor 2 dies with no External Shuffle Service), taking map outputs 2 and 3 with it. A fetch request bounces off the missing output three times, 5 seconds apart, then FetchFailedException: the driver marks the outputs lost and reruns maps 2 and 3 as copies on executors 1 and 3, and the reducers fetch again. With an External Shuffle Service and only the executor dead, the blocks would still be served and nothing would rerun. In the second pass the 24 fetch lines bend into a merge service, a separate process that appends each partition into one merged file; each reducer makes one large sequential read, and when executor 1 dies nothing is lost.</title>
     <text id="b3cnt" class="tx" x="196" y="30" style="--t:#1e1b4b">blocks fetched: 0 of 24 (6 maps × 4 reducers)</text>
     <g id="execs"></g>
@@ -823,17 +856,16 @@ html{scroll-padding-top:64px}
     <g id="reds"></g>
     <g id="xm" class="fade"><line class="xmark" x1="206" y1="192" x2="364" y2="294"/><line class="xmark" x1="364" y1="192" x2="206" y2="294"/></g>
     <g id="xm2" class="fade"><line class="xmark" x1="206" y1="64" x2="364" y2="166"/><line class="xmark" x1="364" y1="64" x2="206" y2="166"/></g>
-    <g id="ff" class="fade" style="--b:#be123c;--f:#ffe4e6;--t:#881337"><rect class="bx" x="560" y="430" width="620" height="52" rx="8"/><text class="tsm" x="574" y="450" style="font-weight:800">FetchFailedException · after spark.shuffle.io.maxRetries 3 × retryWait 5s</text><text class="tsm" x="574" y="470">driver marks maps 2, 3 lost → reruns only them → reduce stage retries</text></g>
-    <g id="ok" class="fade" style="--b:#047857;--f:#d1fae5;--t:#064e3b"><rect class="bx" x="560" y="430" width="620" height="52" rx="8"/><text class="tsm" x="574" y="450" style="font-weight:800">Executor 1 lost, nothing to rerun: merged files live in the merge service</text><text class="tsm" x="574" y="470">4 large sequential reads (one per reducer) instead of 24 small random ones</text></g>
-    <text id="essNote" class="tsm fade" x="560" y="500" style="--t:#7c2d12;font-weight:800">With an External Shuffle Service and only the executor dead: blocks still served, no rerun.</text>
+    <g id="ff" class="fade" style="--b:#be123c;--f:#ffe4e6;--t:#881337"><rect class="bx" x="540" y="430" width="652" height="52" rx="8"/><text class="tsm" x="552" y="450" style="font-weight:800">FetchFailedException · after spark.shuffle.io.maxRetries 3 × retryWait 5s</text><text class="tsm" x="552" y="470">driver marks maps 2, 3 lost → reruns only them → reduce stage retries</text></g>
+    <g id="ok" class="fade" style="--b:#047857;--f:#d1fae5;--t:#064e3b"><rect class="bx" x="540" y="430" width="652" height="52" rx="8"/><text class="tsm" x="552" y="450" style="font-weight:800">Executor 1 lost, nothing to rerun: merged files live in the merge service</text><text class="tsm" x="552" y="470">4 large sequential reads (one per reducer) instead of 24 small random ones</text></g>
+    <text id="essNote" class="tsm fade" x="540" y="502" style="--t:#7c2d12;font-weight:800"><tspan x="540">With an External Shuffle Service and only the executor dead:</tspan><tspan x="540" dy="16">blocks still served, no rerun.</tspan></text>
     <text id="rtTx" class="tbad fade" x="980" y="62">retry 0/3</text>
     <g id="fx3"></g>
-    <text id="b3end" class="tsm fade" x="196" y="520" style="--t:#1e1b4b;font-weight:800">Magnet needs YARN + External Shuffle Service. On Kubernetes the same idea comes from Celeborn, Uniffle or managed shuffle storage.</text>
+    <text id="b3end" class="tsm fade" x="196" y="538" style="--t:#1e1b4b;font-weight:800"><tspan x="196">Magnet needs YARN + External Shuffle Service. On Kubernetes the same idea comes from</tspan><tspan x="196" dy="16">Celeborn, Uniffle or managed shuffle storage.</tspan></text>
    </svg>
   </div></div>
   <ol class="pills" id="pills3" style="margin-top:12px"><li>every reducer reads every map</li><li>node lost</li><li>3 retries, FetchFailed</li><li>rerun lost maps</li><li>push + merge</li><li>sequential reads</li><li>loss survived</li></ol>
   <div class="code" id="cd3"><span class="ctag">spark-submit</span><ol></ol><button class="cpy" type="button">Copy</button></div>
-  <p class="plain" id="pl3"></p>
   <div class="uim" style="--b:#be123c;--f:#ffe4e6;--t:#881337"><b>Where you'll see this · Spark UI, Stages tab · illustrative</b>
    <div class="uimr"><span class="k">Shuffle Read Size / Records</span><span class="k">Shuffle Read Fetch Wait Time</span><span class="ar">→ the 24 fetches; wait time grows with many small remote blocks</span></div>
    <div class="uimr"><span class="k">Stage Id</span><span class="v">4 (retry 1)</span><span class="ar">→ the reduce stage running again after FetchFailed and the map rerun</span></div>
@@ -846,7 +878,16 @@ html{scroll-padding-top:64px}
  <div class="wrapc">
   <p class="kick" style="--c:#4338ca"><span class="dot"></span>4 · Your turn</p>
   <h2 id="h-sim" style="margin:4px 0 6px;font-size:clamp(26px,3.4vw,40px);line-height:1.05;letter-spacing:-.03em;font-weight:850">Executor memory and container calculator</h2>
-  <p class="sent">Set an executor the way you would in <span class="mono">spark-submit</span>, pick where it runs, then load it with work. You'll see the container the cluster manager reserves, how the heap splits, how much execution memory each task can get, and whether the job fits, <button type="button" class="term" data-t="spill">spills</button>, runs out of heap or gets its container killed.</p>
+  <p class="sent">Set an executor, pick where it runs, load it with work. See whether it fits, <button type="button" class="term" data-t="spill">spills</button>, runs out of heap or gets killed.</p>
+  <div class="lbv lbv-predict" data-lbv="predict" data-answer="c">
+   <p class="lbv-q">The new UDF runs on an 8g, 4-core executor with no <span class="mono">pyspark.memory</span>. What happens?</p>
+   <fieldset><legend class="lbv-sr">Your guess</legend>
+    <label><input type="radio" value="a"> Heap OutOfMemoryError, exit 52</label>
+    <label><input type="radio" value="b"> Tasks spill and finish slowly</label>
+    <label><input type="radio" value="c"> YARN kills the container, exit 143</label>
+   </fieldset>
+   <div class="lbv-answer"><p>Four Python workers of about 600 MB each live in the 819 MiB overhead slice, which Spark does not track. Load the "Container killed" scene to see it.</p></div>
+  </div>
   <div class="simgrid">
    <div class="ctrls">
     <fieldset class="cg"><legend>Start from a scene</legend><div class="presets" id="fPre">
@@ -884,7 +925,7 @@ html{scroll-padding-top:64px}
      <button type="button" class="opt" data-v="800" aria-pressed="false">800</button>
      <button type="button" class="opt" data-v="2000" aria-pressed="false">2000</button>
      <button type="button" class="opt" data-v="8000" aria-pressed="false">8000</button></div></fieldset>
-    <p class="chint">Rule of thumb (practitioner habit, not Apache guidance): partitions ≈ shuffle bytes ÷ 128 MB, or set <span class="mono">spark.sql.adaptive.coalescePartitions.initialPartitionNum</span> high and let AQE coalesce.</p>
+    <p class="chint">Habit, not Apache guidance: partitions ≈ shuffle bytes ÷ 128 MB, or set <span class="mono">spark.sql.adaptive.coalescePartitions.initialPartitionNum</span> high and let AQE coalesce.</p>
     <p class="csub">What the job does</p>
     <div class="cg"><label for="rB">Total shuffle bytes this stage <span class="val" id="vB"></span></label><input type="range" id="rB" min="0" max="3" step="1" value="1"></div>
     <div class="cg"><label for="rU">Per-task objects in user memory <span class="val" id="vU"></span></label><input type="range" id="rU" min="0" max="5" step="1" value="1"></div>
@@ -910,7 +951,7 @@ html{scroll-padding-top:64px}
     </div>
     <div class="verdict" id="verd" aria-live="polite"></div>
     <p class="why" id="why" aria-live="polite"></p>
-    <p class="assume">Toy model built on Spark's real formulas: M = (heap − 300 MiB) × fraction, R = M × storageFraction, overhead = max(384 MiB, factor × heap) with factor 0.10, or 0.40 for non-JVM jobs on Kubernetes and for PySpark on GCP serverless. The container is heap + overhead + <span class="mono">offHeap.size</span> + <span class="mono">pyspark.memory</span>, as Spark's configuration docs define it. YARN rounds up to 1,024 MiB (the Hadoop default minimum allocation; your cluster may differ). With off-heap on, Tungsten allocates execution pages from the off-heap pool, so each task's share is offHeap ÷ N. The data each task sorts is the stage's shuffle bytes ÷ shuffle partitions, using serialized bytes as a stand-in for the in-memory size (real rows are often larger). All tasks are assumed busy and nothing is cached. Non-heap use is a 350 MiB JVM baseline (an assumption, real use varies) plus Python workers when <span class="mono">pyspark.memory</span> isn't set; with it set, Spark caps each Python worker at pyspark.memory ÷ cores. Native means open-source Gluten + Velox, which sizes native memory from <span class="mono">offHeap.size</span>; managed native engines size it for you. GCP serverless checks cores of 4, 8 or 16 and 1,024–7,424 MiB of memory plus overhead per core (standard tier).</p>
+    <p class="assume">Toy model: M = (heap − 300 MiB) × fraction; R = M × storageFraction; overhead = max(384 MiB, factor × heap), factor 0.10 (0.40 non-JVM on Kubernetes). Container = heap + overhead + <span class="mono">offHeap.size</span> + <span class="mono">pyspark.memory</span>, rounded up to 1,024 MiB on YARN. JVM baseline 350 MiB assumed.</p>
    </div>
   </div>
  </div>
@@ -921,7 +962,7 @@ html{scroll-padding-top:64px}
  <div class="wrapc">
   <p class="kick" style="--c:#0f766e"><span class="dot"></span>5 · Knobs that matter</p>
   <h2 id="h-opt">Eight knobs, one live executor fleet</h2>
-  <p class="sent">Everything above comes down to a few settings you actually choose. Try a <b>mission</b> first: you get a symptom and pick the knob. Then flip knobs freely and watch the real mechanism move: the container split, each task's share of execution memory, the reduce tasks after a <button type="button" class="term" data-t="shuffle">shuffle</button>, and executors sitting idle. Every meter keeps a dashed ghost of its last value.</p>
+  <p class="sent">Pick a <b>mission</b>, then flip knobs. Dashed ghosts mark the last value.</p>
   <div class="kmis" id="kMis">
    <div class="krow" style="margin:0" role="group" aria-label="Missions"><span class="lab">Missions</span>
     <button type="button" class="mb" data-m="0" aria-pressed="false"><small>1</small>Stop the spill</button>
@@ -946,7 +987,7 @@ html{scroll-padding-top:64px}
    <div class="kvis">
     <svg id="kv" viewBox="0 0 680 560" role="img" aria-labelledby="kvT"><title id="kvT">Live view of the current settings. Top: one executor container split to scale into reserved, user memory, execution, the storage floor R, off-heap and overhead, with two bars comparing non-heap use to overhead and per-task objects to user memory. Middle: the task slots of one executor, each with its share of execution memory and the partition it must hold; the excess spills to local disk. Below: the reduce tasks after the shuffle, coloured by size, with tasks merged by AQE dashed. Bottom: executors through a query and the idle gap after it, billed, kept for shuffle files, or released by dynamic allocation.</title><g id="kvG"></g></svg>
     <div class="kgs" id="kGs"></div>
-    <p class="killu"><b>Illustrative meters.</b> A toy model on top of Spark's real formulas (300 MiB reserved, M = (heap − 300 MiB) × fraction, each task up to M ÷ cores, overhead = max(384 MiB, 10% of heap), container = heap + overhead + off-heap). The cluster is 96 cores and 768 GB. Times, cost units and spill sizes are relative values for comparing settings, not predictions. Non-heap use is assumed to be 300 MiB + 4% of heap, plus about 600 MB per Python worker for the pandas UDF workload; per-task objects are a fixed per-workload size x cores. Both are assumptions.</p>
+    <p class="killu"><b>Illustrative meters.</b> Cluster: 96 cores, 768 GB. Python worker about 600 MB each (assumed).</p>
     <ul class="kflag" id="kBites" aria-live="polite"></ul>
     <div class="code" id="kConf"><span class="ctag">spark-submit</span><ol></ol><button class="cpy" type="button">Copy</button></div>
    </div>
@@ -962,9 +1003,8 @@ html{scroll-padding-top:64px}
   <h2 id="h-cl" style="margin:4px 0 4px;font-size:clamp(24px,3vw,34px);letter-spacing:-.025em;font-weight:850">Shuffle and memory on AWS, GCP and Azure</h2>
   <p class="sent"><span class="pip y" aria-hidden="true"></span>documented <span class="pip w" aria-hidden="true" style="margin-left:12px"></span>works with a catch <span class="pip u" aria-hidden="true" style="margin-left:12px"></span>not confirmed in the docs we checked <span class="pip g" aria-hidden="true" style="margin-left:12px"></span>our guidance, not vendor docs · status 7 Dec 2026</p>
   <div class="cwrap"><div class="cgrid" role="table" aria-label="Spark shuffle and memory comparison across clouds" id="cgrid"></div></div>
-  <p class="xnote">Also on Azure: Synapse Spark 3.5 is GA with no end of support announced, though Microsoft steers new work to Fabric, and HDInsight on AKS was retired on 31 Jan 2025. For contrast outside Spark: Dataflow's batch shuffle moves the GroupByKey shuffle into the service backend, and Flink streams data between running tasks instead of writing it to files first.</p>
+  <p class="xnote">Azure: Synapse Spark 3.5 is GA, but Microsoft steers new work to Fabric; HDInsight on AKS retired 31 Jan 2025. Dataflow batch moves its shuffle into the service backend; Flink streams between tasks without files.</p>
   <div class="code" id="cd4"><span class="ctag">gcloud</span><ol></ol><button class="cpy" type="button">Copy</button></div>
-  <p class="plain" id="pl4"></p>
  </div>
 </section>
 
@@ -973,7 +1013,7 @@ html{scroll-padding-top:64px}
  <div class="wrapc">
   <p class="kick" style="--c:#b45309"><span class="dot"></span>7 · Hands-on</p>
   <h2 id="h-lab">Try it yourself</h2>
-  <p class="sent">Six steps on a laptop with Spark in local mode, about 20 minutes and 2 GB of RAM. You need <b>Java 17 or newer</b> (Spark 4 won't start on older JVMs) and Python 3.11+. In local mode the driver is also the executor, so <span class="mono">--driver-memory</span> is the heap that counts. <b>The expected outputs are illustrative:</b> we couldn't run these steps for this page (no JVM on the machine that built it), so shapes and formulas are right but your exact numbers, ids and file names will differ.</p>
+  <p class="sent">Six steps, Spark local mode, about 20 minutes, 2 GB of RAM. Needs <b>Java 17+</b> and Python 3.11+. <b>Outputs are illustrative:</b> we could not run these steps.</p>
   <ol class="xsteps">
    <li class="xstep">
     <h3>Install Spark and start a small session</h3>
@@ -985,7 +1025,7 @@ mkdir -p /tmp/spark-lab/local
 pyspark --master "local[4]" --driver-memory 1g \
   --conf spark.local.dir=/tmp/spark-lab/local \
   --conf spark.sql.adaptive.enabled=false \
-  --conf spark.sql.shuffle.partitions=300</pre><p class="plain"><strong>In plain words:</strong> 4 cores, a 1 GB heap, shuffle files under <span class="mono">/tmp/spark-lab/local</span>, and every shuffle split into exactly 300 partitions.</p></div>
+  --conf spark.sql.shuffle.partitions=300</pre></div>
     <div class="xout"><b>Expected (illustrative)</b><pre>Welcome to
       ____              __
      / __/__  ___ _____/ /__
@@ -1002,7 +1042,7 @@ df = spark.range(30_000_000).withColumn(
     "k", F.when(F.col("id") % 2 == 0, 0).otherwise(F.col("id") % 1000))
 agg = df.groupBy("k").agg(F.count("*").alias("n"), F.sum("id").alias("s"))
 agg.explain()
-agg.collect()[:3]</pre><p class="plain"><strong>In plain words:</strong> build the data, print the physical plan, then run it once so the shuffle files exist.</p></div>
+agg.collect()[:3]</pre></div>
     <div class="xout"><b>Expected (illustrative)</b><pre>== Physical Plan ==
 *(2) HashAggregate(keys=[k#2L], functions=[count(1), sum(id#0L)])
 +- Exchange hashpartitioning(k#2L, 300), ENSURE_REQUIREMENTS, [plan_id=27]
@@ -1012,7 +1052,7 @@ agg.collect()[:3]</pre><p class="plain"><strong>In plain words:</strong> build t
    </li>
    <li class="xstep">
     <h3>Look at the shuffle files and decode an index</h3>
-    <p>Keep the shell open (Spark deletes shuffle files when the shuffle is cleaned up or the app stops). In a second terminal, list the files, then read one <span class="mono">.index</span>: it's just big-endian 8-byte offsets.</p>
+    <p>Keep the shell open. In a second terminal, list the files, then read one <span class="mono">.index</span>: big-endian 8-byte offsets.</p>
     <div class="snip"><button class="cpy" type="button">Copy</button><pre>find /tmp/spark-lab/local -name 'shuffle_*' | sort | head -6
 ls -l $(find /tmp/spark-lab/local -name 'shuffle_*.index' | head -1)
 python3 - &lt;&lt;'EOF'
@@ -1022,7 +1062,7 @@ b = open(f, "rb").read()
 off = struct.unpack(f">{len(b)//8}q", b)
 print(f.split("/")[-1], "entries:", len(off), "data bytes:", off[-1])
 print("first block sizes:", [off[i+1] - off[i] for i in range(5)])
-EOF</pre><p class="plain"><strong>In plain words:</strong> 4 map tasks (one per input split) each wrote one <span class="mono">.data</span>, one <span class="mono">.index</span> and one checksum file. The index has 300 + 1 offsets = 2,408 bytes, and partition r's block is bytes offset[r] to offset[r+1].</p></div>
+EOF</pre></div>
     <div class="xout"><b>Expected (illustrative)</b><pre>/tmp/spark-lab/local/blockmgr-6c1e…/0c/shuffle_0_1_0.index
 /tmp/spark-lab/local/blockmgr-6c1e…/15/shuffle_0_0_0.checksum.ADLER32
 /tmp/spark-lab/local/blockmgr-6c1e…/2a/shuffle_0_0_0.data
@@ -1033,7 +1073,7 @@ first block sizes: [139, 0, 107, 104, 0]</pre></div>
    </li>
    <li class="xstep">
     <h3>Force a spill and read the spill metrics</h3>
-    <p>A global sort into only 4 partitions makes each task hold about 7.5 million rows, far more than its share of a 1 GB heap. The REST API behind <span class="mono">localhost:4040</span> reports the same Spill (Memory) and Spill (Disk) the UI shows.</p>
+    <p>A global sort into 4 partitions puts about 7.5 million rows in each task, far over its share of a 1 GB heap. The REST API behind <span class="mono">localhost:4040</span> reports the same Spill (Memory) and Spill (Disk).</p>
     <div class="snip"><button class="cpy" type="button">Copy</button><pre>import json, urllib.request
 spark.conf.set("spark.sql.shuffle.partitions", "4")
 df.orderBy(F.rand()).write.mode("overwrite").format("noop").save()
@@ -1042,11 +1082,11 @@ stages = json.load(urllib.request.urlopen(f"{ui}/api/v1/applications/{app}/stage
 for s in stages[:3]:
     print(s["stageId"], s["numTasks"], "tasks |",
           s["memoryBytesSpilled"] // 2**20, "MiB spilled (memory) |",
-          s["diskBytesSpilled"] // 2**20, "MiB spilled (disk)")</pre><p class="plain"><strong>In plain words:</strong> the sort stage spilled. The memory number is the rows' in-memory size when they were spilled; the disk number is the compressed bytes written. A ratio near 10:1 is normal.</p></div>
+          s["diskBytesSpilled"] // 2**20, "MiB spilled (disk)")</pre></div>
     <div class="xout"><b>Expected (illustrative)</b><pre>4 4 tasks | 1460 MiB spilled (memory) | 171 MiB spilled (disk)
 3 4 tasks | 0 MiB spilled (memory) | 0 MiB spilled (disk)
 2 4 tasks | 0 MiB spilled (memory) | 0 MiB spilled (disk)</pre></div>
-    <p class="xnote">With 4 partitions (200 or fewer, no map-side combine) the map side uses the bypass writer, which never sorts. You can't see the writer's name in the UI; it shows up only in debug logs.</p>
+    <p class="xnote">With 4 partitions the map side uses the bypass writer, which never sorts. Its name shows only in debug logs.</p>
    </li>
    <li class="xstep">
     <h3>Turn AQE back on and watch it coalesce</h3>
@@ -1055,7 +1095,7 @@ for s in stages[:3]:
 spark.conf.set("spark.sql.shuffle.partitions", "300")
 agg2 = df.groupBy("k").agg(F.count("*").alias("n"))
 agg2.collect()[:1]
-agg2.explain()</pre><p class="plain"><strong>In plain words:</strong> after the map stage, AQE saw that the 300 partitions held only a few KB in total and read them as a single partition. The <span class="mono">AQEShuffleRead coalesced</span> node says so.</p></div>
+agg2.explain()</pre></div>
     <div class="xout"><b>Expected (illustrative)</b><pre>== Physical Plan ==
 AdaptiveSparkPlan isFinalPlan=true
 +- == Final Plan ==
@@ -1071,7 +1111,7 @@ AdaptiveSparkPlan isFinalPlan=true
     <p>The executors endpoint reports <span class="mono">maxMemory</span>, which is the unified pool M for the driver-as-executor.</p>
     <div class="snip"><button class="cpy" type="button">Copy</button><pre>ex = json.load(urllib.request.urlopen(f"{ui}/api/v1/applications/{app}/executors"))
 print("Spark says M =", round(ex[0]["maxMemory"] / 2**20), "MiB")
-print("formula    M =", round((1024 - 300) * 0.6), "MiB  (1g heap, fraction 0.6)")</pre><p class="plain"><strong>In plain words:</strong> (heap − 300 MiB) × 0.6. On some JVMs and garbage collectors Spark's number comes out a little lower, because the JVM reports a usable max heap slightly below <span class="mono">-Xmx</span>.</p></div>
+print("formula    M =", round((1024 - 300) * 0.6), "MiB  (1g heap, fraction 0.6)")</pre></div>
     <div class="xout"><b>Expected (illustrative)</b><pre>Spark says M = 434 MiB
 formula    M = 434 MiB  (1g heap, fraction 0.6)</pre></div>
    </li>
@@ -1085,26 +1125,26 @@ formula    M = 434 MiB  (1g heap, fraction 0.6)</pre></div>
   </div>
   <div class="xpanel" role="tabpanel" id="xp-aws" aria-labelledby="xt-aws">
    <h3>EMR Serverless with serverless storage, or Glue with S3 shuffle</h3>
-   <p>On EMR Serverless 7.12+ one flag moves shuffle off the workers. On Glue, two job arguments send shuffle files to S3. Replace the role and bucket with yours. For EMR, set <span class="mono">APP_ID=YOUR_APPLICATION_ID</span> in the terminal first. The first command prints a <span class="mono">jobRunId</span>: set <span class="mono">RUN_ID=YOUR_JOB_RUN_ID</span> before you run the second.</p>
+   <p>Set <span class="mono">APP_ID</span> first; set <span class="mono">RUN_ID</span> from the printed <span class="mono">jobRunId</span>. Replace role and bucket.</p>
    <div class="snip"><button class="cpy" type="button">Copy</button><pre>aws emr-serverless start-job-run \
   --application-id "$APP_ID" \
   --execution-role-arn arn:aws:iam::111122223333:role/EMRServerlessJobRole \
   --job-driver '{"sparkSubmit":{"entryPoint":"s3://my-bucket/jobs/join.py",
     "sparkSubmitParameters":"--conf spark.aws.serverlessStorage.enabled=true --conf spark.executor.memory=8g --conf spark.executor.cores=4"}}'
 
-aws emr-serverless get-dashboard-for-job-run --application-id "$APP_ID" --job-run-id "$RUN_ID"</pre><p class="plain"><strong>In plain words:</strong> run the job with shuffle in serverless storage (off by default, no charge for the intermediate data), then get a link to its Spark UI to read Spill and Shuffle Read per stage.</p></div>
+aws emr-serverless get-dashboard-for-job-run --application-id "$APP_ID" --job-run-id "$RUN_ID"</pre></div>
    <div class="snip"><button class="cpy" type="button">Copy</button><pre>aws glue start-job-run --job-name big-join \
-  --arguments '{"--write-shuffle-files-to-s3":"true","--conf":"spark.shuffle.glue.s3ShuffleBucket=s3://my-bucket/shuffle/"}'</pre><p class="plain"><strong>In plain words:</strong> Glue writes shuffle to S3 instead of the worker's disk. The docs list this for Glue 3.0 and 4.0; check your version. Glue doesn't delete these files, so add an S3 lifecycle rule on that prefix.</p></div>
+  --arguments '{"--write-shuffle-files-to-s3":"true","--conf":"spark.shuffle.glue.s3ShuffleBucket=s3://my-bucket/shuffle/"}'</pre></div>
   </div>
   <div class="xpanel" role="tabpanel" id="xp-gcp" aria-labelledby="xt-gcp" hidden>
    <h3>Managed Service for Apache Spark: serverless batch, or a cluster with EFM</h3>
    <p>Google renamed Dataproc to Managed Service for Apache Spark in April 2026; the API and the <span class="mono">gcloud dataproc</span> commands didn't change.</p>
    <div class="snip"><button class="cpy" type="button">Copy</button><pre>gcloud dataproc batches submit pyspark gs://my-bucket/jobs/join.py \
   --region=us-central1 --version=3.0 \
-  --properties=spark.executor.cores=8,spark.executor.memory=24g,spark.sql.adaptive.advisoryPartitionSizeInBytes=128m</pre><p class="plain"><strong>In plain words:</strong> a serverless batch on runtime 3.0 (Spark 4.0.2). 24 GB plus the 40% PySpark overhead over 8 cores is about 4.2 GB (4,301 MiB) per core, inside the 1,024–7,424 MiB range. Shuffle goes to managed shuffle storage; don't set <span class="mono">spark.shuffle.service.enabled</span> or the batch fails.</p></div>
+  --properties=spark.executor.cores=8,spark.executor.memory=24g,spark.sql.adaptive.advisoryPartitionSizeInBytes=128m</pre></div>
    <div class="snip"><button class="cpy" type="button">Copy</button><pre>gcloud dataproc clusters create shuffle-lab --region=us-central1 \
   --image-version=2.2 --num-workers=2 --num-secondary-workers=2 \
-  --properties=dataproc:efm.spark.shuffle=primary-worker</pre><p class="plain"><strong>In plain words:</strong> Enhanced Flexibility Mode keeps shuffle data on the primary workers, so the secondary (often preemptible) workers can disappear without losing map outputs. Start near 1:1 primary to secondary.</p></div>
+  --properties=dataproc:efm.spark.shuffle=primary-worker</pre></div>
   </div>
   <div class="xpanel" role="tabpanel" id="xp-az" aria-labelledby="xt-az" hidden>
    <h3>Azure Databricks or Fabric notebooks</h3>
@@ -1114,11 +1154,11 @@ aws emr-serverless get-dashboard-for-job-run --application-id "$APP_ID" --job-ru
 EXPLAIN FORMATTED
 SELECT country, sum(amount) AS total
 FROM sales
-GROUP BY country;</pre><p class="plain"><strong>In plain words:</strong> Databricks picks the partition count per shuffle (auto-optimized shuffle), then the formatted plan shows the Exchange and, after a run, the adaptive reads.</p></div>
+GROUP BY country;</pre></div>
    <div class="snip"><button class="cpy" type="button">Copy</button><pre>%%configure
 {
   "conf": { "spark.native.enabled": "true" }
-}</pre><p class="plain"><strong>In plain words:</strong> the first cell of a Fabric notebook, so the session starts with the Gluten and Velox engine. Check the Fabric docs for which operators fall back to regular Spark.</p></div>
+}</pre></div>
   </div>
  </div>
 </section>
@@ -1128,53 +1168,44 @@ GROUP BY country;</pre><p class="plain"><strong>In plain words:</strong> Databri
  <div class="wrapc">
   <p class="kick" style="--c:#4338ca"><span class="dot"></span>8 · Reference</p>
   <h2 id="h-num">Numbers that matter</h2>
-  <p class="sent">Defaults, limits and prices practitioners tune, checked on 7 Dec 2026 against Spark 4.3.0 docs and source and the linked cloud pages. Prices are list prices in the region shown and change. Anything we couldn't confirm is left out.</p>
+  <p class="sent">Checked 7 Dec 2026 against Spark 4.3.0 docs. Prices change.</p>
+  <figure class="lbv lbv-scale" data-lbv="scale">
+   <ul>
+    <li data-v="9011" data-tone="warn"><span class="lbv-k">Container, 8g executor + 10% overhead</span><span class="lbv-v">9,011 MiB</span></li>
+    <li data-v="8192" data-tone="ok"><span class="lbv-k">JVM heap (spark.executor.memory)</span><span class="lbv-v">8,192 MiB</span></li>
+    <li data-v="4735" data-tone="ok"><span class="lbv-k">M: shared by execution and storage, (heap - 300) x 0.6</span><span class="lbv-v">4,735 MiB</span></li>
+    <li data-v="3157" data-tone="ok"><span class="lbv-k">User memory, your objects</span><span class="lbv-v">3,157 MiB</span></li>
+    <li data-v="2368" data-tone="ok"><span class="lbv-k">R: storage safe from eviction, M x 0.5</span><span class="lbv-v">2,368 MiB</span></li>
+    <li data-v="819" data-tone="bad"><span class="lbv-k">Overhead: Python workers, off-heap, buffers</span><span class="lbv-v">819 MiB</span></li>
+   </ul>
+   <figcaption>Rollup executor, 8g, defaults. Linear scale. Python workers live in the 819 MiB slice.</figcaption>
+  </figure>
   <div class="xnwrap"><table class="xnum">
-   <thead><tr><th>Knob or fact</th><th>Value</th><th>Why you'd care</th><th>Source</th></tr></thead>
+   <thead><tr><th>Knob or fact</th><th>Value</th><th>Why you'd care</th></tr></thead>
    <tbody>
-    <tr class="xg" style="--b:#0f766e;--f:#ccfbf1;--t:#134e4a"><td colspan="4">Shuffle write and read</td></tr>
-    <tr><td><span class="mono">spark.sql.shuffle.partitions</span></td><td class="v">200</td><td>Reduce partitions per SQL shuffle when AQE doesn't change it.</td><td class="s"><a href="https://spark.apache.org/docs/latest/sql-performance-tuning.html">Spark SQL tuning</a></td></tr>
-    <tr><td><span class="mono">spark.shuffle.sort.bypassMergeThreshold</span></td><td class="v">200</td><td>At or under this, with no map-side combine, each task opens one file per partition and skips sorting.</td><td class="s"><a href="https://spark.apache.org/docs/latest/configuration.html">Spark config</a></td></tr>
-    <tr><td>Max partitions for the serialized writer</td><td class="v">16,777,216</td><td>24 bits of partition id in each pointer.</td><td class="s"><a href="https://github.com/apache/spark/blob/master/core/src/main/java/org/apache/spark/shuffle/sort/PackedRecordPointer.java">PackedRecordPointer</a></td></tr>
-    <tr><td><span class="mono">.index</span> file size</td><td class="v">(R + 1) × 8 bytes</td><td>300 partitions = 2,408 bytes.</td><td class="s"><a href="https://github.com/apache/spark/blob/master/core/src/main/scala/org/apache/spark/shuffle/IndexShuffleBlockResolver.scala">IndexShuffleBlockResolver</a></td></tr>
-    <tr><td><span class="mono">spark.shuffle.file.buffer</span></td><td class="v">32k</td><td>Per open writer; bigger means fewer disk syscalls.</td><td class="s"><a href="https://spark.apache.org/docs/latest/configuration.html">Spark config</a></td></tr>
-    <tr><td><span class="mono">spark.io.compression.codec</span></td><td class="v">lz4</td><td>Shuffle and spill compression; zstd is smaller, costs CPU.</td><td class="s"><a href="https://spark.apache.org/docs/latest/configuration.html">Spark config</a></td></tr>
-    <tr><td><span class="mono">spark.shuffle.checksum.algorithm</span></td><td class="v">ADLER32 (on)</td><td>Tells disk corruption from network corruption.</td><td class="s"><a href="https://spark.apache.org/docs/latest/configuration.html">Spark config</a></td></tr>
-    <tr><td><span class="mono">spark.reducer.maxSizeInFlight</span></td><td class="v">48m</td><td>Remote bytes a reducer fetches at once.</td><td class="s"><a href="https://spark.apache.org/docs/latest/configuration.html">Spark config</a></td></tr>
-    <tr><td><span class="mono">spark.network.maxRemoteBlockSizeFetchToMem</span></td><td class="v">200m</td><td>Bigger blocks stream to disk instead of memory.</td><td class="s"><a href="https://spark.apache.org/docs/latest/configuration.html">Spark config</a></td></tr>
-    <tr><td><span class="mono">spark.shuffle.io.maxRetries</span> / <span class="mono">retryWait</span></td><td class="v">3 / 5s</td><td>Then FetchFailedException and a stage retry.</td><td class="s"><a href="https://spark.apache.org/docs/latest/configuration.html">Spark config</a></td></tr>
-    <tr><td><span class="mono">spark.stage.maxConsecutiveAttempts</span> / <span class="mono">spark.task.maxFailures</span></td><td class="v">4 / 4</td><td>Stage: 4 consecutive fetch-failure attempts, then the job aborts. Task: 4 ordinary failures of one task (fetch failures don't count here).</td><td class="s"><a href="https://spark.apache.org/docs/latest/configuration.html">Spark config</a></td></tr>
-    <tr><td>HighlyCompressedMapStatus above</td><td class="v">2,000 partitions</td><td>Above this the driver keeps average block sizes plus exact sizes only for blocks over 100 MiB.</td><td class="s"><a href="https://github.com/apache/spark/blob/master/core/src/main/scala/org/apache/spark/internal/config/package.scala">config/package.scala</a></td></tr>
-    <tr><td>External Shuffle Service port</td><td class="v">7337</td><td>Open it between nodes on YARN or standalone.</td><td class="s"><a href="https://spark.apache.org/docs/latest/configuration.html">Spark config</a></td></tr>
-    <tr><td>Push shuffle block / batch / merged chunk</td><td class="v">1m / 3m / 2m</td><td>Magnet pushes small blocks in batches; mergers need max(5, 5% of R).</td><td class="s"><a href="https://spark.apache.org/docs/latest/configuration.html">Spark config</a></td></tr>
-    <tr class="xg" style="--b:#4338ca;--f:#e0e7ff;--t:#1e1b4b"><td colspan="4">Memory</td></tr>
-    <tr><td>Reserved system memory / minimum heap</td><td class="v">300 MiB / 450 MiB</td><td>Taken off the heap before M is computed.</td><td class="s"><a href="https://github.com/apache/spark/blob/master/core/src/main/scala/org/apache/spark/memory/UnifiedMemoryManager.scala">UnifiedMemoryManager</a></td></tr>
-    <tr><td><span class="mono">spark.memory.fraction</span> / <span class="mono">storageFraction</span></td><td class="v">0.6 / 0.5</td><td>Size of M and of the cache floor R inside it.</td><td class="s"><a href="https://spark.apache.org/docs/latest/tuning.html">Spark tuning</a></td></tr>
-    <tr><td>Execution memory per task</td><td class="v">1/(2N) to 1/N of M</td><td>N = active tasks. 8g, 4 cores: 592 to 1,184 MiB.</td><td class="s"><a href="https://github.com/apache/spark/blob/master/core/src/main/scala/org/apache/spark/memory/ExecutionMemoryPool.scala">ExecutionMemoryPool</a></td></tr>
-    <tr><td><span class="mono">spark.executor.memoryOverheadFactor</span> / minimum</td><td class="v">0.10 / 384m</td><td>0.40 for non-JVM jobs on Kubernetes.</td><td class="s"><a href="https://spark.apache.org/docs/latest/configuration.html">Spark config</a></td></tr>
-    <tr><td><span class="mono">spark.memory.offHeap.enabled</span> / <span class="mono">size</span></td><td class="v">false / 0</td><td>Off-heap size is added to the container with heap, overhead and pyspark.memory. When enabled, Tungsten execution pages come from it; Gluten sizes native memory from it.</td><td class="s"><a href="https://spark.apache.org/docs/latest/configuration.html">Spark config</a></td></tr>
-    <tr><td>Heap under 32 GB</td><td class="v">≤ 31g</td><td>Below 32 GB the JVM can use compressed oops: 4-byte object references instead of 8.</td><td class="s"><a href="https://spark.apache.org/docs/latest/tuning.html">Spark tuning</a></td></tr>
-    <tr><td>GC time ÷ task time</td><td class="v">&gt; 10%</td><td>The Executors tab shades Task Time red past this. Investigate GC before adding memory.</td><td class="s"><a href="https://github.com/apache/spark/blob/master/core/src/main/resources/org/apache/spark/ui/static/executorspage.js">executorspage.js</a></td></tr>
-    <tr><td>Spill check</td><td class="v">from 5 MiB, every 32 records</td><td>When a collection may start spilling.</td><td class="s"><a href="https://github.com/apache/spark/blob/master/core/src/main/scala/org/apache/spark/util/collection/Spillable.scala">Spillable</a></td></tr>
-    <tr><td>Tungsten page size default</td><td class="v">1 MB – 64 MB</td><td>nextPow2(pool ÷ cores ÷ 16), clamped.</td><td class="s"><a href="https://github.com/apache/spark/blob/master/core/src/main/scala/org/apache/spark/memory/MemoryManager.scala">MemoryManager</a></td></tr>
-    <tr><td><span class="mono">spark.driver.maxResultSize</span></td><td class="v">1g</td><td>collect() bigger than this fails on purpose.</td><td class="s"><a href="https://spark.apache.org/docs/latest/configuration.html">Spark config</a></td></tr>
-    <tr><td>Exit codes</td><td class="v">52 · 143 · 137</td><td>Heap OOM in the JVM · YARN SIGTERM kill · kernel cgroup SIGKILL.</td><td class="s"><a href="https://github.com/apache/spark/blob/master/core/src/main/scala/org/apache/spark/util/SparkExitCode.scala">SparkExitCode</a> (52); POSIX 128+signal (143, 137)</td></tr>
-    <tr class="xg" style="--b:#b45309;--f:#fef3c7;--t:#78350f"><td colspan="4">AQE</td></tr>
-    <tr><td>Advisory partition size</td><td class="v">64 MB</td><td>Target size when coalescing or splitting.</td><td class="s"><a href="https://spark.apache.org/docs/latest/sql-performance-tuning.html">Spark SQL tuning</a></td></tr>
-    <tr><td>Skewed partition</td><td class="v">&gt; 5 × median and &gt; 256 MB</td><td>Both must hold; joins only.</td><td class="s"><a href="https://spark.apache.org/docs/latest/sql-performance-tuning.html">Spark SQL tuning</a></td></tr>
-    <tr><td><span class="mono">spark.sql.autoBroadcastJoinThreshold</span></td><td class="v">10 MB</td><td>Small sides skip the shuffle entirely.</td><td class="s"><a href="https://spark.apache.org/docs/latest/sql-performance-tuning.html">Spark SQL tuning</a></td></tr>
-    <tr class="xg" style="--b:#0369a1;--f:#e0f2fe;--t:#0c4a6e"><td colspan="4">Managed services</td></tr>
-    <tr><td>EMR Serverless worker disk</td><td class="v">20 GB free · shuffle-optimized up to 2 TB</td><td>Shuffle-optimized disks need release 7.1.0+.</td><td class="s"><a href="https://docs.aws.amazon.com/emr/latest/EMR-Serverless-UserGuide/jobs-shuffle-optimized-disks.html">EMR Serverless disks</a></td></tr>
-    <tr><td>EMR Serverless serverless storage cap</td><td class="v">200 GB or 1 TB per job</td><td>200 GB on 7.12, 7.13, 8.0; 1 TB on 7.14+ and 8.1+ in most regions.</td><td class="s"><a href="https://docs.aws.amazon.com/emr/latest/EMR-Serverless-UserGuide/jobs-serverless-storage.html">Serverless storage</a></td></tr>
-    <tr><td>EMR Serverless price (us-east-1)</td><td class="v">$0.052624 vCPU-h · $0.0057785 GB-h</td><td>Spill-heavy jobs pay for the memory they hold.</td><td class="s"><a href="https://aws.amazon.com/emr/pricing/">EMR pricing</a></td></tr>
-    <tr><td>Glue G.1X / G.2X free disk</td><td class="v">≈ 44 GB / 78 GB</td><td>Shuffle plus spill beyond this: No space left on device.</td><td class="s"><a href="https://docs.aws.amazon.com/glue/latest/dg/worker-types.html">Glue worker types</a></td></tr>
-    <tr><td>Glue DPU</td><td class="v">4 vCPU · 16 GB · $0.44/h</td><td>One executor per worker.</td><td class="s"><a href="https://aws.amazon.com/glue/pricing/">Glue pricing</a></td></tr>
-    <tr><td>GCP serverless memory per core (standard)</td><td class="v">1,024 – 7,424 MiB</td><td>Memory + overhead ÷ cores; outside this the batch fails.</td><td class="s"><a href="https://docs.cloud.google.com/dataproc-serverless/docs/concepts/properties">Serverless properties</a></td></tr>
-    <tr><td>GCP serverless DCU / shuffle storage</td><td class="v">$0.06 DCU-h · $0.000054795 GiB-h</td><td>Standard tier; premium DCU is $0.089.</td><td class="s"><a href="https://cloud.google.com/dataproc-serverless/pricing">Serverless pricing</a></td></tr>
-    <tr><td>GCP clusters management fee</td><td class="v">$0.01 per vCPU-h</td><td>On top of Compute Engine.</td><td class="s"><a href="https://cloud.google.com/dataproc-serverless/pricing">GCP pricing</a></td></tr>
-    <tr><td>Databricks AQE broadcast threshold</td><td class="v">30 MB</td><td>Higher than OSS's 10 MB.</td><td class="s"><a href="https://docs.databricks.com/aws/en/optimizations/aqe">Databricks AQE</a></td></tr>
+    <tr class="xg" style="--b:#0f766e;--f:#ccfbf1;--t:#134e4a"><td colspan="3">Shuffle write and read</td></tr>
+    <tr><td><span class="mono">spark.sql.shuffle.partitions</span></td><td class="v">200</td><td>Reduce partitions per SQL shuffle unless AQE changes it.</td></tr>
+    <tr><td><span class="mono">spark.shuffle.sort.bypassMergeThreshold</span></td><td class="v">200</td><td>At or under, with no map-side combine: one file per partition, no sort.</td></tr>
+    <tr><td><span class="mono">.index</span> file size</td><td class="v">(R + 1) × 8 bytes</td><td>300 partitions = 2,408 bytes.</td></tr>
+    <tr><td><span class="mono">spark.io.compression.codec</span></td><td class="v">lz4</td><td>Shuffle and spill; zstd is smaller, costs CPU.</td></tr>
+    <tr><td><span class="mono">spark.shuffle.io.maxRetries</span> / <span class="mono">retryWait</span></td><td class="v">3 / 5s</td><td>Then FetchFailedException and a stage retry.</td></tr>
+    <tr><td><span class="mono">spark.stage.maxConsecutiveAttempts</span> / <span class="mono">spark.task.maxFailures</span></td><td class="v">4 / 4</td><td>Stage: 4 fetch-failure attempts, then abort. Task: 4 ordinary failures; fetch failures don't count.</td></tr>
+    <tr class="xg" style="--b:#4338ca;--f:#e0e7ff;--t:#1e1b4b"><td colspan="3">Memory</td></tr>
+    <tr><td>Reserved memory / minimum heap</td><td class="v">300 MiB / 450 MiB</td><td>Taken off the heap before M.</td></tr>
+    <tr><td><span class="mono">spark.memory.fraction</span> / <span class="mono">storageFraction</span></td><td class="v">0.6 / 0.5</td><td>Size of M, and of the cache floor R inside it.</td></tr>
+    <tr><td>Execution memory per task</td><td class="v">1/(2N) to 1/N of M</td><td>N = active tasks. 8g, 4 cores: 592 to 1,184 MiB.</td></tr>
+    <tr><td><span class="mono">spark.executor.memoryOverheadFactor</span> / minimum</td><td class="v">0.10 / 384m</td><td>0.40 for non-JVM jobs on Kubernetes.</td></tr>
+    <tr><td><span class="mono">spark.memory.offHeap.enabled</span> / <span class="mono">size</span></td><td class="v">false / 0</td><td>Added to the container with heap, overhead and pyspark.memory. When on, Tungsten pages and Gluten native memory come from it.</td></tr>
+    <tr><td>GC time ÷ task time</td><td class="v">&gt; 10%</td><td>Executors tab shades Task Time red. Check GC before adding memory.</td></tr>
+    <tr><td>Exit codes</td><td class="v">52 · 143 · 137</td><td>Heap OOM in the JVM · YARN SIGTERM kill · cgroup SIGKILL (POSIX 128 + signal; 52 is SparkExitCode).</td></tr>
+    <tr class="xg" style="--b:#b45309;--f:#fef3c7;--t:#78350f"><td colspan="3">AQE</td></tr>
+    <tr><td>Advisory partition size</td><td class="v">64 MB</td><td>Target when coalescing or splitting.</td></tr>
+    <tr><td><span class="mono">spark.sql.autoBroadcastJoinThreshold</span></td><td class="v">10 MB</td><td>Small sides skip the shuffle.</td></tr>
+    <tr class="xg" style="--b:#0369a1;--f:#e0f2fe;--t:#0c4a6e"><td colspan="3">Managed services</td></tr>
+    <tr><td>EMR Serverless serverless storage cap</td><td class="v">200 GB or 1 TB per job</td><td>200 GB on 7.12, 7.13, 8.0; 1 TB on 7.14+ and 8.1+ in most regions.</td></tr>
+    <tr><td>Glue G.1X / G.2X free disk</td><td class="v">≈ 44 GB / 78 GB</td><td>Beyond this: No space left on device.</td></tr>
    </tbody></table></div>
-  <p class="xcalc"><b>Put three rows together:</b> 1,000 map tasks × 2,000 reducers is 2,000,000 blocks to fetch even though sort shuffle wrote only 3,000 files. If the stage moves 200 GB, the average block is about 100 KB: small random reads. And because there are more than 2,000 partitions, the driver sees average sizes for anything under 100 MiB, so AQE may not notice a 90 MiB hot block.</p>
+  <p class="xcalc"><b>Rollup:</b> 1,000 × 2,000 = 2,000,000 blocks, about 100 KB each at 200 GB: small random reads.</p>
  </div>
 </section>
 
@@ -1182,43 +1213,39 @@ GROUP BY country;</pre><p class="plain"><strong>In plain words:</strong> Databri
 <section class="xsec xc" id="incidents" aria-labelledby="h-inc">
  <div class="wrapc">
   <p class="kick" style="--c:#be123c"><span class="dot"></span>9 · From the field</p>
-  <h2 id="h-inc">Four incidents, traced to the mechanism</h2>
-  <p class="sent">Composite cases built from documented failure modes; the numbers are illustrative, not from a named company's postmortem. These are the pieces above, failing in production. Each root cause is one of them doing exactly what it was designed to do.</p>
+  <h2 id="h-inc">The rollup night, then three more failures</h2>
+  <p class="sent">Composite cases from documented failure modes. Numbers are illustrative.</p>
+  <ol class="lbv lbv-timeline" aria-label="The nightly rollup that died with exit 143">
+   <li data-phase="normal"><time>01:00</time><span class="lbv-phase">Normal</span><p>The rollup starts: 8g executors, 4 cores, 200 GB shuffle. Overhead is the default 819 MiB.</p></li>
+   <li data-phase="broke"><time>02:05</time><span class="lbv-phase">Broke</span><p>A new pandas UDF runs. Each Python worker holds about 600 MB of Arrow batches. Four workers plus Netty pass 819 MiB.</p></li>
+   <li data-phase="broke"><time>02:06</time><span class="lbv-phase">Broke</span><p>YARN kills the container: <code>exceeding physical memory limits</code>, exit 143. The heap was fine. The map outputs on that executor are gone.</p></li>
+   <li data-phase="broke"><time>02:10</time><span class="lbv-phase">Broke</span><p>Reducers hit <code>FetchFailedException</code>. Maps rerun, die again, and the stage aborts after 4 attempts.</p></li>
+   <li data-phase="fix"><time>Next day</time><span class="lbv-phase">Fix</span><p><code>spark.executor.pyspark.memory=2g</code> gives Python its own counted budget. Or overhead 2–3g, or fewer cores per executor.</p></li>
+   <li data-phase="fix"><time>Later</time><span class="lbv-phase">Prevent</span><p>Size overhead for non-JVM work. On Kubernetes the 0.40 factor exists for this; the same failure shows as OOMKilled, exit 137.</p></li>
+  </ol>
   <ul class="xinc">
-   <li class="xcard" style="--b:#be185d;--t:#831843">
-    <h3>"The heap was fine"</h3>
-    <dl>
-     <dt>Symptom</dt><dd>A PySpark job with pandas UDFs, 8g executors and 4 cores, failed after 4 stage attempts. Logs: <code>Container killed by YARN for exceeding physical memory limits … Consider boosting spark.executor.memoryOverhead</code>, exit 143, then <code>FetchFailedException</code>.</dd>
-     <dt class="r">Root cause</dt><dd>Each Python worker held about 600 MB of Arrow batches. Four of them plus Netty buffers went far past the 819 MiB default overhead (beat 2). Killed executors took their map outputs with them, so reducers hit fetch failures (beat 3).</dd>
-     <dt class="f">Fix</dt><dd><code>spark.executor.pyspark.memory=2g</code> so Python has its own counted budget, or overhead of 2–3g, or fewer cores per executor so fewer Python workers share one container.</dd>
-     <dt>Prevention</dt><dd>Size overhead for non-JVM work on purpose. On Kubernetes, Spark's 0.40 non-JVM factor exists for this; the same failure there shows as OOMKilled, exit 137.</dd>
-    </dl>
-   </li>
    <li class="xcard" style="--b:#475569;--t:#1e293b">
     <h3>"No space left on device"</h3>
     <dl>
-     <dt>Symptom</dt><dd>A large Glue join on G.1X workers died with <code>java.io.IOException: No space left on device</code>, followed by <code>MetadataFetchFailedException: Missing an output location for shuffle</code>.</dd>
-     <dt class="r">Root cause</dt><dd>Map outputs plus spill runs (beat 1) are written to the worker's local disk, about 44 GB free on G.1X. The join's shuffle didn't fit, the executor failed, and its map outputs vanished from the driver's registry.</dd>
-     <dt class="f">Fix</dt><dd>Turn on S3 shuffle (<code>--write-shuffle-files-to-s3</code>) or move to G.2X or larger, and broadcast or pre-filter the smaller side to shrink the shuffle.</dd>
-     <dt>Prevention</dt><dd>Watch Shuffle Write per stage against the disk per worker. Add an S3 lifecycle rule on the shuffle prefix, since the plugin doesn't delete files.</dd>
+     <dt>Symptom</dt><dd>A Glue join on G.1X died with <code>No space left on device</code>, then <code>Missing an output location for shuffle</code>.</dd>
+     <dt class="r">Root cause</dt><dd>Map outputs and spill runs (beat 1) filled about 44 GB of local disk. The executor failed and its outputs vanished.</dd>
+     <dt class="f">Fix</dt><dd>S3 shuffle (<code>--write-shuffle-files-to-s3</code>), G.2X or larger, or broadcast the small side. Add an S3 lifecycle rule; the plugin doesn't delete files.</dd>
     </dl>
    </li>
    <li class="xcard" style="--b:#b45309;--t:#78350f">
     <h3>"Stuck at 199 of 200"</h3>
     <dl>
-     <dt>Symptom</dt><dd>A daily <code>groupBy(customer_id)</code> finished 199 tasks in 4 seconds each, then one task ran 38 minutes with tens of GB of Spill (Disk). AQE was on.</dd>
-     <dt class="r">Root cause</dt><dd>One test account owned 40% of rows, so the partitioner sent them all to one reduce task. Its sorter spilled run after run (beats 1 and 2). AQE's skew handling splits shuffled joins (sort-merge and shuffled hash) only, not aggregations.</dd>
-     <dt class="f">Fix</dt><dd>Filter the test account, or salt the key: add <code>floor(rand() * 16)</code>, aggregate on (key, salt), then aggregate again on key.</dd>
-     <dt>Prevention</dt><dd>Alert when max task duration in a stage is many times the 75th percentile. Profile key frequencies before you pick a grouping or join key.</dd>
+     <dt>Symptom</dt><dd>A <code>groupBy(customer_id)</code> finished 199 tasks in 4 seconds each. One ran 38 minutes with tens of GB spilled. AQE was on.</dd>
+     <dt class="r">Root cause</dt><dd>One test account owned 40% of rows. AQE splits shuffled joins only, not aggregations.</dd>
+     <dt class="f">Fix</dt><dd>Filter the account, or salt: add <code>floor(rand() * 16)</code>, aggregate on (key, salt), then on key.</dd>
     </dl>
    </li>
    <li class="xcard" style="--b:#7c3aed;--t:#4c1d95">
     <h3>"The broadcast that ate the driver"</h3>
     <dl>
-     <dt>Symptom</dt><dd>A nightly join that had run as SortMergeJoin for months switched to BroadcastHashJoin after a statistics refresh and failed with <code>Not enough memory to build and broadcast the table to all worker nodes</code>, or <code>Cannot broadcast the table that is larger than 8GB</code>.</dd>
-     <dt class="r">Root cause</dt><dd>The estimated size of one side fell under the broadcast threshold (stale or filter-skewed stats, or AQE converting at runtime with <code>spark.sql.adaptive.autoBroadcastJoinThreshold</code>). The driver collects that side, builds the hash relation in its own memory, which can be several times the on-disk size, then ships a copy to every executor's storage memory. No shuffle, but the driver and every executor now hold the table.</dd>
-     <dt class="f">Fix</dt><dd>Hint <code>/*+ MERGE(t) */</code> or <code>/*+ SHUFFLE_HASH(t) */</code> on the critical join, lower the broadcast thresholds, or give the driver more memory.</dd>
-     <dt>Prevention</dt><dd>Alert on physical plan changes for critical jobs, and keep table statistics fresh. Note the thresholds differ: 10 MB in open-source Spark, 30 MB for AQE on Databricks.</dd>
+     <dt>Symptom</dt><dd>After a statistics refresh, a SortMergeJoin became a BroadcastHashJoin and failed with <code>Not enough memory to build and broadcast the table</code>.</dd>
+     <dt class="r">Root cause</dt><dd>Stale stats put one side under the threshold. The driver builds the hash relation in its own memory, then ships it to every executor.</dd>
+     <dt class="f">Fix</dt><dd>Hint <code>/*+ MERGE(t) */</code>, lower the thresholds (10 MB open source, 30 MB for AQE on Databricks), or refresh stats.</dd>
     </dl>
    </li>
   </ul>
@@ -1229,8 +1256,8 @@ GROUP BY country;</pre><p class="plain"><strong>In plain words:</strong> Databri
 <section class="xsec xd" id="quiz" aria-labelledby="h-quiz">
  <div class="wrapc">
   <p class="kick" style="--c:#4338ca"><span class="dot"></span>10 · Check yourself</p>
-  <h2 id="h-quiz">Six questions on the internals</h2>
-  <p class="sent">Pick an answer to see why it's right or wrong. One try per question; Try again resets everything.</p>
+  <h2 id="h-quiz">Six decisions on the internals</h2>
+  <p class="sent">One try per question.</p>
   <div class="xquiz" id="xquiz"></div>
   <div class="xscore" aria-live="polite"><span class="lab2">Score</span><span class="big" id="xscore">0 / 6</span><span id="xprog" style="color:var(--ink3);font-size:14px">0 of 6 answered</span><button type="button" class="rst" id="xretry">Try again</button></div>
  </div>
@@ -1240,67 +1267,33 @@ GROUP BY country;</pre><p class="plain"><strong>In plain words:</strong> Databri
 <section class="xsec xe" id="interview" aria-labelledby="h-iv">
  <div class="wrapc">
   <p class="kick" style="--c:#0f766e"><span class="dot"></span>11 · Architect and interview questions</p>
-  <h2 id="h-iv">Questions worth a whiteboard</h2>
-  <p class="sent">Try your own answer before opening the model one.</p>
+  <h2 id="h-iv">Questions the rollup raises</h2>
+  <p class="sent">Answer before you open each one.</p>
   <div class="xiv">
    <details>
-    <summary>Why did Spark move from hash shuffle to sort shuffle, and what problem does sort shuffle still leave?</summary>
+    <summary>1,000 map tasks, 2,000 reducers. Why is the write cheap but the read slow?</summary>
     <div class="xans">
-     <p>Hash shuffle made one file per map task per reducer: M × R files. At 1,000 × 2,000 that's 2,000,000 files, each with an open handle and a buffer while it's written. Sort shuffle writes one <span class="mono">.data</span> and one <span class="mono">.index</span> per map task, so 2M files (3M with checksums).</p>
+     <p>Sort shuffle writes one <span class="mono">.data</span> and one <span class="mono">.index</span> per map task: 2,000 files, not the 2,000,000 of hash shuffle. Reducers still fetch M × R small blocks, and the files die with their executor. Push-based shuffle or a remote shuffle service fixes both.</p>
+    </div>
+   </details>
+   <details>
+    <summary>The rollup moves from YARN to Kubernetes. What breaks?</summary>
+    <div class="xans">
+     <p>No External Shuffle Service, so shuffle files die with the pod and spot reclaims become fetch failures.</p>
      <ul>
-      <li><b>Still left:</b> the number of blocks reducers fetch is M × R. At scale those blocks are tens of KB, so the disks serving them do small random reads.</li>
-      <li><b>Also left:</b> shuffle files live with the executor or node that wrote them. Lose it and the map stage partly reruns.</li>
-      <li><b>What fixes those:</b> push-based shuffle (Magnet) merges blocks per reduce partition into sequential files and keeps a second copy. Remote shuffle services (Celeborn, Uniffle) and managed shuffle storage move the bytes off executors entirely.</li>
+      <li><b>Shuffle tracking</b> (<span class="mono">spark.dynamicAllocation.shuffleTracking.enabled</span>) keeps executors holding live shuffle data.</li>
+      <li><b>Decommissioning</b> (<span class="mono">spark.storage.decommission.shuffleBlocks.enabled</span>) migrates blocks off a leaving pod. <b>PVC reuse</b> (<span class="mono">KubernetesLocalDiskShuffleDataIO</span>) hands the volume on.</li>
+      <li>Non-JVM jobs get 0.40 overhead; tmpfs local dirs count against pod memory.</li>
      </ul>
     </div>
    </details>
    <details>
-    <summary>Size executors for a 16 vCPU / 128 GB YARN node running a PySpark job with pandas UDFs.</summary>
-    <div class="xans">
-     <p>Start by leaving about 1 core and a few GB for the OS and NodeManager. A common split is 3 executors × 5 cores. Treat this as practitioner habit, not Apache guidance; the tuning guide only asks for 2–3 tasks per core.</p>
-     <ul>
-      <li><b>Budget per executor:</b> about 40 GB of container. Don't spend it all on heap: Python workers live outside the heap.</li>
-      <li><b>Python:</b> set <span class="mono">spark.executor.pyspark.memory</span> (for example 8g, so about 1.6 GB per worker at 5 cores) so it's counted in the container instead of hiding in overhead.</li>
-      <li><b>Heap and overhead:</b> heap about 28g, overhead about 4g (above the 10% default because of Arrow and Netty). 28 + 4 + 8 = 40 GB, rounded up to 1 GB by YARN.</li>
-      <li><b>Per task:</b> M = (28,672 − 300) × 0.6 ≈ 17,023 MiB, so each of 5 tasks gets 1.7 to 3.4 GB of execution memory.</li>
-      <li><b>Why 28g and not 34g:</b> 28g stays under the 32 GB line. Above it the JVM drops compressed oops and every object reference doubles to 8 bytes, so a slightly bigger heap can hold less data.</li>
-      <li>Then measure: Spill per stage, GC time, and peak memory. Adjust cores per executor before adding heap.</li>
-     </ul>
-    </div>
-   </details>
-   <details>
-    <summary>You're moving a shuffle-heavy batch job from YARN with an External Shuffle Service to Kubernetes. What breaks?</summary>
-    <div class="xans">
-     <p>Kubernetes has no External Shuffle Service, so shuffle files die with the executor pod. Dynamic allocation can no longer remove idle executors freely, and spot or preemptible reclaims turn into fetch failures and stage reruns.</p>
-     <ul>
-      <li><b>Shuffle tracking</b> (<span class="mono">spark.dynamicAllocation.shuffleTracking.enabled</span>): keeps executors that hold live shuffle data. Simple, but you hold idle pods longer.</li>
-      <li><b>Decommissioning</b> with <span class="mono">spark.storage.decommission.shuffleBlocks.enabled</span> and a fallback storage path on object storage: blocks migrate off a pod that's being removed.</li>
-      <li><b>PVC reuse</b> with <span class="mono">KubernetesLocalDiskShuffleDataIO</span>: a replacement pod picks up the old volume.</li>
-      <li><b>Remote shuffle service</b> (Celeborn, Uniffle) or a managed option (EMR Serverless serverless storage, GCP serverless shuffle storage).</li>
-      <li>Also watch memory: non-JVM jobs get 0.40 overhead on K8s, and tmpfs local dirs count against pod memory.</li>
-     </ul>
-    </div>
-   </details>
-   <details>
-    <summary>A join has 2 stragglers out of 4,000 tasks. AQE is on but didn't split them. Give three reasons.</summary>
+    <summary>A join has 2 stragglers in 4,000 tasks. AQE is on but did not split them. Why?</summary>
     <div class="xans">
      <ul>
-      <li><b>Below the threshold:</b> a partition must be more than 5 × the median and more than 256 MB. A 200 MB straggler isn't skewed by that rule.</li>
-      <li><b>Invisible sizes:</b> with more than 2,000 partitions the driver's MapStatus keeps average block sizes plus exact sizes only for blocks over 100 MiB. Skew made of many 50 MiB blocks can average out.</li>
-      <li><b>Wrong operator:</b> a broadcast join or an aggregation won't be split; only shuffled joins are.</li>
-      <li><b>Wrong side:</b> AQE can't split the null-supplying side of an outer join (for example the right side of a LEFT OUTER JOIN), and it can split neither side of a FULL OUTER JOIN.</li>
-      <li><b>Extra shuffle needed:</b> <span class="mono">forceOptimizeSkewedJoin</span> is false by default, so AQE won't add a shuffle just to fix skew.</li>
-     </ul>
-    </div>
-   </details>
-   <details>
-    <summary>Compare EMR Serverless serverless storage, GCP serverless shuffle storage and Glue S3 shuffle. When does local NVMe still win?</summary>
-    <div class="xans">
-     <ul>
-      <li><b>Cost model:</b> EMR Serverless serverless storage doesn't charge for intermediate data; GCP bills shuffle storage per GiB-hour (about $0.04 per GiB-month standard); Glue S3 shuffle pays normal S3 storage and requests, and files stay until a lifecycle rule removes them.</li>
-      <li><b>Limits:</b> EMR caps it per job (200 GB or 1 TB by release) and excludes streaming, interactive and very small workers. GCP rejects YARN shuffle properties. Glue's docs list the plugin for 3.0 and 4.0.</li>
-      <li><b>Failure semantics:</b> all three keep map outputs when a worker disappears, which is the point. With local disk, a lost worker means a partial map-stage rerun.</li>
-      <li><b>When local NVMe wins:</b> many tiny partitions where per-request latency dominates, latency-sensitive interactive stages, and shuffles small enough that loss is cheap to redo.</li>
+      <li><b>Below threshold:</b> a partition must exceed 5 × the median and 256 MB.</li>
+      <li><b>Invisible sizes:</b> above 2,000 partitions the driver keeps exact sizes only for blocks over 100 MiB.</li>
+      <li><b>Wrong operator:</b> only shuffled joins split. Not the null-supplying side of an outer join, nor FULL OUTER.</li>
      </ul>
     </div>
    </details>
@@ -1313,7 +1306,7 @@ GROUP BY country;</pre><p class="plain"><strong>In plain words:</strong> Databri
  <div class="wrapc">
   <h2 id="h-deep" class="sr">Go deeper</h2>
   <details class="more">
-   <summary>Go deeper: writer choice, pointers, spill trigger, MapStatus, push shuffle, Kubernetes, OOM map, EXPLAIN</summary>
+   <summary>Go deeper: writer choice, pointers, spill trigger, MapStatus, push shuffle, error map</summary>
    <div class="mgrid">
     <section>
      <h3>Which writer runs</h3>
@@ -1324,49 +1317,42 @@ elif serializer relocatable (Kryo, UnsafeRow) \
     UnsafeShuffleWriter                       # "tungsten-sort", beat 1
 else:
     SortShuffleWriter                         # ExternalSorter, Java objects</pre>
-     <p class="hedge">From <span class="mono">SortShuffleManager.registerShuffle</span>. SQL Exchanges never ask for map-side combine (partial aggregation is its own operator), so SQL takes the bypass path at 200 or fewer partitions and the serialized path above. RDD <span class="mono">reduceByKey</span> always uses SortShuffleWriter.</p>
+     <p class="hedge">From <span class="mono">SortShuffleManager.registerShuffle</span>. SQL uses bypass at 200 or fewer partitions; RDD <span class="mono">reduceByKey</span> always uses SortShuffleWriter. Bypass opens one 32 KB writer per partition: 200 × 32 KB ≈ 6.4 MB per task.</p>
      <h3 style="margin-top:10px">Inside one 8-byte pointer</h3>
      <div class="bits" aria-hidden="true"><span style="flex:24;background:#e0e7ff;border-color:#4338ca;color:#1e1b4b">24 bits · partition</span><span style="flex:13;background:#f1f5f9;border-color:#475569">13 · page</span><span style="flex:27;background:#fef3c7;border-color:#b45309;color:#78350f">27 bits · offset</span></div>
-     <p>The serialized writer packs partition id, page number and offset into one long, so it sorts pointers instead of rows. 24 bits caps it at 16,777,216 partitions. In beat 1 the UK row's pointer would read partition 2, page 0, offset 896.</p>
-     <p class="hedge">The merge: lz4 streams concatenate, so with lz4 and no encryption the runs are merged as a raw byte copy (transferTo), with no decompress and no re-sort.</p>
+     <p>Sorting pointers, not rows. 24 bits caps it at 16,777,216 partitions. In beat 1 the UK row reads partition 2, page 0, offset 896. With lz4 and no encryption, runs merge as a raw byte copy (transferTo).</p>
     </section>
     <section>
-     <h3>Why the bypass threshold is 200</h3>
-     <p>The bypass writer opens one writer per reduce partition at once, each with a 32 KB buffer. 200 × 32 KB ≈ 6.4 MB per task. At 10,000 partitions it would be 320 MB of buffers and 10,000 open files per task.</p>
+     <h3>The spill trigger, exactly</h3>
+     <ol>
+      <li>Untracked until 5 MiB.</li>
+      <li>Every 32 records, at or over its threshold, it asks for 2 × current − threshold more bytes.</li>
+      <li>Still over after the grant: sort, write a <span class="mono">temp_shuffle_*</span> or <span class="mono">temp_local_*</span> run, free memory.</li>
+      <li>A consumer short of memory can force another to spill: the same task's consumers, largest first, then the requester.</li>
+     </ol>
+     <p class="hedge">Spill files are lz4, in batches of 10,000 objects.</p>
      <h3 style="margin-top:10px">Where files land</h3>
 <pre class="sch">hash   = nonNegativeHash(filename)
 dirId  = hash % numLocalDirs
 subDir = (hash / numLocalDirs) % 64   # "%02x"</pre>
     </section>
     <section>
-     <h3>The spill trigger, exactly</h3>
-     <ol>
-      <li>A collection isn't tracked until it passes 5 MiB.</li>
-      <li>Every 32 records, if it's at or over its threshold, it asks for 2 × current − threshold more bytes.</li>
-      <li>If it's still at or over after the grant, it sorts, writes a run to a <span class="mono">temp_shuffle_*</span> or <span class="mono">temp_local_*</span> file, and frees the memory.</li>
-      <li>Another consumer short of memory can force a spill: TaskMemoryManager asks the same task's other consumers first, largest first, then the requester.</li>
-     </ol>
-     <p class="hedge">Spill files are compressed with lz4 and written in batches of 10,000 objects. The deserialized sorter estimates its size by sampling, which is why it can hit heap OOM before it spills.</p>
-    </section>
-    <section>
      <h3>MapStatus and what the driver knows</h3>
      <ul>
       <li>≤ 2,000 partitions: every block size, log-compressed to 1 byte (about 10% precision).</li>
-      <li>&gt; 2,000: an empty-block bitmap, the average non-empty size, and exact sizes only for blocks over 100 MiB.</li>
-      <li>Map statuses over 512 KB go to executors as a broadcast.</li>
+      <li>&gt; 2,000: empty-block bitmap, average non-empty size, exact sizes only over 100 MiB.</li>
+      <li>Statuses over 512 KB reach executors as a broadcast.</li>
      </ul>
-     <p class="hedge">Spark's main branch also has <span class="mono">spark.shuffle.accurateBlockSkewedFactor</span> to record blocks well above the median. We couldn't confirm which release first ships it or its default there.</p>
-    </section>
-    <section>
-     <h3>Push-based shuffle (Magnet)</h3>
+     <p class="hedge">Main branch also has <span class="mono">spark.shuffle.accurateBlockSkewedFactor</span>; we couldn't confirm its first release or default.</p>
+     <h3 style="margin-top:10px">Push-based shuffle (Magnet)</h3>
      <ol>
-      <li>Driver picks merger shuffle services before the map stage: at least max(5, 0.05 × R). R = 1,000 needs 50.</li>
-      <li>Mappers write normal files, then push blocks of 1 MB or less, in batches up to 3 MB.</li>
-      <li>Mergers append into one file per reduce partition, cut into 2 MB+ chunks.</li>
-      <li>After maps finish, the driver waits up to 10 s to finalize (only for shuffles of 500 MB or more).</li>
-      <li>Reducers read merged chunks and fall back to original blocks for anything not merged.</li>
+      <li>Driver picks at least max(5, 0.05 × R) mergers: R = 1,000 needs 50.</li>
+      <li>Mappers write normal files, then push blocks of 1 MB or less in batches up to 3 MB.</li>
+      <li>Mergers append one file per reduce partition in 2 MB+ chunks.</li>
+      <li>Driver waits up to 10 s to finalize (shuffles of 500 MB or more).</li>
+      <li>Reducers read merged chunks, falling back to original blocks.</li>
      </ol>
-     <p class="hedge">YARN with the External Shuffle Service only. Server: <span class="mono">RemoteBlockPushResolver</span>; client: <span class="mono">spark.shuffle.push.enabled=true</span>.</p>
+     <p class="hedge">YARN with the External Shuffle Service only: <span class="mono">RemoteBlockPushResolver</span>, <span class="mono">spark.shuffle.push.enabled=true</span>.</p>
     </section>
     <section>
      <h3>Which error means what</h3>
@@ -1374,34 +1360,19 @@ subDir = (hash / numLocalDirs) % 64   # "%02x"</pre>
       <tr><td>Java heap space, exit 52</td><td>one task's objects too big for the heap</td></tr>
       <tr><td>exceeding physical memory limits, 143</td><td>non-heap over overhead (YARN)</td></tr>
       <tr><td>OOMKilled, 137</td><td>same on Kubernetes</td></tr>
-      <tr><td>FetchFailed / Missing an output location</td><td>the executor holding map outputs died</td></tr>
+      <tr><td>FetchFailed / Missing an output location</td><td>executor holding map outputs died</td></tr>
       <tr><td>No space left on device</td><td>shuffle + spill outgrew local disk</td></tr>
       <tr><td>maxResultSize exceeded</td><td>collect() too big for the driver</td></tr>
-      <tr><td>exit -100 (or -102 if preempted)</td><td>container released, node lost or preempted: not a memory bug</td></tr></tbody></table>
+      <tr><td>exit -100 (-102 if preempted)</td><td>node lost or preempted, not a memory bug</td></tr></tbody></table>
     </section>
    </div>
-   <div class="mgrid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
-    <section>
-     <h3>A representative skewed-join plan</h3>
-<pre class="sch">AdaptiveSparkPlan isFinalPlan=true
-+- == Final Plan ==
-   SortMergeJoin [k#1], [k#9], Inner, isSkewJoin=true
-   :- Sort [k#1 ASC NULLS FIRST]
-   :  +- AQEShuffleRead coalesced and skewed
-   :     +- ShuffleQueryStage 0
-   :        +- Exchange hashpartitioning(k#1, 200)
-   +- …</pre>
-     <p class="hedge">Shape and node names recalled from Spark 3.2+ output and not run against 4.3 for this page. Worked rule: median 50 MB and a 2 GB partition is skewed (over 250 MB and over 256 MB), so it's split into about 2,048 ÷ 64 = 32 tasks and the other side's matching partition is read 32 times.</p>
-    </section>
+   <div class="mgrid" style="grid-template-columns:minmax(0,1fr)">
     <section>
      <h3>What we couldn't confirm</h3>
      <ul>
-      <li>Whether <span class="mono">accurateBlockSkewedFactor</span> ships in 4.3.0, and its default there.</li>
-      <li>Whether EMR's emr-spark-8.x releases run on EC2 (confirmed for Serverless and EKS).</li>
-      <li>EMR Serverless standard disk maximum and storage GB-hour price; Glue S3 shuffle on Glue 5.x and 6.0; which shuffle settings Athena for Apache Spark lets you change; BigQuery's current name for Spark in BigQuery; Dataflow Shuffle pricing.</li>
-      <li>Databricks Runtime 19 = Spark 4.3.0 and 18 LTS = Spark 4.1.0, the Fabric Runtime 2.0 GA date and default status: from search summaries, not the release-note pages. The list of Spark configs Databricks serverless allows.</li>
-      <li>Spark version in classic HDInsight 5.1. Exact figures from the Magnet paper and Uber's Remote Shuffle Service.</li>
-      <li>"5 cores per executor" is practitioner habit, not Apache guidance. The lab outputs and EXPLAIN text are representative, not captured from a run.</li>
+      <li><span class="mono">accurateBlockSkewedFactor</span> in 4.3.0 and its default.</li>
+      <li>EMR Serverless disk maximum and storage price; Glue S3 shuffle on Glue 5.x and 6.0; Dataflow Shuffle pricing; Databricks and Fabric runtime-to-Spark mappings (from search summaries).</li>
+      <li>"5 cores per executor" is habit, not Apache guidance. Lab outputs are representative, not captured.</li>
      </ul>
     </section>
    </div>
@@ -1425,47 +1396,25 @@ subDir = (hash / numLocalDirs) % 64   # "%02x"</pre>
    <li><a href="storage-06-small-files-compaction.html"><small>storage 06</small><b>Small files and compaction</b></a></li>
   </ul>
   <details class="src"><summary>Sources (checked Dec 2026)</summary><ul>
-   <li><a href="https://spark.apache.org/docs/latest/configuration.html">Spark configuration (4.3.0)</a></li>
-   <li><a href="https://spark.apache.org/docs/latest/sql-performance-tuning.html">Spark SQL performance tuning and AQE</a></li>
-   <li><a href="https://spark.apache.org/docs/latest/tuning.html">Spark tuning guide: memory management</a></li>
-   <li><a href="https://github.com/apache/spark/blob/master/docs/running-on-yarn.md">Running Spark on YARN</a></li>
-   <li><a href="https://github.com/apache/spark/blob/master/docs/running-on-kubernetes.md">Running Spark on Kubernetes</a></li>
-   <li><a href="https://spark.apache.org/news/index.html">Spark news and releases</a></li>
+   <li><a href="https://spark.apache.org/docs/latest/configuration.html">Spark configuration</a></li>
+   <li><a href="https://spark.apache.org/docs/latest/sql-performance-tuning.html">Spark SQL performance</a></li>
+   <li><a href="https://spark.apache.org/docs/latest/tuning.html">Spark tuning guide</a></li>
+   <li><a href="https://github.com/apache/spark/blob/master/docs/running-on-yarn.md">Running Spark on</a></li>
+   <li><a href="https://github.com/apache/spark/blob/master/docs/running-on-kubernetes.md">Running Spark on</a></li>
    <li><a href="https://github.com/apache/spark/blob/master/core/src/main/scala/org/apache/spark/memory/UnifiedMemoryManager.scala">UnifiedMemoryManager.scala</a></li>
-   <li><a href="https://github.com/apache/spark/blob/master/core/src/main/scala/org/apache/spark/memory/ExecutionMemoryPool.scala">ExecutionMemoryPool.scala</a></li>
    <li><a href="https://github.com/apache/spark/blob/master/core/src/main/scala/org/apache/spark/shuffle/sort/SortShuffleManager.scala">SortShuffleManager.scala</a></li>
-   <li><a href="https://github.com/apache/spark/blob/master/core/src/main/java/org/apache/spark/shuffle/sort/PackedRecordPointer.java">PackedRecordPointer.java</a></li>
-   <li><a href="https://github.com/apache/spark/blob/master/core/src/main/scala/org/apache/spark/shuffle/IndexShuffleBlockResolver.scala">IndexShuffleBlockResolver.scala</a></li>
-   <li><a href="https://github.com/apache/spark/blob/master/core/src/main/scala/org/apache/spark/util/collection/Spillable.scala">Spillable.scala</a></li>
-   <li><a href="https://github.com/apache/spark/blob/master/core/src/main/scala/org/apache/spark/storage/DiskBlockManager.scala">DiskBlockManager.scala</a></li>
-   <li><a href="https://github.com/apache/spark/blob/master/core/src/main/scala/org/apache/spark/internal/config/package.scala">core config/package.scala</a></li>
-   <li><a href="https://github.com/apache/spark/blob/master/core/src/main/scala/org/apache/spark/util/SparkExitCode.scala">SparkExitCode.scala</a></li>
    <li><a href="https://issues.apache.org/jira/browse/SPARK-30602">SPARK-30602 push-based shuffle</a></li>
    <li><a href="https://celeborn.apache.org/">Apache Celeborn</a></li>
-   <li><a href="https://github.com/apache/uniffle/releases">Apache Uniffle releases</a></li>
-   <li><a href="https://docs.aws.amazon.com/emr/latest/EMR-Serverless-UserGuide/jobs-shuffle-optimized-disks.html">EMR Serverless shuffle-optimized disks</a></li>
-   <li><a href="https://docs.aws.amazon.com/emr/latest/EMR-Serverless-UserGuide/jobs-serverless-storage.html">EMR Serverless serverless storage</a></li>
-   <li><a href="https://docs.aws.amazon.com/emr/latest/EMR-Serverless-UserGuide/release-versions.html">EMR Serverless release versions</a></li>
-   <li><a href="https://docs.aws.amazon.com/emr/latest/ReleaseGuide/emr-7120-release.html">Amazon EMR 7.12.0</a></li>
-   <li><a href="https://docs.aws.amazon.com/emr/latest/ReleaseGuide/emr-spark-configure.html">Configure Spark on Amazon EMR (defaults, decommissioning)</a></li>
-   <li><a href="https://github.com/apache/gluten">Apache Gluten (off-heap configuration)</a></li>
-   <li><a href="https://github.com/apache/spark/blob/master/core/src/main/scala/org/apache/spark/memory/MemoryManager.scala">MemoryManager.scala (Tungsten memory mode)</a></li>
-   <li><a href="https://aws.amazon.com/emr/pricing/">Amazon EMR pricing</a></li>
-   <li><a href="https://docs.aws.amazon.com/glue/latest/dg/release-notes.html">AWS Glue versions</a></li>
-   <li><a href="https://docs.aws.amazon.com/glue/latest/dg/worker-types.html">AWS Glue worker types</a></li>
-   <li><a href="https://docs.aws.amazon.com/glue/latest/dg/monitor-spark-shuffle-manager.html">Glue S3 shuffle manager</a></li>
-   <li><a href="https://aws.amazon.com/glue/pricing/">AWS Glue pricing</a></li>
-   <li><a href="https://docs.cloud.google.com/dataproc-serverless/docs/concepts/properties">GCP serverless Spark properties</a></li>
-   <li><a href="https://docs.cloud.google.com/dataproc-serverless/docs/concepts/versions/spark-runtime-versions">GCP serverless runtime versions</a></li>
-   <li><a href="https://docs.cloud.google.com/dataproc/docs/concepts/configuring-clusters/flex">GCP Enhanced Flexibility Mode</a></li>
-   <li><a href="https://cloud.google.com/dataproc-serverless/pricing">GCP serverless Spark pricing</a></li>
-   <li><a href="https://cloud.google.com/products/managed-service-for-apache-spark">Managed Service for Apache Spark</a></li>
+   <li><a href="https://docs.aws.amazon.com/emr/latest/EMR-Serverless-UserGuide/jobs-serverless-storage.html">EMR Serverless serverless</a></li>
+   <li><a href="https://docs.aws.amazon.com/emr/latest/EMR-Serverless-UserGuide/release-versions.html">EMR Serverless release</a></li>
+   <li><a href="https://docs.aws.amazon.com/glue/latest/dg/worker-types.html">AWS Glue worker</a></li>
+   <li><a href="https://docs.aws.amazon.com/glue/latest/dg/monitor-spark-shuffle-manager.html">Glue S3 shuffle</a></li>
+   <li><a href="https://docs.cloud.google.com/dataproc-serverless/docs/concepts/properties">GCP serverless Spark</a></li>
    <li><a href="https://docs.databricks.com/aws/en/optimizations/aqe">Databricks AQE</a></li>
-   <li><a href="https://learn.microsoft.com/en-us/azure/databricks/compute/serverless/">Azure Databricks serverless compute</a></li>
    <li><a href="https://learn.microsoft.com/en-us/fabric/data-engineering/runtime-2-0">Fabric Runtime 2.0</a></li>
-   <li><a href="https://learn.microsoft.com/en-us/fabric/data-engineering/native-execution-engine-overview">Fabric Native Execution Engine</a></li>
-   <li><a href="https://learn.microsoft.com/en-us/azure/synapse-analytics/spark/apache-spark-version-support">Synapse Spark runtimes</a></li>
-   <li><a href="https://learn.microsoft.com/en-us/azure/hdinsight-aks/overview">HDInsight on AKS retirement</a></li>
+     <li><a href="https://aws.amazon.com/emr/pricing/">EMR pricing</a></li>
+   <li><a href="https://aws.amazon.com/glue/pricing/">Glue pricing</a></li>
+   <li><a href="https://cloud.google.com/dataproc-serverless/pricing">GCP serverless pricing</a></li>
   </ul></details>
   <p class="foot">Baseline: Apache Spark 4.3.0 docs and the apache/spark main branch source. Shuffle ids, file names, block sizes and timings in the scenes are illustrative; the rules and defaults they follow are from the sources.</p>
  </div>
@@ -1528,7 +1477,7 @@ function termify(text) { const seen = new Set(); return text.replace(TERM_RE, w 
 
 /* cards */
 $('#cards').innerHTML = Object.entries(GL).filter(([, g]) => g.no).map(([k, g]) =>
-  `<li class="pc" id="pc-${k}" style="--b:${g.b};--f:${g.f};--t:${g.t}"><div class="hd"><span class="gi" aria-hidden="true">${esc(g.ic)}</span><div><span class="no">${g.no}</span><h3>${esc(g.n)}</h3></div></div><p>${esc(g.def)}</p><p class="like"><b>Like</b> ${esc(g.like)}</p></li>`).join('');
+  `<li class="pc" id="pc-${k}" style="--b:${g.b};--f:${g.f};--t:${g.t}"><div class="hd"><span class="gi" aria-hidden="true">${esc(g.ic)}</span><div><span class="no">${g.no}</span><h3>${esc(g.n)}</h3></div></div>${['03','04','09','10','11'].includes(g.no)?'':`<p>${esc(g.def.split(/(?<=\.) /)[0])}</p>`}</li>`).join('');
 
 /* tooltip */
 const tip = $('#tip');
@@ -1764,15 +1713,16 @@ const PC = [P('#0f766e', '#ccfbf1', '#134e4a'), P('#7c3aed', '#ede9fe', '#4c1d95
     return { g, parts, labs, first: g.firstChild };
   });
   // final .data segments: p0 1 MiB, p1 empty, p2 4 MiB, p3 56 KB (not to scale)
-  const DS = { 0: [196, 200], 2: [396, 420], 3: [816, 80] }, dseg = {};
+  const DS = { 0: [196, 200], 2: [396, 420], 3: [816, 90] }, dseg = {};
   [0, 2, 3].forEach(p => { const c = PC[p]; const g = svg('g', { class: 'grow z' }, dataG); svg('rect', { x: DS[p][0], y: 384, width: DS[p][1], height: 32, rx: 3, fill: c.f, stroke: c.b, 'stroke-width': 2 }, g); txt({ class: 'tsm c', x: DS[p][0] + DS[p][1] / 2, y: 405, style: `--t:${c.t};font-weight:800` }, ['p0 · 1 MiB', '', 'p2 · 4 MiB', 'p3 · 56 KB'][p], g); dseg[p] = g; });
-  const OFF = [0, 1048576, 1048576, 5242880, 5300000], OX = [196, 396, 396, 816, 896], idxR = [];
+  const OFF = [0, 1048576, 1048576, 5242880, 5300000], OX = [196, 396, 396, 816, 906], idxR = [];
   OFF.forEach((o, i) => {
     svg('path', { d: `M${196 + i * 140 + 65} 440 L${OX[i]} 420`, fill: 'none', stroke: '#1e1b4b', 'stroke-width': 1.5, 'stroke-dasharray': '3 3' }, idxG);
     idxR.push(svg('rect', { x: 196 + i * 140, y: 440, width: 130, height: 34, rx: 6, fill: '#eef2ff', stroke: '#1e1b4b', 'stroke-width': 1.5 }, idxG));
     txt({ class: 'tsm c', x: 196 + i * 140 + 65, y: 462, style: '--t:#1e1b4b;font-weight:800' }, nf(o), idxG);
   });
   const markEq = on => [1, 2].forEach(i => { idxR[i].setAttribute('stroke', on ? '#b45309' : '#1e1b4b'); idxR[i].setAttribute('stroke-width', on ? 3 : 1.5); idxR[i].setAttribute('fill', on ? '#fef3c7' : '#eef2ff'); });
+  const two = (el, a, b) => { const x = el.getAttribute('x'); el.textContent = ''; [a, b].forEach((t, i) => { const e = document.createElementNS('http://www.w3.org/2000/svg', 'tspan'); e.setAttribute('x', x); if (i) e.setAttribute('dy', '16'); e.textContent = t; el.appendChild(e); }); };
   const gauge = $('#gauge'), gtxt = $('#gtxt'), sortTx = $('#sortTx'), cntX = $('#cntX');
   cntX.style.transformBox = 'fill-box'; cntX.style.transformOrigin = 'left center';
   const pill = stepper(B, pills('pills1'));
@@ -1809,7 +1759,7 @@ const PC = [P('#0f766e', '#ccfbf1', '#134e4a'), P('#7c3aed', '#ede9fe', '#4c1d95
     snap(allMv(), () => {
       RECS.forEach((r, i) => colour(i));
       runs.forEach(r => show(r.g)); Object.values(dseg).forEach(g => g.classList.remove('z'));
-      fades.forEach(f => show(f)); sortTx.textContent = 'radix sort: 8-byte pointers move, rows stay put';
+      fades.forEach(f => show(f)); two(sortTx, 'radix sort: 8-byte pointers', 'move, rows stay put');
       $('#cntA').classList.remove('z'); $('#cntB').classList.remove('z'); setCnt(2000000, 3000); markEq(true);
       bbx.forEach(b => b.classList.add('on')); show(bcap);
     });
@@ -1842,7 +1792,7 @@ const PC = [P('#0f766e', '#ccfbf1', '#134e4a'), P('#7c3aed', '#ede9fe', '#4c1d95
     }
     pill(3); setGauge(1, true); gtxt.textContent = first ? 'acquireMemory() falls short → spill()' : 'end of input: write the last run';
     await w(900);
-    pill(4); show(sortTx); sortTx.textContent = 'radix sort by partition id: pointers move, rows stay put';
+    pill(4); show(sortTx); two(sortTx, 'radix sort by partition id:', 'pointers move, rows stay put');
     const D = {}; for (let i = b0; i < b0 + 6; i++) D[i] = { dx: (s[i] - (i - b0)) * 65, d: s[i] };
     // lift every pointer off the row, slide to its sorted slot (staggered by destination), drop back
     tween(B, 1050, k => {
@@ -1935,8 +1885,8 @@ const PC = [P('#0f766e', '#ccfbf1', '#134e4a'), P('#7c3aed', '#ede9fe', '#4c1d95
   }
   const want = svg('rect', { class: 'fade hid', x: 196, y: 334, width: 473, height: 18, rx: 4, fill: 'none', stroke: '#be123c', 'stroke-width': 2, 'stroke-dasharray': '5 4' }, laneG);
   const wantT = txt({ class: 'tsm fade hid', x: 676, y: 347, style: '--t:#9f1239;font-weight:800' }, 'wants ~1.4 GB', laneG);
-  const ovG = $('#ovChips'), CH = [['metaspace + code cache', 196, 176], ['thread stacks, ~1 MB each', 384, 190], ['Netty direct buffers', 586, 160], ['4 Python workers × ~600 MB', 758, 220]];
-  const ovChips = CH.map(([s, x, w]) => { const g = svg('g', { class: 'fade hid', style: '--b:#c026d3;--f:#fae8ff;--t:#701a75' }, ovG); svg('rect', { class: 'bx', x, y: 424, width: w, height: 28, rx: 14 }, g); txt({ class: 'tsm c', x: x + w / 2, y: 442, style: 'font-weight:800' }, s, g); return g; });
+  const ovG = $('#ovChips'), CH = [['metaspace + code cache', 196, 190], ['thread stacks, ~1 MB each', 396, 210], ['Netty direct buffers', 616, 176], ['4 Python workers × ~600 MB', 802, 222]];
+  const ovChips = CH.map(([s, x, w]) => { const g = svg('g', { class: 'fade hid', style: '--b:#c026d3;--f:#fae8ff;--t:#701a75' }, ovG); svg('rect', { class: 'bx', x, y: 424, width: w, height: 28, rx: 14 }, g); txt({ class: 'tsm c', x: x + w / 2, y: 442, style: 'font-weight:800;font-size:12.5px' }, s, g); return g; });
   const exe = $('#exe'), ovFill = $('#ovFill'), ovOver = $('#ovOver'), ovUse = $('#ovUse'), ctr = $('#ctr'), ctrG = $('#ctrG'), ovN = $('#ovN'), uOver = $('#uOver'), heapOk = $('#heapOk'), mn = $('#mnLine');
   const pill = stepper(B, pills('pills2'));
   const heapEls = [$('#sRes').parentNode, $('#sUser').parentNode, $('#sM'), exe, cacheG];
@@ -2075,9 +2025,9 @@ const PC = [P('#0f766e', '#ccfbf1', '#134e4a'), P('#7c3aed', '#ede9fe', '#4c1d95
   }
   // merge service: a separate process that owns the merged files
   const svc = svg('g', { style: '--b:#7c3aed;--f:#faf5ff;--t:#4c1d95' }, mgG);
-  const svcBox = svg('rect', { class: 'bx', x: 566, y: 36, width: 300, height: 380, rx: 12, 'stroke-dasharray': '7 5' }, svc);
+  const svcBox = svg('rect', { class: 'bx', x: 566, y: 36, width: 330, height: 380, rx: 12, 'stroke-dasharray': '7 5' }, svc);
   txt({ class: 'tsm', x: 580, y: 51, style: 'font-weight:800' }, 'merge service · separate process', svc);
-  txt({ class: 'tsm', x: 580, y: 65 }, 'ESS or Celeborn · survives executor loss', svc);
+  txt({ class: 'tsm', x: 580, y: 65, style: 'font-size:12.5px' }, 'ESS or Celeborn · survives executor loss', svc);
   for (let r = 0; r < 4; r++) {
     const c = PC[r], g = svg('g', { style: `--b:${c.b};--f:${c.f};--t:${c.t}` }, mgG);
     svg('rect', { class: 'bx', x: 600, y: RY(r) + 5, width: 230, height: 40, rx: 8 }, g);
@@ -2321,13 +2271,9 @@ const PC = [P('#0f766e', '#ccfbf1', '#134e4a'), P('#7c3aed', '#ede9fe', '#4c1d95
   const R = [
     ['Spark today', ['y EC2: EMR 7.12 = Spark 3.5.6. EKS: emr-spark-8.0.0 = Spark 4.0.2, also 8.1.0', 'y up to emr-spark-8.2.0 = Spark 4.1.3', 'y Glue 6.0 = Spark 4.1.1 (default for new jobs); 5.1 = 3.5.6', 'y image 2.x; renamed from Dataproc in Apr 2026, API unchanged', 'y runtime 3.0 = Spark 4.0.2; 4.0 LTS = Spark 4.2.0', 'u DBR 18 LTS = 4.1.0, DBR 19 = 4.3.0 (from release-note summaries)', 'u Runtime 2.0 = Spark 4.1, GA Aug 2026 (from summaries)']],
     ['Where shuffle lives', ['y EC2: local disk or EBS on YARN nodes. EKS: pod storage or a PVC', 'y worker disk (20 GB free), shuffle-optimized disks up to 2 TB, or serverless storage', 'y worker disk (G.1X ≈ 44 GB free) or S3 through the shuffle plugin', 'y worker disks; EFM keeps it on primary workers', 'y managed shuffle storage, billed per GiB-hour', 'y local disks on workers', 'y managed node disks']],
-    ['Pick this when', ['g long-running shared clusters, full conf control, local NVMe instance storage', 'g bursty batch with no cluster ops; shuffle within the per-job storage cap', 'g catalog-centric ETL whose shuffle fits the worker disk or S3 shuffle', 'g custom images and full control; EFM with preemptible secondaries', 'g per-batch billing for PySpark and SQL, no cluster tuning', 'g Photon, Unity Catalog, auto shuffle partitions', 'g OneLake-native teams on capacity billing']],
     ['Spot / preemptible safe?', ['w EC2: Spot on task nodes is the usual pattern; EMR decommissioning (5.11.0+) recovers lost shuffle faster, but a reclaimed node still takes its files', 'y no Spot to manage; serverless storage keeps shuffle off workers', 'w Flex execution runs non-urgent jobs on spare capacity', 'y secondary workers are preemptible by default; EFM keeps shuffle on primary workers', 'y no Spot to manage; shuffle lives in managed storage', 'w spot workers supported; a reclaimed worker loses its local shuffle files', 'u no Spot option in the docs we checked']],
     ['Executor lost', ['y EC2: EMR turns on dynamic allocation and configures the YARN shuffle service by default (4.4.0+). EKS: no ESS; shuffle tracking, decommission or Celeborn', 'y serverless storage keeps shuffle off workers', 'y S3 shuffle keeps files off workers', 'y EFM lets secondary workers go safely', 'y shuffle already lives off the executors', 'u not covered in the docs we checked', 'u not covered in the docs we checked']],
-    ['Memory model', ['y YARN container or pod = heap + overhead', 'y worker vCPU and memory; Spark overhead inside', 'y DPU = 4 vCPU + 16 GB; one executor per worker', 'y YARN container = heap + overhead', 'y cores 4, 8 or 16; 1,024–7,424 MiB per core (standard)', 'y you pick the VM (classic); managed on serverless', 'y starter or custom pools']],
-    ['Overhead default', ['y 10%, min 384m; 40% for non-JVM on EKS', 'u not confirmed', 'u not confirmed', 'y Spark default: 10%, min 384m', 'y 10%; 40% for PySpark', 'u not confirmed', 'u not confirmed']],
     ['Shuffle knobs', ['y full Spark conf; push shuffle possible on YARN', 'y spark.aws.serverlessStorage.enabled (7.12+)', 'w --write-shuffle-files-to-s3; docs list Glue 3.0 and 4.0', 'y dataproc:efm.spark.shuffle=primary-worker', 'w setting spark.shuffle.service.enabled fails the batch', 'y spark.sql.shuffle.partitions=auto; AQE broadcast 30 MB', 'y Native Execution Engine (Gluten + Velox)']],
-    ['Price anchor', ['y EC2 or Fargate + EMR uplift', 'y $0.052624 vCPU-h + $0.0057785 GB-h (us-east-1)', 'y $0.44 per DPU-hour', 'y $0.01 per vCPU-h + Compute Engine', 'y $0.06 per DCU-h; shuffle $0.000054795 per GiB-h', 'y DBUs + VMs', 'y capacity units']],
     ['Watch out', ['u whether emr-spark-8.x runs on EC2', 'w serverless storage: 200 GB or 1 TB per job; no streaming or 1–2 vCPU workers', "w the plugin never deletes files: add a lifecycle rule", 'w EFM not with primary autoscaling or graceful decommission', 'w executor disk at least 250 GiB on runtime 4.0', 'u serverless allows only a short list of Spark confs', 'w NEE "up to 6x" is a vendor TPC-DS claim']]
   ];
   let h = '<div class="corner" role="columnheader"></div>' + H.map(([p, n, c]) => `<div class="chd" role="columnheader" style="--pc:${c}"><small>${p}</small>${esc(n)}</div>`).join('');
@@ -2414,37 +2360,37 @@ mq.addEventListener('change', e => { RM = e.matches; [1, 2, 3].forEach(k => { co
   const fMB = m => m >= 1024 ? (m / 1024).toFixed(1) + ' GB' : m >= 10 ? Math.round(m) + ' MB' : m.toFixed(1) + ' MB';
   const KN = [
     { id: 'part', name: 'spark.sql.shuffle.partitions', ...P('#0f766e', '#ccfbf1', '#134e4a'), z: 'C', ctl: 'seg', vals: [50, 200, 800, 2000, 8000], fv: v => nf(v),
-      means: 'How many reduce tasks each SQL shuffle makes. Shuffle bytes ÷ this number = bytes each task must hold.',
-      def: '200', turn: 'Tasks spill or run for minutes: aim near 100 to 200 MB per partition (practitioner habit). Or set it high and let AQE merge.',
-      bite: 'Too low: huge partitions that spill or OOM, and AQE won\'t split them because they aren\'t skewed. Too high: thousands of tiny tasks, and above 2,000 the driver keeps only average block sizes, which can hide skew.' },
+      means: 'Reduce tasks per SQL shuffle.',
+      def: '200', turn: 'Tasks spill: aim near 100–200 MB per partition, or set high and let AQE merge.',
+      bite: 'Too low: huge partitions, and AQE won\'t split them. Too high: tiny tasks; above 2,000 the driver keeps only average sizes.' },
     { id: 'aqe', name: 'spark.sql.adaptive.enabled', ...P('#b45309', '#fef3c7', '#78350f'), z: 'C', ctl: 'tg', fv: v => v ? 'true' : 'false',
-      means: 'AQE re-plans each shuffle from real sizes: it merges small partitions and splits skewed join partitions.',
-      def: 'true (since Spark 3.2)', turn: 'Leave it on. On a busy shared cluster also set spark.sql.adaptive.coalescePartitions.parallelismFirst=false, so the 64 MB advisory size drives merging.',
-      bite: 'Off: every shuffle runs exactly the partition count you set, however tiny. On: it splits only skewed sort-merge join partitions (over 5x the median and 256 MB). Uniformly oversized partitions and skewed aggregations stay as they are.' },
+      means: 'AQE re-plans each shuffle from real sizes.',
+      def: 'true (since Spark 3.2)', turn: 'Leave on.',
+      bite: 'Off: every shuffle runs your exact partition count. On: only skewed sort-merge join partitions (over 5x the median and 256 MB) split.' },
     { id: 'mem', name: 'spark.executor.memory', ...P('#4338ca', '#e0e7ff', '#1e1b4b'), z: 'A', ctl: 'range', vals: MEMS, fv: v => gib(v),
-      means: 'Heap per executor. Spark takes 300 MiB off the top and splits the rest into the pool M and user memory.',
-      def: '1g', turn: 'Tasks spill or hit heap OOM and you can\'t add partitions, or you cache a lot.',
-      bite: 'At about 32 GB and above the JVM loses {oops|compressed pointers} and {gc|GC} pauses grow. The default overhead and the container grow with it.' },
+      means: 'Heap per executor, split into M and user memory after 300 MiB.',
+      def: '1g', turn: 'Tasks spill or hit heap OOM and you can\'t add partitions.',
+      bite: 'About 32 GB and up: the JVM loses {oops|compressed pointers} and {gc|GC} pauses grow.' },
     { id: 'cores', name: 'spark.executor.cores', ...P('#1d4ed8', '#dbeafe', '#1e3a8a'), z: 'B', ctl: 'seg', vals: [1, 2, 4, 5, 8, 16], fv: v => String(v),
-      means: 'Tasks that run at once in one executor. They share its execution memory: each can grow to M ÷ cores.',
-      def: '1 on YARN; all cores of the worker in standalone', turn: 'At 1 core every executor pays 300 MiB reserved and its own overhead. Many teams use 4 to 5 (practitioner habit, not Apache guidance).',
-      bite: 'High: each task gets a thinner slice of M and spills. PySpark runs one Python worker per running task, all paid from overhead.' },
+      means: 'Tasks running at once. Each can grow to M ÷ cores. Teams use 4 to 5 (habit); 1 core pays 300 MiB reserved plus overhead per executor.',
+      def: '1 on YARN; all cores of the worker in standalone', turn: '1 core pays 300 MiB reserved plus overhead per executor. Teams use 4 to 5 (habit).',
+      bite: 'High: thinner slice of M per task. PySpark runs one Python worker per task, paid from overhead.' },
     { id: 'frac', name: 'spark.memory.fraction', ...P('#c2410c', '#ffedd5', '#7c2d12'), z: 'A', ctl: 'seg', vals: [0.4, 0.5, 0.6, 0.7, 0.8], fv: v => v.toFixed(1),
-      means: 'Share of (heap − 300 MiB) that becomes M, for execution and cache. The rest is user memory.',
-      def: '0.6', turn: 'Rarely. Raise it a little when tasks spill and your code keeps few objects of its own.',
-      bite: 'High: user memory shrinks, and UDF state or big rows throw a heap OutOfMemoryError (exit 52). Low: more spill.' },
+      means: 'Share of (heap − 300 MiB) that becomes M.',
+      def: '0.6', turn: 'Rarely.',
+      bite: 'High: user memory shrinks, heap OutOfMemoryError (exit 52). Low: more spill.' },
     { id: 'ovh', name: 'spark.executor.memoryOverhead', ...P('#c026d3', '#fae8ff', '#701a75'), z: 'A', ctl: 'seg', vals: [0, 1024, 2048, 4096, 8192], fv: v => v ? gib(v) : 'auto',
-      means: 'Memory the cluster manager adds outside the heap: Netty buffers, native code, Python workers.',
-      def: 'heap × 0.10, at least 384 MiB', turn: 'PySpark, pandas UDFs, Arrow or native libraries, or a log that says "Consider boosting spark.executor.memoryOverhead".',
-      bite: 'Too small: YARN kills the container (exit 143) or Kubernetes OOMKills the pod (exit 137), while the heap looked fine. Too big: you pay for RAM nothing uses.' },
+      means: 'Memory outside the heap: Netty, native code, Python workers. Raise it for PySpark, pandas UDFs, Arrow.',
+      def: 'heap × 0.10, at least 384 MiB', turn: 'PySpark, pandas UDFs, Arrow, or a log saying "Consider boosting spark.executor.memoryOverhead".',
+      bite: 'Too small: YARN kills the container (exit 143) or Kubernetes OOMKills the pod (exit 137) with the heap fine.' },
     { id: 'off', name: 'spark.memory.offHeap.enabled + .size', ...P('#0369a1', '#e0f2fe', '#0c4a6e'), z: 'B', ctl: 'seg', vals: [0, 2048, 8192, 16384], fv: v => v ? 'true, ' + gib(v) : 'false',
-      means: 'Moves Tungsten pages (sorts, aggregates, shuffle buffers) out of the heap into an {offheap|off-heap} pool of fixed size.',
-      def: 'false / 0', turn: 'Large heaps with long GC pauses, or a native engine that asks for it.',
-      bite: 'Both keys must be set. The size is added to the container. Once on, Tungsten execution uses only the off-heap pool, so a small pool spills more than before.' },
+      means: 'Moves Tungsten pages from the heap into a fixed {offheap|off-heap} pool.',
+      def: 'false / 0', turn: 'Long GC pauses on large heaps.',
+      bite: 'Set both keys. The size is added to the container; a small pool spills more.' },
     { id: 'da', name: 'spark.dynamicAllocation.enabled + spark.shuffle.service.enabled', ...P('#be123c', '#ffe4e6', '#881337'), z: 'D', ctl: 'seg', vals: ['off', 'track', 'ess'], fv: v => ({ off: 'off', track: 'on · tracking', ess: 'on · ESS' })[v],
-      means: '{dynalloc|Dynamic allocation} gives back idle executors and asks for more when tasks queue. Something must keep shuffle files reachable when an executor goes.',
-      def: 'false / false ({tracking|shuffle tracking} defaults to true)', turn: 'Shared or bursty clusters, notebooks, jobs whose stages differ a lot in width.',
-      bite: 'With tracking only, executors that hold shuffle files stay up (its timeout defaults to infinity), so savings shrink. The External Shuffle Service needs the spark_shuffle aux service on every NodeManager and isn\'t available on Kubernetes.' }
+      means: '{dynalloc|Dynamic allocation} returns idle executors. Shuffle files must stay reachable.',
+      def: 'false / false ({tracking|shuffle tracking} defaults to true)', turn: 'Bursty clusters, notebooks, uneven stages.',
+      bite: 'Tracking keeps executors holding shuffle files alive. ESS needs the spark_shuffle service on every NodeManager; not on Kubernetes.' }
   ];
   const KID = Object.fromEntries(KN.map(k => [k.id, k]));
 
@@ -2475,7 +2421,7 @@ mq.addEventListener('change', e => { RM = e.matches; [1, 2, 3].forEach(k => { co
   /* ---- what bites now, per knob ---- */
   function bites(w, k, m) {
     const B = {};
-    if (m.spT > 0) B.part = ['bad', `${fMB(m.ps)} per task, over its ${fMB(m.share)} share: every task spills.${k.aqe ? ' AQE splits only skewed join partitions (over 5x the median); evenly oversized ones stay as set.' : ''}`];
+    if (m.spT > 0) B.part = ['bad', `${fMB(m.ps)} per task, over its ${fMB(m.share)} share: every task spills.${k.aqe ? '' : ''}`];
     else if (m.Peff > 2000) B.part = ['warn', `${nf(m.Peff)} tasks: above 2,000 the driver keeps average block sizes, and each task does little.`];
     else if (m.ps < 8) B.part = ['warn', `${fMB(m.ps)} per task: scheduling costs more than the work.`];
     if (!k.aqe && m.ps < 32) B.aqe = ['warn', `Off: ${nf(m.Peff)} tasks of ${fMB(m.ps)} run as set. On, AQE would merge them.`];
@@ -2498,18 +2444,19 @@ mq.addEventListener('change', e => { RM = e.matches; [1, 2, 3].forEach(k => { co
     if (k.ctl === 'range') return `<input type="range" min="0" max="${k.vals.length - 1}" step="1" value="0" data-k="${k.id}" aria-label="${esc(k.name)}"><div class="ticks" aria-hidden="true">${k.vals.map(v => `<span>${esc(k.fv(v))}</span>`).join('')}</div>`;
     return `<div class="kseg" role="group" aria-label="${esc(k.name)}">${k.vals.map(v => `<button type="button" class="opt" data-k="${k.id}" data-v="${v}" aria-pressed="false">${esc(k.fv(v))}</button>`).join('')}</div>`;
   };
-  $('#kCards').innerHTML = KN.map(k => `<div class="knob" id="kn-${k.id}" style="--b:${k.b};--f:${k.f};--t:${k.t}"><span class="lamp" aria-hidden="true"></span><h3>${esc(k.name)}</h3><p class="means">${tm(k.means)}</p>${ctlHTML(k)}<p class="bitenow" aria-live="polite"></p><dl><dt>Default</dt><dd>${tm(k.def)}</dd><dt>Turn it when</dt><dd>${tm(k.turn)}</dd><dt>When it bites</dt><dd class="bt">${tm(k.bite)}</dd></dl></div>`).join('');
+  $('#kCards').innerHTML = KN.map(k => `<div class="knob" id="kn-${k.id}" style="--b:${k.b};--f:${k.f};--t:${k.t}"><span class="lamp" aria-hidden="true"></span><h3>${esc(k.name)}</h3><p class="means">${tm(k.means)}</p>${ctlHTML(k)}<p class="bitenow" aria-live="polite"></p><dl><dt>Default</dt><dd>${tm(k.def)}</dd><dt>When it bites</dt><dd class="bt">${tm(k.bite)}</dd></dl></div>`).join('');
 
   /* ---- svg ---- */
   const G = $('#kvG');
   const S = (tag, a, p) => { const e = document.createElementNS(SVGNS, tag); for (const k in a) e.setAttribute(k, a[k]); (p || G).appendChild(e); return e; };
   const TX = (x, y, s, cls, p, extra) => { const e = S('text', { x, y, class: cls || 'tsm', ...(extra || {}) }, p); e.textContent = s; return e; };
+  const cl = (a, v) => (a === 'width' || a === 'height') ? Math.max(0, v) : v;
   function tw(el, to, ms) {
     const tok = (el._tw = (el._tw || 0) + 1);
-    if (RM || !ms) { for (const a in to) el.setAttribute(a, (+to[a]).toFixed(1)); return; }
+    if (RM || !ms) { for (const a in to) el.setAttribute(a, cl(a, +to[a]).toFixed(1)); return; }
     const from = {}; for (const a in to) from[a] = parseFloat(el.getAttribute(a)) || 0;
     const t0 = performance.now();
-    const st = now => { if (tok !== el._tw) return; const p = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - p, 3); for (const a in to) el.setAttribute(a, (from[a] + (to[a] - from[a]) * e).toFixed(1)); if (p < 1) requestAnimationFrame(st); };
+    const st = now => { if (tok !== el._tw) return; const p = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - p, 3); for (const a in to) el.setAttribute(a, cl(a, from[a] + (to[a] - from[a]) * e).toFixed(1)); if (p < 1) requestAnimationFrame(st); };
     requestAnimationFrame(st);
   }
   const defs = S('defs', {});
@@ -2521,7 +2468,7 @@ mq.addEventListener('change', e => { RM = e.matches; [1, 2, 3].forEach(k => { co
   TX(20, 20, 'One executor container · to scale', 'kvl');
   const ctrT = TX(660, 20, '', 'tsm r', null, { style: 'font-weight:800;--t:#1e1b4b' });
   const SEG = [['reserved', '#e2e8f0', '#475569', '#1e293b'], ['user', '#ffedd5', '#c2410c', '#7c2d12'], ['execution', '#a5b4fc', '#4338ca', '#1e1b4b'], ['storage R', '#bae6fd', '#0369a1', '#0c4a6e'], ['off-heap', '#ccfbf1', '#0f766e', '#134e4a'], ['overhead', '#fbcfe8', '#be185d', '#831843']];
-  const segs = SEG.map(([n, f, b, t]) => ({ r: S('rect', { x: 20, y: 28, width: 0, height: 36, fill: f, stroke: b, 'stroke-width': 1.5 }), t: TX(20, 50, n, 'tsm c', null, { style: `--t:${t};font-weight:800;font-size:10.5px` }) }));
+  const segs = SEG.map(([n, f, b, t]) => ({ r: S('rect', { x: 20, y: 28, width: 0, height: 36, fill: f, stroke: b, 'stroke-width': 1.5 }), t: TX(20, 50, n, 'tsm c', null, { style: `--t:${t};font-weight:800;font-size:12px` }) }));
   const frame = S('rect', { x: 18, y: 26, width: 644, height: 40, rx: 4, fill: 'none', stroke: '#1e1b4b', 'stroke-width': 2.5 });
   const stamp = S('g', { class: 'kstamp', opacity: 0 }); const stR = S('rect', { x: 210, y: 30, width: 260, height: 32, rx: 6, fill: '#be123c' }, stamp); const stT = TX(340, 51, '', 'tsm c', stamp, { style: '--t:#fff;font-weight:900;font-size:12.5px' });
   const meterRow = (y, lab) => { TX(20, y + 11, lab, 'tsm', null, { style: 'font-weight:700' }); S('rect', { x: 230, y, width: 330, height: 14, rx: 4, fill: '#e2e8f0' }); const f = S('rect', { x: 230, y, width: 0, height: 14, rx: 4, fill: '#f9a8d4' }); const mk = S('line', { x1: 400, x2: 400, y1: y - 3, y2: y + 17, stroke: '#1e1b4b', 'stroke-width': 3 }); const v = TX(660, y + 11, '', 'tsm r', null, { style: 'font-weight:800' }); return { f, mk, v }; };
@@ -2540,7 +2487,7 @@ mq.addEventListener('change', e => { RM = e.matches; [1, 2, 3].forEach(k => { co
     lanes.push({ g, sh, nd, ov });
   }
   const more = TX(80, 300, '', 'tsm', null, { style: 'font-weight:700;--t:#475569' });
-  S('rect', { x: 562, y: 150, width: 100, height: 136, rx: 8, fill: '#f1f5f9', stroke: '#475569', 'stroke-width': 1.5 });
+  S('rect', { x: 556, y: 150, width: 112, height: 136, rx: 8, fill: '#f1f5f9', stroke: '#475569', 'stroke-width': 1.5 });
   TX(612, 166, 'local disk', 'tsm c', null, { style: 'font-weight:800' });
   const runs = []; for (let i = 0; i < 6; i++) runs.push(S('rect', { x: 572, y: 176 + i * 17, width: 80, height: 13, rx: 3, fill: '#ccfbf1', stroke: '#0f766e', opacity: 0, class: 'kcell' }));
   const runT = TX(612, 268, '', 'tsm c', null, { style: 'font-weight:800;--t:#9f1239' }), runT2 = TX(612, 281, '', 'tsm c', null, { style: 'font-weight:700;--t:#9f1239' });
@@ -2562,7 +2509,7 @@ mq.addEventListener('change', e => { RM = e.matches; [1, 2, 3].forEach(k => { co
     ex.push({ g, bz, id, gh });
   }
   const exL = TX(20, 470, '', 'tsm', null, { style: 'font-weight:800' }), exL2 = TX(20, 486, '', 'tsm', null, { style: '--t:#475569' });
-  const essB = S('g', { opacity: 0, class: 'kstamp' }); S('rect', { x: 560, y: 444, width: 104, height: 34, rx: 6, fill: '#ffedd5', stroke: '#9a3412', 'stroke-width': 1.5 }, essB); TX(612, 459, 'ESS on each node', 'tsm c', essB, { style: '--t:#7c2d12;font-weight:800;font-size:10px' }); TX(612, 472, 'serves the files', 'tsm c', essB, { style: '--t:#7c2d12;font-size:10px' });
+  const essB = S('g', { opacity: 0, class: 'kstamp' }); S('rect', { x: 538, y: 444, width: 138, height: 34, rx: 6, fill: '#ffedd5', stroke: '#9a3412', 'stroke-width': 1.5 }, essB); TX(607, 459, 'ESS on each node', 'tsm c', essB, { style: '--t:#7c2d12;font-weight:800;font-size:12px' }); TX(607, 472, 'serves the files', 'tsm c', essB, { style: '--t:#7c2d12;font-size:12px' });
   const capD = TX(20, 550, '', 'tsm', null, { style: 'font-weight:800;--t:#881337' });
 
   /* ---- gauges with ghost bars ---- */
@@ -2596,7 +2543,7 @@ mq.addEventListener('change', e => { RM = e.matches; [1, 2, 3].forEach(k => { co
     // A
     const parts = [300, m.user, m.M - m.R, m.R, K.off, m.ovh], sc = 640 / m.ctr;
     let x = 20;
-    parts.forEach((v, i) => { const wd = v * sc; tw(segs[i].r, { x, width: wd }, ms); tw(segs[i].t, { x: x + wd / 2 }, ms); segs[i].t.style.opacity = wd > (i === 0 ? 30 : 58) ? 1 : 0; x += wd; });
+    parts.forEach((v, i) => { const wd = v * sc; tw(segs[i].r, { x, width: wd }, ms); tw(segs[i].t, { x: x + wd / 2 }, ms); segs[i].t.style.opacity = wd > SEG[i][0].length * 7.7 + 8 ? 1 : 0; x += wd; });
     ctrT.textContent = `heap ${gib(K.mem)} + overhead ${fMiB(m.ovh)}${K.off ? ' + off-heap ' + gib(K.off) : ''} = ${fMiB(m.ctr)}`;
     frame.setAttribute('stroke', m.fail ? '#be123c' : '#1e1b4b');
     stamp.style.opacity = m.fail ? 1 : 0; stT.textContent = m.kill ? 'KILLED BY YARN · EXIT 143' : 'HEAP OutOfMemoryError · EXIT 52';
@@ -2797,42 +2744,42 @@ boot();
   });
 
   var Q = [
-    { q: 'A Spark SQL groupBy runs with spark.sql.shuffle.partitions=150. Which writer runs on the map side?',
-      o: ['UnsafeShuffleWriter, because SQL rows are already serialized',
-          'BypassMergeSortShuffleWriter: no map-side combine, and 150 is 200 or fewer',
-          'SortShuffleWriter, because groupBy combines on the map side',
+    { q: 'The rollup\'s SQL groupBy runs with spark.sql.shuffle.partitions=150. Which map-side writer runs?',
+      o: ['UnsafeShuffleWriter',
+          'BypassMergeSortShuffleWriter',
+          'SortShuffleWriter',
           'The hash shuffle writer'],
-      a: 1, e: 'SQL Exchanges never ask for map-side combine (partial aggregation is its own operator before the Exchange), and 150 is within bypassMergeThreshold 200, so each task writes one file per partition and concatenates them. Hash shuffle was removed in Spark 2.0.' },
-    { q: 'spark.executor.memory=8g with default settings. About how big is the unified pool M?',
-      o: ['8 GB: all of the heap',
-          '4.8 GB: 60% of 8 GB',
-          'About 4,735 MiB: (8,192 − 300) × 0.6',
-          'About 2,368 MiB'],
-      a: 2, e: '300 MiB is reserved first, then 60% of the rest is M. The other 40% is user memory. 2,368 MiB is R, the storage floor inside M.' },
-    { q: 'Cached blocks fill all of M and a sort needs memory. What can execution do?',
-      o: ['Evict cached blocks, but only until storage is down to R',
-          'Nothing: it has to spill straight away',
+      a: 1, e: 'SQL Exchanges ask for no map-side combine and 150 is 200 or fewer, so each task writes one file per partition and concatenates. Hash shuffle left in Spark 2.0.' },
+    { q: 'You must tell the rollup team how much memory one of 4 concurrent tasks can use on an 8g executor. Which figure?',
+      o: ['8 GB, all of the heap',
+          '4,735 MiB, the whole pool M',
+          '592 to 1,184 MiB: M shared among 4 tasks, 1/(2N) to 1/N each',
+          '2,368 MiB, the storage floor R'],
+      a: 2, e: 'M = (8,192 − 300) × 0.6 = 4,735 MiB. Execution gives each of N active tasks 1/(2N) to 1/N of M. R is a cache floor, not a task share.' },
+    { q: 'The rollup\'s cache fills all of M and a sort needs memory. What can execution do?',
+      o: ['Evict cached blocks, but only down to R',
+          'Nothing: spill straight away',
           'Evict every cached block',
           'Borrow from user memory'],
-      a: 0, e: 'Execution may evict cache down to the floor R (M × 0.5). Below that cached blocks are safe, and storage can never evict execution. User memory is never lent to M.' },
-    { q: 'A pod dies with exit code 137 while the Spark UI showed the heap 60% used. Most likely cause?',
-      o: ['A heap OutOfMemoryError in a task',
-          'The local disk filled up',
-          'The driver ran out of memory',
-          'Non-heap memory (Python, Netty, native, tmpfs) went over the pod limit and the kernel killed it'],
-      a: 3, e: '137 is SIGKILL from the cgroup OOM killer. A heap OOM is thrown inside the JVM and exits 52. Raise the overhead factor or give Python its own pyspark.memory budget.' },
-    { q: 'AQE, sort-merge join: median partition 40 MB, one partition 220 MB. Is it treated as skewed?',
-      o: ['No: it is over 5 × 40 = 200 MB, but under the 256 MB threshold, and both must hold',
-          'Yes: it is more than 5 × the median',
-          'Yes: anything over the 64 MB advisory size is split',
-          'Only if the query is an aggregation'],
-      a: 0, e: 'skewedPartitionFactor 5 and skewedPartitionThresholdInBytes 256 MB both have to be exceeded. And AQE splits skew in shuffled joins (sort-merge and shuffled hash), not in aggregations.' },
-    { q: 'A shuffle has 1,000 reduce partitions. How big is each map task\'s .index file?',
-      o: ['8,000 bytes',
-          'It depends on how much data the task wrote',
-          '8,008 bytes: 1,001 offsets of 8 bytes',
-          '1,000 bytes'],
-      a: 2, e: 'The index stores R + 1 longs: the start of every block plus the end of the last one. Block r is the bytes between offset r and offset r + 1 of the .data file.' }
+      a: 0, e: 'Execution evicts cache down to R (M × 0.5). Storage never evicts execution. User memory is never lent to M.' },
+    { q: 'A pod dies with exit 137 while the Spark UI showed the heap 60% used. First fix to try?',
+      o: ['Raise spark.executor.memory',
+          'Add disk',
+          'Give the driver more memory',
+          'Raise overhead or set spark.executor.pyspark.memory'],
+      a: 3, e: '137 is SIGKILL from the cgroup OOM killer: non-heap memory (Python, Netty, native, tmpfs) passed the pod limit. A heap OOM exits 52.' },
+    { q: 'AQE is on. A sort-merge join has a 40 MB median partition and one of 220 MB. Does AQE split it?',
+      o: ['No: 220 MB is over 5 × 40 but under 256 MB, and both must hold',
+          'Yes: it is over 5 × the median',
+          'Yes: it is over the 64 MB advisory size',
+          'Only if it is an aggregation'],
+      a: 0, e: 'skewedPartitionFactor 5 and the 256 MB threshold must both be exceeded. Only shuffled joins split, not aggregations.' },
+    { q: 'You open a map task\'s .index file for 1,000 reduce partitions. How many bytes?',
+      o: ['8,000',
+          'It depends on the data written',
+          '8,008: 1,001 offsets of 8 bytes',
+          '1,000'],
+      a: 2, e: 'R + 1 longs: every block start plus the end of the last. Block r is the bytes between offset r and r + 1 of the .data file.' }
   ];
   var box = d.getElementById('xquiz'), scoreEl = d.getElementById('xscore'), progEl = d.getElementById('xprog');
   if (!box) return;
