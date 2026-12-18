@@ -672,7 +672,7 @@ html{scroll-padding-top:64px}
   </div>
   <p class="fcap">Map task 17 · 400 reduce partitions, first 4 shown · 12 chips stand in for rows · not to scale</p>
   <div class="scroll"><div class="stage" id="st1">
-   <svg viewBox="0 0 1200 620" role="img" aria-labelledby="t1">
+   <svg viewBox="0 0 1200 640" role="img" aria-labelledby="t1">
     <title id="t1">Twelve rows enter map task 17 of a shuffle with 400 reduce partitions; the first four, p0 to p3, are drawn. The partitioner gives each row a partition id; no row lands in partition 1. Each row flies into a memory page as serialized bytes, and an 8-byte pointer per row records which partition it belongs to and where it sits in the page. After six rows the task's memory grant runs out: the pointers lift and reorder by partition id while the rows stay put, and the run is poured to disk in partition order. The second six rows make a second run. For each partition the bytes from run 1 and then run 2 are copied back to back into shuffle_3_17_0.data. shuffle_3_17_0.index holds 401 offsets; the first five are 0, 1048576, 1048576, 5242880 and 5300000, so partition 1 is empty. A MapStatus with the block sizes goes to the driver, then a checksum file is written. With 200 or fewer partitions Spark would use the bypass writer instead, which writes one temp file per partition and concatenates them without sorting. At 1,000 maps and 2,000 reducers the old hash shuffle made 2,000,000 files; sort shuffle makes 3,000, about 667 times fewer.</title>
     <text class="tlb" x="20" y="40">1 · rows in</text>
     <text class="tsm" x="20" y="58">map task 17</text>
@@ -688,7 +688,7 @@ html{scroll-padding-top:64px}
     <text class="tsm" x="790" y="124" style="font-weight:800">pointer array · 8 bytes per row</text>
     <rect x="786" y="132" width="398" height="50" rx="6" fill="#fff" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4"/>
     <g id="ptrs"></g>
-    <text id="ptrLab" class="tsm fade" x="786" y="232" style="--t:#1e1b4b;font-weight:800">each pointer = which partition + where the row sits</text>
+    <text id="ptrLab" class="tsm fade" x="786" y="232" style="--t:#1e1b4b;font-weight:800"><tspan x="786">each pointer = which partition</tspan><tspan x="786" dy="15">+ where the row sits</tspan></text>
 
     <text class="tlb" x="20" y="262">3 · memory grant</text>
     <text class="tsm" x="20" y="280">acquireMemory()</text>
@@ -699,7 +699,7 @@ html{scroll-padding-top:64px}
     <text class="tlb" x="20" y="320">4 · spill runs</text>
     <text class="tsm" x="20" y="338">local disk</text>
     <g id="runs"></g>
-    <text id="sortTx" class="tsm fade" x="786" y="292" style="--t:#9f1239;font-weight:800"></text>
+    <text id="sortTx" class="tsm fade" x="880" y="300" style="--t:#9f1239;font-weight:800"></text>
 
     <text class="tlb" x="20" y="396">5 · merge</text>
     <text class="tsm" x="20" y="414">blockmgr-…/0e/</text>
@@ -707,15 +707,15 @@ html{scroll-padding-top:64px}
     <g id="dataSegs"></g>
     <text id="dataName" class="tx fade" x="196" y="372" style="--t:#134e4a">shuffle_3_17_0.data · one file, partitions back to back</text>
     <g id="idx" class="fade"></g>
-    <g id="mst" class="fade" style="--b:#be185d;--f:#fce7f3;--t:#831843"><rect class="bx" x="920" y="374" width="262" height="52" rx="8"/><text class="tsm" x="932" y="394" style="font-weight:800">MapStatus → driver</text><text class="tsm" x="932" y="414">p0–p3: 1 MiB · 0 · 4 MiB · 56 KB …</text></g>
+    <g id="mst" class="fade" style="--b:#be185d;--f:#fce7f3;--t:#831843"><rect class="bx" x="920" y="374" width="276" height="52" rx="8"/><text class="tsm" x="932" y="394" style="font-weight:800">MapStatus → driver</text><text class="tsm" x="932" y="414" style="font-size:12px">p0–p3: 1 MiB · 0 · 4 MiB · 56 KB …</text></g>
     <g id="cks" class="fade" style="--b:#475569;--f:#f1f5f9;--t:#1e293b"><title>shuffle_3_17_0.checksum.ADLER32: one checksum per partition, so a corrupt block can be traced to disk or network</title><rect class="bx" x="920" y="440" width="262" height="34" rx="8"/><text class="tsm" x="932" y="462" style="font-weight:800">checksum file</text></g>
     <text id="idxTx" class="tsm fade" x="196" y="490" style="--t:#1e1b4b;font-weight:800">shuffle_3_17_0.index · (reducers + 1) × 8 bytes = 401 offsets, first 5 shown · p1 is empty, so two offsets are equal</text>
     <text id="cpTx" class="tsm fade" x="196" y="508" style="--t:#0f766e;font-weight:800">merge = copy each partition's bytes from run 1, then run 2, back to back: no re-sort</text>
-    <text id="byTx" class="tsm fade" x="196" y="526" style="--t:#475569;font-weight:800">With 200 or fewer partitions and no map-side combine, Spark picks the bypass writer: one temp file per partition, concatenated, no sort.</text>
+    <text id="byTx" class="tsm fade" x="196" y="524" style="--t:#475569;font-weight:800"><tspan x="196">With 200 or fewer partitions and no map-side combine, Spark picks the bypass writer:</tspan><tspan x="196" dy="16">one temp file per partition, concatenated, no sort.</tspan></text>
 
-    <text class="tlb" x="20" y="558">6 · file count</text>
-    <text class="tsm" x="20" y="574">1,000 maps ×</text><text class="tsm" x="20" y="588">2,000 reducers</text>
-    <g id="cnt" class="fade">
+    <text class="tlb" x="20" y="578">6 · file count</text>
+    <text class="tsm" x="20" y="594">1,000 maps ×</text><text class="tsm" x="20" y="608">2,000 reducers</text>
+    <g id="cnt" class="fade" transform="translate(0,20)">
      <text class="tsm" x="196" y="546" style="font-weight:800">hash shuffle (gone since Spark 2.0): one file per map per reducer</text>
      <rect x="196" y="552" width="760" height="18" rx="4" fill="#f1f5f9"/>
      <rect id="cntA" class="grow z" x="196" y="552" width="760" height="18" rx="4" fill="#fda4af" stroke="#be123c" style="transition:transform 1.4s cubic-bezier(.22,1,.36,1)"/>
@@ -754,7 +754,7 @@ html{scroll-padding-top:64px}
   <p class="fcap"><span class="mono">spark.executor.memory=8g</span> · 4 cores · YARN · defaults for fraction 0.6, storageFraction 0.5, overhead 10% · drawn to scale (MiB)</p>
   <p class="legend2"><b>M</b> = unified pool, <b>R</b> = cache floor, <b>N</b> = tasks running at once.</p>
   <div class="scroll"><div class="stage" id="st2">
-   <svg viewBox="0 0 1200 560" role="img" aria-labelledby="t2">
+   <svg viewBox="0 0 1200 600" role="img" aria-labelledby="t2">
     <title id="t2">A YARN container of 9,216 MiB holds an 8,192 MiB heap and 819 MiB of overhead, plus 205 MiB of rounding. The heap holds 300 MiB reserved, 3,157 MiB user memory and a 4,735 MiB unified pool M with a storage floor R at 2,368 MiB. Cached blocks fill M. Four tasks start and execution evicts cached blocks until it reaches R. Four tasks share execution memory: each is guaranteed at least M over 2N, 592 MiB, and can grow to at most M over N, 1,184 MiB. Task 3 grows to that cap, still needs more, and the excess bytes drop to local disk as two spill files. A new cache block tries to grow into execution and is refused. User objects churn and garbage collection slows tasks. Then four Python workers of about 600 MB each, separate processes outside the Java heap, push non-heap use far past the 819 MiB overhead. The heap is marked fine, yet the container turns red and collapses: YARN kills it with exit 143, or OOMKilled with exit 137 on Kubernetes. Then the second death: user objects overflow user memory and the JVM throws a heap OutOfMemoryError, exit 52.</title>
     <text class="tsm" x="196" y="36" style="font-weight:800">heap: -Xmx 8g = 8,192 MiB</text>
     <path d="M196 44 L196 50 L996 50 L996 44" fill="none" stroke="#1e1b4b" stroke-width="1.5"/>
@@ -786,7 +786,7 @@ html{scroll-padding-top:64px}
     <text class="tsm r" x="1186" y="200" style="--t:#475569">+205 rounding (Hadoop default)</text>
     <text class="tsm c" x="764.9" y="200" style="--t:#1e1b4b">M = (8,192 − 300) × 0.6 = 4,735 MiB</text>
     <text id="evTx" class="tsm fade" x="420" y="222" style="--t:#0369a1;font-weight:800">execution evicts cached blocks, but only down to R</text>
-    <text id="bnTx" class="tsm fade" x="800" y="222" style="--t:#9f1239;font-weight:800">cache can't evict execution: refused</text>
+    <text id="bnTx" class="tsm fade" x="866" y="222" style="--t:#9f1239;font-weight:800">cache can't evict execution: refused</text>
 
     <text class="tlb" x="20" y="262">4 tasks</text>
     <text class="tsm" x="20" y="280">execution grants</text>
@@ -796,25 +796,25 @@ html{scroll-padding-top:64px}
     <text class="tsm c" x="596" y="256" style="font-weight:800">M/N = 1,184</text>
     <line x1="396" y1="260" x2="396" y2="356" stroke="#475569" stroke-width="1.5" stroke-dasharray="4 3"/>
     <line id="mnLine" x1="596" y1="260" x2="596" y2="356" stroke="#1e1b4b" stroke-width="2"/>
-    <g id="disk" class="fade" style="--b:#475569;--f:#f1f5f9;--t:#1e293b"><rect class="bx" x="790" y="262" width="392" height="94" rx="10"/><text class="tsm" x="804" y="282" style="font-weight:800">local disk · spark.local.dir</text></g>
+    <g id="disk" class="fade" style="--b:#475569;--f:#f1f5f9;--t:#1e293b"><rect class="bx" x="790" y="262" width="396" height="94" rx="10"/><text class="tsm" x="804" y="282" style="font-weight:800">local disk · spark.local.dir</text></g>
     <g id="spillF" class="fade" style="--b:#0f766e;--f:#ccfbf1;--t:#134e4a"><rect class="bx" x="804" y="294" width="236" height="26" rx="5"/><text class="tsm" x="812" y="312" style="font-weight:800">temp_shuffle_9a2e… · run 1</text></g>
     <g id="spillG" class="fade" style="--b:#0f766e;--f:#ccfbf1;--t:#134e4a"><rect class="bx" x="804" y="324" width="236" height="26" rx="5"/><text class="tsm" x="812" y="342" style="font-weight:800">temp_shuffle_4c71… · run 2</text></g>
-    <text id="spTx" class="tsm fade" x="1050" y="318" style="--t:#78350f;font-weight:800">task 3 spilled</text>
-    <text id="spTx2" class="tsm fade" x="1050" y="336" style="--t:#475569">then merges runs</text>
+    <text id="spTx" class="tsm fade" x="1046" y="318" style="--t:#78350f;font-weight:800">task 3 spilled</text>
+    <text id="spTx2" class="tsm fade" x="1046" y="336" style="--t:#475569">then merges runs</text>
 
-    <text id="gcTx" class="tsm fade" x="196" y="386" style="--t:#9a3412;font-weight:800">GC pressure: user objects churn · GC over 10% of task time shows red in the Executors tab · heaps over ~32 GB lose compressed oops</text>
+    <text id="gcTx" class="tsm fade" x="196" y="386" style="--t:#9a3412;font-weight:800"><tspan x="196">GC pressure: user objects churn · GC over 10% of task time shows red in the Executors tab</tspan><tspan x="196" dy="16">· heaps over ~32 GB lose compressed oops</tspan></text>
     <text class="tlb" x="20" y="402">off-heap</text>
     <text class="tsm" x="20" y="420">who uses overhead</text>
     <g id="ovChips"></g>
-    <text id="pySub" class="tsm fade" x="986" y="434" style="--t:#701a75;font-weight:700;font-size:14px"><tspan x="986">PySpark runs Python in its own</tspan><tspan x="986" dy="17">processes, outside the Java heap</tspan></text>
+    <text id="pySub" class="tsm fade" x="1034" y="430" style="--t:#701a75;font-weight:700;font-size:12.5px"><tspan x="1034">PySpark runs Python</tspan><tspan x="1034" dy="15">in its own processes,</tspan><tspan x="1034" dy="15">outside the Java heap</tspan></text>
     <text class="tsm" x="196" y="470" style="font-weight:800">non-heap use vs the 819 MiB overhead budget</text>
     <rect x="196" y="478" width="300" height="22" rx="5" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
     <rect id="ovUse" class="grow z" x="196" y="478" width="900" height="22" rx="5" fill="#fb7185" stroke="#be123c" stroke-width="1.5"/>
     <line x1="496" y1="470" x2="496" y2="508" stroke="#1e1b4b" stroke-width="2.5"/>
-    <text class="tsm" x="500" y="520" style="font-weight:800">819 MiB budget</text>
-    <text id="ovN" class="tx" x="1104" y="494" style="--t:#9f1239">0 MiB</text>
-    <g id="kill" class="fade" style="--b:#be123c;--f:#ffe4e6;--t:#881337"><rect class="bx" x="610" y="510" width="576" height="44" rx="8"/><text class="tsm" x="622" y="528" style="font-weight:800">Killed by YARN: exceeding physical memory limits · exit 143 (K8s: OOMKilled, 137)</text></g>
-    <text id="kill2" class="tsm fade" x="622" y="546" style="--t:#881337">Not a heap OOM (exit 52): there the JVM throws; here the cluster kills the process.</text>
+    <text class="tsm" x="488" y="522" style="font-weight:800;text-anchor:end">819 MiB budget</text>
+    <text id="ovN" class="tx" x="1197" y="494" style="--t:#9f1239;text-anchor:end">0 MiB</text>
+    <g id="kill" class="fade" style="--b:#be123c;--f:#ffe4e6;--t:#881337"><rect class="bx" x="520" y="508" width="670" height="84" rx="8"/><text class="tsm" x="534" y="528" style="font-weight:800"><tspan x="534">Killed by YARN: exceeding physical memory limits</tspan><tspan x="534" dy="16">· exit 143 (K8s: OOMKilled, 137)</tspan></text></g>
+    <text id="kill2" class="tsm fade" x="534" y="566" style="--t:#881337"><tspan x="534">Not a heap OOM (exit 52): there the JVM throws;</tspan><tspan x="534" dy="16">here the cluster kills the process.</tspan></text>
     <g id="fx2"></g>
    </svg>
   </div></div>
@@ -844,7 +844,7 @@ html{scroll-padding-top:64px}
   </div>
   <p class="fcap">6 map tasks, 3 executors, 4 reduce partitions · pass 1 has no <span class="mono">External Shuffle Service</span> · pass 2 turns push shuffle on</p>
   <div class="scroll"><div class="stage" id="st3">
-   <svg viewBox="0 0 1200 540" role="img" aria-labelledby="t3">
+   <svg viewBox="0 0 1200 572" role="img" aria-labelledby="t3">
     <title id="t3">Six map outputs on three executors and four reducers. Each reducer fetches one block from each of the six maps, 24 small reads in total. Node 2 is lost (or executor 2 dies with no External Shuffle Service), taking map outputs 2 and 3 with it. A fetch request bounces off the missing output three times, 5 seconds apart, then FetchFailedException: the driver marks the outputs lost and reruns maps 2 and 3 as copies on executors 1 and 3, and the reducers fetch again. With an External Shuffle Service and only the executor dead, the blocks would still be served and nothing would rerun. In the second pass the 24 fetch lines bend into a merge service, a separate process that appends each partition into one merged file; each reducer makes one large sequential read, and when executor 1 dies nothing is lost.</title>
     <text id="b3cnt" class="tx" x="196" y="30" style="--t:#1e1b4b">blocks fetched: 0 of 24 (6 maps × 4 reducers)</text>
     <g id="execs"></g>
@@ -856,12 +856,12 @@ html{scroll-padding-top:64px}
     <g id="reds"></g>
     <g id="xm" class="fade"><line class="xmark" x1="206" y1="192" x2="364" y2="294"/><line class="xmark" x1="364" y1="192" x2="206" y2="294"/></g>
     <g id="xm2" class="fade"><line class="xmark" x1="206" y1="64" x2="364" y2="166"/><line class="xmark" x1="364" y1="64" x2="206" y2="166"/></g>
-    <g id="ff" class="fade" style="--b:#be123c;--f:#ffe4e6;--t:#881337"><rect class="bx" x="560" y="430" width="620" height="52" rx="8"/><text class="tsm" x="574" y="450" style="font-weight:800">FetchFailedException · after spark.shuffle.io.maxRetries 3 × retryWait 5s</text><text class="tsm" x="574" y="470">driver marks maps 2, 3 lost → reruns only them → reduce stage retries</text></g>
-    <g id="ok" class="fade" style="--b:#047857;--f:#d1fae5;--t:#064e3b"><rect class="bx" x="560" y="430" width="620" height="52" rx="8"/><text class="tsm" x="574" y="450" style="font-weight:800">Executor 1 lost, nothing to rerun: merged files live in the merge service</text><text class="tsm" x="574" y="470">4 large sequential reads (one per reducer) instead of 24 small random ones</text></g>
-    <text id="essNote" class="tsm fade" x="560" y="500" style="--t:#7c2d12;font-weight:800">With an External Shuffle Service and only the executor dead: blocks still served, no rerun.</text>
+    <g id="ff" class="fade" style="--b:#be123c;--f:#ffe4e6;--t:#881337"><rect class="bx" x="540" y="430" width="652" height="52" rx="8"/><text class="tsm" x="552" y="450" style="font-weight:800">FetchFailedException · after spark.shuffle.io.maxRetries 3 × retryWait 5s</text><text class="tsm" x="552" y="470">driver marks maps 2, 3 lost → reruns only them → reduce stage retries</text></g>
+    <g id="ok" class="fade" style="--b:#047857;--f:#d1fae5;--t:#064e3b"><rect class="bx" x="540" y="430" width="652" height="52" rx="8"/><text class="tsm" x="552" y="450" style="font-weight:800">Executor 1 lost, nothing to rerun: merged files live in the merge service</text><text class="tsm" x="552" y="470">4 large sequential reads (one per reducer) instead of 24 small random ones</text></g>
+    <text id="essNote" class="tsm fade" x="540" y="502" style="--t:#7c2d12;font-weight:800"><tspan x="540">With an External Shuffle Service and only the executor dead:</tspan><tspan x="540" dy="16">blocks still served, no rerun.</tspan></text>
     <text id="rtTx" class="tbad fade" x="980" y="62">retry 0/3</text>
     <g id="fx3"></g>
-    <text id="b3end" class="tsm fade" x="196" y="520" style="--t:#1e1b4b;font-weight:800">Magnet needs YARN + External Shuffle Service. On Kubernetes the same idea comes from Celeborn, Uniffle or managed shuffle storage.</text>
+    <text id="b3end" class="tsm fade" x="196" y="538" style="--t:#1e1b4b;font-weight:800"><tspan x="196">Magnet needs YARN + External Shuffle Service. On Kubernetes the same idea comes from</tspan><tspan x="196" dy="16">Celeborn, Uniffle or managed shuffle storage.</tspan></text>
    </svg>
   </div></div>
   <ol class="pills" id="pills3" style="margin-top:12px"><li>every reducer reads every map</li><li>node lost</li><li>3 retries, FetchFailed</li><li>rerun lost maps</li><li>push + merge</li><li>sequential reads</li><li>loss survived</li></ol>
@@ -1713,15 +1713,16 @@ const PC = [P('#0f766e', '#ccfbf1', '#134e4a'), P('#7c3aed', '#ede9fe', '#4c1d95
     return { g, parts, labs, first: g.firstChild };
   });
   // final .data segments: p0 1 MiB, p1 empty, p2 4 MiB, p3 56 KB (not to scale)
-  const DS = { 0: [196, 200], 2: [396, 420], 3: [816, 80] }, dseg = {};
+  const DS = { 0: [196, 200], 2: [396, 420], 3: [816, 90] }, dseg = {};
   [0, 2, 3].forEach(p => { const c = PC[p]; const g = svg('g', { class: 'grow z' }, dataG); svg('rect', { x: DS[p][0], y: 384, width: DS[p][1], height: 32, rx: 3, fill: c.f, stroke: c.b, 'stroke-width': 2 }, g); txt({ class: 'tsm c', x: DS[p][0] + DS[p][1] / 2, y: 405, style: `--t:${c.t};font-weight:800` }, ['p0 · 1 MiB', '', 'p2 · 4 MiB', 'p3 · 56 KB'][p], g); dseg[p] = g; });
-  const OFF = [0, 1048576, 1048576, 5242880, 5300000], OX = [196, 396, 396, 816, 896], idxR = [];
+  const OFF = [0, 1048576, 1048576, 5242880, 5300000], OX = [196, 396, 396, 816, 906], idxR = [];
   OFF.forEach((o, i) => {
     svg('path', { d: `M${196 + i * 140 + 65} 440 L${OX[i]} 420`, fill: 'none', stroke: '#1e1b4b', 'stroke-width': 1.5, 'stroke-dasharray': '3 3' }, idxG);
     idxR.push(svg('rect', { x: 196 + i * 140, y: 440, width: 130, height: 34, rx: 6, fill: '#eef2ff', stroke: '#1e1b4b', 'stroke-width': 1.5 }, idxG));
     txt({ class: 'tsm c', x: 196 + i * 140 + 65, y: 462, style: '--t:#1e1b4b;font-weight:800' }, nf(o), idxG);
   });
   const markEq = on => [1, 2].forEach(i => { idxR[i].setAttribute('stroke', on ? '#b45309' : '#1e1b4b'); idxR[i].setAttribute('stroke-width', on ? 3 : 1.5); idxR[i].setAttribute('fill', on ? '#fef3c7' : '#eef2ff'); });
+  const two = (el, a, b) => { const x = el.getAttribute('x'); el.textContent = ''; [a, b].forEach((t, i) => { const e = document.createElementNS('http://www.w3.org/2000/svg', 'tspan'); e.setAttribute('x', x); if (i) e.setAttribute('dy', '16'); e.textContent = t; el.appendChild(e); }); };
   const gauge = $('#gauge'), gtxt = $('#gtxt'), sortTx = $('#sortTx'), cntX = $('#cntX');
   cntX.style.transformBox = 'fill-box'; cntX.style.transformOrigin = 'left center';
   const pill = stepper(B, pills('pills1'));
@@ -1758,7 +1759,7 @@ const PC = [P('#0f766e', '#ccfbf1', '#134e4a'), P('#7c3aed', '#ede9fe', '#4c1d95
     snap(allMv(), () => {
       RECS.forEach((r, i) => colour(i));
       runs.forEach(r => show(r.g)); Object.values(dseg).forEach(g => g.classList.remove('z'));
-      fades.forEach(f => show(f)); sortTx.textContent = 'radix sort: 8-byte pointers move, rows stay put';
+      fades.forEach(f => show(f)); two(sortTx, 'radix sort: 8-byte pointers', 'move, rows stay put');
       $('#cntA').classList.remove('z'); $('#cntB').classList.remove('z'); setCnt(2000000, 3000); markEq(true);
       bbx.forEach(b => b.classList.add('on')); show(bcap);
     });
@@ -1791,7 +1792,7 @@ const PC = [P('#0f766e', '#ccfbf1', '#134e4a'), P('#7c3aed', '#ede9fe', '#4c1d95
     }
     pill(3); setGauge(1, true); gtxt.textContent = first ? 'acquireMemory() falls short → spill()' : 'end of input: write the last run';
     await w(900);
-    pill(4); show(sortTx); sortTx.textContent = 'radix sort by partition id: pointers move, rows stay put';
+    pill(4); show(sortTx); two(sortTx, 'radix sort by partition id:', 'pointers move, rows stay put');
     const D = {}; for (let i = b0; i < b0 + 6; i++) D[i] = { dx: (s[i] - (i - b0)) * 65, d: s[i] };
     // lift every pointer off the row, slide to its sorted slot (staggered by destination), drop back
     tween(B, 1050, k => {
@@ -1884,8 +1885,8 @@ const PC = [P('#0f766e', '#ccfbf1', '#134e4a'), P('#7c3aed', '#ede9fe', '#4c1d95
   }
   const want = svg('rect', { class: 'fade hid', x: 196, y: 334, width: 473, height: 18, rx: 4, fill: 'none', stroke: '#be123c', 'stroke-width': 2, 'stroke-dasharray': '5 4' }, laneG);
   const wantT = txt({ class: 'tsm fade hid', x: 676, y: 347, style: '--t:#9f1239;font-weight:800' }, 'wants ~1.4 GB', laneG);
-  const ovG = $('#ovChips'), CH = [['metaspace + code cache', 196, 176], ['thread stacks, ~1 MB each', 384, 190], ['Netty direct buffers', 586, 160], ['4 Python workers × ~600 MB', 758, 220]];
-  const ovChips = CH.map(([s, x, w]) => { const g = svg('g', { class: 'fade hid', style: '--b:#c026d3;--f:#fae8ff;--t:#701a75' }, ovG); svg('rect', { class: 'bx', x, y: 424, width: w, height: 28, rx: 14 }, g); txt({ class: 'tsm c', x: x + w / 2, y: 442, style: 'font-weight:800' }, s, g); return g; });
+  const ovG = $('#ovChips'), CH = [['metaspace + code cache', 196, 190], ['thread stacks, ~1 MB each', 396, 210], ['Netty direct buffers', 616, 176], ['4 Python workers × ~600 MB', 802, 222]];
+  const ovChips = CH.map(([s, x, w]) => { const g = svg('g', { class: 'fade hid', style: '--b:#c026d3;--f:#fae8ff;--t:#701a75' }, ovG); svg('rect', { class: 'bx', x, y: 424, width: w, height: 28, rx: 14 }, g); txt({ class: 'tsm c', x: x + w / 2, y: 442, style: 'font-weight:800;font-size:12.5px' }, s, g); return g; });
   const exe = $('#exe'), ovFill = $('#ovFill'), ovOver = $('#ovOver'), ovUse = $('#ovUse'), ctr = $('#ctr'), ctrG = $('#ctrG'), ovN = $('#ovN'), uOver = $('#uOver'), heapOk = $('#heapOk'), mn = $('#mnLine');
   const pill = stepper(B, pills('pills2'));
   const heapEls = [$('#sRes').parentNode, $('#sUser').parentNode, $('#sM'), exe, cacheG];
@@ -2024,9 +2025,9 @@ const PC = [P('#0f766e', '#ccfbf1', '#134e4a'), P('#7c3aed', '#ede9fe', '#4c1d95
   }
   // merge service: a separate process that owns the merged files
   const svc = svg('g', { style: '--b:#7c3aed;--f:#faf5ff;--t:#4c1d95' }, mgG);
-  const svcBox = svg('rect', { class: 'bx', x: 566, y: 36, width: 300, height: 380, rx: 12, 'stroke-dasharray': '7 5' }, svc);
+  const svcBox = svg('rect', { class: 'bx', x: 566, y: 36, width: 330, height: 380, rx: 12, 'stroke-dasharray': '7 5' }, svc);
   txt({ class: 'tsm', x: 580, y: 51, style: 'font-weight:800' }, 'merge service · separate process', svc);
-  txt({ class: 'tsm', x: 580, y: 65 }, 'ESS or Celeborn · survives executor loss', svc);
+  txt({ class: 'tsm', x: 580, y: 65, style: 'font-size:12.5px' }, 'ESS or Celeborn · survives executor loss', svc);
   for (let r = 0; r < 4; r++) {
     const c = PC[r], g = svg('g', { style: `--b:${c.b};--f:${c.f};--t:${c.t}` }, mgG);
     svg('rect', { class: 'bx', x: 600, y: RY(r) + 5, width: 230, height: 40, rx: 8 }, g);
@@ -2449,12 +2450,13 @@ mq.addEventListener('change', e => { RM = e.matches; [1, 2, 3].forEach(k => { co
   const G = $('#kvG');
   const S = (tag, a, p) => { const e = document.createElementNS(SVGNS, tag); for (const k in a) e.setAttribute(k, a[k]); (p || G).appendChild(e); return e; };
   const TX = (x, y, s, cls, p, extra) => { const e = S('text', { x, y, class: cls || 'tsm', ...(extra || {}) }, p); e.textContent = s; return e; };
+  const cl = (a, v) => (a === 'width' || a === 'height') ? Math.max(0, v) : v;
   function tw(el, to, ms) {
     const tok = (el._tw = (el._tw || 0) + 1);
-    if (RM || !ms) { for (const a in to) el.setAttribute(a, (+to[a]).toFixed(1)); return; }
+    if (RM || !ms) { for (const a in to) el.setAttribute(a, cl(a, +to[a]).toFixed(1)); return; }
     const from = {}; for (const a in to) from[a] = parseFloat(el.getAttribute(a)) || 0;
     const t0 = performance.now();
-    const st = now => { if (tok !== el._tw) return; const p = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - p, 3); for (const a in to) el.setAttribute(a, (from[a] + (to[a] - from[a]) * e).toFixed(1)); if (p < 1) requestAnimationFrame(st); };
+    const st = now => { if (tok !== el._tw) return; const p = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - p, 3); for (const a in to) el.setAttribute(a, cl(a, from[a] + (to[a] - from[a]) * e).toFixed(1)); if (p < 1) requestAnimationFrame(st); };
     requestAnimationFrame(st);
   }
   const defs = S('defs', {});
@@ -2485,7 +2487,7 @@ mq.addEventListener('change', e => { RM = e.matches; [1, 2, 3].forEach(k => { co
     lanes.push({ g, sh, nd, ov });
   }
   const more = TX(80, 300, '', 'tsm', null, { style: 'font-weight:700;--t:#475569' });
-  S('rect', { x: 562, y: 150, width: 100, height: 136, rx: 8, fill: '#f1f5f9', stroke: '#475569', 'stroke-width': 1.5 });
+  S('rect', { x: 556, y: 150, width: 112, height: 136, rx: 8, fill: '#f1f5f9', stroke: '#475569', 'stroke-width': 1.5 });
   TX(612, 166, 'local disk', 'tsm c', null, { style: 'font-weight:800' });
   const runs = []; for (let i = 0; i < 6; i++) runs.push(S('rect', { x: 572, y: 176 + i * 17, width: 80, height: 13, rx: 3, fill: '#ccfbf1', stroke: '#0f766e', opacity: 0, class: 'kcell' }));
   const runT = TX(612, 268, '', 'tsm c', null, { style: 'font-weight:800;--t:#9f1239' }), runT2 = TX(612, 281, '', 'tsm c', null, { style: 'font-weight:700;--t:#9f1239' });
@@ -2507,7 +2509,7 @@ mq.addEventListener('change', e => { RM = e.matches; [1, 2, 3].forEach(k => { co
     ex.push({ g, bz, id, gh });
   }
   const exL = TX(20, 470, '', 'tsm', null, { style: 'font-weight:800' }), exL2 = TX(20, 486, '', 'tsm', null, { style: '--t:#475569' });
-  const essB = S('g', { opacity: 0, class: 'kstamp' }); S('rect', { x: 560, y: 444, width: 104, height: 34, rx: 6, fill: '#ffedd5', stroke: '#9a3412', 'stroke-width': 1.5 }, essB); TX(612, 459, 'ESS on each node', 'tsm c', essB, { style: '--t:#7c2d12;font-weight:800;font-size:12px' }); TX(612, 472, 'serves the files', 'tsm c', essB, { style: '--t:#7c2d12;font-size:12px' });
+  const essB = S('g', { opacity: 0, class: 'kstamp' }); S('rect', { x: 538, y: 444, width: 138, height: 34, rx: 6, fill: '#ffedd5', stroke: '#9a3412', 'stroke-width': 1.5 }, essB); TX(607, 459, 'ESS on each node', 'tsm c', essB, { style: '--t:#7c2d12;font-weight:800;font-size:12px' }); TX(607, 472, 'serves the files', 'tsm c', essB, { style: '--t:#7c2d12;font-size:12px' });
   const capD = TX(20, 550, '', 'tsm', null, { style: 'font-weight:800;--t:#881337' });
 
   /* ---- gauges with ghost bars ---- */
@@ -2541,7 +2543,7 @@ mq.addEventListener('change', e => { RM = e.matches; [1, 2, 3].forEach(k => { co
     // A
     const parts = [300, m.user, m.M - m.R, m.R, K.off, m.ovh], sc = 640 / m.ctr;
     let x = 20;
-    parts.forEach((v, i) => { const wd = v * sc; tw(segs[i].r, { x, width: wd }, ms); tw(segs[i].t, { x: x + wd / 2 }, ms); segs[i].t.style.opacity = wd > (i === 0 ? 30 : 58) ? 1 : 0; x += wd; });
+    parts.forEach((v, i) => { const wd = v * sc; tw(segs[i].r, { x, width: wd }, ms); tw(segs[i].t, { x: x + wd / 2 }, ms); segs[i].t.style.opacity = wd > SEG[i][0].length * 7.7 + 8 ? 1 : 0; x += wd; });
     ctrT.textContent = `heap ${gib(K.mem)} + overhead ${fMiB(m.ovh)}${K.off ? ' + off-heap ' + gib(K.off) : ''} = ${fMiB(m.ctr)}`;
     frame.setAttribute('stroke', m.fail ? '#be123c' : '#1e1b4b');
     stamp.style.opacity = m.fail ? 1 : 0; stT.textContent = m.kill ? 'KILLED BY YARN · EXIT 143' : 'HEAP OutOfMemoryError · EXIT 52';
