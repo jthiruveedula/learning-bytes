@@ -76,6 +76,12 @@ h1{margin:8px 0 6px;font-size:clamp(28px,3.6vw,44px);line-height:1.05;letter-spa
 .tsm{font:600 11px var(--mono);fill:var(--t,#334155)}
 .tlb{font:800 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;fill:#475569}
 .tq{font:700 14px var(--mono);fill:#0b1020}
+/* 1200-wide scenes render at 760px on phones: 14.2+ units = 9px+ */
+.beat .stage .tx,.beat .stage .tq{font-size:14.5px}
+.beat .stage .tsm,.beat .stage .tlb{font-size:14.2px}
+.beat .stage .tlb{letter-spacing:.03em}
+#jsvg .tsm{font-size:12px}
+@media (max-width:760px){.kvis{overflow-x:auto}.kvis svg#kv{min-width:680px}}
 .c{text-anchor:middle}.r{text-anchor:end}
 .fade{transition:opacity .5s var(--ease),transform .5s var(--ease)}
 .hid{opacity:0!important}
@@ -527,7 +533,7 @@ pre.live{margin:10px 0 0;padding:8px 10px;background:#fff;border:1.5px solid #c7
 .kvis svg{display:block;width:100%;height:auto}
 .kcards{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 @media (min-width:1101px) and (min-height:860px){.kvis{position:sticky;top:8px}}
-#kv .tsm{font-size:11.5px}
+#kv .tsm{font-size:12.5px}
 .knob{position:relative;background:#fff;border:2px solid var(--b);border-radius:14px;box-shadow:3px 4px 0 var(--b);padding:10px 11px;min-width:0;display:flex;flex-direction:column;gap:7px;transition:box-shadow .3s,transform .3s var(--ease)}
 .knob.pulse{animation:kp .7s var(--ease)}
 @keyframes kp{30%{transform:translateY(-3px);box-shadow:5px 7px 0 var(--b);background:var(--f)}}
@@ -541,6 +547,7 @@ pre.live{margin:10px 0 0;padding:8px 10px;background:#fff;border:1.5px solid #c7
 .lamp.on{background:#e11d48;border-color:#9f1239;box-shadow:0 0 0 4px rgba(225,29,72,.18);animation:lp 1.6s ease-in-out infinite}
 .lamp.warn{background:#f59e0b;border-color:#b45309}
 @keyframes lp{50%{box-shadow:0 0 0 7px rgba(225,29,72,.08)}}
+.ocap{margin:4px 0 0;font:600 12.5px/1.35 var(--sans);color:var(--t,#334155)}.ocap:empty{display:none}
 .knob .bitenow{margin:0;font:700 12.5px/1.35 var(--sans);color:#9f1239;background:#fff1f2;border-left:4px solid #e11d48;border-radius:6px;padding:5px 8px}
 .knob .bitenow.warn{color:#7c2d12;background:#fff7ed;border-left-color:#c2410c}
 .knob .bitenow:empty{display:none}
@@ -680,6 +687,8 @@ pre.live{margin:10px 0 0;padding:8px 10px;background:#fff;border:1.5px solid #c7
 
 /* tap-fit */@media (pointer:coarse),(max-width:760px){button.term{padding:10px 3px;margin:-10px -3px}.cpy{min-height:40px;min-width:48px}input[type=checkbox]{width:22px;height:22px}}
 </style>
+<link rel="stylesheet" href="lb-visuals.css">
+<script src="lb-visuals.js"></script>
 </head>
 <body>
 <!--edu-nav:start-->
@@ -744,7 +753,8 @@ html{scroll-padding-top:64px}
  <div class="wrapc">
   <p class="kick" style="--c:#c2410c"><span class="dot"></span>Query engines 03 · Warehouses compared</p>
   <h1>Redshift vs Fabric Warehouse vs BigQuery: where the rows sit, and who moves them</h1>
-  <p class="lede">All three are <button type="button" class="term" data-t="mpp">MPP</button> engines. Each splits your query into pieces that run in parallel on many machines. The real difference is who decides where rows live before the query starts. <b>Redshift</b> lets you pin rows to <button type="button" class="term" data-t="slice">slices</button> with a <button type="button" class="term" data-t="distkey">DISTKEY</button>, so a good design moves nothing at query time and a bad one copies a big table on every run. <b>Fabric Warehouse</b> hides placement: tables are Delta Parquet in <button type="button" class="term" data-t="onelake">OneLake</button> and rows are hash-shuffled while the query runs. <b>BigQuery</b> hides it too: every stage writes to a <button type="button" class="term" data-t="shuffle">shuffle</button> tier and the next stage reads from it. Move the data before, move it during, or move the compute to it. Any <span style="text-decoration:underline dotted;text-underline-offset:.18em">dotted word</span> explains itself on hover, tap or focus.</p>
+  <p class="lede">Monday, 9:00. The marketing dashboard on an 8-node <b>Redshift</b> RA3 cluster takes 14 minutes. Its query joins a big sales table to a 40-million-row customer dimension, and the plan says <span class="mono">DS_DIST_BOTH</span>. Nobody changed the SQL. The table's <button type="button" class="term" data-t="diststyle">DISTSTYLE</button> was AUTO and had settled on EVEN. Follow this one case through <b>Redshift</b>, <b>Fabric Warehouse</b> and <b>BigQuery</b>. All three are <button type="button" class="term" data-t="mpp">MPP</button> engines; they differ in who decides where rows live before the query runs.</p>
+  <p class="illu" style="margin:8px 0 0"><b>Illustrative scenario, built from public docs and issue reports.</b> Numbers are made up for teaching; mechanisms and unit prices are not.</p>
   <nav aria-label="On this page"><ul class="toc">
    <li><a class="home" href="index.html">Curriculum home</a></li>
    <li><a href="#pieces">Pieces</a></li>
@@ -771,9 +781,9 @@ html{scroll-padding-top:64px}
   <div class="casthead">
    <h2 id="h-cast">Meet the pieces</h2>
   </div>
-  <p class="sent" style="margin:10px 0 2px;font-size:15px"><b>The query we follow everywhere on this page:</b> <span class="mono">SELECT c.region, SUM(s.amount) FROM sales s JOIN customer c ON s.cust_id = c.cust_id WHERE s.sale_date &gt;= '2026-11-01' GROUP BY c.region;</span> <span class="mono">sales</span> has 2 billion rows, <span class="mono">customer</span> has 5 million. You only need three or four pieces per engine to follow the animations. Start with where the rows physically live.</p>
+  <p class="sent" style="margin:10px 0 2px;font-size:15px"><b>The slow query:</b> <span class="mono">SELECT c.region, SUM(s.amount) FROM sales s JOIN customer c ON s.cust_id = c.cust_id WHERE s.sale_date &gt;= '2026-11-01' GROUP BY c.region;</span> <span class="mono">sales</span> is 2 billion rows (the page scales <span class="mono">customer</span> to 5 million).</p>
   <div class="trio" id="trio"></div>
-  <details class="allp"><summary>Show all 16 pieces (6 more)</summary><ol class="cards" id="cards"></ol></details>
+  
  </div>
 </section>
 
@@ -784,7 +794,7 @@ html{scroll-padding-top:64px}
    <div>
     <p class="kick" style="--c:#c2410c"><span class="dot"></span>1 · Placement</p>
     <h2 id="h-b1">Where do the rows sit?</h2>
-    <p class="sent">A Redshift cluster has a <button type="button" class="term" data-t="leader">leader node</button> and compute nodes, and each compute node is cut into slices. When you load a table, its <button type="button" class="term" data-t="diststyle">DISTSTYLE</button> decides which slice gets each row. Watch the same rows land three ways. Colour is the <span class="mono">cust_id</span> hash group, so a slice with one colour holds every row for those customers.</p>
+    <p class="sent">Load decides placement. <button type="button" class="term" data-t="diststyle">DISTSTYLE</button> picks the slice for each row. Colour is the <span class="mono">cust_id</span> hash group: one colour on a slice means that slice holds every row for those customers. This is what AUTO did to our table.</p>
    </div>
    <div class="bbtns">
     <button class="replay" type="button" data-replay="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Replay<span class="sr"> scene 1</span></button>
@@ -797,7 +807,7 @@ html{scroll-padding-top:64px}
    <li><span class="sw2" style="--c:#475569;--f:#fff" aria-hidden="true"></span>customer rows (outlined)</li>
    <li><span class="sw2" style="--c:#0f172a;--f:#0f172a" aria-hidden="true"></span>guest rows, cust_id = -1</li>
   </ul>
-  <p class="fcap">24 sales rows and 4 customer rows stand for 2 billion and 5 million. The cluster is 2 nodes × 2 slices; an ra3.4xlarge really has 4 slices per node.</p>
+  <p class="fcap">24 sales rows stand for 2 billion. The toy cluster has 2 nodes × 2 slices; an ra3.4xlarge has 4 per node.</p>
   <div class="scroll"><div class="stage" id="st1">
    <svg viewBox="0 0 1200 600" role="img" aria-labelledby="t1">
     <title id="t1">Rows arrive at the Redshift leader node and are placed on four slices across two compute nodes. With DISTSTYLE EVEN they go round robin, so each slice gets six rows of mixed colours. With DISTSTYLE KEY on cust_id, every row with the same key lands on the same slice, so each slice holds one colour, and the customer rows for those keys sit next to them. With DISTSTYLE ALL, the customer table is copied in full to the first slice of every node, which doubles its storage on two nodes. Finally, eight guest rows with cust_id minus one all hash to the same slice, which ends up holding fourteen rows while the others hold six.</title>
@@ -807,14 +817,13 @@ html{scroll-padding-top:64px}
   </div></div>
   <div class="code" id="cd1"><span class="ctag">Redshift DDL</span><ol></ol><button class="cpy" type="button">Copy</button></div>
   <p class="plain" id="pl1"></p>
-  <p class="real"><b>See it for real:</b> <span class="mono">SVV_TABLE_INFO</span> shows each table's <span class="mono">diststyle</span>, <span class="mono">skew_rows</span> (largest slice over smallest) and <span class="mono">unsorted</span> percentage. <span class="mono">SVV_ALTER_TABLE_RECOMMENDATIONS</span> lists what automatic table optimization wants to change.</p>
+  <p class="real"><b>See it for real:</b> <span class="mono">SVV_TABLE_INFO</span> shows <span class="mono">diststyle</span>, <span class="mono">skew_rows</span> and <span class="mono">unsorted</span>; <span class="mono">SVV_ALTER_TABLE_RECOMMENDATIONS</span> lists what AUTO wants to change.</p>
   <details class="bdeep">
    <summary>For architects: what AUTO really does</summary>
    <ul>
-    <li><b>AUTO is the default.</b> AWS docs: a small table starts as ALL, may switch to KEY (a primary key column) as it grows, then EVEN if no column suits. Changes run in the background. It decides from size and keys, not from your join graph.</li>
-    <li><b>ALL multiplies storage by the node count.</b> AWS also notes small dimensions gain little from ALL, because redistributing a small table is cheap anyway.</li>
-    <li><b>KEY needs a high-cardinality, evenly spread column.</b> A default value like <span class="mono">-1</span> or a nullable key piles rows onto one slice. The whole query waits for that slice.</li>
-    <li><b>Fabric and BigQuery have no equivalent.</b> Synapse dedicated pools had <span class="mono">DISTRIBUTION = HASH | ROUND_ROBIN | REPLICATE</span>; Fabric drops it on migration. BigQuery gives you partitioning and clustering, which prune bytes but don't place rows on workers.</li>
+    <li><b>AUTO starts as ALL</b>, may become KEY as the table grows, then EVEN if no column suits. It reads size and keys, not your join graph.</li>
+    <li><b>ALL multiplies storage by the node count.</b> <b>KEY needs an evenly spread column</b>: a default like <span class="mono">-1</span> piles rows on one slice.</li>
+    <li><b>No equivalent</b> in Fabric or BigQuery. They offer partitioning and clustering, which prune bytes but do not place rows.</li>
    </ul>
   </details>
  </div>
@@ -827,12 +836,12 @@ html{scroll-padding-top:64px}
    <div>
     <p class="kick" style="--c:#be123c"><span class="dot"></span>2 · The join</p>
     <h2 id="h-b2">The join moment: who has to move?</h2>
-    <p class="sent">A hash join needs rows with the same <span class="mono">cust_id</span> on the same worker. If they're already together, nothing moves. If not, the engine either copies the small table to every worker (<button type="button" class="term" data-t="broadcast">broadcast</button>) or re-hashes both sides across the network (shuffle). Redshift prints its choice in <span class="mono">EXPLAIN</span>; BigQuery prints <span class="mono">JOIN EACH WITH ALL</span> or <span class="mono">JOIN EACH WITH EACH</span>. Step 0 shows the hash join itself on one slice: the small <button type="button" class="term" data-t="inner">inner</button> table is built into a hash table, the big <button type="button" class="term" data-t="outer">outer</button> table probes it.</p>
+    <p class="sent">A hash join needs equal <span class="mono">cust_id</span> values on one worker. Already together: nothing moves. Otherwise the engine <button type="button" class="term" data-t="broadcast">broadcasts</button> the small table or shuffles both. <span class="mono">EXPLAIN</span> names the choice; BigQuery prints <span class="mono">JOIN EACH WITH ALL</span> or <span class="mono">JOIN EACH WITH EACH</span>. Our plan said <span class="mono">DS_DIST_BOTH</span>.</p>
    </div>
    <button class="replay" type="button" data-replay="2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Replay<span class="sr"> scene 2</span></button>
   </div>
   <div class="stepbar"><ul class="pills" id="pl2s" aria-label="Steps: click one to jump there and hold"><li><button type="button" class="pbt" data-i="0">0 How a hash join works</button></li><li><button type="button" class="pbt" data-i="1">1 EVEN + EVEN</button></li><li><button type="button" class="pbt" data-i="2">2 Wrong key: broadcast</button></li><li><button type="button" class="pbt" data-i="3">3 Dimension ALL</button></li><li><button type="button" class="pbt" data-i="4">4 KEY + KEY</button></li><li><button type="button" class="pbt" data-i="5">5 KEY + SORTKEY: merge join</button></li><li><button type="button" class="pbt" data-i="6">6 BigQuery and Fabric</button></li></ul><div class="sctl" role="group" aria-label="Step controls, scene 2"><button type="button" class="sbtn" data-prev="2" aria-label="Previous step">&#8592; Prev</button><button type="button" class="sbtn" data-pause="2" aria-pressed="false">Pause</button><button type="button" class="sbtn" data-next="2" aria-label="Next step">Next &#8594;</button></div></div>
-  <p class="fcap">The plan cost number is the planner's relative estimate, not dollars or seconds. The costs in steps 2 and 3 are the real before/after from the AWS "Evaluating the query plan" example, which joins TICKIT sample tables rather than our sales and customer; the shape of the fix is the same. Other counters are illustrative.</p>
+  <p class="fcap">Plan cost is a relative estimate, not dollars. Steps 2 and 3 use the real before/after from the AWS "Evaluating the query plan" example (TICKIT tables, not ours). Other counters are illustrative.</p>
   <div class="scroll"><div class="stage" id="st2">
    <svg viewBox="0 0 1200 640" role="img" aria-labelledby="t2">
     <title id="t2">Step 0 zooms into one slice: customer rows are dropped into a hash table (the build side, the inner table), then sales rows probe it (the probe side, the outer table). Then four slices each hold part of sales and part of customer. Step 1, both tables are EVEN: EXPLAIN shows DS_DIST_BOTH and arrows carry both tables across all slices. Step 2, sales is keyed on the wrong column: EXPLAIN shows DS_BCAST_INNER and the whole customer table is copied to every slice; the AWS doc example plan cost is 3,272,334,142.59. Step 3, customer is DISTSTYLE ALL: DS_DIST_ALL_NONE, no arrows at query time, plan cost drops to 14,142.59. Step 4, both tables KEY on cust_id: DS_DIST_NONE, each slice joins locally. Step 5, both tables are also sorted on cust_id, so Redshift can use a merge join with no hash table. Step 6, BigQuery and Fabric have no user placement: every stage writes rows to a shuffle tier and the next stage reads its hash partition, or the small side is broadcast.</title>
@@ -842,13 +851,21 @@ html{scroll-padding-top:64px}
   </div></div>
   <div class="code" id="cd2"><span class="ctag">EXPLAIN</span><ol></ol><button class="cpy" type="button">Copy</button></div>
   <p class="plain" id="pl2"></p>
+  <div class="lbv lbv-predict" data-lbv="predict" data-answer="b">
+   <p class="lbv-q">Predict: the Monday query joins 2 B sales rows to 40M customer rows. Both are EVEN. What does EXPLAIN show?</p>
+   <fieldset><legend class="lbv-sr">Pick one</legend>
+    <label><input type="radio" value="a"> DS_DIST_NONE: nothing moves</label>
+    <label><input type="radio" value="b"> DS_DIST_BOTH: both sides re-hash across the nodes</label>
+    <label><input type="radio" value="c"> DS_DIST_ALL_NONE: customer is already on every node</label>
+   </fieldset>
+   <div class="lbv-answer"><p>b. EVEN deals rows round robin, so equal cust_id values sit on different slices. Both sides move on every run. KEY on cust_id for both tables makes it DS_DIST_NONE.</p></div>
+  </div>
   <details class="bdeep">
-   <summary>For architects: every redistribution label, ranked</summary>
+   <summary>For architects: redistribution labels, ranked</summary>
    <ul>
-    <li><b>Good:</b> <span class="mono">DS_DIST_NONE</span> (collocated) and <span class="mono">DS_DIST_ALL_NONE</span> (inner is ALL).</li>
-    <li><b>Costly:</b> <span class="mono">DS_DIST_INNER</span> or <span class="mono">DS_DIST_OUTER</span>: one side is redistributed.</li>
-    <li><b>Bad:</b> <span class="mono">DS_BCAST_INNER</span> (whole inner copied to every node), <span class="mono">DS_DIST_BOTH</span> (both sides moved), and <span class="mono">DS_DIST_ALL_INNER</span>: the outer is ALL, so the whole inner goes to one slice and the join runs serially.</li>
-    <li><b>BigQuery can change its mind mid-query.</b> Its docs say a plan can be modified while running, for example switching to broadcast once it sees the small side, or repartitioning a skewed stage.</li>
+    <li><b>Good:</b> <span class="mono">DS_DIST_NONE</span>, <span class="mono">DS_DIST_ALL_NONE</span>. <b>Costly:</b> <span class="mono">DS_DIST_INNER</span>, <span class="mono">DS_DIST_OUTER</span>.</li>
+    <li><b>Bad:</b> <span class="mono">DS_BCAST_INNER</span>, <span class="mono">DS_DIST_BOTH</span>, and <span class="mono">DS_DIST_ALL_INNER</span> (the whole inner goes to one slice).</li>
+    <li><b>BigQuery can change its plan mid-query</b>, for example to broadcast once it sees the small side.</li>
    </ul>
   </details>
  </div>
@@ -861,12 +878,12 @@ html{scroll-padding-top:64px}
    <div>
     <p class="kick" style="--c:#047857"><span class="dot"></span>3 · Billing</p>
     <h2 id="h-b3">One query, three engines, three bills</h2>
-    <p class="sent">Fire the same query at all three. Redshift provisioned bills node-hours whether busy or idle; Serverless bills <button type="button" class="term" data-t="rpu">RPU</button>-seconds only while it works. BigQuery on-demand bills bytes scanned, and stages hand rows to each other through shuffle. Fabric records <button type="button" class="term" data-t="cu">Capacity Units</button> per operation, then <button type="button" class="term" data-t="smooth">smooths</button> them over future 30-second timepoints.</p>
+    <p class="sent">Same query, three bills. Redshift provisioned bills node-hours, busy or idle; Serverless bills <button type="button" class="term" data-t="rpu">RPU</button>-seconds. BigQuery on-demand bills bytes scanned. Fabric records <button type="button" class="term" data-t="cu">Capacity Units</button> and <button type="button" class="term" data-t="smooth">smooths</button> them over future 30-second timepoints.</p>
    </div>
    <button class="replay" type="button" data-replay="3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Replay<span class="sr"> scene 3</span></button>
   </div>
   <div class="stepbar"><ul class="pills" id="pl3s" aria-label="Steps: click one to jump there and hold"><li><button type="button" class="pbt" data-i="0">1 Redshift clock</button></li><li><button type="button" class="pbt" data-i="1">2 BigQuery stages + shuffle</button></li><li><button type="button" class="pbt" data-i="2">3 Fabric: one spike</button></li><li><button type="button" class="pbt" data-i="3">4 Fabric: smoothed</button></li><li><button type="button" class="pbt" data-i="4">5 Fabric: throttle check</button></li><li><button type="button" class="pbt" data-i="5">6 Compare</button></li></ul><div class="sctl" role="group" aria-label="Step controls, scene 3"><button type="button" class="sbtn" data-prev="3" aria-label="Previous step">&#8592; Prev</button><button type="button" class="sbtn" data-pause="3" aria-pressed="false">Pause</button><button type="button" class="sbtn" data-next="3" aria-label="Next step">Next &#8594;</button></div></div>
-  <p class="fcap">Unit prices are list prices read on 8 Dec 2026 (us-east-1, US multi-region, East US). The query's size (120 GiB scanned, 40 s) and its CU use are illustrative.</p>
+  <p class="fcap">List prices read on 18 Dec 2026: us-east-1, US multi-region, East US. The query's size (120 GiB scanned, 40 s) and its CU use are illustrative.</p>
   <div class="scroll"><div class="stage" id="st3">
    <svg viewBox="0 0 1200 640" role="img" aria-labelledby="t3">
     <title id="t3">Three lanes. Redshift: a 24-hour bar for a provisioned 4-node ra3.4xlarge cluster fills completely, 13.04 dollars per hour all day, while a Serverless bar fills only for the 40 seconds the query runs at 128 RPU, about 53 cents of RPU time, billed as 80 cents with the 60-second minimum. BigQuery: three stages read, join and aggregate; between stages rows go into a shuffle tier and come back out by hash partition; on-demand bills 120 GiB, about 0.12 TiB, at 6.25 dollars per TiB, about 73 cents. Fabric: the query's capacity units are spread across future 30-second timepoints; a background operation is smoothed over 24 hours as a thin layer under the F64 baseline; throttling only starts when future capacity is already used beyond 10 minutes.</title>
@@ -877,12 +894,11 @@ html{scroll-padding-top:64px}
   <div class="code" id="cd3"><span class="ctag">Where to see the bill</span><ol></ol><button class="cpy" type="button">Copy</button></div>
   <p class="plain" id="pl3"></p>
   <details class="bdeep">
-   <summary>For architects: smoothing doesn't remove cost, it moves it</summary>
+   <summary>For architects: smoothing moves cost, it does not remove it</summary>
    <ul>
-    <li><b>Fabric timepoints are 30 s, 2,880 per day.</b> Interactive operations are smoothed over 5 to 64 minutes; background operations over 24 hours. Almost all Warehouse operations count as background.</li>
-    <li><b>Throttling looks ahead.</b> Up to 10 minutes of future capacity used: nothing happens. 10 to 60 minutes: new interactive work waits 20 s. 60 minutes to 24 hours: new interactive work is rejected. Beyond 24 hours: everything new is rejected. Running operations are never stopped.</li>
-    <li><b>BigQuery shuffle is not billed on-demand.</b> You pay bytes read. On editions you pay slot time, and shuffle-heavy plans use more of it.</li>
-    <li><b>Redshift concurrency scaling</b> earns one free hour per cluster per day, bankable up to 30 hours, then bills per second at the on-demand rate.</li>
+    <li><b>Fabric timepoints are 30 s.</b> Interactive work smooths over 5 to 64 minutes, background over 24 hours; almost all Warehouse work is background.</li>
+    <li><b>Throttling looks ahead.</b> Up to 10 min of future capacity used: nothing. 10 to 60 min: new interactive work waits 20 s. 60 min to 24 h: new interactive work is rejected. Past 24 h: all new work is rejected. Running work is never stopped.</li>
+    <li><b>BigQuery shuffle</b> is not billed on-demand; on editions it costs slot time. <b>Redshift concurrency scaling</b> earns 1 free hour a day, banked to 30 hours.</li>
    </ul>
   </details>
  </div>
@@ -893,12 +909,12 @@ html{scroll-padding-top:64px}
  <div class="wrapc">
   <p class="kick" style="--c:#4d7c0f"><span class="dot"></span>4 · Try it</p>
   <h2 id="h-sim" style="margin:4px 0 6px;font-size:clamp(26px,3.4vw,40px);line-height:1.05;letter-spacing:-.03em;font-weight:850">Broadcast or shuffle? The join-cost lab</h2>
-  <p class="sent">Set the size of the two tables, the number of workers, and how hot the busiest join key is. The lab moves bytes the way the engines do: broadcast copies customer to every other worker (about (N − 1) × D, where D is the customer size), shuffle re-hashes both sides (about F + D, F being the sales size, minus the share that already sits on the right worker), collocated moves nothing. The orange line is broadcast, the blue line is shuffle; where they cross, the winner flips.</p>
+  <p class="sent">Our fix lives here. Set sizes, workers and skew. Orange is broadcast, blue is shuffle; where they cross, the winner flips.</p>
   <div class="simgrid">
    <div class="ctrls">
     <div class="cg"><label for="jD">customer size (D): <span id="jDL" class="mono">200 MB</span></label><input type="range" id="jD" min="0" max="100" step="1" value="40"><small class="hint">customer: 5 M rows × 40 B = 200 MB</small></div>
     <div class="cg"><label for="jF">sales size (F): <span id="jFL" class="mono">48 GB</span></label><input type="range" id="jF" min="0" max="100" step="1" value="56"><small class="hint">sales: 2 B rows × 24 B = 48 GB</small></div>
-    <div class="cg"><label for="jN">Workers N: <span id="jNL" class="mono">16</span></label><input type="range" id="jN" min="2" max="64" step="1" value="16"><small class="hint">Redshift: nodes for a broadcast (DS_BCAST_INNER copies per node, not per slice), slices for a redistribution. BigQuery: slots in this stage. Fabric: tasks.</small><button type="button" class="rst" id="jFlip" style="margin-top:8px">Show me a flip</button></div>
+    <div class="cg"><label for="jN">Workers N: <span id="jNL" class="mono">16</span></label><input type="range" id="jN" min="2" max="64" step="1" value="16"><small class="hint">Redshift: nodes (broadcast) or slices (redistribution). BigQuery: slots. Fabric: tasks.</small><button type="button" class="rst" id="jFlip" style="margin-top:8px">Show me a flip</button></div>
     <div class="cg"><label for="jM">Worker memory: <span id="jML" class="mono">16 GB</span></label><input type="range" id="jM" min="1" max="64" step="1" value="16"><small class="hint">a hash table needs about 3 × D of memory on every worker</small></div>
     <div class="cg"><label for="jS">Hottest key share: <span id="jSL" class="mono">0%</span></label><input type="range" id="jS" min="0" max="60" step="1" value="0"><small class="hint">e.g. guest checkouts stored as cust_id = -1. NULL keys pile up on one slice the same way.</small></div>
     <div class="cg"><span class="lab3" style="display:block;margin-bottom:6px;font:800 12px/1.2 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:#4338ca">Fix the hot key</span><div class="segrow" role="group" aria-label="Fix the hot key"><button type="button" class="opt" data-fix="none" aria-pressed="true">none</button><button type="button" class="opt" data-fix="salt" aria-pressed="false">salt: (cust_id, rand()%8)</button><button type="button" class="opt" data-fix="split" aria-pressed="false">split guests out (UNION ALL)</button></div></div>
@@ -915,14 +931,23 @@ html{scroll-padding-top:64px}
      <div class="kpi" id="jkK" style="--b:#fecdd3"><small>Slowest worker</small><b>–</b><span>vs the average one</span></div>
      <div class="kpi" id="jkW" style="--b:#fde68a"><small>Plan the engine picks</small><b>–</b><span></span></div>
     </div>
-    <div class="rgmap" style="padding:6px">
-     <svg class="pgsvg" id="jsvg" viewBox="0 0 1000 384" role="img" aria-labelledby="jT"><title id="jT">Left: bytes moved, on a log scale, against worker count from 2 to 64. Drag either dot to change the worker count. A strip underneath shows how the data travels for the chosen plan. The broadcast line rises with N, the shuffle line stays flat, and a marker shows where they cross. A dot marks the current N. Right: rows each worker must join under the chosen plan, with the hottest worker highlighted.</title><g id="jG"></g></svg>
+    <div class="rgmap" style="padding:6px"><div class="scroll"><div class="stage">
+     <svg class="pgsvg" id="jsvg" viewBox="0 0 1000 384" role="img" aria-labelledby="jT"><title id="jT">Left: bytes moved, on a log scale, against worker count from 2 to 64. Drag either dot to change the worker count. A strip underneath shows how the data travels for the chosen plan. The broadcast line rises with N, the shuffle line stays flat, and a marker shows where they cross. A dot marks the current N. Right: rows each worker must join under the chosen plan, with the hottest worker highlighted.</title><g id="jG"></g></svg></div></div>
     </div>
     <p class="why" id="jWhy" aria-live="polite"></p>
     <p class="guards" id="jGuard" aria-live="polite"></p>
     <pre class="live" id="jPlan" aria-label="Plan labels each engine would show"></pre>
     <div class="bars2" id="jBill" aria-label="What each engine charges for this join"></div>
-    <p class="assume">Model: broadcast ≈ (N − 1) × D and shuffle ≈ (F + D) × (N − 1) ÷ N, the same formulas as lab step 3, so the crossover is N* = (F + D) ÷ D. A hash table is assumed to need 3 × D of worker memory. Worker times assume an illustrative 1 GB/s network and 0.5 GB/s scan per worker. With a hot key, the worker that owns it receives that share of the fact table under shuffle or KEY placement; broadcast leaves the fact where it was loaded, so the hot key doesn't pile up. The BigQuery on-demand figure uses the real $6.25 per TiB and assumes both tables are fully read.</p>
+    <div class="lbv lbv-predict" data-lbv="predict" data-answer="c">
+     <p class="lbv-q">Predict: customer is 200 MB and sales is 45 GB. You double the workers from 16 to 32. Which plan gets worse?</p>
+     <fieldset><legend class="lbv-sr">Pick one</legend>
+      <label><input type="radio" value="a"> Shuffle: it moves more data per worker</label>
+      <label><input type="radio" value="b"> Neither: more workers always help</label>
+      <label><input type="radio" value="c"> Broadcast: it copies customer to every worker, so its cost grows with N</label>
+     </fieldset>
+     <div class="lbv-answer"><p>c. Broadcast moves about N x D bytes, shuffle about F + D. Past N* = (F + D) / D the broadcast loses. Move the Workers slider to see the flip.</p></div>
+    </div>
+    <p class="assume">Model: broadcast ≈ (N − 1) × D, shuffle ≈ (F + D)(N − 1)/N, crossover N* = (F + D)/D. Hash table ≈ 3 × D memory. Illustrative 1 GB/s network, 0.5 GB/s scan per worker. A hot key piles onto one worker under shuffle or KEY; broadcast does not.</p>
    </div>
   </div>
  </div>
@@ -933,7 +958,7 @@ html{scroll-padding-top:64px}
  <div class="wrapc">
   <p class="kick" style="--c:#6d28d9"><span class="dot"></span>5 · Knobs that matter</p>
   <h2 id="h-opt">Ten knobs, three live warehouses</h2>
-  <p class="sent">Everything above reduces to a handful of choices. Each option says what physically happens and which beat showed it. Flip a knob and watch the mechanism react: rows hop between Redshift slices, zone-map blocks get skipped, Fabric's 24-hour capacity strip fills past its baseline, BigQuery partitions go grey and the meter slows. The dashed outline on each gauge is where it was before your last click.</p>
+  <p class="sent">Flip a knob and watch the mechanism. The dashed outline on a gauge is its value before your last click.</p>
   <ul class="lampkey" aria-label="Lamp colours"><li><i style="background:#e2e8f0;border-color:#94a3b8"></i>grey: fine</li><li><i style="background:#f59e0b;border-color:#b45309"></i>amber: costs you money or time</li><li><i style="background:#e11d48;border-color:#9f1239"></i>red: failing now</li><li><i style="background:#dbeafe;border-color:#1d4ed8"></i>blue: doesn't apply to this workload</li></ul>
   <div class="kflow">
    <div class="kstep" role="group" aria-label="Step 1: pick the workload"><span class="n">1</span><span class="lab">Pick the workload</span>
@@ -958,7 +983,7 @@ html{scroll-padding-top:64px}
     <div class="predict" id="kPred" role="dialog" aria-modal="false" aria-labelledby="kPredQ"><p id="kPredQ">You changed a knob. For this workload, will it make the query faster, cheaper, or make something fail?</p><small id="kPredWhat"></small><div class="pbtns"><button type="button" class="sbtn" data-guess="faster">Faster</button><button type="button" class="sbtn" data-guess="cheaper">Cheaper</button><button type="button" class="sbtn" data-guess="fail">Something fails</button></div></div>
     <div class="gauges" id="gauges"></div>
     <p class="verdict" id="kVerdict" aria-live="polite"></p>
-    <p class="illu"><b>Illustrative meters.</b> A toy model gives relative values for one workload. Only the unit prices come from the price pages read on 8 Dec 2026: ra3.4xlarge $3.26/h, Serverless $0.375 per RPU-hour, Fabric $0.18 per CU-hour, BigQuery $6.25 per TiB and Enterprise $0.06 per slot-hour. Use the direction of change, not the numbers.</p>
+    <p class="illu"><b>Illustrative meters.</b> Read the direction, not the numbers. Prices: see the numbers table.</p>
     <ul class="flag" id="kBites" aria-live="polite"></ul>
    </div>
    <div class="kcards" id="kcards"></div>
@@ -971,9 +996,9 @@ html{scroll-padding-top:64px}
  <div class="wrapc">
   <p class="kick" style="--c:#0369a1"><span class="dot"></span>6 · Across clouds</p>
   <h2 id="h-cl" style="margin:4px 0 4px;font-size:clamp(24px,3vw,34px);letter-spacing:-.025em;font-weight:850">AWS, GCP and Azure warehouses side by side</h2>
-  <p class="sent">The cloud-native warehouses side by side. Pick a workload to light the three rows that decide it and get a one-line verdict per engine, or read across any row. The engines people usually compare them with sit behind "Show comparables"; most of their cells weren't re-checked for this page.</p>
+  <p class="sent">Pick a workload to light the three deciding rows.</p>
   <div class="lens" role="group" aria-label="Workload lens"><span class="lab">Workload lens</span><button type="button" class="wlb" data-lens="analyst" aria-pressed="false">Ad-hoc</button><button type="button" class="wlb" data-lens="batch" aria-pressed="false">Nightly batch</button><button type="button" class="wlb" data-lens="bi" aria-pressed="false">BI dashboard</button><button type="button" class="rst" id="cmpT" aria-pressed="false">Show comparables</button></div>
-  <ul class="lgd" aria-label="Legend"><li><span class="pip y" aria-hidden="true"></span>documented</li><li><span class="pip w" aria-hidden="true"></span>documented, with a catch</li><li><span class="pip u" aria-hidden="true"></span>secondary source or not re-checked on 8 Dec 2026</li></ul>
+  <ul class="lgd" aria-label="Legend"><li><span class="pip y" aria-hidden="true"></span>documented</li><li><span class="pip w" aria-hidden="true"></span>documented, with a catch</li><li><span class="pip u" aria-hidden="true"></span>secondary source or not re-checked (dash)</li></ul>
   <div class="cwrap"><div class="cgrid g5" role="table" aria-label="Warehouse comparison" id="cgrid"></div></div>
   <ul class="verd" id="cverd" aria-live="polite"></ul>
   <div class="code" id="cd4"><span class="ctag">See data movement</span><ol></ol><button class="cpy" type="button">Copy</button></div>
@@ -986,8 +1011,8 @@ html{scroll-padding-top:64px}
  <div class="wrapc">
   <p class="kick" style="--c:#b45309"><span class="dot"></span>7 · Hands-on</p>
   <h2 id="h-lab">Try it yourself</h2>
-  <p class="sent">None of these warehouses runs on a laptop, but their mechanics do. DuckDB can play the cluster: we hash rows into "slices" with plain SQL, count what a join would have to move, and watch sorted Parquet row groups act like Redshift zone maps. Steps 1 to 5 need Python 3.10+ and about 100 MB of disk. Step 6 needs Docker.</p>
-  <p class="xnote"><b>Honest note:</b> outputs for steps 1 to 5 are real, from DuckDB 2.0.0 on macOS on 8 Dec 2026 (ties in the last line can print in either order). Step 6 and the cloud tabs show illustrative output: the shape you'll see, not exact numbers.</p>
+  <p class="sent">DuckDB plays the cluster: SQL hashes rows into "slices", and sorted Parquet row groups act like zone maps. Steps 1 to 5 need Python 3.10+ and 100 MB; step 6 needs Docker.</p>
+  <p class="xnote"><b>Honest note:</b> steps 1 to 5 are real DuckDB 2.0.0 output (macOS, 8 Dec 2026); the rest is illustrative.</p>
   <ol class="xsteps">
    <li class="xstep">
     <h3>Build a small star schema with a hot key</h3>
@@ -1013,12 +1038,12 @@ FROM range(0, 2000000) t(i)""")
 con.execute("INSERT INTO customer VALUES (-1, 'GUEST')")
 print(con.execute("SELECT (SELECT count(*) FROM sales), (SELECT count(*) FROM customer), (SELECT min(sale_date) || ' .. ' || max(sale_date) FROM sales)").fetchone())
 EOF
-python3 make_tables.py</pre><p class="plain"><strong>In plain words:</strong> a fact table, a dimension table, and 100 days of dates. The guest row in <span class="mono">customer</span> keeps the join complete.</p></div>
+python3 make_tables.py</pre><p class="plain"><strong>In plain words:</strong> a fact table, a dimension table, and 100 days of dates. </p></div>
     <div class="xout"><b>Expected (real run)</b><pre>(2000000, 50001, '2026-09-01 .. 2026-12-09')</pre></div>
    </li>
    <li class="xstep">
     <h3>Place the rows on four slices, EVEN and KEY</h3>
-    <p>EVEN is round robin, so we use <span class="mono">sale_id % 4</span>. KEY sends equal keys to the same slice, so we use <span class="mono">hash(cust_id) % 4</span>. That's what Redshift does at load time.</p>
+    <p>EVEN: <span class="mono">sale_id % 4</span>. KEY: <span class="mono">hash(cust_id) % 4</span>, as Redshift does at load.</p>
     <div class="snip"><button class="cpy" type="button">Copy</button><pre>cat &gt; place.py &lt;&lt;'EOF'
 import duckdb
 con = duckdb.connect("wh.duckdb")
@@ -1029,13 +1054,13 @@ for style, expr in [("EVEN", f"sale_id % {N}"), ("KEY(cust_id)", f"hash(cust_id)
     counts = [n for _, n in rows]
     print(f"{style:13} rows per slice {counts}  skew max/avg = {max(counts) / (sum(counts) / N):.2f}")
 EOF
-python3 place.py</pre><p class="plain"><strong>In plain words:</strong> EVEN is perfectly balanced. KEY puts all 400,000 guest rows on slice 1, which holds about twice what any other slice holds (1.59× the average). That slice finishes last on every query.</p></div>
+python3 place.py</pre><p class="plain"><strong>In plain words:</strong> EVEN is perfectly balanced. KEY puts all 400,000 guest rows on slice 1, which holds about twice what any other slice holds (1.59× the average). </p></div>
     <div class="xout"><b>Expected (real run)</b><pre>EVEN          rows per slice [500000, 500000, 500000, 500000]  skew max/avg = 1.00
 KEY(cust_id)  rows per slice [401715, 795360, 407339, 395586]  skew max/avg = 1.59</pre></div>
    </li>
    <li class="xstep">
     <h3>Count what the join must move: broadcast vs shuffle</h3>
-    <p>Both tables loaded EVEN. For a hash join on <span class="mono">cust_id</span>, shuffle moves every row sitting on the wrong slice; broadcast copies <span class="mono">customer</span> to every slice. Try three cluster sizes.</p>
+    <p>Both tables EVEN: shuffle moves rows on the wrong slice; broadcast copies <span class="mono">customer</span> everywhere. Three cluster sizes.</p>
     <div class="snip"><button class="cpy" type="button">Copy</button><pre>cat &gt; move.py &lt;&lt;'EOF'
 import duckdb
 con = duckdb.connect("wh.duckdb")
@@ -1051,14 +1076,14 @@ for N in (4, 16, 64):
     best = "broadcast" if broadcast &lt; shuffle else "shuffle"
     print(f"N={N:&gt;2}  collocated=0  broadcast={broadcast:&gt;9,}  shuffle_both={shuffle:&gt;9,}  -&gt; {best}")
 EOF
-python3 move.py</pre><p class="plain"><strong>In plain words:</strong> broadcast grows with the number of slices; shuffle stays near the size of both tables. Somewhere between 16 and 64 slices broadcast stops winning. Collocated (DISTKEY on both) moves nothing at any size.</p></div>
+python3 move.py</pre><p class="plain"><strong>In plain words:</strong> broadcast grows with the number of slices; shuffle stays near the size of both tables. Somewhere between 16 and 64 slices broadcast stops winning.</p></div>
     <div class="xout"><b>Expected (real run)</b><pre>N= 4  collocated=0  broadcast=  150,003  shuffle_both=1,537,274  -&gt; broadcast
 N=16  collocated=0  broadcast=  750,015  shuffle_both=1,921,691  -&gt; broadcast
 N=64  collocated=0  broadcast=3,150,063  shuffle_both=2,018,054  -&gt; shuffle</pre></div>
    </li>
    <li class="xstep">
     <h3>Sort key and zone maps, on Parquet</h3>
-    <p>A Parquet row group stores min/max per column, like a Redshift 1 MB block's zone map. Write the table once sorted by date (a SORTKEY) and once scrambled, then filter on date.</p>
+    <p>Row groups keep min/max, like a 1 MB zone map. Write sorted by date (a SORTKEY) and scrambled, then filter on date.</p>
     <div class="snip"><button class="cpy" type="button">Copy</button><pre>cat &gt; zonemap.py &lt;&lt;'EOF'
 import duckdb
 con = duckdb.connect("wh.duckdb")
@@ -1070,13 +1095,13 @@ for f in ["sorted.parquet", "unsorted.parquet"]:
     keep = [l.strip(" │") for l in plan.splitlines() if "Row Groups" in l or "Data Read" in l]
     print(f, keep)
 EOF
-python3 zonemap.py</pre><p class="plain"><strong>In plain words:</strong> sorted, 12 of 20 row groups are skipped from metadata alone. Unsorted, every group's date range spans the filter, so all 20 are read. That's what a growing unsorted region does to a Redshift table.</p></div>
+python3 zonemap.py</pre><p class="plain"><strong>In plain words:</strong> sorted, 12 of 20 row groups are skipped from metadata alone. Unsorted, every group's date range spans the filter, so all 20 are read.</p></div>
     <div class="xout"><b>Expected (real run)</b><pre>sorted.parquet ['Data Read:   1.8 MB', 'Row Groups Scanned: 8 / 20']
 unsorted.parquet ['Data Read:   6.2 MB', 'Row Groups Scanned: 20 / 20']</pre></div>
    </li>
    <li class="xstep">
     <h3>Find the build side and the hot key</h3>
-    <p>Every hash join builds a table from one side and probes it with the other. The build side is the one an MPP engine would broadcast.</p>
+    <p>The build side of a hash join is the one an MPP engine would broadcast.</p>
     <div class="snip"><button class="cpy" type="button">Copy</button><pre>cat &gt; joinplan.py &lt;&lt;'EOF'
 import duckdb
 con = duckdb.connect("wh.duckdb")
@@ -1089,7 +1114,7 @@ for l in plan.splitlines():
 print("hottest keys:", con.execute(
     "SELECT cust_id, count(*) AS n FROM sales GROUP BY 1 ORDER BY n DESC LIMIT 3").fetchall())
 EOF
-python3 joinplan.py</pre><p class="plain"><strong>In plain words:</strong> customer (right) is the build side, sales (left) is probed. One key holds 400,000 rows while the next holds 59. A quick GROUP BY like this before you pick a DISTKEY saves a skew incident.</p></div>
+python3 joinplan.py</pre><p class="plain"><strong>In plain words:</strong> customer (right) is the build side, sales (left) is probed. One key holds 400,000 rows while the next holds 59.</p></div>
     <div class="xout"><b>Expected (real run)</b><pre>╭─ Hash Join ─────────┴────────────────────╮
 │ Conditions: cust_id = cust_id            │
 │ Table: wh.main.sales                     │  │ Table: wh.main.customer │
@@ -1097,7 +1122,7 @@ hottest keys: [(-1, 400000), (29979, 59), (47101, 59)]</pre></div>
    </li>
    <li class="xstep">
     <h3>A real distributed planner: Trino in Docker</h3>
-    <p>Trino is a true MPP engine and ships with a built-in TPC-H catalog, so there's nothing to load. Its session property <span class="mono">join_distribution_type</span> forces broadcast or shuffle, and <span class="mono">EXPLAIN (TYPE DISTRIBUTED)</span> prints the choice.</p>
+    <p>Trino ships a TPC-H catalog. <span class="mono">join_distribution_type</span> forces broadcast or shuffle; <span class="mono">EXPLAIN (TYPE DISTRIBUTED)</span> prints the choice.</p>
     <div class="snip"><button class="cpy" type="button">Copy</button><pre>docker run -d --name trino -p 8080:8080 trinodb/trino:484
 sleep 20   # wait for "SERVER STARTED" in: docker logs trino
 Q="EXPLAIN (TYPE DISTRIBUTED) SELECT c.mktsegment, sum(o.totalprice)
@@ -1105,14 +1130,14 @@ Q="EXPLAIN (TYPE DISTRIBUTED) SELECT c.mktsegment, sum(o.totalprice)
    GROUP BY c.mktsegment"
 docker exec trino trino --session join_distribution_type=BROADCAST   --output-format=TSV_HEADER --execute "$Q" | grep -i distribution
 docker exec trino trino --session join_distribution_type=PARTITIONED --output-format=TSV_HEADER --execute "$Q" | grep -i distribution
-docker rm -f trino</pre><p class="plain"><strong>In plain words:</strong> REPLICATED is Trino's word for broadcast (Redshift DS_BCAST_INNER, BigQuery JOIN EACH WITH ALL). PARTITIONED is shuffle (DS_DIST_BOTH, JOIN EACH WITH EACH). The default, AUTOMATIC, picks by estimated size.</p></div>
+docker rm -f trino</pre><p class="plain"><strong>In plain words:</strong> REPLICATED is Trino's word for broadcast (Redshift DS_BCAST_INNER, BigQuery JOIN EACH WITH ALL). PARTITIONED is shuffle (DS_DIST_BOTH, JOIN EACH WITH EACH). Default AUTOMATIC picks by size.</p></div>
     <div class="xout"><b>Expected (illustrative)</b><pre>InnerJoin[criteria = ("custkey" = "custkey_0"), distribution = REPLICATED]
 InnerJoin[criteria = ("custkey" = "custkey_0"), distribution = PARTITIONED]</pre></div>
    </li>
   </ol>
 
   <h3 id="lab-cloud" style="margin:22px 0 0;font-size:18px">The same check on each cloud</h3>
-  <p class="xnote" style="margin-top:4px">Each tab runs one join and then asks the engine how data moved. All outputs here are illustrative. Replace the capitalised placeholders with your own names.</p>
+  <p class="xnote" style="margin-top:4px">Each tab runs one join, then asks how data moved. Outputs are illustrative.</p>
   <div class="xtabs" role="tablist" aria-label="Cloud">
    <button type="button" class="xtab" role="tab" id="xt-aws" aria-controls="xp-aws" aria-selected="true">AWS</button>
    <button type="button" class="xtab" role="tab" id="xt-gcp" aria-controls="xp-gcp" aria-selected="false" tabindex="-1">GCP</button>
@@ -1120,7 +1145,7 @@ InnerJoin[criteria = ("custkey" = "custkey_0"), distribution = PARTITIONED]</pre
   </div>
   <div class="xpanel" role="tabpanel" id="xp-aws" aria-labelledby="xt-aws">
    <h3>Redshift Serverless: read the redistribution label</h3>
-   <p>Load the TICKIT sample into <span class="mono">sample_data_dev</span> from Query Editor v2 first. The Data API runs SQL without a driver. Set a low base RPU and a max RPU-hours limit on the workgroup before you start.</p>
+   <p>Load TICKIT into <span class="mono">sample_data_dev</span> first. Set a low base RPU and a max RPU-hours limit.</p>
    <div class="snip"><button class="cpy" type="button">Copy</button><pre>ID=$(aws redshift-data execute-statement --workgroup-name YOUR_WG --database sample_data_dev \
   --sql "EXPLAIN SELECT v.venuename, SUM(s.pricepaid) FROM tickit.sales s
          JOIN tickit.event e ON s.eventid = e.eventid
@@ -1141,7 +1166,7 @@ sales    KEY(listid)  1.02       0.00</pre></div>
   </div>
   <div class="xpanel" role="tabpanel" id="xp-gcp" aria-labelledby="xt-gcp" hidden>
    <h3>BigQuery sandbox: dry run, run, then read the stages</h3>
-   <p>The sandbox is free within its monthly limits. A dry run costs nothing and prints bytes. Then run the join with a fixed job ID and read the plan's steps.</p>
+   <p>The sandbox is free within monthly limits. A dry run prints bytes at no cost; then run the join and read the plan.</p>
    <div class="snip"><button class="cpy" type="button">Copy</button><pre>Q='SELECT u.country, SUM(o.sale_price) AS revenue
    FROM `bigquery-public-data.thelook_ecommerce.order_items` o
    JOIN `bigquery-public-data.thelook_ecommerce.users` u ON o.user_id = u.id
@@ -1149,7 +1174,7 @@ sales    KEY(listid)  1.02       0.00</pre></div>
 bq query --use_legacy_sql=false --dry_run "$Q"
 bq query --use_legacy_sql=false --format=none --job_id=wh_lab_join_1 "$Q"
 bq show --format=prettyjson -j wh_lab_join_1 \
-  | jq -r '.statistics.query.queryPlan[] | .name + "  shuffle=" + (.shuffleOutputBytes // "0") + "  " + ([.steps[].substeps[]] | map(select(test("JOIN"))) | join(" "))'</pre><p class="plain"><strong>In plain words:</strong> each line is one stage. The join stage says EACH WITH ALL (the small side was broadcast) or EACH WITH EACH (both sides were shuffled). shuffleOutputBytes is what that stage wrote to the shuffle tier.</p></div>
+  | jq -r '.statistics.query.queryPlan[] | .name + "  shuffle=" + (.shuffleOutputBytes // "0") + "  " + ([.steps[].substeps[]] | map(select(test("JOIN"))) | join(" "))'</pre><p class="plain"><strong>In plain words:</strong> each line is one stage. The join stage says EACH WITH ALL (the small side was broadcast) or EACH WITH EACH (both sides were shuffled).</p></div>
    <div class="xout"><b>Expected (illustrative)</b><pre>Query successfully validated. Assuming the tables are not modified, running this query will process 4812345 bytes of data.
 S00: Input  shuffle=1203456
 S01: Input  shuffle=5320123
@@ -1158,14 +1183,14 @@ S03: Output  shuffle=0</pre></div>
   </div>
   <div class="xpanel" role="tabpanel" id="xp-az" aria-labelledby="xt-az" hidden>
    <h3>Fabric Warehouse: time, bytes and where they came from</h3>
-   <p>Fabric doesn't print DS_ labels. You see the effect instead: elapsed time, CPU time, and data scanned from remote storage, local disk or memory. Use a trial or pay-as-you-go capacity and pause it when done.</p>
+   <p>No DS_ labels: you see elapsed time, CPU time and bytes scanned. Pause the capacity when done.</p>
    <div class="snip"><button class="cpy" type="button">Copy</button><pre>sqlcmd -S YOUR_ENDPOINT.datawarehouse.fabric.microsoft.com -d YOUR_WAREHOUSE -G -Q "
 SELECT c.region, SUM(s.amount) FROM dbo.sales s JOIN dbo.customer c ON s.cust_id = c.cust_id
 WHERE s.sale_date &gt;= '2026-11-01' GROUP BY c.region;"
 sqlcmd -S YOUR_ENDPOINT.datawarehouse.fabric.microsoft.com -d YOUR_WAREHOUSE -G -Q "
 SELECT TOP 3 start_time, total_elapsed_time_ms, allocated_cpu_time_ms,
        data_scanned_remote_storage_mb, data_scanned_disk_mb, data_scanned_memory_mb
-FROM queryinsights.exec_requests_history ORDER BY start_time DESC;"</pre><p class="plain"><strong>In plain words:</strong> CPU time far above elapsed time means many backend tasks ran in parallel. The capacity's CU cost for this shows up in the Fabric Capacity Metrics app, smoothed over the next 24 hours.</p></div>
+FROM queryinsights.exec_requests_history ORDER BY start_time DESC;"</pre><p class="plain"><strong>In plain words:</strong> CPU time far above elapsed time means many backend tasks ran in parallel.</p></div>
    <div class="xout"><b>Expected (illustrative)</b><pre>start_time           total_elapsed_time_ms  allocated_cpu_time_ms  remote_mb  disk_mb  memory_mb
 2026-12-08 10:04:51  2210                   15840                  611.4      0.0      0.0</pre></div>
   </div>
@@ -1177,38 +1202,33 @@ FROM queryinsights.exec_requests_history ORDER BY start_time DESC;"</pre><p clas
  <div class="wrapc">
   <p class="kick" style="--c:#4338ca"><span class="dot"></span>8 · Reference</p>
   <h2 id="h-num">Numbers that matter</h2>
-  <p class="sent">Defaults, limits and prices practitioners tune, each read from the linked vendor page on 8 Dec 2026. Prices are US list prices (us-east-1, US multi-region, East US). Figures we could only find in secondary sources are left out.</p>
+  <p class="sent">Read from the linked vendor pages on 18 Dec 2026. All prices are list prices: us-east-1, BigQuery US multi-region, Fabric East US.</p>
+  <figure class="lbv lbv-scale" data-lbv="scale" data-scale="log"><ul>
+   <li data-v="14142.59" data-tone="ok"><span class="lbv-k">Plan cost with DS_DIST_ALL_NONE</span><span class="lbv-v">14,142.59</span></li>
+   <li data-v="3272334142.59" data-tone="bad"><span class="lbv-k">Plan cost with DS_BCAST_INNER</span><span class="lbv-v">3,272,334,142.59</span></li>
+  </ul><figcaption>Log scale: the AWS TICKIT example, same join, one dimension set to DISTSTYLE ALL. Optimizer cost units, not dollars.</figcaption></figure>
   <div class="xnwrap"><table class="xnum">
    <thead><tr><th>Knob or fact</th><th>Value</th><th>Why you'd care</th><th>Source</th></tr></thead>
    <tbody>
     <tr class="xg" style="--b:#c2410c;--f:#ffedd5;--t:#7c2d12"><td colspan="4">Redshift</td></tr>
-    <tr><td>ra3.4xlarge on-demand</td><td class="v">$3.26 / h</td><td>12 vCPU, 96 GiB, 4 slices per node. Bills every hour the cluster runs.</td><td class="s"><a href="https://aws.amazon.com/redshift/pricing/">Pricing</a> · <a href="https://docs.aws.amazon.com/redshift/latest/mgmt/working-with-clusters.html">Node types</a></td></tr>
-    <tr><td>Slices per node</td><td class="v">ra3.xlplus 2 · ra3.4xlarge 4 · ra3.16xlarge 16 · rg.4xlarge 8</td><td>Slices are the unit of parallelism and of data placement.</td><td class="s"><a href="https://docs.aws.amazon.com/redshift/latest/mgmt/working-with-clusters.html">Node types</a></td></tr>
-    <tr><td>Serverless price</td><td class="v">$0.375 per RPU-hour</td><td>Billed per second while queries run. 128 RPU busy for an hour is $48.</td><td class="s"><a href="https://aws.amazon.com/redshift/pricing/">Pricing</a></td></tr>
-    <tr><td>Serverless base capacity</td><td class="v">default 128 RPU · 4 to 1024</td><td>8–512 in steps of 8, then steps of 32. 1 RPU = 16 GB memory. 4 RPU: up to 32 TB managed storage.</td><td class="s"><a href="https://docs.aws.amazon.com/redshift/latest/mgmt/serverless-capacity.html">Serverless capacity</a></td></tr>
-    <tr><td>Managed storage (RMS)</td><td class="v">$0.024 per GB-month</td><td>Same price whether the block sits on local SSD or in S3.</td><td class="s"><a href="https://aws.amazon.com/redshift/pricing/">Pricing</a></td></tr>
-    <tr><td>Spectrum</td><td class="v">$5 per TB scanned, 10 MB minimum</td><td>Lake queries on RA3. RG clusters use the built-in lake engine instead.</td><td class="s"><a href="https://aws.amazon.com/redshift/pricing/">Pricing</a></td></tr>
-    <tr><td>Concurrency Scaling credit</td><td class="v">1 h free per day, bank up to 30 h</td><td>After that, per second at the cluster's on-demand rate.</td><td class="s"><a href="https://aws.amazon.com/redshift/pricing/">Pricing</a></td></tr>
+    <tr><td>ra3.4xlarge on-demand</td><td class="v">$3.26 / h</td><td>12 vCPU, 96 GiB, 4 slices. Bills while the cluster runs.</td><td class="s"><a href="https://aws.amazon.com/redshift/pricing/">Pricing</a></td></tr>
+    <tr><td>Serverless</td><td class="v">$0.375 per RPU-hour</td><td>Per second while queries run. Base 4 to 1024 RPU (1024 only in some regions, else 512). Default 128.</td><td class="s"><a href="https://docs.aws.amazon.com/redshift/latest/mgmt/serverless-capacity.html">Capacity</a></td></tr>
+    <tr><td>Managed storage / Spectrum</td><td class="v">$0.024 per GB-month · $5 per TB scanned</td><td>Same storage price on SSD or S3. Spectrum has a 10 MB minimum.</td><td class="s"><a href="https://aws.amazon.com/redshift/pricing/">Pricing</a></td></tr>
+    <tr><td>Concurrency Scaling</td><td class="v">1 h free per day, bank up to 30 h</td><td>Then per second at the on-demand rate. Default max is 1 extra cluster.</td><td class="s"><a href="https://docs.aws.amazon.com/redshift/latest/dg/concurrency-scaling.html">Docs</a></td></tr>
     <tr><td>DISTSTYLE default</td><td class="v">AUTO</td><td>Starts small tables as ALL, may move to KEY, then EVEN. Not driven by your joins.</td><td class="s"><a href="https://docs.aws.amazon.com/redshift/latest/dg/c_choosing_dist_sort.html">Distribution styles</a></td></tr>
     <tr class="xg" style="--b:#047857;--f:#d1fae5;--t:#064e3b"><td colspan="4">Fabric Warehouse</td></tr>
-    <tr><td>Capacity price</td><td class="v">$0.18 per CU-hour</td><td>Pay-as-you-go. F2 = $0.36/h, F64 = $11.52/h. Bills while running unless paused.</td><td class="s"><a href="https://prices.azure.com/api/retail/prices">Azure Retail Prices</a></td></tr>
-    <tr><td>Reservation</td><td class="v">$938 per CU per year</td><td>Breaks even with pay-as-you-go at about 59.5% of the year running (938 ÷ 0.18 = 5,211 h).</td><td class="s"><a href="https://prices.azure.com/api/retail/prices">Azure Retail Prices</a></td></tr>
-    <tr><td>Capacity overage</td><td class="v">$0.54 per CU-hour</td><td>3× the base rate, if you opt in instead of being throttled.</td><td class="s"><a href="https://prices.azure.com/api/retail/prices">Azure Retail Prices</a></td></tr>
-    <tr><td>Timepoints</td><td class="v">30 s · 2,880 per day</td><td>Interactive work smoothed over 5–64 min; background over 24 h.</td><td class="s"><a href="https://learn.microsoft.com/en-us/fabric/enterprise/throttling">Throttling</a></td></tr>
-    <tr><td>Throttle stages</td><td class="v">10 min · 60 min · 24 h</td><td>Of future capacity used: 20 s delay, then interactive rejected, then everything rejected.</td><td class="s"><a href="https://learn.microsoft.com/en-us/fabric/enterprise/throttling">Throttling</a></td></tr>
-    <tr><td>Burst scale factor</td><td class="v">F2 32× · F4 16× · F8–F2048 12× · F4096 6× · F8192 3×</td><td>CU ÷ duration ÷ baseline CU. A query that can't fit is rejected.</td><td class="s"><a href="https://learn.microsoft.com/en-us/fabric/data-warehouse/burstable-capacity">Burstable capacity</a></td></tr>
-    <tr><td>Workload isolation</td><td class="v">SELECT / non-SELECT 50 / 50</td><td>Each pool scales on its own and never goes past 50%.</td><td class="s"><a href="https://learn.microsoft.com/en-us/fabric/data-warehouse/workload-management">Workload management</a></td></tr>
-    <tr><td>Custom SQL pools</td><td class="v">up to 8 per workspace</td><td>Classify by statement type or application name; max % per pool, total ≤ 100%.</td><td class="s"><a href="https://learn.microsoft.com/en-us/fabric/data-warehouse/custom-sql-pools">Custom SQL pools</a></td></tr>
-    <tr><td>User sessions</td><td class="v">2,048 per workspace</td><td>A hard ceiling for very wide BI fan-out.</td><td class="s"><a href="https://learn.microsoft.com/en-us/fabric/data-warehouse/workload-management">Workload management</a></td></tr>
-    <tr><td>OneLake storage, hot</td><td class="v">$0.026 per GB-month</td><td>East US. Cool $0.019, cold $0.004.</td><td class="s"><a href="https://prices.azure.com/api/retail/prices">Azure Retail Prices</a></td></tr>
+    <tr><td>Capacity</td><td class="v">$0.18 per CU-hour</td><td>F2 $0.36/h, F64 $11.52/h while running. 1-year reservation $938 per CU, break-even near 59.5% uptime.</td><td class="s"><a href="https://prices.azure.com/api/retail/prices">Azure prices</a></td></tr>
+    <tr><td>Capacity overage</td><td class="v">$0.54 per CU-hour</td><td>3× base. On by default for new F capacities, with a 25% rolling 24 h threshold; you can turn it off.</td><td class="s"><a href="https://learn.microsoft.com/en-us/fabric/enterprise/enable-capacity-overage">Overage</a></td></tr>
+    <tr><td>Timepoints · stages</td><td class="v">30 s · 10 min, 60 min, 24 h</td><td>Interactive smoothed 5–64 min, background 24 h. At the stages: 20 s delay, interactive rejected, all rejected.</td><td class="s"><a href="https://learn.microsoft.com/en-us/fabric/enterprise/throttling">Throttling</a></td></tr>
+    <tr><td>Burst scale factor</td><td class="v">F2 32× · F4 16× · F8–F2048 12×</td><td>CU ÷ duration ÷ baseline CU. A query that cannot fit is rejected.</td><td class="s"><a href="https://learn.microsoft.com/en-us/fabric/data-warehouse/burstable-capacity">Burst</a></td></tr>
+    <tr><td>Isolation · sessions</td><td class="v">SELECT/non-SELECT 50/50 · 8 custom pools · 2,048 sessions</td><td>Each pool scales alone and never passes its cap. Sessions are per workspace.</td><td class="s"><a href="https://learn.microsoft.com/en-us/fabric/data-warehouse/workload-management">Workload mgmt</a></td></tr>
+    <tr><td>OneLake hot storage</td><td class="v">$0.026 per GB-month</td><td>East US. Cool $0.019, cold $0.004.</td><td class="s"><a href="https://prices.azure.com/api/retail/prices">Azure prices</a></td></tr>
     <tr class="xg" style="--b:#1d4ed8;--f:#dbeafe;--t:#1e3a8a"><td colspan="4">BigQuery</td></tr>
-    <tr><td>On-demand</td><td class="v">$6.25 per TiB · first 1 TiB per month free</td><td>Billed on bytes read. Shuffle and slots aren't billed on this model.</td><td class="s"><a href="https://cloud.google.com/bigquery/pricing">Pricing</a></td></tr>
-    <tr><td>On-demand slots</td><td class="v">up to 2,000 per project</td><td>Shared, can burst. Past that, work units wait.</td><td class="s"><a href="https://cloud.google.com/bigquery/pricing">Pricing</a></td></tr>
-    <tr><td>Editions, pay as you go</td><td class="v">Standard $0.04 · Enterprise $0.06 · Ent. Plus $0.10 per slot-hour</td><td>Per second, 1-minute minimum; opt-in fluid scaling has no minimum.</td><td class="s"><a href="https://cloud.google.com/bigquery/pricing">Pricing</a></td></tr>
-    <tr><td>Slot commitments</td><td class="v">50-slot minimum and steps</td><td>Enterprise 1-year $0.048, 3-year $0.036 per slot-hour. Standard has no slot commitments.</td><td class="s"><a href="https://cloud.google.com/bigquery/pricing">Pricing</a></td></tr>
-    <tr><td>Flat-rate</td><td class="v">not sold since 2023-07-05</td><td>Old designs that assume flat-rate need editions now.</td><td class="s"><a href="https://cloud.google.com/bigquery/pricing">Pricing</a></td></tr>
+    <tr><td>On-demand</td><td class="v">$6.25 per TiB · first 1 TiB per month free</td><td>Bills bytes read. Shuffle and slots are not billed. Up to 2,000 slots per project.</td><td class="s"><a href="https://cloud.google.com/bigquery/pricing">Pricing</a></td></tr>
+    <tr><td>Editions, pay as you go</td><td class="v">Standard $0.04 · Enterprise $0.06 · Plus $0.10 per slot-hour</td><td>Per second, 1-minute minimum; fluid scaling removes it. Autoscaler moves in 50-slot steps.</td><td class="s"><a href="https://cloud.google.com/bigquery/pricing">Pricing</a></td></tr>
+    <tr><td>Enterprise commitments</td><td class="v">default CUD $0.054 (1-yr), $0.048 (3-yr) per slot-hour</td><td>Resource CUDs are cheaper: $0.048 and $0.036. Flat-rate is no longer sold; use editions.</td><td class="s"><a href="https://cloud.google.com/bigquery/pricing">Pricing</a></td></tr>
    </tbody></table></div>
-  <p class="xcalc"><b>Put three rows together:</b> a 4-node ra3.4xlarge cluster is 4 × $3.26 = $13.04 per hour, $312.96 a day, busy or not. An F64 is $11.52 per hour, $276.48 a day while running. BigQuery on-demand charges nothing at idle, and $312.96 buys about 50 TiB scanned.</p>
+  <p class="xcalc"><b>Put three rows together:</b> 4 × ra3.4xlarge is $13.04 an hour, $312.96 a day, busy or not. An F64 is $276.48 a day while running. BigQuery on-demand charges nothing idle, and $312.96 buys about 50 TiB scanned.</p>
  </div>
 </section>
 
@@ -1217,42 +1237,37 @@ FROM queryinsights.exec_requests_history ORDER BY start_time DESC;"</pre><p clas
  <div class="wrapc">
   <p class="kick" style="--c:#be123c"><span class="dot"></span>9 · From the field</p>
   <h2 id="h-inc">Four incidents, traced to the mechanism</h2>
-  <p class="sent">Representative composites built from documented behaviour, not a named company's postmortem. Numbers are illustrative. The first three break on the read side; the fourth breaks on writes.</p>
+  <p class="sent">Composites from documented behaviour; numbers are illustrative.</p>
+  <ol class="lbv lbv-timeline" aria-label="The Monday 9 a.m. Redshift wall, from normal to fixed">
+   <li data-phase="normal"><time>Friday</time><span class="lbv-phase">Normal</span><p>A 40M-row marketing dimension is created with default AUTO. The fact table is AUTO too. Dashboards still return in seconds.</p></li>
+   <li data-phase="broke"><time>Mon 09:00</time><span class="lbv-phase">Broke</span><p>Both tables settled on EVEN. Every dashboard join is DS_DIST_BOTH: both sides re-hashed on every query.</p></li>
+   <li data-phase="broke"><time>Mon 09:20</time><span class="lbv-phase">Broke</span><p>Dashboards wait minutes in the WLM queue. Concurrency scaling burns the 30 banked hours by Wednesday.</p></li>
+   <li data-phase="fix"><time>Tue</time><span class="lbv-phase">Fix</span><p><code>ALTER TABLE ... ALTER DISTSTYLE KEY DISTKEY cust_id</code> on both sides. EXPLAIN shows DS_DIST_NONE. Add a concurrency-scaling usage limit.</p></li>
+   <li data-phase="fix"><time>Next sprint</time><span class="lbv-phase">Prevent</span><p>Check EXPLAIN for DS_ labels in review of every new table. AUTO guesses from size, not from your join graph.</p></li>
+  </ol>
   <ul class="xinc x4">
-   <li class="xcard" style="--b:#c2410c;--t:#7c2d12">
-    <h3>"The Monday 9 a.m. Redshift wall"</h3>
-    <dl>
-     <dt>Symptom</dt><dd>8-node RA3 cluster. Dashboards that took seconds now wait minutes in the WLM queue. Concurrency scaling burns the 30 banked hours by Wednesday.</dd>
-     <dt class="r">Root cause</dt><dd>A new 40 M-row marketing dimension was created with the default <code>AUTO</code>, which settled on EVEN. The fact table was also EVEN (AUTO), so every dashboard join became <b>DS_DIST_BOTH</b>: both sides re-hashed across slices on every query.</dd>
-     <dt class="f">Fix</dt><dd><code>ALTER TABLE ... ALTER DISTSTYLE KEY DISTKEY cust_id</code> on both sides; confirmed <code>DS_DIST_NONE</code> in EXPLAIN; set a concurrency-scaling usage limit.</dd>
-     <dt>Prevention</dt><dd>Check EXPLAIN for DS_ labels in code review for new tables. AUTO guesses from size, not from your join graph.</dd>
-    </dl>
-   </li>
    <li class="xcard" style="--b:#047857;--t:#064e3b">
     <h3>"Throttled at noon for a job that ran at 2 a.m."</h3>
     <dl>
-     <dt>Symptom</dt><dd>F64 capacity. Power BI reports fail at midday with <code>CapacityLimitExceeded</code> though "nothing heavy is running".</dd>
-     <dt class="r">Root cause</dt><dd>Nightly Warehouse CTAS plus Spark notebooks used about 30 hours of CU in a burst. Warehouse work is background, so it's <b>smoothed over 24 hours</b>. By noon the 60-minute look-ahead was full and interactive work was rejected.</dd>
-     <dt class="f">Fix</dt><dd>Moved ETL to its own capacity; custom SQL pools capping non-SELECT at 30%; capacity alerts.</dd>
-     <dt>Prevention</dt><dd>Watch carry-forward in the Capacity Metrics app. Smoothing doesn't remove cost; it time-shifts it.</dd>
+     <dt>Symptom</dt><dd>F64 capacity. Power BI fails at midday with <code>CapacityLimitExceeded</code>.</dd>
+     <dt class="r">Root cause</dt><dd>Nightly CTAS plus Spark used about 30 CU-hours in a burst. Warehouse work is background, so it is <b>smoothed over 24 hours</b>. By noon the 60-minute look-ahead was full.</dd>
+     <dt class="f">Fix</dt><dd>ETL on its own capacity; custom SQL pools cap non-SELECT at 30%; alerts on carry-forward.</dd>
     </dl>
    </li>
    <li class="xcard" style="--b:#1d4ed8;--t:#1e3a8a">
     <h3>"The $40k BigQuery afternoon"</h3>
     <dl>
-     <dt>Symptom</dt><dd>One analyst notebook, one afternoon, a five-figure on-demand bill.</dd>
-     <dt class="r">Root cause</dt><dd>A loop over 200 dates ran <code>SELECT * FROM events WHERE DATE(ts) = @d</code> on an ingestion-time partitioned table. The filter was on a function of a non-partition column, so <b>no partition was pruned</b>: about 32 TiB per run. 200 × 32 TiB × $6.25 ≈ $40,000.</dd>
-     <dt class="f">Fix</dt><dd><code>require_partition_filter = TRUE</code>; a project quota on bytes billed per day; <code>maximum_bytes_billed</code> on the client.</dd>
-     <dt>Prevention</dt><dd>Dry-run in CI for scheduled SQL. On-demand prices bytes, so pruning is the cost control.</dd>
+     <dt>Symptom</dt><dd>One notebook, one afternoon, a five-figure on-demand bill.</dd>
+     <dt class="r">Root cause</dt><dd>200 runs of <code>WHERE DATE(ts) = @d</code> on an ingestion-time partitioned table pruned <b>no partition</b>: about 32 TiB per run. 200 × 32 TiB × $6.25 ≈ $40,000.</dd>
+     <dt class="f">Fix</dt><dd><code>require_partition_filter = TRUE</code>, a daily bytes-billed quota, <code>maximum_bytes_billed</code> on the client.</dd>
     </dl>
    </li>
    <li class="xcard" style="--b:#6d28d9;--t:#3b0764">
     <h3>"Death by a thousand INSERTs"</h3>
     <dl>
-     <dt>Symptom</dt><dd>A CDC job replays an OLTP change stream one row at a time into all three warehouses. Lag grows from seconds to hours; BigQuery starts returning errors; Fabric reads slow down day by day.</dd>
-     <dt class="r">Root cause</dt><dd><b>Redshift:</b> every single-row INSERT is its own commit, and commits wait in the cluster's commit queue (<code>STL_COMMIT_STATS.queuelen</code> counts the transactions ahead). <b>BigQuery:</b> mutating DML on one table runs 2 at a time with up to 20 queued; past that, statements fail with "Too many DML statements outstanding". <b>Fabric:</b> every INSERT writes new Parquet files and a Delta log entry, so thousands of tiny files pile up until compaction catches up; concurrent UPDATE, DELETE or MERGE on one table conflict at table level and all but the first commit fail.</dd>
-     <dt class="f">Fix</dt><dd><b>Redshift:</b> land changes in S3, <code>COPY</code> into a staging table, <code>MERGE</code> every few minutes. <b>BigQuery:</b> Storage Write API into a change table, periodic <code>MERGE</code>. <b>Fabric:</b> batch with <code>COPY INTO</code> or <code>INSERT ... SELECT</code> from staging, one writer per table, retry on conflict.</dd>
-     <dt>Prevention</dt><dd>Warehouses are built for set-based writes. Size micro-batches by the latency you need, not by the source's commit rate. BigQuery's per-table DML limits change; check the DML quotas page before quoting numbers.</dd>
+     <dt>Symptom</dt><dd>A CDC job replays row by row into all three warehouses. Lag grows from seconds to hours.</dd>
+     <dt class="r">Root cause</dt><dd><b>Redshift:</b> each INSERT is its own commit in the commit queue. <b>BigQuery:</b> mutating DML on one table runs 2 at a time, 20 queued. <b>Fabric:</b> tiny Parquet files pile up; concurrent writes to one table conflict.</dd>
+     <dt class="f">Fix</dt><dd>Land in bulk, then <code>MERGE</code> every few minutes: <code>COPY</code> (Redshift), Storage Write API (BigQuery), <code>COPY INTO</code> (Fabric).</dd>
     </dl>
    </li>
   </ul>
@@ -1263,7 +1278,7 @@ FROM queryinsights.exec_requests_history ORDER BY start_time DESC;"</pre><p clas
 <section class="xsec xd" id="quiz" aria-labelledby="h-quiz">
  <div class="wrapc">
   <p class="kick" style="--c:#4338ca"><span class="dot"></span>10 · Check yourself</p>
-  <h2 id="h-quiz">Six questions on the internals</h2>
+  <h2 id="h-quiz">Six decisions on the Monday case</h2>
   <p class="sent">Click an answer. You get one try per question; "Try again" resets all six.</p>
   <div class="xquiz" id="xquiz"></div>
   <div class="xscore" aria-live="polite"><span class="lab2">Score</span><span class="big" id="xscore">0 / 6</span><span id="xprog" style="color:var(--ink3);font-size:14px">0 of 6 answered</span><button type="button" class="rst" id="xretry">Try again</button></div>
@@ -1275,76 +1290,36 @@ FROM queryinsights.exec_requests_history ORDER BY start_time DESC;"</pre><p clas
  <div class="wrapc">
   <p class="kick" style="--c:#1e1b4b"><span class="dot"></span>11 · Architect and interview questions</p>
   <h2 id="h-iv">Questions worth a whiteboard</h2>
-  <p class="sent">Try your own answer first, then open the model answer.</p>
+  <p class="sent">Same team, same Monday. Try your answer first, then open the model answer.</p>
   <div class="xiv">
    <details>
-    <summary>A 10 TB fact table joins three dimensions on three different keys. How do you distribute it in Redshift, and what do you do instead in BigQuery and Fabric?</summary>
+    <summary>After the Monday wall, a 10 TB fact table joins three dimensions on three different keys. How do you distribute it in Redshift, and what do you do in BigQuery and Fabric?</summary>
     <div class="xans">
-     <p>Redshift gives a table one DISTKEY, so only one join can be collocated.</p>
      <ul>
-      <li><b>Pick the key of the largest, most frequent join</b> and KEY-distribute both sides on it. Check it's high-cardinality and has no default value like -1.</li>
-      <li><b>Small, slow-moving dimensions go ALL.</b> They cost node-count × storage but join with DS_DIST_ALL_NONE.</li>
-      <li><b>A big dimension on another key</b> will be redistributed (DS_DIST_INNER) at query time. If that join is hot, consider a second copy of the fact keyed differently, or a pre-joined table.</li>
-      <li><b>BigQuery:</b> you can't place rows. Partition on the date filter and cluster on the most selective join or filter key so fewer bytes reach the shuffle. Watch <span class="mono">compute_ms_max</span> vs avg for skew.</li>
-      <li><b>Fabric:</b> no placement either. Keep V-Order on, keep statistics fresh so the optimizer picks broadcast for small sides, and pre-aggregate where the join is the hot path.</li>
+      <li><b>Redshift:</b> one DISTKEY, so one collocated join. KEY both sides of the largest hot join on a high-cardinality key with no -1 default. Small dimensions go ALL (DS_DIST_ALL_NONE). A big dimension on another key redistributes (DS_DIST_INNER); if hot, keep a second copy.</li>
+      <li><b>BigQuery:</b> no placement. Partition on the date filter, cluster on the selective key. Watch <span class="mono">compute_ms_max</span> vs avg for skew.</li>
+      <li><b>Fabric:</b> no placement. Keep V-Order and statistics fresh so small sides broadcast.</li>
      </ul>
     </div>
    </details>
    <details>
-    <summary>A workload runs 2 hours a day at peak and is idle otherwise. Compare Redshift Serverless, Fabric with pause/resume, and BigQuery on-demand vs Enterprise. Where is the break-even?</summary>
+    <summary>The workload runs 2 hours a day, idle otherwise. Compare Redshift Serverless, Fabric with pause/resume, and BigQuery on-demand vs Enterprise.</summary>
     <div class="xans">
      <ul>
-      <li><b>Redshift Serverless</b> bills RPU-seconds only while working. 128 RPU × 2 h × $0.375 = $96 a day. A provisioned 4 × ra3.4xlarge cluster left running is $312.96 a day.</li>
-      <li><b>Fabric</b> bills capacity while it runs. An F64 for 2 hours is 64 × 2 × $0.18 = $23.04, if you automate pause and resume. Pausing bills any smoothed carry-forward immediately, so heavy work just before a pause isn't free. A reservation ($938 per CU per year) only beats pay-as-you-go above about 59.5% uptime, so not here.</li>
-      <li><b>BigQuery on-demand</b> is free when idle and $6.25 per TiB. Enterprise autoscaling with baseline 0 bills slot-hours only while scaled up ($0.06 each). Break-even: on-demand cost per day (TiB × 6.25) equals average slots × hours × 0.06. Spiky, well-pruned queries favour on-demand; steady scan-heavy work favours slots.</li>
-      <li><b>The autoscaler catch:</b> it scales in multiples of 50 slots, bills the slots it allocated rather than the ones you used, and keeps scaled capacity for at least 60 seconds. A spiky 2-hour workload pays for that ramp and the idle allocated slots, which pushes the break-even toward on-demand.</li>
+      <li><b>Redshift Serverless:</b> 128 RPU × 2 h × $0.375 = $96 a day. Provisioned 4 × ra3.4xlarge left running: $312.96.</li>
+      <li><b>Fabric:</b> F64 for 2 h = 64 × 2 × $0.18 = $23.04 if pause and resume are automated. Pausing bills smoothed carry-forward at once. A reservation needs about 59.5% uptime to win.</li>
+      <li><b>BigQuery:</b> on-demand is free idle, $6.25 per TiB. Enterprise with baseline 0 pays $0.06 per slot-hour scaled. The autoscaler allocates in 50-slot steps, bills what it allocated and holds it at least 60 s, which pushes spiky work toward on-demand.</li>
      </ul>
     </div>
    </details>
    <details>
-    <summary>Explain why Fabric can reject a query at noon because of a job at 2 a.m., and design a capacity layout that prevents it.</summary>
+    <summary>Fabric rejects a noon query because of a 2 a.m. job. Why, and what capacity layout prevents it?</summary>
     <div class="xans">
-     <p>Warehouse operations are background work, so their CU cost is spread over the next 24 hours of 30-second timepoints. A huge 2 a.m. job leaves a carry-forward that fills future capacity. Throttling looks at how much future capacity is already used: past 60 minutes, new interactive work is rejected, even if nothing is running now.</p>
+     <p>Warehouse work is background, so its CU cost is spread over the next 24 hours of 30-second timepoints. Past 60 minutes of future capacity used, interactive work is rejected even if nothing runs now.</p>
      <ul>
-      <li><b>Separate capacities:</b> ETL on one, reporting on another, so ETL debt can't block BI.</li>
-      <li><b>Custom SQL pools</b> to cap non-SELECT work inside a shared warehouse, so it can't take all burst capacity.</li>
-      <li><b>Size by the daily CU-hours, not the peak.</b> A job's daily CU-hours must fit under SKU × 24 with headroom.</li>
-      <li><b>Alerts</b> on carry-forward in the Capacity Metrics app; overage billing (3×) as a deliberate escape hatch.</li>
-     </ul>
-    </div>
-   </details>
-   <details>
-    <summary>When does broadcast beat shuffle, and why does node count change the answer? Derive the crossover.</summary>
-    <div class="xans">
-     <p>Broadcast copies the dimension to all N workers: about N × |D| bytes on the network. Shuffle re-hashes both sides: about |F| + |D|. Broadcast wins while N × |D| &lt; |F| + |D|, so the crossover is N* = (|F| + |D|) ÷ |D|.</p>
-     <ul>
-      <li><b>Example:</b> |D| = 200 MB, |F| = 48 GB gives N* ≈ 241. On 16 workers broadcast moves 3.2 GB against 48.2 GB for shuffle.</li>
-      <li><b>Node count matters</b> because broadcast cost grows linearly with N while shuffle cost doesn't. Doubling a cluster can flip a good plan into a bad one.</li>
-      <li><b>Memory matters too:</b> every worker must hold the whole broadcast side in its hash table.</li>
-      <li><b>Skew flips it the other way:</b> shuffle sends a hot key to one worker; broadcast leaves the fact where it was loaded, so it tolerates skew.</li>
-     </ul>
-    </div>
-   </details>
-   <details>
-    <summary>Your data must stay in S3, but analysts want BigQuery and Fabric too. Compare BigQuery Omni with lake tables, OneLake shortcuts, and Redshift RG's lake engine.</summary>
-    <div class="xans">
-     <ul>
-      <li><b>Redshift RG:</b> the integrated lake engine runs on the cluster's own compute against Iceberg or Parquet in S3, with no per-TB Spectrum fee. Same region, no egress.</li>
-      <li><b>BigQuery Omni:</b> BigQuery compute runs in AWS next to the data. On-demand is $9.125 per TiB in AWS us-east-1; moving results to GCP costs $0.09 per GiB. Governance stays in BigQuery's IAM and policies.</li>
-      <li><b>OneLake shortcuts to S3:</b> Fabric reads the S3 files through a pointer; no copy, but reads cross clouds, so AWS egress applies. Fabric's SQL analytics endpoint queries them read-only.</li>
-      <li><b>Governance:</b> three engines means three permission models over one bucket. Use an open table format (Iceberg or Delta) and one catalog as the source of truth, and keep writes to one engine.</li>
-     </ul>
-    </div>
-   </details>
-   <details>
-    <summary>Design a CDC feed with about 5 minutes of latency into each warehouse. What breaks if you write row by row?</summary>
-    <div class="xans">
-     <p>All three are tuned for set-based writes, so the answer is the same shape everywhere: buffer, land in bulk, then merge.</p>
-     <ul>
-      <li><b>Redshift:</b> stream changes to S3 (or a staging table via streaming ingestion), <code>COPY</code> each micro-batch, then one <code>MERGE</code> into the target. Row-by-row INSERTs each commit, and commits queue on the cluster; <span class="mono">STL_COMMIT_STATS</span> shows the queue length. Run ANALYZE after big merges, or rely on automatic analyze.</li>
-      <li><b>BigQuery:</b> Storage Write API into an append-only change table, then a scheduled <code>MERGE</code> every few minutes. Mutating DML per table runs 2 at a time with 20 queued, so one MERGE per table per cycle, not one per row.</li>
-      <li><b>Fabric:</b> land files in OneLake, <code>COPY INTO</code> a staging table, then one MERGE per table. Every INSERT writes new Parquet files, and concurrent UPDATE, DELETE or MERGE on one table conflict at table level (first commit wins), so keep one writer per table and add retry logic.</li>
-      <li><b>Dedup and ordering:</b> keep the source LSN or commit timestamp in the change table and take the latest per key inside the MERGE.</li>
+      <li>ETL on one capacity, reporting on another.</li>
+      <li>Custom SQL pools cap non-SELECT work.</li>
+      <li>Size by daily CU-hours (must fit under SKU × 24), not by peak. Alert on carry-forward; overage billing (3×) is a deliberate escape hatch.</li>
      </ul>
     </div>
    </details>
@@ -1357,76 +1332,34 @@ FROM queryinsights.exec_requests_history ORDER BY start_time DESC;"</pre><p clas
  <div class="wrapc">
   <h2 id="h-deep" class="sr">Go deeper</h2>
   <details class="more">
-   <summary>Go deeper: Redshift query anatomy, Serverless sizing, Fabric internals, BigQuery stage stats, status checks, what we couldn't confirm</summary>
+   <summary>Go deeper: Serverless sizing, BigQuery stage stats, what we couldn't confirm</summary>
    <div class="mgrid">
     <section>
-     <h3>How Redshift runs the query</h3>
-     <ol>
-      <li>Client connects to the leader node on port 5439.</li>
-      <li>The optimizer picks join order and a redistribution strategy per join.</li>
-      <li>The plan is split into streams, segments and steps; segments compile to machine code, which is why AWS says not to time the first run.</li>
-      <li>Each slice runs the segments on its rows, using zone maps on the sort key to skip 1 MB blocks. Blocks not on local SSD come from S3.</li>
-      <li>Partial aggregates per slice, final aggregation on the leader.</li>
-     </ol>
-    </section>
-    <section>
-     <h3>Serverless sizing rules</h3>
+     <h3>Serverless sizing</h3>
      <ul>
-      <li>Base 4 RPU: up to 32 TB managed storage, at most about 100 columns per table recommended, 64 GB memory. Once scaled past 4, it won't go back to 4.</li>
-      <li>128 TB or more of managed storage needs base ≥ 32.</li>
-      <li>AI-driven scaling uses a price-performance slider; default is Balanced. Max capacity and max RPU-hours are hard limits.</li>
-      <li>"Express configuration" runs on a fixed 64 RPU base.</li>
+      <li>Base 4 RPU: up to 32 TB managed storage, 64 GB memory. 128 TB or more needs base 32 or higher.</li>
+      <li>1024 RPU only in us-east-1, us-east-2, us-west-2, eu-west-1, eu-central-1; else 512.</li>
+      <li>Max capacity and max RPU-hours are hard limits.</li>
      </ul>
     </section>
     <section>
-     <h3>Inside Fabric Warehouse</h3>
-     <ul>
-      <li>T-SQL arrives over TDS at the SQL frontend (SQL Server optimizer lineage).</li>
-      <li>The Distributed Query Processor splits the plan into a DAG of tasks (Polaris lineage). Microsoft's docs call this familiar to Spark users.</li>
-      <li>FIFO task scheduling, with best-fit packing. It scales out backend nodes "typically within a few seconds", with no SLA, and isn't optimized for consistent sub-second distributed queries.</li>
-      <li>Writes create new Parquet files, V-Ordered by default, plus Delta log commits, so Spark and Direct Lake see the same table. Disabling V-Order is warehouse-level and irreversible.</li>
-     </ul>
-    </section>
-    <section>
-     <h3>BigQuery stage stats to read</h3>
+     <h3>BigQuery stage stats</h3>
      <table class="mt"><thead><tr><th>stat</th><th>bad sign</th></tr></thead><tbody>
-      <tr><td>computeMsMax vs computeMsAvg</td><td>max ≫ avg: a skewed key</td></tr>
-      <tr><td>shuffleOutputBytesSpilled</td><td>&gt; 0: shuffle didn't fit in memory</td></tr>
+      <tr><td>computeMsMax vs Avg</td><td>max far above avg: skewed key</td></tr>
+      <tr><td>shuffleOutputBytesSpilled</td><td>above 0: shuffle spilled</td></tr>
       <tr><td>waitRatioAvg</td><td>high: waiting for slots</td></tr>
-      <tr><td>readRatioAvg</td><td>high: scanning too much; prune</td></tr>
-      <tr><td>totalSlotMs</td><td>what editions bill you for</td></tr></tbody></table>
-     <p class="hedge">Field names as in the query plan API; INFORMATION_SCHEMA uses snake_case.</p>
-    </section>
-    <section>
-     <h3>Status checks, 8 Dec 2026</h3>
-     <ul>
-      <li><b>AQUA</b> isn't a setting any more: acceleration is on for all Redshift compute, and <span class="mono">ModifyAquaConfiguration</span> does nothing.</li>
-      <li><b>Redshift Python UDFs</b> reached end of support after 2026-06-30, per the banner on AWS Redshift docs.</li>
-      <li><b>RG nodes</b> (Graviton) are what AWS docs now recommend, with an integrated lake engine.</li>
-      <li><b>Athena engine v3</b> is Trino-based; Trino connectors and fault-tolerant execution aren't supported in Athena. Trino's latest release is 484 (2026-10-16).</li>
-     </ul>
-    </section>
-    <section>
-     <h3>The AWS before/after, verbatim shape</h3>
-<pre class="sch">-&gt; XN Hash Join DS_BCAST_INNER
-     (cost=112.50..3272334142.59 rows=170771 width=84)
-   Hash Cond: ("outer".venueid = "inner".venueid)
-
--- after: dimension set to DISTSTYLE ALL
--&gt; XN Hash Join DS_DIST_ALL_NONE
-     (cost=112.50..14142.59 rows=170771 width=84)</pre>
-     <p class="hedge">From the AWS "Evaluating the query plan" example, abridged.</p>
+      <tr><td>totalSlotMs</td><td>what editions bill</td></tr></tbody></table>
     </section>
    </div>
    <div class="mgrid" style="grid-template-columns:minmax(0,1fr)">
     <section>
      <h3>What we couldn't confirm</h3>
      <ul>
-      <li>RG launch dates and the hourly prices of RG, ra3.xlplus and ra3.16xlarge come from a secondary source (Nov 2026); AWS's page only confirmed ra3.4xlarge at $3.26 and that RG exists. They're not used here.</li>
-      <li>The default and maximum number of concurrency-scaling clusters, and the manual WLM queue limit weren't verified today.</li>
-      <li>BigQuery storage per-GiB figures (the region of the default table was unclear), the 10,000-partition limit, the 24-hour results cache, and the Colossus and Capacitor names in current docs.</li>
-      <li>Which Fabric feature bills on the "Data Warehouse OD On-Demand Usage CU" meter ($0.234 per CU-hour); the V-Order disable syntax; OneLake file naming; whether Warehouse data clustering is GA; cache tier names.</li>
-      <li>Azure Synapse dedicated pools: no Microsoft retirement date found; "supported, no new features" comes from third-party blogs. The BigLake to "Lakehouse" rename and managed Iceberg GA are secondary-sourced. Snowflake, Databricks and Starburst prices weren't verified.</li>
+      <li>RG node details (slices, prices, launch dates, AQUA status): secondary source only, not used. ra3.xlplus and ra3.16xlarge prices: not used.</li>
+      <li>The maximum concurrency-scaling cluster count and the BigQuery "flat-rate ended" date: unverified, so not stated.</li>
+      <li>BigQuery storage per-GiB prices, the exact DML error text, and the Fabric "On-Demand Usage" meter.</li>
+      <li>Synapse dedicated pool retirement, and Snowflake, Databricks, Starburst prices.</li>
+      <li>The 40M-row, 8-node and 14-minute figures in the running scenario are illustrative.</li>
      </ul>
     </section>
    </div>
@@ -1450,7 +1383,7 @@ FROM queryinsights.exec_requests_history ORDER BY start_time DESC;"</pre><p clas
    <li><a href="engines-05-vectorized-engines.html"><small>engines 05</small><b>Vectorized engines: Photon, Velox, DataFusion</b></a></li>
    <li><a href="storage-05-table-formats-compared.html"><small>storage 05</small><b>Table formats compared</b></a></li>
   </ul>
-  <details class="src"><summary>Sources (checked 8 Dec 2026)</summary><ul>
+  <details class="src"><summary>Sources (checked 18 Dec 2026)</summary><ul>
    <li><a href="https://aws.amazon.com/redshift/pricing/">Amazon Redshift pricing</a></li>
    <li><a href="https://docs.aws.amazon.com/redshift/latest/mgmt/working-with-clusters.html">Redshift clusters and node types</a></li>
    <li><a href="https://docs.aws.amazon.com/redshift/latest/mgmt/serverless-capacity.html">Redshift Serverless capacity</a></li>
@@ -1476,7 +1409,7 @@ FROM queryinsights.exec_requests_history ORDER BY start_time DESC;"</pre><p clas
    <li><a href="https://solv-systems.com/resources/fabric-vs-azure-synapse-2026">Fabric vs Synapse 2026 (3P)</a></li>
    <li>Background: "POLARIS: The Distributed SQL Engine in Azure Synapse", VLDB 2020; Dremel papers, VLDB 2010 and 2020.</li>
   </ul></details>
-  <p class="foot">Baseline: AWS, Google Cloud and Microsoft docs and price lists as of 8 Dec 2026; DuckDB 2.0.0 for the lab. Scene counters, knob meters, the join lab's timings and incident numbers are illustrative; the rules they follow are from the sources.</p>
+  <p class="foot">Baseline: AWS, Google Cloud and Microsoft docs and price lists as of 18 Dec 2026; DuckDB 2.0.0 for the lab (run 8 Dec). Scene counters, knob meters, the join lab's timings and incident numbers are illustrative; the rules they follow are from the sources.</p>
  </div>
 </footer>
 <div id="tip" role="tooltip" hidden></div>
@@ -1497,11 +1430,11 @@ const money = v => v >= 1000 ? '$' + fmt(v) : v >= 10 ? '$' + v.toFixed(0) : '$'
 const P = (b, f, t) => ({ b, f, t });
 const RS = P('#c2410c', '#ffedd5', '#7c2d12'), FB = P('#047857', '#d1fae5', '#064e3b'), BQ = P('#1d4ed8', '#dbeafe', '#1e3a8a');
 const GL = {
-  leader: { n: 'Leader node', no: '01', ic: 'LN', ...RS, def: 'Parses the SQL, picks join order and a redistribution strategy for every join, compiles the plan to machine code, sends it to the compute nodes and does the final aggregation. Not billed separately on multi-node clusters.', like: 'a dispatcher who hands every crew the same compiled route sheet.' },
-  cnode: { n: 'Compute node', no: '02', ic: 'CN', ...P('#b45309', '#fef3c7', '#78350f'), def: 'Runs the compiled plan segments on its share of the rows. Node types differ in vCPU, memory and slices; AWS docs now recommend RG (Graviton) nodes, with RA3 still offered.', like: 'one machine in a row of identical machines, each with its own disks.' },
-  slice: { n: 'Slice', no: '03', ic: 'SL', ...P('#9a3412', '#ffedd5', '#7c2d12'), def: 'A share of a compute node\'s CPU, memory and disk. Every row is stored on one slice, or on every node for DISTSTYLE ALL. ra3.4xlarge has 4 slices, rg.4xlarge has 8.', like: 'a checkout lane: each lane only serves the customers queued in it.' },
-  rms: { n: 'Managed storage (RMS)', no: '04', ic: 'RMS', ...P('#a16207', '#fef9c3', '#713f12'), def: 'Local SSD cache in front of S3 for RA3, RG and Serverless. Blocks move between the two automatically, and you pay one price per GB-month wherever they sit.', like: 'a desk drawer backed by a basement archive, one rent for both.' },
-  zmap: { n: 'Zone map', no: '05', ic: 'ZM', ...P('#d97706', '#fffbeb', '#78350f'), def: 'Min and max values kept for every 1 MB column block. If the filter can\'t match a block\'s range, the scan skips it. Only tight when a sort key keeps the data ordered.', like: 'the date range printed on the spine of each ledger on a shelf.' },
+  leader: { n: 'Leader node', no: '01', ic: 'LN', ...RS, def: 'Parses the SQL, picks join order and a redistribution strategy for every join, compiles the plan to machine code, sends it to the compute nodes and does the final aggregation.', like: 'a dispatcher who hands every crew the same compiled route sheet.' },
+  cnode: { n: 'Compute node', no: '02', ic: 'CN', ...P('#b45309', '#fef3c7', '#78350f'), def: 'Runs the compiled plan segments on its share of the rows. Node types differ in vCPU, memory and slices.', like: 'one machine in a row of identical machines, each with its own disks.' },
+  slice: { n: 'Slice', no: '03', ic: 'SL', ...P('#9a3412', '#ffedd5', '#7c2d12'), def: 'A share of a compute node\'s CPU, memory and disk. Every row is stored on one slice, or on every node for DISTSTYLE ALL. ra3.4xlarge has 4 slices.', like: 'a checkout lane: each lane only serves the customers queued in it.' },
+  rms: { n: 'Managed storage (RMS)', no: '04', ic: 'RMS', ...P('#a16207', '#fef9c3', '#713f12'), def: 'Local SSD cache in front of S3 for RA3 and Serverless. Blocks move between the two automatically, and you pay one price per GB-month wherever they sit.', like: 'a desk drawer backed by a basement archive, one rent for both.' },
+  zmap: { n: 'Zone map', no: '05', ic: 'ZM', ...P('#d97706', '#fffbeb', '#78350f'), def: 'Min and max values kept for every 1 MB column block. If the filter can\'t match a block\'s range, the scan skips it. Tight only with a sort key.', like: 'the date range printed on the spine of each ledger on a shelf.' },
   rpu: { n: 'RPU (Serverless)', no: '06', ic: 'RPU', ...P('#be123c', '#ffe4e6', '#881337'), def: 'Redshift Processing Unit: 16 GB of memory plus matching compute. Base capacity defaults to 128 RPU, settable from 4 to 1024, billed per second while queries run.', like: 'renting machines by the second instead of by the month.' },
   fe: { n: 'SQL frontend (FE)', no: '07', ic: 'FE', ...FB, def: 'Accepts T-SQL over TDS, the SQL Server wire protocol, and optimizes it with the SQL Server optimizer before handing it on.', like: 'the same front desk SQL Server users already know.' },
   dqp: { n: 'Distributed Query Processor', no: '08', ic: 'DQP', ...P('#0f766e', '#ccfbf1', '#134e4a'), def: 'Splits the plan into a DAG of tasks and schedules them FIFO on backend nodes, scaling out "typically within a few seconds" when busy. Comes from the Polaris engine.', like: 'Spark\'s stages and tasks, behind a T-SQL face.' },
@@ -1533,7 +1466,7 @@ const GL = {
   partition: { n: 'Partitioning', ...BQ, def: 'BigQuery splits a table by a date, timestamp or integer column. A filter on it skips whole partitions before any slot reads data.' },
   clustering: { n: 'Clustering', ...BQ, def: 'BigQuery keeps rows sorted by up to four columns inside each partition, so filters on them skip storage blocks.' },
   rpf: { n: 'require_partition_filter', ...BQ, def: 'A table option that rejects any query without a filter on the partition column. Cheap insurance against accidental full scans.' },
-  spectrum: { n: 'Redshift Spectrum', ...RS, def: 'Queries S3 files from an RA3 cluster at $5 per TB scanned. RG clusters have a built-in lake engine instead, with no per-TB fee.' },
+  spectrum: { n: 'Redshift Spectrum', ...RS, def: 'Queries S3 files from an RA3 cluster at $5 per TB scanned.' },
   dsnone: { n: 'DS_DIST_NONE', ...P('#047857', '#d1fae5', '#064e3b'), def: 'Redshift EXPLAIN label: no redistribution, both sides already collocated on the join key. The best case.' },
   dsbcast: { n: 'DS_BCAST_INNER', ...P('#be123c', '#ffe4e6', '#881337'), def: 'Redshift EXPLAIN label: the whole inner table is copied to every node for this join.' },
   dsboth: { n: 'DS_DIST_BOTH', ...P('#be123c', '#ffe4e6', '#881337'), def: 'Redshift EXPLAIN label: both tables are redistributed on the join key at query time.' },
@@ -1589,7 +1522,7 @@ function termKey(w) {
 function termify(text, self) { const seen = new Set(self ? [self] : []); return text.replace(TERM_RE, w => { const k = termKey(w); if (!GL[k] || seen.has(k)) return w; seen.add(k); return T(k, w); }); }
 
 /* cards: three engine columns with the pieces each beat needs, the rest behind a details */
-const cardHTML = ([k, g]) => `<li class="pc" id="pc-${k}" style="--b:${g.b};--f:${g.f};--t:${g.t}"><div class="hd"><span class="gi" aria-hidden="true">${esc(g.ic)}</span><div><span class="no">${g.no}</span><h3>${esc(g.n)}</h3></div></div><p>${termify(esc(g.def), k)}</p><p class="like"><b>Like</b> ${esc(g.like)}</p></li>`;
+const cardHTML = ([k, g]) => `<li class="pc" id="pc-${k}" style="--b:${g.b};--f:${g.f};--t:${g.t}"><div class="hd"><span class="gi" aria-hidden="true">${esc(g.ic)}</span><div><span class="no">${g.no}</span><h3>${esc(g.n)}</h3></div></div><p>${termify(esc(g.def), k)}</p></li>`;
 const CORE = [
   ['Redshift', RS, ['leader', 'slice', 'zmap', 'rpu'], 'Rows live on slices, on local disks. You choose which slice.',
     '<svg viewBox="0 0 300 92" aria-hidden="true"><rect x="8" y="6" width="284" height="18" rx="5" fill="#ffedd5" stroke="#c2410c"/><text class="tsm" x="16" y="19">leader node</text>' +
@@ -1603,7 +1536,7 @@ const CORE = [
 ];
 $('#trio').innerHTML = CORE.map(([name, c, keys, where, pic]) => `<div class="tcol" style="--b:${c.b};--f:${c.f};--t:${c.t}"><h3>${name}</h3><p class="tw">${esc(where)}</p>${pic}<ol class="cards">${keys.map(k => cardHTML([k, GL[k]])).join('')}</ol></div>`).join('');
 const coreKeys = new Set(CORE.flatMap(c => c[2]));
-$('#cards').innerHTML = Object.entries(GL).filter(([k, g]) => g.no && !coreKeys.has(k)).map(cardHTML).join('');
+
 
 /* tooltip */
 const tip = $('#tip');
@@ -1824,7 +1757,7 @@ const GUEST = '#0f172a';
   // leader chip: shows the rule that picks each row's slice
   const chipG = svg('g', { class: 'fade' }, g);
   svg('rect', { x: 862, y: 30, width: 308, height: 40, rx: 10, fill: '#fff', stroke: '#c2410c', 'stroke-width': 2 }, chipG);
-  const chipT = svg('text', { class: 'tq c', x: 1016, y: 55, style: 'font-size:12px' }, chipG, '');
+  const chipT = svg('text', { class: 'tq c', x: 1016, y: 55, style: 'font-size:14.2px' }, chipG, '');
   // which DISTKEY the KEY step uses (picked by the learner)
   let keyCol = 'cust_id';
   const DATE = (() => { const d = []; [14, 5, 3, 2].forEach((c, s) => { for (let i = 0; i < c; i++) d.push(s); }); return d.map((_, i) => d[(i * 7) % 24]); })();
@@ -1999,14 +1932,14 @@ const GUEST = '#0f172a';
   KC.forEach((c, k) => { const pt = svg('pattern', { id: 'b2s' + k, width: 10, height: 10, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs); svg('rect', { width: 10, height: 10, fill: c }, pt); svg('rect', { width: 3.5, height: 10, fill: '#fff', opacity: .75 }, pt); });
   const tagW = svg('g', { class: 'fade' }, g);
   svg('rect', { x: 330, y: 128, width: 540, height: 30, rx: 8, fill: '#fff1f2', stroke: '#be123c', 'stroke-width': 2 }, tagW);
-  svg('text', { class: 'tq c', x: 600, y: 149, style: 'font-size:13.5px;fill:#881337' }, tagW, 'sales DISTKEY sale_id: cust_id colours scattered');
+  svg('text', { class: 'tq c', x: 600, y: 149, style: 'font-size:14.5px;fill:#881337' }, tagW, 'sales DISTKEY sale_id: cust_id colours scattered');
   const cpTags = svg('g', { class: 'fade' }, g);
   S.forEach(s => svg('text', { class: 'vd c', x: s.dx, y: 230, style: 'fill:#6d28d9' }, cpTags, '×4 copies'));
   // signature: strike + "231,000× less" chip
   const strike = svg('path', { d: 'M960 66 H 1168', stroke: '#be123c', 'stroke-width': 3, pathLength: 1, 'stroke-dasharray': '1 1', 'stroke-dashoffset': 1, opacity: 0 }, g);
   const sigG = svg('g', { class: 'fade' }, g);
   svg('rect', { x: 1000, y: 112, width: 168, height: 28, rx: 14, fill: '#d1fae5', stroke: '#047857', 'stroke-width': 2 }, sigG);
-  svg('text', { class: 'tq c', x: 1084, y: 131, style: 'font-size:14px;fill:#065f46' }, sigG, '231,000× less');
+  svg('text', { class: 'tq c', x: 1084, y: 131, style: 'font-size:14.5px;fill:#065f46' }, sigG, '231,000× less');
   tCost.style.transformBox = 'fill-box'; tCost.style.transformOrigin = 'center';
   // step 0: one slice, zoomed in, doing a hash join
   const hj = svg('g', { class: 'fade' }, g);
@@ -2212,7 +2145,7 @@ const GUEST = '#0f172a';
   const L2 = lane(222, 196, '#1d4ed8', '#eff6ff', 'BigQuery · stages hand rows to each other through shuffle');
   const stg = [['S00: READ sales', 'FILTER sale_date', 40], ['S01: READ customer', 'JOIN EACH WITH EACH', 370], ['S02: AGGREGATE', 'WRITE result', 700]].map(([a, b, x]) => {
     const r = svg('rect', { x, y: 262, width: 200, height: 86, rx: 10, fill: '#e0e7ff', stroke: '#4338ca', 'stroke-width': 2 }, g);
-    svg('text', { class: 'tq', x: x + 12, y: 292, style: 'font-size:13px' }, g, a);
+    svg('text', { class: 'tq', x: x + 12, y: 292, style: 'font-size:14.5px' }, g, a);
     svg('text', { class: 'tsm', x: x + 12, y: 314 }, g, b);
     const sl = []; for (let i = 0; i < 8; i++) sl.push(svg('rect', { x: x + 12 + i * 22, y: 324, width: 16, height: 14, rx: 3, fill: '#bfdbfe', class: 'slotb' }, g));
     return { r, sl, x };
@@ -2383,7 +2316,7 @@ const GUEST = '#0f172a';
   // network strip: how the bytes travel for the current plan
   svg('text', { class: 'vlab', x: X0, y: 338 }, G, 'Network');
   const NW = Array.from({ length: 8 }, (_, i) => ({ x: X0 + 90 + i * 55, y: 360 }));
-  NW.forEach((w, i) => { svg('circle', { cx: w.x, cy: w.y, r: 11, fill: '#f8fafc', stroke: '#64748b', 'stroke-width': 1.5 }, G); svg('text', { class: 'tsm c', x: w.x, y: w.y + 4, style: 'font-size:9px' }, G, 'w' + i); });
+  NW.forEach((w, i) => { svg('circle', { cx: w.x, cy: w.y, r: 11, fill: '#f8fafc', stroke: '#64748b', 'stroke-width': 1.5 }, G); svg('text', { class: 'tsm c', x: w.x, y: w.y + 4, style: 'font-size:12px' }, G, 'w' + i); });
   const netT = svg('text', { class: 'tsm', x: X0 + 540, y: 364, style: 'font-weight:800' }, G, '');
   const netG = svg('g', {}, G);
   // worker bars: x 620..980
@@ -2492,7 +2425,7 @@ const GUEST = '#0f172a';
       (S.filt ? 'The date filter runs before the join, so only a third of sales takes part, and the crossover moves down. ' : '') +
       `On BigQuery on-demand this join costs about ${money(odc)} whichever plan runs, because on-demand bills bytes read (${fB(F + D)}), not bytes shuffled. On slots, nodes or capacity units, the slower plan burns more compute time.`)) +
       ` <button type="button" class="jlink" data-b2="${beat[0]}">Explain this plan: Beat 2, step ${beat[0]} (${esc(beat[1])})</button>`;
-    const guard = `${fits ? '' : '<b>Broadcast won\'t fit.</b> '}Engines guard this before memory runs out. Trino caps the broadcast side at <span class="mono">join_max_broadcast_table_size</span> (100 MB by default) when it chooses the join type itself. Spark broadcasts only below <span class="mono">spark.sql.autoBroadcastJoinThreshold</span> (10 MB by default). BigQuery and Fabric choose at run time, with no documented user threshold.`;
+    const guard = `${fits ? '' : '<b>Broadcast won\'t fit.</b> '}Guards: Trino caps the broadcast side at <span class="mono">join_max_broadcast_table_size</span> (100 MB by default) when it chooses the join type itself. Spark broadcasts only below <span class="mono">spark.sql.autoBroadcastJoinThreshold</span> (10 MB by default). BigQuery and Fabric choose at run time.`;
     const skewTxt = m.sRaw > 0.02 ? ' <b>Automatic skew handling:</b> Redshift has none, so fix the key or the data. BigQuery can repartition a skewed stage while the query runs. Spark AQE splits skewed partitions in sort-merge joins (on by default). For Trino and Fabric we found nothing documented.' : '';
     $('#jGuard').innerHTML = guard + skewTxt;
     dIn.setAttribute('aria-valuetext', fB(D)); fIn.setAttribute('aria-valuetext', fB(S.F)); sIn.setAttribute('aria-valuetext', S.s + '%'); mIn.setAttribute('aria-valuetext', S.M + ' GB');
@@ -2668,37 +2601,37 @@ function fT2(s) { return s < 60 ? s.toFixed(s < 10 ? 1 : 0) + ' s' : s < 3600 ? 
 /* ================= KNOBS: control panel wired to a live mechanism ================= */
 (() => {
   const KN = [
-    { id: 'dist', name: 'DISTSTYLE / DISTKEY', eng: 'Redshift', ...RS, means: 'Which slice each row lives on. Decides whether a join moves nothing, one table, or both.', def: 'AUTO: small tables start as ALL, then KEY or EVEN as they grow. It looks at size, not your joins.', turn: 'Big fact joined to a big dimension on one key: KEY on both. Small, slow-changing dimension: ALL.', bite: 'Wrong key: DS_BCAST_INNER or DS_DIST_BOTH on every query. A default value like -1 in the key: one slice does most of the work.',
+    { id: 'dist', name: 'DISTSTYLE / DISTKEY', eng: 'Redshift', ...RS, means: 'Which slice each row lives on: a join moves nothing, one table, or both.', def: 'AUTO: ALL for small tables, then KEY or EVEN. It sees size, not joins.', turn: 'KEY on both sides of a big join; ALL for a small dimension.', bite: 'Wrong key: DS_BCAST_INNER or DS_DIST_BOTH every run. A -1 key piles rows on one slice.',
       ctl: { o: [['auto', 'AUTO (→ EVEN)', 'rows dealt round robin (Beat 1 step 2); every join re-hashes both sides (Beat 2 step 1)'], ['keyo', 'KEY(sale_id)', 'rows spread evenly, but customer is copied to every node on each join (Beat 2 step 2)'], ['keyc', 'KEY(cust_id)', 'rows with the same customer share a slice (Beat 1 step 3); the join moves nothing (Beat 2 step 4)'], ['all', 'customer ALL', 'customer copied to every node, paid once at load (Beat 1 step 4, Beat 2 step 3)']], tg: ['fixg', 'Give guest rows real keys', 'no more cust_id = -1 piling onto one slice (Beat 1 step 5)', '#c2410c'] } },
-    { id: 'sort', name: 'SORTKEY + VACUUM', eng: 'Redshift', ...P('#d97706', '#fffbeb', '#78350f'), means: 'Physical row order, so zone maps can skip 1 MB blocks outside the filter.', def: 'AUTO; automatic vacuum runs in the background.', turn: 'Put the column most queries filter on (usually a date) first. Run VACUUM SORT after big loads or updates.', bite: 'Updates and late loads grow an unsorted region. Zone maps overlap and scans get longer every day; past 20% unsorted a merge join falls back to a hash join.',
+    { id: 'sort', name: 'SORTKEY + VACUUM', eng: 'Redshift', ...P('#d97706', '#fffbeb', '#78350f'), means: '', def: 'AUTO, with background vacuum.', turn: '', bite: 'Late loads grow an unsorted region. Past 20% unsorted, merge joins fall back to hash joins.',
       ctl: { o: [['auto', 'AUTO', 'Redshift picks the order; until it settles, block ranges overlap and zone maps skip little'], ['date', 'sale_date', 'rows stored in date order: each block covers a narrow date range, so the filter skips most blocks']], tg: ['vac', 'VACUUM SORT after loads', 'keeps the unsorted region near 0', '#d97706'] } },
-    { id: 'stats', name: 'Statistics (ANALYZE)', eng: 'All three', ...P('#334155', '#f1f5f9', '#0f172a'), means: 'Row counts and value histograms. The planner uses them to pick the inner table and the join strategy.', def: 'Redshift: automatic analyze on, runs when the cluster is quiet and skips small changes. Fabric: statistics created and refreshed automatically at query time. BigQuery: no user statistics; the plan adapts while it runs.', turn: 'After any load that changes a table\'s size a lot: ANALYZE (or COPY with STATUPDATE ON) on Redshift, UPDATE STATISTICS on Fabric if a query is slow right after the load.', bite: 'Stale estimates make the planner broadcast a table it thinks is small. Redshift shows it in SVV_TABLE_INFO.stats_off.',
+    { id: 'stats', name: 'Statistics (ANALYZE)', eng: 'All three', ...P('#334155', '#f1f5f9', '#0f172a'), means: 'Row counts and histograms the planner uses to pick the inner table and join strategy.', def: 'Redshift: auto analyze when quiet. Fabric: at query time. BigQuery: none.', turn: 'After a big load: ANALYZE (or COPY ... STATUPDATE ON); Fabric UPDATE STATISTICS.', bite: 'Stale estimates broadcast a table the planner thinks is small. Check SVV_TABLE_INFO.stats_off.',
       ctl: { o: [['fresh', 'fresh', 'row counts match reality: the hash table is built on the small side (Beat 2 step 0)'], ['stale', 'stale after a big load', 'a 30 M-row load since the last ANALYZE: the planner still thinks the table is small']] } },
-    { id: 'cache', name: 'Result cache / BI acceleration', eng: 'All three', ...P('#7c3aed', '#f5f3ff', '#4c1d95'), means: 'A repeat of an identical query returns the saved result instead of running again.', def: 'On by default in all three. Redshift caches on the leader node; BigQuery keeps results about 24 h and cache hits are free; Fabric result set caching drops a cache unused for 24 h. Any change to a referenced table invalidates it.', turn: 'Dashboards that repeat the same SQL. Keep ETL writes to those tables infrequent. On BigQuery, add a BI Engine reservation for sub-second misses.', bite: 'Non-deterministic functions (GETDATE, CURRENT_TIMESTAMP) skip the cache. ETL every few minutes invalidates it constantly.',
+    { id: 'cache', name: 'Result cache / BI acceleration', eng: 'All three', ...P('#7c3aed', '#f5f3ff', '#4c1d95'), means: '', def: 'On in all three. BigQuery keeps results about 24 h; hits are free.', turn: '', bite: 'Any table change, GETDATE() or CURRENT_TIMESTAMP skips the cache.',
       ctl: { o: [['off', 'off', 'every query runs in full'], ['cache', 'result cache', 'an identical repeat returns the saved result until a table changes'], ['accel', 'cache + acceleration', 'plus BigQuery BI Engine: misses run from memory too (a separate reservation, not in this meter)']],
         o2: ['etl', 'ETL writes every', [['5m', '5 min', 'each write invalidates cached results'], ['1h', '1 h', 'cache survives most of the hour'], ['nightly', 'nightly', 'cache survives the whole day']]] } },
-    { id: 'comp', name: 'Serverless base RPU / provisioned', eng: 'Redshift', ...P('#be123c', '#ffe4e6', '#881337'), means: 'How much compute a query starts with. Serverless scales up from the base; provisioned is a fixed cluster.', def: 'Serverless base 128 RPU ($48 per busy hour). Base range 4 to 1024. No usage limit exists until you create one.', turn: 'Lower base for dev and light work (8–32). Provisioned (and reserved) for steady 24/7 load. Always set max RPU-hours.', bite: 'Too low: hash joins spill. No limit: a runaway query bills all day. Provisioned for part-time load: you pay for idle hours.',
+    { id: 'comp', name: 'Serverless base RPU / provisioned', eng: 'Redshift', ...P('#be123c', '#ffe4e6', '#881337'), means: 'How much compute a query starts with: Serverless scales up from a base; provisioned is fixed.', def: 'Serverless base 128 RPU ($48 per busy hour), range 4 to 1024 (1024 only in some regions, else 512). No usage limit by default.', turn: '', bite: 'Too low: joins spill. No limit: a runaway query bills all day.',
       ctl: { o: [['rpu8', '8 RPU', '128 GB of memory, billed per second only while queries run (Beat 3 step 1)'], ['rpu128', '128 RPU', 'the default base: 2 TB of memory, $48 per busy hour'], ['rpu512', '512 RPU', '4× the memory, so big joins stop spilling; each busy hour costs 4×'], ['prov', '4 × ra3.4xlarge', 'a fixed 4-node cluster billed 24 h, busy or idle (Beat 3 step 1)']], tg: ['cap', 'Max RPU-hours limit', 'hard stop on spend', '#be123c'] } },
-    { id: 'cs', name: 'Concurrency Scaling + WLM', eng: 'Redshift', ...P('#9a3412', '#ffedd5', '#7c2d12'), means: 'Extra transient clusters take queued queries off a provisioned cluster.', def: 'Automatic WLM. Concurrency Scaling is turned on per queue; max_concurrency_scaling_clusters defaults to 1 and can be raised to 10.', turn: 'Many users at the same moment, like a 9 a.m. dashboard burst.', bite: 'Off: queries wait in WLM queues. Max 10: the free hour per day goes fast, then per-second on-demand billing.',
-      ctl: { o: [['off', 'off', 'queued queries wait for the main cluster'], ['on', 'on, max 1 (default)', 'one extra cluster takes queued queries; 1 free hour a day'], ['max10', 'on, max 10', 'up to 10 extra clusters; past the free credit, billed per second']] } },
-    { id: 'sku', name: 'F-SKU size + custom SQL pools', eng: 'Fabric', ...P('#4d7c0f', '#ecfccb', '#365314'), means: 'Capacity Units you buy, and how the warehouse splits them between reads and writes.', def: 'No default SKU: you pick it. Pools split SELECT / non-SELECT 50/50.', turn: 'Size so a full day\'s smoothed CU fits under SKU × 24 h. Cap non-SELECT when ETL starves reports.', bite: 'Undersized: 20 s delays, then rejections, hours after the heavy job ran. Oversized: idle capacity billed every hour.',
+    { id: 'cs', name: 'Concurrency Scaling + WLM', eng: 'Redshift', ...P('#9a3412', '#ffedd5', '#7c2d12'), means: '', def: 'Auto WLM; scaling is per queue, default 1 extra cluster.', turn: '', bite: 'Free hour a day (banked to 30), then per-second billing.',
+      ctl: { o: [['off', 'off', 'queued queries wait for the main cluster'], ['on', 'on, max 1 (default)', 'one extra cluster takes queued queries; 1 free hour a day'], ['max10', 'on, raised max (illustrative)', 'a higher cap on extra clusters; past the free credit, billed per second']] } },
+    { id: 'sku', name: 'F-SKU size + custom SQL pools', eng: 'Fabric', ...P('#4d7c0f', '#ecfccb', '#365314'), means: '', def: 'No default SKU. Pools split SELECT and non-SELECT 50/50.', turn: '', bite: 'Undersized: 20 s delays, then rejections. Overage billing is on by default for new F capacities (25% threshold).',
       ctl: { o: [[8, 'F8', '8 CU baseline, $1.44/h; a query may burst up to 12×'], [32, 'F32', '32 CU, $5.76/h'], [64, 'F64', '64 CU, $11.52/h: the baseline in Beat 3'], [128, 'F128', '128 CU, $23.04/h']], tg: ['pools', 'Custom pools: non-SELECT ≤ 30%', 'reads get 70%', '#4d7c0f'] } },
-    { id: 'vorder', name: 'V-Order', eng: 'Fabric', ...P('#0e7490', '#cffafe', '#164e63'), means: 'Write-time sort and encoding of the Parquet files. Still open Parquet.', def: 'On.', turn: 'Off only for a write-heavy staging warehouse nobody reports from.', bite: 'Turning it off is warehouse-wide and irreversible. Direct Lake loses its fast path; reads slow down.', ctl: { tg: ['vorder', 'V-Order on writes', 'Power BI and SQL read fastest', '#0e7490'] } },
-    { id: 'bq', name: 'On-demand vs editions', eng: 'BigQuery', ...BQ, means: 'Pay per TiB scanned, or lease slots per slot-hour.', def: 'On-demand: $6.25 per TiB, up to 2,000 slots per project. Editions: the autoscaler adds slots in multiples of 50, bills the slots it allocated (not the ones used) and keeps them at least 60 s.', turn: 'Steady, scan-heavy work, or you need a cost ceiling: Enterprise reservation with the autoscaler.', bite: 'On-demand plus full scans: a huge bill. Too few slots: work units queue and dashboards time out. Spiky single queries pay the 60-second minimum each time.',
+    { id: 'vorder', name: 'V-Order', eng: 'Fabric', ...P('#0e7490', '#cffafe', '#164e63'), means: '', def: 'On.', turn: '', bite: 'Warehouse-wide and irreversible. Direct Lake loses its fast path.', ctl: { tg: ['vorder', 'V-Order on writes', 'Power BI and SQL read fastest', '#0e7490'] } },
+    { id: 'bq', name: 'On-demand vs editions', eng: 'BigQuery', ...BQ, means: '', def: 'On-demand: $6.25 per TiB, up to 2,000 slots per project. Editions: 50-slot autoscaling steps, 60 s minimum.', turn: '', bite: 'Full scans on on-demand: a huge bill. Too few slots: queueing.',
       ctl: { o: [['od', 'on-demand', 'pay per TiB read; idle costs $0'], ['r100', 'Enterprise max 100', 'a lease of at most 100 slots, about $6/h when fully scaled'], ['r500', 'Enterprise max 500', 'up to 500 slots, about $30/h when fully scaled']] } },
-    { id: 'part', name: 'PARTITION BY + CLUSTER BY', eng: 'BigQuery', ...P('#4338ca', '#e0e7ff', '#1e1b4b'), means: 'Prune bytes before any slot starts reading.', def: 'None: a table is unpartitioned unless you declare it.', turn: 'Any large table filtered by date: partition on it, cluster on the next filter, and set require_partition_filter.', bite: 'Missing or unusable filter (e.g. DATE(ts) on an unpartitioned column): the full table is read and billed.',
+    { id: 'part', name: 'PARTITION BY + CLUSTER BY', eng: 'BigQuery', ...P('#4338ca', '#e0e7ff', '#1e1b4b'), means: '', def: 'None: tables are unpartitioned unless declared.', turn: 'Large table filtered by date: partition on it, set require_partition_filter.', bite: 'A filter that cannot prune bills the full table.',
       ctl: { o: [['none', 'none', 'every query reads every date: the full table is billed'], ['part', 'PARTITION BY date', 'one partition per date: the filter skips whole partitions before any slot reads'], ['pc', '+ CLUSTER BY cust_id', 'inside each date, rows sorted by cust_id, so customer filters skip blocks too']] } }
   ];
   const K = { ...DEF };
   let wl = 'batch', preset = null;
   const tgHTML = ([key, lab, sub, c]) => `<button type="button" class="tg" data-k="${key}" aria-pressed="false" style="--c:${c}"><span>${esc(lab)}<small>${esc(sub)}</small></span><span class="sw" aria-hidden="true"></span></button>`;
-  const segHTML = (id, label, opts) => `<div class="kseg" role="group" aria-label="${esc(label)}">${opts.map(([v, l, cap]) => `<button type="button" class="opt" data-k="${id}" data-v="${v}" aria-pressed="false">${esc(l)}${cap ? `<small>${esc(cap)}</small>` : ''}</button>`).join('')}</div>`;
+  const segHTML = (id, label, opts) => `<div class="kseg" role="group" aria-label="${esc(label)}">${opts.map(([v, l, cap]) => `<button type="button" class="opt" data-k="${id}" data-v="${v}" data-cap="${esc(cap || '')}" aria-pressed="false">${esc(l)}</button>`).join('')}</div><p class="ocap" data-for="${id}" aria-live="polite"></p>`;
   $('#kcards').innerHTML = KN.map((k, n) => {
     let c = '';
     if (k.ctl.o) c = segHTML(k.id, k.name, k.ctl.o);
     if (k.ctl.o2) c += `<p class="means" style="margin-top:2px;font-size:12px">${esc(k.ctl.o2[1])}</p>` + segHTML(k.ctl.o2[0], k.ctl.o2[1], k.ctl.o2[2]);
     if (k.ctl.tg) c += tgHTML(k.ctl.tg);
-    return `<div class="knob" id="kn-${k.id}" style="--b:${k.b};--f:${k.f};--t:${k.t};order:${n}"><span class="lamp" aria-hidden="true"></span><span class="keng">${esc(k.eng)}</span><h3>${esc(k.name)}</h3><p class="means">${termify(esc(k.means))}</p>${c}<p class="bitenow" aria-live="polite"></p><dl><dt>Default</dt><dd>${esc(k.def)}</dd><dt>Turn it when</dt><dd>${esc(k.turn)}</dd><dt>When it bites</dt><dd class="bt">${esc(k.bite)}</dd></dl></div>`;
+    return `<div class="knob" id="kn-${k.id}" style="--b:${k.b};--f:${k.f};--t:${k.t};order:${n}"><span class="lamp" aria-hidden="true"></span><span class="keng">${esc(k.eng)}</span><h3>${esc(k.name)}</h3>${k.means ? `<p class="means">${termify(esc(k.means))}</p>` : ''}${c}<p class="bitenow" aria-live="polite"></p><dl>${k.turn ? `<dt>Turn it when</dt><dd>${esc(k.turn)}</dd>` : ''}<dt>When it bites</dt><dd class="bt">${esc(k.bite)}</dd></dl></div>`;
   }).join('');
   const parse = (k, v) => k === 'sku' ? +v : v;
   const ICON = {
@@ -2709,6 +2642,7 @@ function fT2(s) { return s < 60 ? s.toFixed(s < 10 ? 1 : 0) + ' s' : s < 3600 ? 
   function syncCtl() {
     $$('#kcards .opt').forEach(b => b.setAttribute('aria-pressed', String(String(K[b.dataset.k]) === b.dataset.v)));
     $$('#kcards .tg').forEach(b => b.setAttribute('aria-pressed', String(!!K[b.dataset.k])));
+    $$('#kcards .ocap').forEach(p => { const b = $('#kcards .opt[data-k="' + p.dataset.for + '"][aria-pressed="true"]'); p.textContent = b ? b.dataset.cap : ''; });
     $$('#options .wlb').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.w === wl)));
     const w = WL[wl];
     $('#wlDesc').textContent = w.d;
@@ -2728,7 +2662,7 @@ function fT2(s) { return s < 60 ? s.toFixed(s < 10 ? 1 : 0) + ' s' : s < 3600 ? 
   svg('text', { class: 'tsm', x: 14, y: 174 }, V, 'rows per slice (4 of 16)');
   const rArcs = [];
   for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) if (i !== j) rArcs.push({ i, j, p: svg('path', { class: 'fl badf', d: `M${40 + i * 50} 66 Q ${40 + (i + j) * 25} ${58 - Math.abs(i - j) * 9} ${40 + j * 50} 66`, pathLength: 1, 'marker-end': 'url(#kva)' }, V) });
-  const rLab = svg('text', { class: 'tq', x: 14, y: 191, style: 'font-size:13px' }, V, '');
+  const rLab = svg('text', { class: 'tq', x: 14, y: 191, style: 'font-size:18px' }, V, '');
   const rMv = svg('text', { class: 'tsm', x: 14, y: 206 }, V, '');
   svg('text', { class: 'vlab', x: 240, y: 40 }, V, 'Zone maps · 20 blocks');
   const zb = []; for (let i = 0; i < 20; i++) zb.push(svg('rect', { class: 'ktile pr', x: 240 + (i % 10) * 21, y: 50 + Math.floor(i / 10) * 26, width: 17, height: 21, rx: 3, 'stroke-width': 1.2 }, V));
@@ -2901,8 +2835,6 @@ function fT2(s) { return s < 60 ? s.toFixed(s < 10 ? 1 : 0) + ' s' : s < 3600 ? 
       const p = $('.bitenow', card); p.textContent = b ? b[1] : ''; p.className = 'bitenow' + (b && b[0] !== 'bad' ? ' warn' : '');
       card.classList.toggle('info', !!(b && b[0] === 'info'));
     });
-    const list = KN.filter(k => m.B[k.id] && m.B[k.id][0] !== 'info').map(k => `<li><b>${esc(k.eng)} · ${esc(k.name)}:</b> ${esc(m.B[k.id][1])}</li>`);
-    $('#kBites').innerHTML = list.length ? list.join('') : '<li style="color:#065f46;background:#ecfdf5;border-left-color:#047857">No lamps lit: every knob suits this workload.</li>';
     if (animate) flow(m);
   }
   let live = [];
@@ -3003,15 +2935,15 @@ function fT2(s) { return s < 60 ? s.toFixed(s < 10 ? 1 : 0) + ' s' : s < 3600 ? 
   const R = [
     ['You pay for', ['y node-hours (ra3.4xlarge $3.26/h)', 'y RPU-hours, $0.375, per second', 'y capacity CU-hours, $0.18', 'u DWU-hours', 'y TiB scanned ($6.25) or slot-hours', 'u credits; price per credit varies', 'u DBUs (price not verified)', 'u TB scanned', 'u cluster, or Starburst credits']],
     ['Who places rows', ['y you: DISTKEY / ALL / EVEN, or AUTO', 'y you: same DDL', 'y nobody: hash-shuffled at run time', 'u you: HASH / ROUND_ROBIN / REPLICATE', 'y nobody: shuffle tier between stages', 'u nobody; clustering key orders files', 'u nobody; liquid clustering orders files', 'u nobody; bucketing in table format', 'u nobody; bucketing in table format']],
-    ['Prunes bytes with', ['y zone maps + SORTKEY', 'y zone maps + SORTKEY', 'w Delta stats, V-Order; data clustering status unconfirmed', 'u columnstore segments', 'y partitions + clustered blocks', 'u micro-partition min/max', 'u Delta file stats', 'u partitions, Parquet stats', 'u partitions, Parquet and Iceberg stats']],
+    ['Prunes bytes with', ['y zone maps + SORTKEY', 'y zone maps + SORTKEY', 'w Delta stats, V-Order', 'u columnstore segments', 'y partitions + clustered blocks', 'u micro-partition min/max', 'u Delta file stats', 'u partitions, Parquet stats', 'u partitions, Parquet and Iceberg stats']],
     ['Storage', ['y RMS: SSD cache + S3, $0.024/GB-mo', 'y RMS', 'y Delta Parquet in OneLake (open)', 'u Azure storage, proprietary', 'u managed columnar; Iceberg tables in your bucket', 'u proprietary; Iceberg option', 'u Delta (open)', 'y your S3 files', 'y your lake files']],
-    ['Lake queries', ['y Spectrum $5/TB on RA3; built-in engine on RG', 'u integrated', 'y SQL analytics endpoint, OneLake shortcuts', 'u PolyBase, OPENROWSET', 'w BigLake / "Lakehouse" tables, Omni (rename is secondary-sourced)', 'u external and Iceberg tables', 'u native', 'y native', 'y native']],
-    ['Many users at once', ['y WLM + Concurrency Scaling (1 free h/day)', 'y scales from base RPU', 'y autonomous pools, burst up to 12×; 2,048 sessions', 'w fixed by DWU size', 'y fair scheduler; work queues, not rejected', 'u multi-cluster warehouses', 'u autoscaling SQL warehouse', 'u capacity reservations', 'u coordinator + workers']],
+    ['Lake queries', ['y Spectrum $5/TB scanned', 'u integrated', 'y SQL analytics endpoint; S3 shortcuts (read-only, egress applies)', 'u PolyBase, OPENROWSET', 'w BigLake tables; Omni $9.125/TiB (aws-us-east-1), $0.09/GiB egress to GCP', 'u external and Iceberg tables', 'u native', 'y native', 'y native']],
+    ['Many users at once', ['y WLM + Concurrency Scaling (1 free h/day)', 'y scales from base RPU', 'y pools, burst up to 12×', 'w fixed by DWU size', 'y fair scheduler; work queues, not rejected', 'u multi-cluster warehouses', 'u autoscaling SQL warehouse', 'u capacity reservations', 'u coordinator + workers']],
     ['Idle cost', ['y full rate unless paused; reserved nodes cut the rate', 'y zero compute', 'w bills while running unless paused', 'u bills unless paused', 'y on-demand zero; reserved slots bill', 'u auto-suspend: zero', 'u auto-stop: zero', 'y zero', 'u whatever cluster you keep up']],
-    ['Writes and isolation', ['y each commit waits in the cluster\'s commit queue (STL_COMMIT_STATS); bulk COPY beats row INSERTs', 'u same engine, not re-checked: batch writes, then MERGE', 'y snapshot isolation; concurrent UPDATE, DELETE or MERGE on one table: first commit wins, the rest fail', 'u not re-checked', 'y mutating DML per table: 2 run, 20 queue, then fail', 'u not re-checked', 'u not re-checked', 'u not re-checked', 'u not re-checked']],
-    ['Result cache', ['y on by default, on the leader node; skipped after a table change or GETDATE', 'u same engine, not re-checked', 'y result set caching on by default; dropped when data changes or unused 24 h', 'u not re-checked', 'y on by default, ~24 h, hits are free; any table change invalidates', 'u not re-checked', 'u not re-checked', 'u not re-checked', 'u not re-checked']],
-    ['Engine lineage', ['u ParAccel / PostgreSQL fork', 'u same engine', 'y SQL Server optimizer + Polaris DQP', 'u MPP SQL Server', 'u Dremel', 'u proprietary', 'u Photon on Spark', 'y Trino-based', 'y Trino 484 (Oct 2026)']],
-    ['Status, Dec 2026', ['y RG (Graviton) recommended; AQUA always on', 'y active', 'y Microsoft\'s strategic warehouse', 'w supported; no retirement date found', 'y flat-rate gone since 2023', 'u active', 'u active', 'y engine v3', 'y active']]
+    ['Writes and isolation', ['y each INSERT is a commit in the queue; bulk COPY beats rows', 'u same engine: batch, then MERGE', 'y snapshot isolation; concurrent writes to one table: first commit wins', 'u -', 'y mutating DML per table: 2 run, 20 queue, then fail', 'u -', 'u -', 'u -', 'u -']],
+    ['Result cache', ['y on by default; skipped after a table change or GETDATE', 'u same engine', 'y on by default; dropped on data change or 24 h unused', 'u -', 'y on by default, 24 h, hits free; table change invalidates', 'u -', 'u -', 'u -', 'u -']],
+    ['Engine lineage', ['u ParAccel / PostgreSQL fork', 'u same engine', 'y SQL Server optimizer + Polaris DQP', 'u MPP SQL Server', 'u Dremel', 'u -', 'u Photon on Spark', 'y Trino-based', 'y Trino']],
+    ['Status, 18 Dec 2026', ['y active', 'y active', 'y Microsoft\'s strategic warehouse', 'w supported; no retirement date found', 'y flat-rate no longer sold; use editions', 'u active', 'u active', 'y engine v3', 'y active']]
   ];
   let h = '<div class="corner" role="columnheader"></div>' + H.map(([p, n, c], j) => `<div class="chd" role="columnheader" data-c="${j}" style="--pc:${c}"><small>${p}</small>${esc(n)}</div>`).join('');
   R.forEach(([lab, cells], i) => {
@@ -3019,7 +2951,7 @@ function fT2(s) { return s < 60 ? s.toFixed(s < 10 ? 1 : 0) + ' s' : s < 3600 ? 
   });
   const grid = $('#cgrid');
   grid.innerHTML = h;
-  const HINT0 = 'Click a row name to dim the platforms marked "with a catch" or "not re-checked" for that row. Click it again to clear.';
+  const HINT0 = 'Click a row name to dim platforms with a catch.';
   grid.parentNode.insertAdjacentHTML('afterend', '<p class="ghint" id="ghint" aria-live="polite"></p>');
   const hint = $('#ghint'); hint.textContent = HINT0;
   let on = -1;
@@ -3030,7 +2962,7 @@ function fT2(s) { return s < 60 ? s.toFixed(s < 10 ? 1 : 0) + ' s' : s < 3600 ? 
     $$('[data-c]', grid).forEach(c => c.classList.toggle('dimc', out.has(+c.dataset.c)));
     $$('button[data-r]', grid).forEach(x => { x.setAttribute('aria-pressed', String(+x.dataset.r === on)); x.parentNode.classList.toggle('on', +x.dataset.r === on); });
     const vis = cmp ? 9 : 5, outV = [...out].filter(j => j < vis).length;
-    hint.textContent = on < 0 ? HINT0 : `${R[on][0]}: ${vis - outV} of ${vis} platforms documented without a catch. Click "${R[on][0]}" again to clear.`;
+    hint.textContent = on < 0 ? HINT0 : `${R[on][0]}: ${vis - outV} of ${vis} documented without a catch.`;
   });
   // comparables toggle: the multi-cloud engines are mostly "not re-checked", so they start hidden
   let cmp = false;
@@ -3060,7 +2992,7 @@ function fT2(s) { return s < 60 ? s.toFixed(s < 10 ? 1 : 0) + ' s' : s < 3600 ? 
     '-- Fabric: slowest recent requests and where their bytes came from',
     'SELECT TOP 5 total_elapsed_time_ms, allocated_cpu_time_ms, data_scanned_remote_storage_mb, command FROM queryinsights.exec_requests_history ORDER BY total_elapsed_time_ms DESC;'
   ], [
-    'Three ways to see data movement. Redshift\'s SVV_TABLE_INFO shows placement and skew. BigQuery\'s job stages show shuffle bytes and the busiest worker against the average. Fabric shows only the effect: elapsed time, CPU time and bytes scanned.'
+    'Redshift shows placement and skew; BigQuery, shuffle bytes per stage; Fabric, only time and bytes scanned.'
   ]);
   code.mark(0); $$('#cd4 li').forEach(l => l.classList.remove('act'));
 })();
@@ -3123,39 +3055,39 @@ boot();
   });
 
   var Q = [
-    { q: 'Redshift EXPLAIN shows DS_BCAST_INNER on a join to a 3 M-row customer table. Which pair of fixes removes the broadcast?',
-      o: ['Add a SORTKEY on cust_id, or run VACUUM',
-          'KEY-distribute both tables on the join key, or make customer DISTSTYLE ALL if it changes rarely',
-          'Turn on Concurrency Scaling, or raise the base RPU',
+    { q: 'It is Monday 9:05 and EXPLAIN on the dashboard join shows DS_DIST_BOTH. Which fix removes the redistribution?',
+      o: ['Add a SORTKEY on cust_id and run VACUUM',
+          'KEY-distribute both tables on cust_id, or make customer DISTSTYLE ALL if it rarely changes',
+          'Turn on Concurrency Scaling or raise the base RPU',
           'Make sales DISTSTYLE ALL'],
-      a: 1, e: 'Broadcast happens because matching rows aren\'t on the same slice. Collocating both on cust_id gives DS_DIST_NONE; an ALL dimension gives DS_DIST_ALL_NONE. More compute only makes the copy faster.' },
-    { q: 'Why is DS_DIST_ALL_INNER a bad label?',
+      a: 1, e: 'Rows only move because matches sit on different slices. KEY on both gives DS_DIST_NONE; an ALL dimension gives DS_DIST_ALL_NONE. More compute just makes the copy faster.' },
+    { q: 'A teammate set sales to DISTSTYLE ALL "so the join is local". The plan now says DS_DIST_ALL_INNER. What happens?',
       o: ['The inner table is copied to every node',
           'Both tables are redistributed',
-          'The outer table is ALL, so the whole inner table goes to a single slice and the join runs serially',
-          'The join has no distribution style at all'],
-      a: 2, e: 'When the outer side is DISTSTYLE ALL, Redshift sends the entire inner table to one slice. One slice does the whole join while the rest wait.' },
-    { q: 'In a BigQuery query plan, how do you tell a broadcast join from a hash (shuffle) join?',
-      o: ['JOIN EACH WITH ALL vs JOIN EACH WITH EACH',
-          'DS_BCAST_INNER vs DS_DIST_BOTH',
-          'REPLICATED vs PARTITIONED',
-          'You can\'t: BigQuery hides the join type'],
-      a: 0, e: 'EACH WITH ALL means the small side was sent to every worker. EACH WITH EACH means both sides were shuffled on the key. The other labels are Redshift\'s and Trino\'s.' },
-    { q: 'A query on an F8 Fabric capacity used 1,500 CU-seconds over 100 seconds. What is its burst scale factor, and is it allowed?',
+          'The whole inner table goes to one slice and the join runs serially',
+          'Nothing: the label is harmless'],
+      a: 2, e: 'With the outer side ALL, Redshift sends the entire inner table to one slice. One slice does all the work while the rest wait.' },
+    { q: 'The same query runs on BigQuery. The plan shows JOIN EACH WITH EACH. What did it do, and can you place rows to avoid it?',
+      o: ['Broadcast the small side; yes, with a DISTKEY',
+          'Shuffled both sides on the key; no, you cannot place rows, only partition and cluster',
+          'Shuffled both sides; yes, with DISTSTYLE KEY',
+          'Broadcast; no, it is automatic'],
+      a: 1, e: 'EACH WITH EACH means both sides were shuffled. EACH WITH ALL is broadcast. BigQuery has no row placement; fewer bytes reach the shuffle via partitions and clusters.' },
+    { q: 'On Fabric F8, a query used 1,500 CU-seconds over 100 seconds. Is it allowed, and at what scale factor?',
       o: ['15×, rejected', '1.875×, allowed: F8 allows up to 12×', '0.53×, allowed', '18.75×, rejected'],
-      a: 1, e: 'Scale factor = CU ÷ duration ÷ baseline = 1500 CU(s) ÷ 100 s ÷ 8 CU = 1.875. F8 to F2048 can burst up to 12×, so it fits.' },
-    { q: 'At which Fabric throttling stage are background jobs still accepted but new interactive queries rejected?',
+      a: 1, e: 'Scale factor = 1500 ÷ 100 ÷ 8 CU = 1.875. F8 to F2048 can burst up to 12×.' },
+    { q: 'At noon Power BI reports are rejected, but nothing heavy runs. Last night a big job ran. Which throttle stage is this?',
       o: ['Up to 10 minutes of future capacity used',
           '10 to 60 minutes',
           '60 minutes to 24 hours',
           'Over 24 hours'],
-      a: 2, e: 'Up to 10 minutes: nothing happens. 10–60 minutes: interactive work waits 20 s. 60 minutes to 24 hours: interactive rejected, background still runs. Past 24 hours, everything new is rejected.' },
-    { q: 'A join to customer has always shown DS_BCAST_INNER, which was fine while customer was small. After a 30 M-row load into customer, the same plan now spills to disk and runs 10× longer. Nothing in the DDL changed. What do you check first?',
-      o: ['Zone maps stopped working because the table is unsorted',
-          'Stale statistics: the planner still thinks customer is small, so it keeps broadcasting it; check stats_off and run ANALYZE',
+      a: 2, e: 'Up to 10 min: nothing. 10–60 min: interactive waits 20 s. 60 min to 24 h: interactive rejected, background still runs. Over 24 h: all new work rejected.' },
+    { q: 'A join to customer was fine with DS_BCAST_INNER. After a 30 M-row load, it spills and runs 10× longer. The DDL did not change. What do you check first?',
+      o: ['Zone maps: the table is unsorted',
+          'Stale statistics: the planner still thinks customer is small; check stats_off and run ANALYZE',
           'Concurrency Scaling is off',
           'The result cache was invalidated'],
-      a: 1, e: 'The planner picks inner/outer and the join strategy from table statistics. Automatic analyze runs when the cluster is quiet and skips small changes, so right after a big load the estimates can be stale. SVV_TABLE_INFO.stats_off shows how stale; ANALYZE (or COPY with STATUPDATE ON) fixes it.' }
+      a: 1, e: 'The planner picks the strategy from statistics. Automatic analyze runs when quiet and skips small changes, so estimates can be stale after a big load. SVV_TABLE_INFO.stats_off shows how stale; ANALYZE fixes it.' }
   ];
   var box = d.getElementById('xquiz'), scoreEl = d.getElementById('xscore'), progEl = d.getElementById('xprog');
   if (!box) return;
