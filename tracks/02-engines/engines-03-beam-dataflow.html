@@ -76,7 +76,7 @@ h1{margin:8px 0 6px;font-size:clamp(28px,3.6vw,44px);line-height:1.05;letter-spa
 .tsm{font:600 11px var(--mono);fill:var(--t,#334155)}
 .tlb{font:800 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;fill:#475569}
 .tq{font:700 14px var(--mono);fill:#0b1020}
-.stage .tx{font-size:15px}.stage .tsm{font-size:15px}.stage .tlb{font-size:14px}
+.stage .tx{font-size:15px}.stage .tsm{font-size:15px}.stage .tlb{font-size:14px}#e2e3 .tsm{font-size:11.5px}
 .c{text-anchor:middle}.r{text-anchor:end}
 .fade{transition:opacity .5s var(--ease),transform .5s var(--ease)}
 .hid{opacity:0!important}
@@ -586,9 +586,9 @@ html{scroll-padding-top:64px}
     <g id="n1"></g>
     <text class="tlb fade" id="optl" x="20" y="176">After Dataflow optimises · fused stages</text>
     <g id="f0" class="fade" style="--b:#047857;--f:#ecfdf5;--t:#064e3b"><rect class="bx" x="20" y="188" width="660" height="118" rx="12"/><text class="tx" x="36" y="212" style="font-weight:800">Stage F0</text><text class="tsm" x="120" y="212">runs as one function chain per bundle</text></g>
-    <g id="wall" class="fade"><rect class="wall" x="694" y="182" width="58" height="130" rx="8"/><text class="tsm c" x="723" y="232" style="--t:#713f12;font-weight:800">Shuffle</text><text class="tsm c" x="723" y="250" style="--t:#713f12">GroupBy</text><text class="tsm c" x="723" y="266" style="--t:#713f12">Key</text></g>
+    <g id="wall" class="fade"><rect class="wall" x="694" y="182" width="58" height="130" rx="8"/><text class="tsm c" x="723" y="232" style="--t:#713f12;font-weight:800;font-size:12px">Shuffle</text><text class="tsm c" x="723" y="250" style="--t:#713f12;font-size:12px">GroupBy</text><text class="tsm c" x="723" y="266" style="--t:#713f12">Key</text></g>
     <g id="f1" class="fade" style="--b:#047857;--f:#ecfdf5;--t:#064e3b"><rect class="bx" x="766" y="188" width="300" height="118" rx="12"/><text class="tx" x="782" y="212" style="font-weight:800">Stage F1</text></g>
-    <g id="f2" class="fade" style="--b:#475569;--f:#f1f5f9;--t:#1e293b"><rect class="bx" x="1080" y="188" width="100" height="118" rx="12"/><text class="tx" x="1094" y="212" style="font-weight:800">F2</text><text class="tsm" x="1094" y="248">finalise:</text><text class="tsm" x="1094" y="266">rename</text><text class="tsm" x="1094" y="284">temp files</text></g>
+    <g id="f2" class="fade" style="--b:#475569;--f:#f1f5f9;--t:#1e293b"><rect class="bx" x="1080" y="188" width="100" height="118" rx="12"/><text class="tx" x="1094" y="212" style="font-weight:800">F2</text><text class="tsm" x="1094" y="248" style="font-size:13px">finalise:</text><text class="tsm" x="1094" y="266" style="font-size:13px">rename</text><text class="tsm" x="1094" y="284" style="font-size:13px">temp files</text></g>
     <text id="f2lab" class="tsm fade" x="1180" y="324" style="--t:#334155;font-weight:800;text-anchor:end">F2 runs once at the end: renames temp files to final names</text>
     <g id="split1"></g>
     <g id="mv1"></g>
@@ -600,7 +600,7 @@ html{scroll-padding-top:64px}
     <g id="fan" class="fade">
      <g style="--b:#4338ca;--f:#e0e7ff;--t:#1e1b4b"><rect class="bx" x="20" y="396" width="150" height="54" rx="8"/><text class="tsm" x="32" y="418" style="font-weight:800">manifest.txt</text><text class="tsm" x="32" y="436">10 file names</text></g>
      <path class="arr" d="M170 423 H196"/>
-     <g style="--b:#c2410c;--f:#ffedd5;--t:#7c2d12"><rect class="bx" x="196" y="396" width="170" height="54" rx="8"/><text class="tsm" x="208" y="418" style="font-weight:800">FlatMap(expand)</text><text class="tsm" x="208" y="436">10 → 10,000,000 rows</text></g>
+     <g style="--b:#c2410c;--f:#ffedd5;--t:#7c2d12"><rect class="bx" x="196" y="396" width="170" height="54" rx="8"/><text class="tsm" x="208" y="418" style="font-weight:800">FlatMap(expand)</text><text class="tsm" x="208" y="436" style="font-size:12.5px">10 → 10,000,000 rows</text></g>
      <path class="arr" d="M366 423 H470"/>
      <g style="--b:#c2410c;--f:#ffedd5;--t:#7c2d12"><rect class="bx" x="470" y="396" width="120" height="54" rx="8"/><text class="tsm" x="482" y="418" style="font-weight:800">Map(parse)</text><text class="tsm" x="482" y="436">+ write</text></g>
      <rect id="fz" x="16" y="388" width="580" height="70" rx="12" fill="none" stroke="#047857" stroke-width="2" stroke-dasharray="5 4"/>
@@ -614,7 +614,7 @@ html{scroll-padding-top:64px}
     <text class="tsm" x="620" y="378" style="--t:#334155;font-weight:800">worker threads · busy <tspan id="busy">0</tspan> / 200</text>
     <text id="b1end" class="tx fade" x="20" y="540" style="--t:#065f46">After the Reshuffle the rows are written to the shuffle and read back by key range, so all 200 threads get work.</text>
     <text id="b1bad" class="tx fade" x="20" y="540" style="--t:#9f1239">Autoscaling can add VMs, but the stage can't split one input element. 190 threads sit idle.</text>
-    <text id="b1brk" class="tsm fade" x="20" y="572" style="--t:#334155;font-weight:800">Fusion breaks at a shuffle: GroupByKey (and CoGroupByKey and CombinePerKey, which contain one) and Reshuffle / Redistribute. A chain of plain ParDos fuses.</text>
+    <text id="b1brk" class="tsm fade" x="20" y="572" style="--t:#334155;font-weight:800"><tspan x="20" dy="0">Fusion breaks at a shuffle: GroupByKey (and CoGroupByKey and CombinePerKey, which contain one)</tspan><tspan x="20" dy="20">and Reshuffle / Redistribute. A chain of plain ParDos fuses.</tspan></text>
    </svg>
   </div></div>
   <div class="code" id="cd1"><span class="ctag">Python</span><ol></ol><button class="cpy" type="button">Copy</button></div>
@@ -653,7 +653,7 @@ html{scroll-padding-top:64px}
      <text class="tlb" x="866" y="66">Panes for window [12:00, 12:01)</text>
      <text class="tsm" x="866" y="96" style="font-weight:800;--t:#0b1020" id="runA">A · AfterWatermark, lateness 0</text>
      <g id="paneA"></g>
-     <text class="tsm fade" x="866" y="236" style="font-weight:800;--t:#0b1020" id="runB">B · early 30 s, late per element, 10 min</text>
+     <text class="tsm fade" x="866" y="236" style="font-weight:800;--t:#0b1020;font-size:12.5px" id="runB">B · early 30 s, late per element, 10 min</text>
      <g id="paneB"></g>
      <text class="tsm fade" id="discl" x="866" y="410" style="--t:#334155">DISCARDING would emit 8, 4, 7</text>
      <text class="tsm fade" id="discl2" x="866" y="428" style="--t:#334155">(deltas: the sink must add them)</text>
@@ -685,9 +685,9 @@ html{scroll-padding-top:64px}
    <svg viewBox="0 0 1200 690" role="img" aria-labelledby="t3">
     <title id="t3">Worker A runs stage F0 and sends records r1, r2 and r3 with unique IDs through the Streaming Engine shuffle to worker B running stage F1. The ack for r2 is lost, so A resends r2. In exactly-once mode the receiver's Bloom filter says maybe seen, the ID catalog confirms it, and the copy is discarded: F1 gets 3 records and 0 duplicates. In at-least-once mode the check is skipped and F1 gets r2 twice, so a BigQuery count reads 4 instead of 3. Below, end-to-end exactly-once needs three parts: the source (Pub/Sub dedupes by message ID or an ID attribute), the shuffle (this scene) and the sink (built-in Beam sinks; custom writes must be idempotent).</title>
     <text class="tlb" id="mode3" x="20" y="30">Mode: exactly-once (default)</text>
-    <g id="wA" style="--b:#c2410c;--f:#ffedd5;--t:#7c2d12"><rect class="bx" x="20" y="90" width="230" height="230" rx="14"/><text class="tx" x="36" y="116" style="font-weight:800">Worker A · stage F0</text><text class="tsm" x="36" y="136">sender, retries until acked</text></g>
+    <g id="wA" style="--b:#c2410c;--f:#ffedd5;--t:#7c2d12"><rect class="bx" x="20" y="90" width="230" height="230" rx="14"/><text class="tx" x="36" y="116" style="font-weight:800">Worker A · stage F0</text><text class="tsm" x="36" y="136" style="font-size:12.5px">sender, retries until acked</text></g>
     <g id="sq" style="--b:#a16207;--f:#fef9c3;--t:#713f12"><rect class="bx" x="380" y="60" width="440" height="300" rx="14"/><text class="tx" x="396" y="86" style="font-weight:800">Streaming Engine · shuffle receive</text></g>
-    <g id="bloom" style="--b:#1d4ed8;--f:#dbeafe;--t:#1e3a8a"><rect class="bx" x="400" y="110" width="190" height="96" rx="10"/><text class="tsm" x="414" y="132" style="font-weight:800">Bloom filters</text><text class="tsm" x="414" y="150">rolling, per time bucket</text><text class="tsm" x="414" y="182" id="bloomS" style="font-weight:800">–</text></g>
+    <g id="bloom" style="--b:#1d4ed8;--f:#dbeafe;--t:#1e3a8a"><rect class="bx" x="400" y="110" width="190" height="96" rx="10"/><text class="tsm" x="414" y="132" style="font-weight:800">Bloom filters</text><text class="tsm" x="414" y="150">rolling, per</text><text class="tsm" x="414" y="166">time bucket</text><text class="tsm" x="414" y="182" id="bloomS" style="font-weight:800">–</text></g>
     <g id="cat" style="--b:#6d28d9;--f:#ede9fe;--t:#3b0764"><rect class="bx" x="610" y="110" width="190" height="96" rx="10"/><text class="tsm" x="624" y="132" style="font-weight:800">ID catalog</text><text class="tsm" x="624" y="150">IDs seen recently</text><text class="tsm" x="624" y="182" id="catS" style="font-weight:800">–</text><g id="catIds"></g></g>
     <g id="ckpt" style="--b:#047857;--f:#d1fae5;--t:#064e3b"><rect class="bx" x="400" y="226" width="400" height="56" rx="10"/><text class="tsm" x="414" y="250" style="font-weight:800">Commit: output + state + record IDs</text><text class="tsm" x="414" y="268">a retried bundle replays the same output</text></g>
     <text id="skip3" class="tx fade" x="600" y="320" style="--t:#9f1239;text-anchor:middle">dedup skipped</text>
@@ -699,7 +699,7 @@ html{scroll-padding-top:64px}
     <g id="got"></g>
     <g id="steps3" class="fade"></g>
     <text class="tsm" x="20" y="430" style="font-weight:800;--t:#0b1020">Delivered to F1: <tspan id="dlv">0</tspan> · duplicates: <tspan id="dup">0</tspan></text>
-    <g id="sink3"><rect x="800" y="408" width="380" height="50" rx="10" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><text class="tsm" x="814" y="427" style="--t:#475569;font-weight:800">BigQuery sink · each record is ('ana', 1)</text><text class="tx" x="814" y="448">player = ana · count = <tspan id="cnt3">0</tspan></text></g>
+    <g id="sink3"><rect x="800" y="408" width="380" height="50" rx="10" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><text class="tsm" x="814" y="427" style="--t:#475569;font-weight:800;font-size:13.5px">BigQuery sink · each record is ('ana', 1)</text><text class="tx" x="814" y="448">player = ana · count = <tspan id="cnt3">0</tspan></text></g>
     <text id="b3end" class="tx fade" x="20" y="484" style="--t:#065f46">Exactly-once: the resent r2 was caught by ID. F1 counted each record once.</text>
     <text id="b3endB" class="tx fade" x="20" y="484" style="--t:#9f1239">At-least-once: your table says 4 where the truth is 3. Docs say duplicates are usually under 1%.</text>
     <text id="b3foot" class="tsm fade" x="20" y="508" style="--t:#334155">Neither mode stops a side effect inside a DoFn (an HTTP POST, a non-idempotent insert) from running twice on a retry.</text>
@@ -1504,13 +1504,13 @@ const clock = s => { s = Math.round(s); const m = Math.floor(s / 60), r = s - m 
   });
   const pcl = txt({ class: 'tsm fade hid', x: 200, y: 124, style: '--t:#134e4a;font-weight:800' }, '↑ each arrow is a PCollection', n1);
   // fused chips
-  const CH = [['Read', 36, 130, 0, 'pipeline'], ['ExtractWords', 176, 130, 1, 'dofn'], ['PairWithOne', 316, 130, 2, 'dofn'], ['Combine.Partial', 456, 210, 3, 'combine'],
-              ['Combine.Merge', 778, 118, 3, 'combine'], ['Format', 904, 70, 4, 'dofn'], ['Write tmp', 982, 76, 5, 'pipeline']];
+  const CH = [['Read', 36, 130, 0, 'pipeline'], ['ExtractWords', 176, 130, 1, 'dofn'], ['PairWithOne', 316, 130, 2, 'dofn'], ['Combine.Partial', 456, 232, 3, 'combine'],
+              ['Combine.Merge', 778, 118, 3, 'combine'], ['Format', 904, 70, 4, 'dofn'], ['Write tmp', 982, 82, 5, 'pipeline']];
   const mv = $('#mv1'), chips = [];
   CH.forEach(([name, x, w, src, k]) => {
     const g = svg('g', { class: 'mv hid', style: `--b:${C[k].b};--f:${C[k].f};--t:${C[k].t}` }, mv);
     svg('rect', { class: 'node', x, y: 232, width: w, height: 48, rx: 8 }, g);
-    txt({ class: 'tsm', x: x + 10, y: 261, style: 'font-weight:800' }, name, g);
+    txt({ class: 'tsm', x: x + 10, y: 261, style: 'font-weight:800;font-size:12.5px' }, name, g);
     g.dataset.dx = (20 + src * 196) - x; g.dataset.dy = 44 - 232;
     chips.push(g);
   });
@@ -1687,7 +1687,7 @@ const clock = s => { s = Math.round(s); const m = Math.floor(s / 60), r = s - m 
   const b1 = svg('rect', { x: 120, y: Y(60), width: 700, height: Y(0) - Y(60), fill: '#e0f2fe', opacity: .7 }, band);
   svg('rect', { x: 120, y: Y(120), width: 700, height: Y(60) - Y(120), fill: '#f8fafc' }, band);
   txt({ class: 'tsm r', x: 812, y: Y(0) - 10, style: '--t:#0c4a6e;font-weight:800' }, 'window [12:00, 12:01)', band);
-  txt({ class: 'tsm', x: 130, y: Y(120) + 18, style: '--t:#475569' }, 'window [12:01, 12:02) · panes not drawn (run B also fires EARLY 2 at 12:01:50)', band);
+  txt({ class: 'tsm', x: 130, y: Y(120) + 18, style: '--t:#475569;font-size:14px' }, 'window [12:01, 12:02) · panes not drawn (run B also fires EARLY 2 at 12:01:50)', band);
   const wend = svg('line', { x1: 120, y1: Y(60), x2: 820, y2: Y(60), stroke: '#0369a1', 'stroke-width': 2, 'stroke-dasharray': '7 5' }, band);
   txt({ class: 'tsm', x: 130, y: Y(60) + 18, style: '--t:#0369a1;font-weight:800' }, 'window end 12:01:00', band);
   const ideal = $('#ideal2'); ideal.setAttribute('x1', X(0)); ideal.setAttribute('y1', Y(0)); ideal.setAttribute('x2', X(120)); ideal.setAttribute('y2', Y(120));
@@ -1728,7 +1728,7 @@ const clock = s => { s = Math.round(s); const m = Math.floor(s / 60), r = s - m 
     const t = txt({ class: 'tsm fade', x: 866, y, style: `font-weight:800;fill:${col.b}` }, lead, g);
     const n = sum == null ? null : svg('tspan', {}, t);
     if (n) n.textContent = String(sum);
-    if (math) txt({ class: 'tsm fade', x: 880, y: y + 14, style: 'fill:#475569' }, math, g);
+    if (math) txt({ class: 'tsm fade', x: 872, y: y + 14, style: 'fill:#475569;font-size:11.5px' }, math, g);
     return n;
   };
   const ROWS = {
@@ -1880,8 +1880,8 @@ const clock = s => { s = Math.round(s); const m = Math.floor(s / 60), r = s - m 
   const rg = $('#recs'), got = $('#got');
   const mk = (label, col) => {
     const g = svg('g', { class: 'rec hid' }, rg);
-    svg('rect', { x: 0, y: 0, width: 104, height: 30, rx: 8, fill: col.f, stroke: col.b, 'stroke-width': 2 }, g);
-    txt({ class: 'tsm', x: 10, y: 20, style: `fill:${col.t};font-weight:800` }, label, g);
+    svg('rect', { x: 0, y: 0, width: 118, height: 30, rx: 8, fill: col.f, stroke: col.b, 'stroke-width': 2 }, g);
+    txt({ class: 'tsm', x: 8, y: 20, style: `fill:${col.t};font-weight:800;font-size:12.5px` }, label, g);
     return g;
   };
   const RC = { f: '#ffedd5', b: '#c2410c', t: '#7c2d12' }, AC = { f: '#f1f5f9', b: '#64748b', t: '#1e293b' };
@@ -1914,7 +1914,7 @@ const clock = s => { s = Math.round(s); const m = Math.floor(s / 60), r = s - m 
   const addGot = (s, bad) => { txt({ class: 'tsm', x: 966, y: 206 + gotN * 24, style: `font-weight:800;fill:${bad ? '#be123c' : '#065f46'}` }, s, got); gotN++; };
   // numbered step strip for the first record
   const stG = $('#steps3'), STEPS = ['1 A sends r1 with its ID', '2 Bloom filter: definitely new', '3 committed with its ID', '4 B gets it', '5 ack goes back to A'];
-  const stR = STEPS.map((s, i) => { const r = svg('rect', { class: 'sstep', x: 20 + i * 234, y: 372, width: 222, height: 26, rx: 7 }, stG); const tx = txt({ class: 'tsm', x: 32 + i * 234, y: 389, style: 'font-weight:800;opacity:.35' }, s, stG); return [r, tx]; });
+  const stR = STEPS.map((s, i) => { const r = svg('rect', { class: 'sstep', x: 20 + i * 234, y: 372, width: 222, height: 26, rx: 7 }, stG); const tx = txt({ class: 'tsm', x: 32 + i * 234, y: 389, style: 'font-weight:800;opacity:.35;font-size:11.5px' }, s, stG); return [r, tx]; });
   const stepOn = n => stR.forEach(([r, tx], i) => { r.classList.toggle('on', i <= n); tx.style.opacity = i <= n ? '1' : '.35'; });
   // IDs the catalog has seen
   const catIds = $('#catIds'), idChip = [];
@@ -2445,6 +2445,7 @@ const dots = Array.from({ length: 8 }, (_, i) => { const c = el('circle', { cx: 
 
 txt(10, 172, 'Worker pool', 'tlb', '', G);
 const poolStat = txt(118, 172, '', 'tsm', 'font-weight:800;--t:#0b1020', G);
+const poolStat2 = txt(10, 339, '', 'tsm', 'font-weight:800;--t:#9f1239;font-size:10.5px', G);
 const pool = el('g', {}, G);
 const poolCap = txt(10, 326, '1 square = 1 vCPU thread · green = busy · grey = idle but billed', 'tsm', '--t:#475569', G);
 
@@ -2499,7 +2500,8 @@ function drawPool(m) {
   }
   const lit = m.vms <= 16 ? m.busy : Math.round(m.busy / m.threads * pips.length);
   pips.forEach((p, i) => { p.style.transitionDelay = RM ? '0s' : (i * 10) + 'ms'; p.classList.toggle('on', i < lit); });
-  poolStat.textContent = `${m.vms.toLocaleString('en-US')} × ${MTN[v]} (max ${MAXW[S.mw].toLocaleString('en-US')}) · threads busy ${m.busy} / ${m.threads.toLocaleString('en-US')}${S.wl === 'stream' && !S.sh ? ' · fixed pool (--num_workers), no autoscaling' : ''}`;
+  poolStat.textContent = `${m.vms.toLocaleString('en-US')} × ${MTN[v]} (max ${MAXW[S.mw].toLocaleString('en-US')}) · threads busy ${m.busy} / ${m.threads.toLocaleString('en-US')}`;
+  poolStat2.textContent = S.wl === 'stream' && !S.sh ? 'fixed pool (--num_workers), no autoscaling' : '';
 }
 
 function chip(x, y, label, fill, stroke, color) {
