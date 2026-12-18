@@ -1559,8 +1559,8 @@ function build1(B) {
   s += Tx(1176, 228, 'P5 is illustrative: the service hash picks it', 'id="b1-ecap" class="tsm r op hid" style="font-weight:800;fill:#134e4a"');
   /* Pub/Sub lane */
   s += `<g id="b1-topic">${R(296, 440, 200, 64, 'rx="10" class="bx" ' + sty('topic'))}${Tx(396, 466, 'topic orders', 'class="tx c"')}${Tx(396, 488, 'stored once', 'id="b1-tsub" class="tsm c"')}</g>`;
-  s += `<g id="b1-otag" class="op hid">${R(296, 520, 200, 26, 'rx="13" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"')}${Tx(396, 538, 'orderingKey user-17 (a tag)', 'class="tsm c" style="fill:#3b0764;font-weight:800"')}</g>`;
-  s += R(290, 514, 212, 38, 'id="b1-sc2" rx="16" class="scope"');
+  s += `<g id="b1-otag" class="op hid">${R(266, 520, 260, 26, 'rx="13" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"')}${Tx(396, 538, 'orderingKey user-17 (a tag)', 'class="tsm c" style="fill:#3b0764;font-weight:800"')}</g>`;
+  s += R(260, 514, 272, 38, 'id="b1-sc2" rx="16" class="scope"');
   const subs = ['orders-billing · pull', 'orders-fraud · StreamingPull', 'orders-bq · BigQuery subscription'];
   subs.forEach((nm, j) => {
     const y0 = 410 + j * 52;
@@ -1695,7 +1695,7 @@ function build2(B) {
   s += `<g id="b2-ck" class="mvf"><polygon points="50,158 66,158 58,146" id="b2-ckp" fill="#be185d"/>${Tx(58, 176, 'checkpoint', 'id="b2-ckt" class="tsm c" style="font-weight:800;fill:#831843"')}</g>`;
   s += `<g id="b2-re" class="mvf op hid"><line id="b2-rel" x1="38" y1="58" x2="38" y2="128" stroke="#be123c" stroke-width="3" stroke-dasharray="6 4"/>${Tx(42, 52, 'retention edge', 'class="tsm" style="font-weight:800;fill:#be123c"')}</g>`;
   s += `<g id="b2-bk" class="bkt" style="opacity:0"><line id="b2-bkl" x1="58" y1="190" x2="58" y2="190" stroke="#c2410c" stroke-width="2.5"/><line id="b2-bk0" x1="58" y1="183" x2="58" y2="197" stroke="#c2410c" stroke-width="2.5"/><line id="b2-bk1" x1="58" y1="183" x2="58" y2="197" stroke="#c2410c" stroke-width="2.5"/></g>`;
-  s += Tx(58, 210, 'IteratorAge ≈ 0 h', 'id="b2-age" class="tx c"');
+  s += Tx(82, 210, 'IteratorAge ≈ 0 h', 'id="b2-age" class="tx c"');
   s += Tx(420, 230, '', 'id="b2-lost" class="warnt" style="transform-box:fill-box;transform-origin:center"');
   s += '</g>';
   /* Pub/Sub panel */
@@ -1734,7 +1734,7 @@ async function run2(B, t) {
   const X = i => 58 + 40 * i;
   const setAge = () => {
     const a = Math.max(0, head - ck) * 2, x0 = X(ck), x1 = X(Math.max(head, ck)), lost = edgeNow > ck;
-    g('age').textContent = `IteratorAge ≈ ${a} h`; g('age').setAttribute('x', (x0 + x1) / 2); B.m.textContent = `${a} h behind`;
+    g('age').textContent = `IteratorAge ≈ ${a} h`; g('age').setAttribute('x', Math.max((x0 + x1) / 2, g('age').textContent.length * 4.5 + 6)); B.m.textContent = `${a} h behind`;
     g('bkl').setAttribute('x1', x0); g('bkl').setAttribute('x2', x1); g('bk0').setAttribute('x1', x0); g('bk0').setAttribute('x2', x0); g('bk1').setAttribute('x1', x1); g('bk1').setAttribute('x2', x1);
     g('bk').style.opacity = a > 0 ? '1' : '0';
     ['bkl', 'bk0', 'bk1'].forEach(k => g(k).setAttribute('stroke', lost ? '#be123c' : '#c2410c'));
@@ -1904,10 +1904,10 @@ function build3(B) {
   s += R(820, 68, 350, 24, 'rx="6" fill="#e2e8f0"') + R(820, 68, 350, 24, 'id="b3-pg" rx="6" class="gauge" fill="#93c5fd" style="transform:scaleX(.25)"');
   s += Tx(1170, 112, 'backlog: 25k', 'id="b3-pv" class="tsm r" style="font-weight:800"');
   for (let i = 0; i < 6; i++) {
-    const x = 830 + (i % 3) * 114, y = 130 + Math.floor(i / 3) * 62;
-    s += `<g id="b3-i${i}" class="sinst ${i < 2 ? '' : 'hid'}">${R(x, y, 100, 46, 'rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"')}${Tx(x + 50, y + 28, 'subscriber ' + (i + 1), 'class="tsm c" style="font-weight:800;fill:#1e3a8a"')}</g>`;
+    const x = 820 + (i % 3) * 120, y = 130 + Math.floor(i / 3) * 62;
+    s += `<g id="b3-i${i}" class="sinst ${i < 2 ? '' : 'hid'}">${R(x, y, 110, 46, 'rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"')}${Tx(x + 55, y + 28, 'subscriber ' + (i + 1), 'class="tsm c" style="font-weight:800;fill:#1e3a8a"')}</g>`;
   }
-  s += Tx(820, 254, 'No limit line: Pub/Sub doesn\'t reject writes,', 'id="b3-pw" class="tsm op hid" style="font-weight:800;fill:#b45309"') + Tx(820, 270, 'the backlog just grows.', 'id="b3-pw2" class="tsm op hid" style="font-weight:800;fill:#b45309"');
+  s += Tx(820, 254, 'No limit line: Pub/Sub doesn\'t', 'id="b3-pw" class="tsm op hid" style="font-weight:800;fill:#b45309"') + Tx(820, 270, 'reject writes, the backlog just grows.', 'id="b3-pw2" class="tsm op hid" style="font-weight:800;fill:#b45309"');
   s += Tx(820, 290, 'No shards, partitions or TUs to buy.', 'class="tsm" style="font-weight:800"');
   s += Tx(820, 310, 'More instances on the same subscription', 'class="tsm"') + Tx(820, 328, 'share its backlog.', 'class="tsm"');
   s += Tx(820, 440, 'Messages for one ordering key are still', 'class="tsm"') + Tx(820, 458, 'delivered one after another.', 'class="tsm"');
