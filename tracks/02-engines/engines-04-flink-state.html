@@ -160,7 +160,7 @@ h1{margin:8px 0 6px;font-size:clamp(28px,3.6vw,44px);line-height:1.05;letter-spa
 
 /* clouds */
 .clouds{padding:clamp(24px,2.8vw,36px) 0;background:linear-gradient(180deg,#f8fafc,#fff)}
-.cgrid{margin-top:16px;display:grid;grid-template-columns:minmax(110px,.8fr) repeat(4,minmax(0,1fr));border:2px solid #cbd5e1;border-radius:14px;overflow:hidden;background:#fff;box-shadow:4px 5px 0 #cbd5e1;font-size:12.5px;line-height:1.35}
+.cgrid{margin-top:16px;display:grid;grid-template-columns:minmax(110px,.8fr) repeat(6,minmax(0,1fr));border:2px solid #cbd5e1;border-radius:14px;overflow:hidden;background:#fff;box-shadow:4px 5px 0 #cbd5e1;font-size:12.5px;line-height:1.35}
 .cgrid>div{padding:8px 9px;border-top:1px solid #e2e8f0;border-left:1px solid #e2e8f0;min-width:0;overflow-wrap:anywhere}
 .cgrid .rh{border-left:0;font:800 12px/1.25 var(--sans);color:var(--ink2);background:#f8fafc}
 .cgrid .chd{border-top:0;font:800 13px/1.2 var(--sans);color:#fff;background:var(--pc)}
@@ -170,7 +170,7 @@ h1{margin:8px 0 6px;font-size:clamp(28px,3.6vw,44px);line-height:1.05;letter-spa
 .pip.y{background:#047857}.pip.y::before{content:"\2713"}
 .pip.w{background:#d97706}.pip.w::before{content:"!"}
 .pip.u{background:#94a3b8}.pip.u::before{content:"?"}
-@media (max-width:980px){.cwrap{overflow-x:auto;padding-bottom:8px}.cgrid{min-width:680px}}
+@media (max-width:980px){.cwrap{overflow-x:auto;padding-bottom:8px}.cgrid{min-width:900px}}
 
 /* go deeper */
 .deep{padding:clamp(20px,2.6vw,30px) 0;background:#fff;border-top:1px solid var(--line)}
@@ -843,6 +843,7 @@ html{scroll-padding-top:64px}
     </div>
     <p class="why" id="why" aria-live="polite"></p>
     <p class="assume">Toy model, not a benchmark: 8 GB of keyed state on 4 TaskManagers, 20,000 records/s, up to 2 GB in network buffers at full backpressure, 0.4 GB/s upload, 0.5 GB/s download. RocksDB incremental uploads about 8 MB per second of interval; ForSt about a twentieth of that. Restore = detection (about 2 s for a killed pod, up to <span class="mono">heartbeat.timeout</span>, 50 s by default, for a silent node) + 1 s backoff + download + state open (2 s; 30 s for hashmap). With <button type="button" class="term" data-t="localrec">local recovery</button>, only the lost TaskManager's quarter is downloaded. Timeout 10 min, zero tolerated failures: Flink defaults.</p>
+    <tr><td><span class="mono">jobmanager.execution.failover-strategy</span></td><td class="v">region</td><td>keyBy graph: whole job restarts.</td><td class="s"><a href="https://github.com/apache/flink/blob/release-2.2/flink-runtime/src/main/java/org/apache/flink/configuration/JobManagerOptions.java">JobManagerOptions</a></td></tr>
    </div>
   </div>
  </div>
@@ -900,7 +901,7 @@ html{scroll-padding-top:64px}
    </div>
   </div>
   <div class="cwrap"><div class="cgrid" role="table" aria-label="Managed stateful streaming comparison" id="cgrid"></div></div>
-  <p class="cnote"><b>Not covered (unverified):</b> HDInsight on AKS Flink was reported retired in Jan 2025; BigQuery Engine for Apache Flink has no confirmed status.</p>
+  <p class="cnote"><b>Retired or uncertain:</b> HDInsight on AKS retired 31 Jan 2025. BigQuery Engine for Apache Flink: Google still says Preview, one secondary source says retired; unconfirmed.</p>
   <div class="code" id="cd4"><span class="ctag">AWS CLI</span><ol></ol><button class="cpy" type="button">Copy</button></div>
   <p class="plain" id="pl4"></p>
  </div>
@@ -1176,11 +1177,19 @@ orders-count   RUNNING      STABLE</pre></div>
      <tr><td><span class="mono">unaligned.enabled</span> / <span class="mono">aligned-checkpoint-timeout</span></td><td class="v">false / 0 s</td><td>Unaligned on with 0 s: every checkpoint starts unaligned.</td><td class="s"><a href="https://github.com/apache/flink/blob/release-2.2/flink-core/src/main/java/org/apache/flink/configuration/CheckpointingOptions.java">CheckpointingOptions</a></td></tr>
      <tr><td><span class="mono">externalized-checkpoint-retention</span></td><td class="v">NO_EXTERNALIZED_CHECKPOINTS</td><td>Cancel a job and its checkpoints are deleted.</td><td class="s"><a href="https://github.com/apache/flink/blob/release-2.2/flink-core/src/main/java/org/apache/flink/configuration/CheckpointingOptions.java">CheckpointingOptions</a></td></tr>
      <tr><td><span class="mono">local-backup.enabled</span></td><td class="v">false</td><td>Local recovery off: every restore downloads state.</td><td class="s"><a href="https://github.com/apache/flink/blob/release-2.2/flink-core/src/main/java/org/apache/flink/configuration/CheckpointingOptions.java">CheckpointingOptions</a></td></tr>
+    <tr><td><span class="mono">num-retained</span></td><td class="v">1</td><td>Latest checkpoint only.</td><td class="s"><a href="https://github.com/apache/flink/blob/release-2.2/flink-core/src/main/java/org/apache/flink/configuration/CheckpointingOptions.java">CheckpointingOptions</a></td></tr>
+    <tr><td><span class="mono">data-inline-threshold</span></td><td class="v">20 KB</td><td>Inline in <span class="mono">_metadata</span>.</td><td class="s"><a href="https://github.com/apache/flink/blob/release-2.2/flink-core/src/main/java/org/apache/flink/configuration/CheckpointingOptions.java">CheckpointingOptions</a></td></tr>
+    <tr><td><span class="mono">file-merging.enabled</span> / max file</td><td class="v">false / 32 MB</td><td>Fewer small files.</td><td class="s"><a href="https://github.com/apache/flink/blob/release-2.2/flink-core/src/main/java/org/apache/flink/configuration/CheckpointingOptions.java">CheckpointingOptions</a></td></tr>
+    <tr><td><span class="mono">s3.entropy.key</span> / <span class="mono">s3.entropy.length</span></td><td class="v">unset / 4</td><td>Spreads S3 writes.</td><td class="s"><a href="https://nightlies.apache.org/flink/flink-docs-stable/docs/deployment/filesystems/s3/">S3 file system</a></td></tr>
      <tr><td><span class="mono">execution.state-recovery.claim-mode</span></td><td class="v">NO_CLAIM</td><td>First checkpoint after a restore is full.</td><td class="s"><a href="https://github.com/apache/flink/blob/release-2.2/flink-core/src/main/java/org/apache/flink/core/execution/RecoveryClaimMode.java">RecoveryClaimMode</a></td></tr>
      <tr class="xg" style="--b:#0f766e;--f:#ccfbf1;--t:#134e4a"><td colspan="4">State and parallelism</td></tr>
      <tr><td><span class="mono">state.backend.type</span></td><td class="v">hashmap</td><td>State on the JVM heap unless rocksdb or forst.</td><td class="s"><a href="https://github.com/apache/flink/blob/release-2.2/flink-core/src/main/java/org/apache/flink/configuration/StateBackendOptions.java">StateBackendOptions</a></td></tr>
      <tr><td>Default max parallelism</td><td class="v">min(max(2^⌈log₂ 1.5p⌉, 128), 32768)</td><td>p=4 gives 128, p=100 gives 256. Set it. Many divisors (720) keep ranges even.</td><td class="s"><a href="https://github.com/apache/flink/blob/release-2.2/flink-runtime/src/main/java/org/apache/flink/runtime/state/KeyGroupRangeAssignment.java">KeyGroupRangeAssignment</a></td></tr>
      <tr><td><span class="mono">taskmanager.memory.managed.fraction</span></td><td class="v">0.4</td><td>RocksDB memory budget. 0 for hashmap.</td><td class="s"><a href="https://nightlies.apache.org/flink/flink-docs-stable/docs/deployment/config/">Flink config</a></td></tr>
+    <tr><td><span class="mono">taskmanager.memory.segment-size</span></td><td class="v">32 KB</td><td>One buffer.</td><td class="s"><a href="https://nightlies.apache.org/flink/flink-docs-stable/docs/deployment/config/">Flink config</a></td></tr>
+    <tr><td><span class="mono">taskmanager.numberOfTaskSlots</span></td><td class="v">1</td><td>Slots split memory, not CPU.</td><td class="s"><a href="https://nightlies.apache.org/flink/flink-docs-stable/docs/deployment/config/">Flink config</a></td></tr>
+    <tr><td>RocksDB and ForSt max key or value</td><td class="v">2^31 bytes</td><td>Huge ListState hits it.</td><td class="s"><a href="https://nightlies.apache.org/flink/flink-docs-stable/docs/ops/state/state_backends/">State backends</a></td></tr>
+    <tr><td>Key-group skew near max parallelism</td><td class="v">up to 2× per subtask</td><td>At p=100 of 128: 2 vs 1 groups.</td><td class="s"><a href="https://github.com/apache/flink/blob/release-2.2/flink-runtime/src/main/java/org/apache/flink/runtime/state/KeyGroupRangeAssignment.java">KeyGroupRangeAssignment</a></td></tr>
      <tr><td>ForSt throughput vs local RocksDB (Nexmark)</td><td class="v">75–120% · ~50%</td><td>1 GB local cache · no cache.</td><td class="s"><a href="https://flink.apache.org/2025/03/24/apache-flink-2.0.0-a-new-era-of-real-time-data-processing/">Flink 2.0 release</a></td></tr>
      <tr class="xg" style="--b:#be123c;--f:#ffe4e6;--t:#881337"><td colspan="4">Failure detection and restart</td></tr>
      <tr><td><span class="mono">heartbeat.timeout</span></td><td class="v">50 s</td><td>A node that vanishes silently is noticed after this.</td><td class="s"><a href="https://github.com/apache/flink/blob/release-2.2/flink-core/src/main/java/org/apache/flink/configuration/HeartbeatManagerOptions.java">HeartbeatManagerOptions</a></td></tr>
@@ -1266,7 +1275,23 @@ orders-count   RUNNING      STABLE</pre></div>
      <p>Sources store offsets and emit barrier 42. Operators align, snapshot, upload async. KafkaSink pre-commits its transaction. All tasks ack; the coordinator writes <code>chk-42/_metadata</code> and sends <code>notifyCheckpointComplete</code>. Only then does the sink commit.</p>
      <ul>
       <li><b>Before completion:</b> restore from 41, abort 42, reprocess. No duplicates.</li>
+      <li><b>Misread lag:</b> Kafka offsets are committed only on checkpoint completion, for monitoring. Lag looks frozen if checkpoints fail.</li>
       <li><b>After completion, before commit:</b> Flink re-commits from 42, unless Kafka already timed the transaction out. This was Shopfront's 22 minutes: <code>transaction.timeout.ms</code> must exceed checkpoint plus restart time.</li>
+     </ul>
+    </div>
+   </details>
+   <details>
+    <summary>A 50 ms p99 fraud check on AWS, GCP and Azure: Flink, Spark state store or Dataflow?</summary>
+    <div class="xans">
+     <p>Flink: tens of ms. Spark: micro-batch; RocksDB state store default in Databricks 17.3 LTS+. Dataflow: seconds. Azure: Confluent Flink or Flink on AKS.</p>
+    </div>
+   </details>
+   <details>
+    <summary>A 6 TB job takes 25 minutes to recover. Which levers, in what order?</summary>
+    <div class="xans">
+     <ul>
+            <li><b>Local recovery</b> (<code>local-backup.enabled</code>): no download on the same TM.</li>
+      <li><b>Incremental checkpoints</b>, <b>more parallelism</b>, <b>changelog backend</b>, <b>ForSt</b> (experimental).</li>
      </ul>
     </div>
    </details>
@@ -1337,12 +1362,19 @@ orders-count   RUNNING      STABLE</pre></div>
     .build();</pre></div>
     </section>
     <section>
+<h3>Watermarks and idle partitions</h3>
+<div class="snip"><button class="cpy" type="button">Copy</button><pre>WatermarkStrategy.&lt;Order&gt;forBoundedOutOfOrderness(Duration.ofSeconds(5))
+.withTimestampAssigner((o, ts) -&gt; o.eventTime)
+.withIdleness(Duration.ofMinutes(1));</pre></div>
+<p style="margin-top:8px">An operator's watermark is the minimum of its inputs: one empty partition stalls windows. SQL: <span class="mono">table.exec.source.idle-timeout</span>.</p>
+</section>
+<section>
      <h3>State TTL</h3>
      <div class="snip"><button class="cpy" type="button">Copy</button><pre>StateTtlConfig ttl = StateTtlConfig.newBuilder(Duration.ofDays(7))
     .cleanupInRocksdbCompactFilter(1000)
     .build();
 desc.enableTimeToLive(ttl);</pre></div>
-     <p style="margin-top:8px">TTL is processing-time only and adds 8 bytes per value. SQL <span class="mono">table.exec.state.ttl</span> defaults to 0: an unbounded GROUP BY grows forever.</p>
+     <p style="margin-top:8px">TTL is processing-time only and adds 8 bytes per value. SQL <span class="mono">table.exec.state.ttl</span> defaults to 0: an unbounded GROUP BY grows forever. Before 2.2, adding TTL was state-incompatible; test on a savepoint copy.</p>
     </section>
     <section>
      <h3>ForSt and async state (Flink 2.x)</h3>
@@ -1396,10 +1428,14 @@ desc.enableTimeToLive(ttl);</pre></div>
    <li><a href="https://docs.aws.amazon.com/managed-flink/latest/java/flink-2-3.html">AWS MSF Flink 2.3</a></li>
    <li><a href="https://docs.aws.amazon.com/managed-flink/latest/java/flink-2-2.html">AWS MSF Flink 2.2</a></li>
    <li><a href="https://aws.amazon.com/managed-service-apache-flink/pricing/">AWS MSF pricing</a></li>
+   <li><a href="https://docs.aws.amazon.com/emr/latest/ReleaseGuide/emr-release-app-versions-7.x.html">EMR 7.x application versions</a></li>
    <li><a href="https://cloud.google.com/dataproc/docs/concepts/components/flink">GCP Flink optional component</a></li>
    <li><a href="https://docs.cloud.google.com/managed-spark/docs/concepts/versioning/image-release-4.0">GCP image 4.0.x</a></li>
    <li><a href="https://cloud.google.com/products/managed-service-for-apache-spark">Managed Service for Apache Spark</a></li>
    <li><a href="https://learn.microsoft.com/en-us/azure/partner-solutions/apache-kafka-confluent-cloud/faq">Confluent on Azure</a></li>
+   <li><a href="https://learn.microsoft.com/en-us/azure/hdinsight-aks/overview">HDInsight on AKS retirement</a></li>
+   <li><a href="https://docs.databricks.com/aws/en/structured-streaming/rocksdb-state-store">Databricks RocksDB state store</a></li>
+   <li><a href="https://cloud.google.com/products/bigquery-engine-for-apache-flink/">BigQuery Engine for Apache Flink (product page)</a></li>
   </ul></details>
   <p class="foot">Engines 04 of the multi-cloud data engineering course. Defaults are Flink's own unless a row says otherwise.</p>
  </div>
@@ -2443,16 +2479,18 @@ function mkPills(B, ol, names) {
 
 /* ================= CLOUD GRID + strip ================= */
 (() => {
-  const H = [['AWS', 'Managed Service for Apache Flink', '#c2410c'], ['GCP', 'Managed Service for Apache Spark + Flink', '#1a73e8'], ['GCP', 'Dataflow (Beam, not Flink)', '#0f766e'], ['Azure', 'Confluent Cloud for Apache Flink', '#0078d4']];
+  const H = [['AWS', 'Managed Service for Apache Flink', '#c2410c'], ['AWS', 'EMR on EC2 / EKS', '#9a3412'], ['GCP', 'Managed Service for Apache Spark + Flink', '#1a73e8'], ['GCP', 'Dataflow (Beam, not Flink)', '#0f766e'], ['Azure', 'Confluent Cloud for Apache Flink', '#0078d4'], ['Azure', 'Azure Databricks (Spark)', '#b91c1c']];
   const R = [
-    ['Engine', ['y Flink 2.3, 2.2, 1.20, 1.19, 1.18, 1.15', 'y Flink 2.2.0 on images 3.0.x and 4.0.0', 'w Apache Beam on Google’s own runner', 'y Flink SQL, serverless, versionless']],
-    ['Who runs Flink', ['y AWS: cluster, checkpoints, restarts', 'w you, on YARN', 'y Google', 'y Confluent, billed through Azure Marketplace']],
-    ['State backend', ['w RocksDB; ForSt not supported on 2.2', 'y your choice', 'y managed state in Streaming Engine', 'w managed, not exposed']],
-    ['Checkpoints', ['y AWS-managed; "snapshots" are savepoints', 'y your gs:// folder', 'w no checkpoint folder; job snapshots for Pub/Sub sources', 'w managed, no user access']],
-    ['Billing', ['y $0.11/KPU-hour; 50 GB storage per KPU at $0.10/GB-month (us-east-1)', 'y VMs plus the service fee', 'u not priced here', 'u CFUs, rate not confirmed']],
-    ['Rescale cost', ['w snapshot + restart; downtime grows with state', 'w savepoint + restart, scripted by you', 'y autoscaling moves work while the job runs', 'y autoscaled by Confluent']],
-    ['Watch out', ['w 10-min minimum per start', 'w image 2.2 Flink version not confirmed', 'w exactly-once by default; at-least-once optional', 'w no first-party managed Flink on Azure']],
-    ['Pick this when', ['- you want real Flink on AWS and don’t want to run it', '- you need real Flink on GCP and have a team to run it', '- you can write Beam and want state fully managed, at seconds of latency', '- the logic is SQL and the data already lives in Confluent Kafka']]
+    ['Engine', ['y Flink 2.3, 2.2, 1.20, 1.19, 1.18, 1.15', 'y Flink 1.20.0 (EMR 7.14)', 'y Flink 2.2.0 on images 3.0.x and 4.0.0', 'w Apache Beam on Google’s own runner', 'y Flink SQL, serverless, versionless', 'w Spark Structured Streaming, no Flink']],
+    ['Who runs Flink', ['y AWS: cluster, checkpoints, restarts', 'w you, on YARN or EKS', 'w you, on YARN', 'y Google', 'y Confluent, billed through Azure Marketplace', 'y Databricks']],
+    ['State backend', ['w RocksDB; ForSt not supported on 2.2', 'y your choice', 'y your choice', 'y managed state in Streaming Engine', 'w managed, not exposed', 'y RocksDB, default in DBR 17.3 LTS+']],
+    ['Checkpoints', ['y AWS-managed; "snapshots" are savepoints', 'y your s3:// folder', 'y your gs:// folder', 'w no checkpoint folder; job snapshots for Pub/Sub sources', 'w managed, no user access', 'y checkpoint folder']],
+    ['Upgrades', ['y snapshot on stop, restore on start', 'y savepoints; operator', 'w your runbook', 'y drain or update in place', 'y versionless', 'w restart on same checkpoint']],
+    ['Billing', ['y $0.11/KPU-hour; 50 GB storage per KPU at $0.10/GB-month (us-east-1)', 'y EC2 or EKS plus EMR', 'y VMs plus the service fee', 'u not priced here', 'u CFUs, rate not confirmed', 'y DBUs plus VMs']],
+    ['State-size ceiling', ['w 50 GB per KPU', 'y NVMe or EBS you attach', 'y SSD or disk you attach', 'y Streaming Engine', 'w managed', 'y worker local disk']],
+    ['Rescale cost', ['w snapshot + restart; downtime grows with state', 'w savepoint + restart', 'w savepoint + restart, scripted by you', 'y autoscaling moves work while the job runs', 'y autoscaled by Confluent', 'w state partitions fixed']],
+    ['Watch out', ['w 10-min minimum per start', 'w you tune and upgrade', 'w image 2.2 Flink version not confirmed', 'w exactly-once by default; at-least-once optional', 'w no first-party managed Flink on Azure', 'w micro-batch']],
+    ['Pick this when', ['- you want real Flink on AWS and don’t want to run it', '- you need control', '- you need real Flink on GCP and have a team to run it', '- you can write Beam and want state fully managed, at seconds of latency', '- the logic is SQL and the data already lives in Confluent Kafka', '- you run Databricks']]
   ];
   let h = '<div class="corner" role="columnheader"></div>' + H.map(([p, n, c]) => `<div class="chd" role="columnheader" style="--pc:${c}"><small>${p}</small>${esc(n)}</div>`).join('');
   R.forEach(([lab, cells]) => {
