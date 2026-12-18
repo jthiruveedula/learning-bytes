@@ -76,6 +76,7 @@ h1{margin:8px 0 6px;font-size:clamp(28px,3.6vw,44px);line-height:1.05;letter-spa
 .tsm{font:600 11px var(--mono);fill:var(--t,#334155)}
 .tlb{font:800 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;fill:#475569}
 .tq{font:700 14px var(--mono);fill:#0b1020}
+.stage .tx{font-size:15px}.stage .tsm{font-size:15px}.stage .tlb{font-size:14px}
 .c{text-anchor:middle}.r{text-anchor:end}
 .fade{transition:opacity .5s var(--ease),transform .5s var(--ease)}
 .hid{opacity:0!important}
@@ -389,6 +390,7 @@ pre.sch{margin:0 0 6px;padding:8px 10px;background:#fff;border:1.5px solid #c7d2
 .kb-wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(14px,2.2vw,26px);margin-top:14px;align-items:start}
 .kb-vis{background:#fff;border:2px solid #cbd5e1;border-radius:16px;box-shadow:5px 6px 0 #cbd5e1;padding:8px}
 .kb-vis svg{display:block;width:100%;height:auto}
+@media (max-width:760px){.kb-vis{overflow-x:auto}.kb-vis svg{min-width:680px}}
 @media (min-width:1101px) and (min-height:860px){.kb-side{position:sticky;top:8px}}
 .kb-st{fill:none;stroke:#047857;stroke-width:2;stroke-dasharray:5 4;transition:opacity .5s var(--ease)}
 .kb-vm{fill:#fff;stroke:#94a3b8;stroke-width:1.5}
@@ -442,6 +444,8 @@ pre.sch{margin:0 0 6px;padding:8px 10px;background:#fff;border:1.5px solid #c7d2
 
 /* tap-fit */@media (pointer:coarse),(max-width:760px){button.term{padding:10px 3px;margin:-10px -3px}.cpy{min-height:40px;min-width:48px}input[type=checkbox]{width:22px;height:22px}}
 </style>
+<link rel="stylesheet" href="lb-visuals.css">
+<script src="lb-visuals.js"></script>
 </head>
 <body>
 <!--edu-nav:start-->
@@ -508,7 +512,8 @@ html{scroll-padding-top:64px}
  <div class="wrapc">
   <p class="kick"><span class="dot"></span>Engines 03 · Beam and Dataflow</p>
   <h1>The Beam model and the Dataflow runner</h1>
-  <p class="lede">Apache Beam splits a streaming job into two questions: <em>what</em> to compute (your pipeline) and <em>where and how</em> to run it (a runner such as Dataflow, Flink or Prism). This page shows the real machinery: how Dataflow <button type="button" class="term" data-t="fusion">fuses</button> your steps into stages, how the <button type="button" class="term" data-t="watermark">watermark</button> decides when a window's result comes out, and how records crossing a shuffle get de-duplicated so a retry doesn't count twice. Any <span style="text-decoration:underline dotted;text-underline-offset:.18em">dotted word</span> explains itself on hover, tap or focus.</p>
+  <p class="lede">Tilecraft is a mobile puzzle game with about 3 million players a day and roughly 4,000 score events a second at peak. Phones send scores to Pub/Sub. A streaming Dataflow job, written with Apache Beam, sums them per player per minute into a BigQuery leaderboard. On a normal day it just works. This page follows the day it did not: four things that break, and the settings that repair them. Any <span style="text-decoration:underline dotted;text-underline-offset:.18em">dotted word</span> explains itself on hover, tap or focus.</p>
+  <p class="fcap" style="margin:6px 0 0">Illustrative scenario, built from public docs and issue reports.</p>
   <nav aria-label="On this page"><ul class="toc">
    <li><a class="home" href="index.html">Curriculum home</a></li>
    <li><a href="#pieces">Pieces</a></li>
@@ -536,6 +541,28 @@ html{scroll-padding-top:64px}
    <h2 id="h-cast">Meet the pieces</h2>
    <p class="flow3"><span class="sr">In order: </span><span class="g" style="--b:#4338ca;--f:#e0e7ff;--t:#1e1b4b">1–6 Data and code</span> <span class="ar" aria-hidden="true">→</span> <span class="g" style="--b:#1d4ed8;--f:#dbeafe;--t:#1e3a8a">7–9 Time</span> <span class="ar" aria-hidden="true">→</span> <span class="g" style="--b:#047857;--f:#d1fae5;--t:#064e3b">10–12 The runner</span></p>
   </div>
+  <figure class="lbv lbv-steps" data-lbv="steps">
+   <div class="lbv-stage">
+    <svg viewBox="0 0 640 300" role="img" aria-label="Tilecraft pipeline in six boxes: Read, Parse, Window, Sum, Fire, Write. Read to Parse to Window on the top row, then Sum to Fire to Write on the bottom row.">
+     <g font-family="ui-monospace,Menlo,monospace" font-size="24" font-weight="700" text-anchor="middle" fill="#0b1020">
+     <g data-step="1"><rect x="10" y="20" width="190" height="80" rx="12" fill="#e0e7ff" stroke="#4338ca" stroke-width="3"/><text x="105" y="70">Read</text></g>
+     <g data-step="2"><path d="M200 60 H225" stroke="#334155" stroke-width="3"/><rect x="225" y="20" width="190" height="80" rx="12" fill="#ffedd5" stroke="#c2410c" stroke-width="3"/><text x="320" y="70">Parse</text></g>
+     <g data-step="3"><path d="M415 60 H440" stroke="#334155" stroke-width="3"/><rect x="440" y="20" width="190" height="80" rx="12" fill="#e0f2fe" stroke="#0369a1" stroke-width="3"/><text x="535" y="70">Window</text></g>
+     <g data-step="4"><path d="M535 100 V135 H105 V170" fill="none" stroke="#334155" stroke-width="3"/><rect x="10" y="170" width="190" height="80" rx="12" fill="#ede9fe" stroke="#6d28d9" stroke-width="3"/><text x="105" y="220">Sum</text></g>
+     <g data-step="5"><path d="M200 210 H225" stroke="#334155" stroke-width="3"/><rect x="225" y="170" width="190" height="80" rx="12" fill="#ffe4e6" stroke="#be123c" stroke-width="3"/><text x="320" y="220">Fire</text></g>
+     <g data-step="6"><path d="M415 210 H440" stroke="#334155" stroke-width="3"/><rect x="440" y="170" width="190" height="80" rx="12" fill="#d1fae5" stroke="#047857" stroke-width="3"/><text x="535" y="220">Write</text></g>
+     </g>
+    </svg>
+   </div>
+   <ol class="lbv-steplist">
+    <li>Read: Pub/Sub scores become a PCollection; each element has a value, event time, window and pane.</li>
+    <li>Parse: a ParDo / DoFn runs per element, in bundles; a failed bundle retries whole.</li>
+    <li>Window: events are grouped by the minute they were played, not the minute they arrived.</li>
+    <li>Sum: a GroupByKey shuffle brings each player's scores together. A Combine pre-sums before the shuffle.</li>
+    <li>Fire: the watermark says the minute is complete; a trigger decides when the result goes out.</li>
+    <li>Write: BigQuery gets the row. Dataflow fuses the steps and holds shuffle and state in Streaming Engine.</li>
+   </ol>
+  </figure>
   <ol class="cards" id="cards"></ol>
  </div>
 </section>
@@ -547,11 +574,11 @@ html{scroll-padding-top:64px}
    <div>
     <p class="kick" style="--c:#4338ca"><span class="dot"></span>1 · From your code to Dataflow stages</p>
     <h2 id="h-b1">Six steps in your code, two stages on the workers</h2>
-    <p class="sent">You write WordCount as six steps. Dataflow doesn't run six steps. It <button type="button" class="term" data-t="fusion">fuses</button> every step it can into one stage, so elements pass from one function to the next in memory. It also splits <span class="mono">CombinePerKey</span> in two (<button type="button" class="term" data-t="lifting">combiner lifting</button>), so only partial sums cross the shuffle. The bottom half shows the catch: fusion also fuses parallelism.</p>
+    <p class="sent">Tilecraft's nightly recount: six steps. Dataflow <button type="button" class="term" data-t="fusion">fuses</button> them into one stage and splits <span class="mono">CombinePerKey</span> (<button type="button" class="term" data-t="lifting">combiner lifting</button>), so only partial sums cross the shuffle. The catch below: fusion also fuses parallelism.</p>
    </div>
    <button class="replay" type="button" data-replay="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Replay<span class="sr"> scene 1</span></button>
   </div>
-  <p class="fcap">Batch WordCount on Dataflow · stage names F0/F1/F2 follow the console's naming, but this split is illustrative, not copied from a live job</p>
+  <p class="fcap">Nightly recount, batch on Dataflow · stage split is illustrative, not from a live job</p>
   <div class="scroll"><div class="stage" id="st1">
    <svg viewBox="0 0 1200 600" role="img" aria-labelledby="t1">
     <title id="t1">Top: the six WordCount steps as written: ReadFromText, ExtractWords, PairWithOne, CombinePerKey, Format, WriteToText. Middle: after optimisation, stage F0 holds Read, ExtractWords, PairWithOne and a partial combine; a Dataflow Shuffle wall for the GroupByKey; stage F1 holds merge and extract, Format and a temp-file write; stage F2 finalises the files. Bottom: a pipeline that reads 10 file names and expands each into a million rows keeps only 10 of 200 worker threads busy, until a Reshuffle after the expansion lets all 200 work.</title>
@@ -592,7 +619,7 @@ html{scroll-padding-top:64px}
   </div></div>
   <div class="code" id="cd1"><span class="ctag">Python</span><ol></ol><button class="cpy" type="button">Copy</button></div>
   <p class="plain" id="pl1"></p>
-  <p class="realx"><strong>Where you'd see this for real:</strong> in the Dataflow console, open the job's graph, then <em>Execution details</em> to see the fused stages. <a href="#lab-s3">Lab step 3</a> prints the expanded graph a runner receives, with <span class="mono">CombinePerKey</span> split into a GroupByKey and a combine step.</p>
+  <p class="realx"><strong>For real:</strong> Dataflow console, job graph, then <em>Execution details</em>. <a href="#lab-s3">Lab step 3</a> prints the expanded graph, with <span class="mono">CombinePerKey</span> split in two.</p>
  </div>
 </section>
 
@@ -603,11 +630,11 @@ html{scroll-padding-top:64px}
    <div>
     <p class="kick" style="--c:#1d4ed8"><span class="dot"></span>2 · Event time, watermark, panes</p>
     <h2 id="h-b2">The window fires when the watermark crosses its end</h2>
-    <p class="sent">Fusion decides where work runs. The watermark decides when results come out. Five readings arrive out of order. Across the bottom is <button type="button" class="term" data-t="proctime">processing time</button> (when Dataflow sees each one); up the side is <button type="button" class="term" data-t="eventtime">event time</button> (when it happened). The blue line is the <button type="button" class="term" data-t="watermark">watermark</button>. When it rises past 12:01:00, window <span class="mono">[12:00, 12:01)</span> is declared complete and a <button type="button" class="term" data-t="pane">pane</button> comes out. First with Beam's defaults, then with early and late firings.</p>
+    <p class="sent">A phone plays offline in a tunnel and uploads late: five scores arrive out of order. Across: <button type="button" class="term" data-t="proctime">processing time</button> (arrival). Up: <button type="button" class="term" data-t="eventtime">event time</button> (played). Blue line: the <button type="button" class="term" data-t="watermark">watermark</button>. When it passes 12:01:00, window <span class="mono">[12:00, 12:01)</span> is complete and a <button type="button" class="term" data-t="pane">pane</button> comes out. Run A: defaults. Run B: early and late firings.</p>
    </div>
    <button class="replay" type="button" data-replay="2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Replay<span class="sr"> scene 2</span></button>
   </div>
-  <p class="fcap">FixedWindows(1 min) · sum per window · watermark passes 12:01:00 at processing time 12:01:50 · run A: defaults · run B: early every 30 s, late per element, allowed lateness 10 min, ACCUMULATING</p>
+  <p class="fcap">1-minute windows · sum per window · watermark passes 12:01:00 at 12:01:50 · A: defaults · B: early 30 s, late per element, lateness 10 min</p>
   <div class="scroll"><div class="stage" id="st2">
    <svg viewBox="0 0 1200 540" role="img" aria-labelledby="t2">
     <title id="t2">A plot with processing time 12:00:00 to 12:03:00 across and event time 12:00:00 to 12:02:00 up. Readings: value 3 at event 12:00:10 arrives 12:00:30; 5 at 12:00:40 arrives 12:00:50; 2 at 12:01:05 arrives 12:01:20; 4 at 12:00:55 arrives 12:01:40; 7 at 12:00:20 arrives 12:02:30. The watermark passes 12:01:00 at 12:01:50. Run A with defaults emits one ON_TIME pane of 12 and drops the 7. Run B emits EARLY 8 at 12:01:00, ON_TIME 12 at 12:01:50, and LATE 19 at 12:02:30.</title>
@@ -638,7 +665,7 @@ html{scroll-padding-top:64px}
   </div></div>
   <div class="code" id="cd2"><span class="ctag">Python</span><ol></ol><button class="cpy" type="button">Copy</button></div>
   <p class="plain" id="pl2"></p>
-  <p class="realx"><strong>Where you'd see this for real:</strong> <a href="#lab-s4">lab step 4</a> reproduces run A (ON_TIME 12, the 7 dropped) and <a href="#lab-s5">lab step 5</a> reproduces run B. On Dataflow, the <span class="mono">droppedDueToLateness</span> counter in the job's metrics counts readings like the dropped 7; alert on it whenever it's above 0.</p>
+  <p class="realx"><strong>For real:</strong> <a href="#lab-s4">lab step 4</a> reproduces run A (the 7 dropped), <a href="#lab-s5">step 5</a> run B. On Dataflow, alert when the <span class="mono">droppedDueToLateness</span> counter is above 0: each drop is a real player's score.</p>
  </div>
 </section>
 
@@ -649,7 +676,7 @@ html{scroll-padding-top:64px}
    <div>
     <p class="kick" style="--c:#047857"><span class="dot"></span>3 · Exactly-once across a shuffle</p>
     <h2 id="h-b3">A lost ack, a resend, and a duplicate that never lands</h2>
-    <p class="sent">A window can fire correctly and still count twice if a retry lands. In Dataflow streaming, every record that crosses a shuffle carries a unique ID. The sender keeps retrying until it gets an <button type="button" class="term" data-t="ack">ack</button>, so retries can create duplicates. The receiver checks each ID: a <button type="button" class="term" data-t="bloom">Bloom filter</button> answers "definitely new" for most records, and only "maybe seen" ones go to the ID catalog. Then the same scene in <button type="button" class="term" data-t="alo">at-least-once mode</button>, where that check is skipped.</p>
+    <p class="sent">A window can fire correctly and still count twice: a lost ack makes a phone's upload retry. Dataflow streaming gives every record crossing a shuffle a unique ID. A <button type="button" class="term" data-t="bloom">Bloom filter</button> passes most as "definitely new"; only "maybe seen" IDs hit the ID catalog. Then the same scene in <button type="button" class="term" data-t="alo">at-least-once mode</button>, which skips the check.</p>
    </div>
    <button class="replay" type="button" data-replay="3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Replay<span class="sr"> scene 3</span></button>
   </div>
@@ -672,7 +699,7 @@ html{scroll-padding-top:64px}
     <g id="got"></g>
     <g id="steps3" class="fade"></g>
     <text class="tsm" x="20" y="430" style="font-weight:800;--t:#0b1020">Delivered to F1: <tspan id="dlv">0</tspan> · duplicates: <tspan id="dup">0</tspan></text>
-    <g id="sink3"><rect x="800" y="408" width="380" height="50" rx="10" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><text class="tsm" x="814" y="427" style="--t:#475569;font-weight:800">BigQuery sink · each record is ('the', 1)</text><text class="tx" x="814" y="448">word = the · count = <tspan id="cnt3">0</tspan></text></g>
+    <g id="sink3"><rect x="800" y="408" width="380" height="50" rx="10" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><text class="tsm" x="814" y="427" style="--t:#475569;font-weight:800">BigQuery sink · each record is ('ana', 1)</text><text class="tx" x="814" y="448">player = ana · count = <tspan id="cnt3">0</tspan></text></g>
     <text id="b3end" class="tx fade" x="20" y="484" style="--t:#065f46">Exactly-once: the resent r2 was caught by ID. F1 counted each record once.</text>
     <text id="b3endB" class="tx fade" x="20" y="484" style="--t:#9f1239">At-least-once: your table says 4 where the truth is 3. Docs say duplicates are usually under 1%.</text>
     <text id="b3foot" class="tsm fade" x="20" y="508" style="--t:#334155">Neither mode stops a side effect inside a DoFn (an HTTP POST, a non-idempotent insert) from running twice on a retry.</text>
@@ -687,7 +714,7 @@ html{scroll-padding-top:64px}
   </div></div>
   <div class="code" id="cd3"><span class="ctag">Dataflow</span><ol></ol><button class="cpy" type="button">Copy</button></div>
   <p class="plain" id="pl3"></p>
-  <p class="realx"><strong>Where you'd see this for real:</strong> there's no local lab for this one. In the Dataflow console, the job's <em>Job info</em> panel shows its streaming mode; compare row counts in the sink against the source to spot duplicates.</p>
+  <p class="realx"><strong>For real:</strong> no local lab. The console's <em>Job info</em> panel shows the streaming mode; compare sink row counts with the source to spot duplicates.</p>
  </div>
 </section>
 
@@ -696,11 +723,20 @@ html{scroll-padding-top:64px}
  <div class="wrapc">
   <p class="kick" style="--c:#1d4ed8"><span class="dot"></span>4 · Your turn</p>
   <h2 id="h-sim" style="margin:4px 0 6px;font-size:clamp(26px,3.4vw,40px);line-height:1.05;letter-spacing:-.03em;font-weight:850">Windowing and trigger playground</h2>
-  <p class="sent">Now you set the knobs. Twelve readings from one sensor, with a fixed script of event times and arrival times. Pick a window, a trigger, an <button type="button" class="term" data-t="accum">accumulation mode</button>, an <button type="button" class="term" data-t="lateness">allowed lateness</button> and how far the watermark trails arrival time. Then press Play and watch panes come out, or drag the time slider. The table at the bottom shows what a sink ends up with, against the true totals.</p>
+  <p class="sent">Tilecraft's twelve scores. Pick a window, trigger, <button type="button" class="term" data-t="accum">accumulation mode</button>, <button type="button" class="term" data-t="lateness">allowed lateness</button> and watermark lag. The table compares the sink with true totals.</p>
+  <div class="lbv lbv-predict" data-lbv="predict" data-answer="b">
+   <p class="lbv-q">Predict. Defaults, lateness 0. Three of twelve scores come from offline phones. How many does the leaderboard lose?</p>
+   <fieldset><legend class="lbv-sr">Your guess</legend>
+    <label><input type="radio" value="a"> None: Beam holds each window until every score is in</label>
+    <label><input type="radio" value="b"> Those three: they arrive after their window closed</label>
+    <label><input type="radio" value="c"> All twelve: one late score voids the window</label>
+   </fieldset>
+   <div class="lbv-answer"><p>Three. The watermark passed each window's end plus 0 s before they arrived; only <span class="mono">droppedDueToLateness</span> shows it. Press <b>Beat 2 run B</b> to bring them back.</p></div>
+  </div>
   <div class="presets" role="group" aria-label="Presets"><small>Start here</small>
    <button type="button" class="pre" data-pre="A">Beat 2 run A</button>
    <button type="button" class="pre" data-pre="B">Beat 2 run B</button>
-   <button type="button" class="pre" data-pre="D">Why does DISCARDING need a summing sink?</button>
+   <button type="button" class="pre" data-pre="D">DISCARDING needs a summing sink</button>
    <button type="button" class="pre" data-pre="S">Stuck watermark: idle source</button>
   </div>
   <div class="simgrid">
@@ -717,7 +753,7 @@ html{scroll-padding-top:64px}
      <button type="button" class="opt" data-v="disc" aria-pressed="true">DISCARDING</button>
      <button type="button" class="opt" data-v="acc" aria-pressed="false">ACCUMULATING</button></div></fieldset>
     <div class="cg"><label for="rL">Allowed lateness</label><input type="range" id="rL" min="0" max="3" step="1" value="0"><div class="ticks" id="tL"><span>0</span><span>30 s</span><span>60 s</span><span>10 min</span></div></div>
-    <div class="cg"><label for="rG">Watermark trails arrival by</label><input type="range" id="rG" min="0" max="4" step="1" value="2"><div class="ticks" id="tG"><span>0 s</span><span>10 s</span><span>20 s</span><span>40 s</span><span>60 s</span></div><p class="cgnote">In beat 2 the watermark was a curve. Here it is simply arrival time minus this lag.</p></div>
+    <div class="cg"><label for="rG">Watermark trails arrival by</label><input type="range" id="rG" min="0" max="4" step="1" value="2"><div class="ticks" id="tG"><span>0 s</span><span>10 s</span><span>20 s</span><span>40 s</span><span>60 s</span></div><p class="cgnote">Watermark = arrival time minus this lag.</p></div>
     <fieldset class="cg"><legend>Source stalls</legend><div class="seg3" id="fS">
      <button type="button" class="opt" data-v="0" aria-pressed="true">Off</button>
      <button type="button" class="opt" data-v="1" aria-pressed="false">Partition idle from 12:01:30</button></div></fieldset>
@@ -740,7 +776,7 @@ html{scroll-padding-top:64px}
     <p class="why" id="why" aria-live="polite"></p>
     <ol class="plog" id="plog" aria-label="Panes and drops so far"></ol>
     <table class="sink" id="sink"><thead><tr><th>Window</th><th>True total</th><th id="sinkH">Sink (adds panes)</th><th>Match</th></tr></thead><tbody></tbody></table>
-    <p class="assume">Model, not a runner. The watermark here is arrival time minus a fixed lag, which is simpler than a real source's estimate. Rules follow the Beam programming guide: a reading is dropped when the watermark has already passed its window's end plus allowed lateness; the ON_TIME pane always fires when the watermark passes the window end (even if empty); late firings fire once per late reading; early firings fire a set delay after the first reading in a pane. Session merging is simplified to one key. Times run from 12:00:00. With <b>Source stalls</b> on, the watermark freezes at its 12:01:30 value, as if one idle input partition holds it back (each stage's watermark is the minimum of its inputs), while readings keep arriving: later windows never get an ON_TIME pane, and only early firings still produce results.</p>
+    <p class="assume">Model, not a runner: watermark = arrival minus a fixed lag. <b>Source stalls</b> freezes it at 12:01:30, like one idle partition: no later ON_TIME panes.</p>
    </div>
   </div>
  </div>
@@ -751,7 +787,7 @@ html{scroll-padding-top:64px}
  <div class="wrapc">
   <p class="kick" style="--c:#0e7490"><span class="dot"></span>5 · Knobs that matter</p>
   <h2 id="h-opt">Seven knobs, one live pipeline</h2>
-  <p class="sent">Everything above comes down to a few settings you actually choose. The picture is one job from this page: file names fan out into rows, a <button type="button" class="term" data-t="gbk">GroupByKey</button> sums them, a sink stores the result. Flip a knob and watch the stages, the worker <button type="button" class="term" data-t="vcpu">vCPUs</button> and the window's results change. Grey ghost bars in the meters show the value before your last change. Hover a knob to outline the part of the picture it drives.</p>
+  <p class="sent">Tilecraft's repairs are a few settings. Flip a knob; ghost bars show the value before.</p>
   <div class="kb-mis">
    <span class="lab" id="kbMisH">Missions · pick one, then fix it with the knobs</span>
    <ol class="kb-ml" id="kbMis" aria-labelledby="kbMisH"></ol>
@@ -772,7 +808,7 @@ html{scroll-padding-top:64px}
    <div class="kb-side">
     <div class="kb-vis"><svg id="kbv" viewBox="0 0 680 500" role="img" aria-labelledby="kbvT"><title id="kbvT">Live view of the job. Top: the pipeline as Dataflow runs it, with fused stages, an optional Reshuffle and the GroupByKey shuffle. Middle: the worker VMs, one square per vCPU thread, green when busy. Bottom, streaming only: when the window 12:00 to 12:01 emits results, and which late clicks are kept or dropped.</title><g id="kbG"></g></svg></div>
     <div class="kb-gauges" id="kbGa" aria-live="polite"></div>
-    <p class="kb-note"><b>Illustrative meters.</b> A toy model gives relative values for one job; use the direction of change, not the numbers. The disk sizes per VM come from Dataflow docs (25 GB boot disk with Dataflow Shuffle, 250 GB without; 30 GB with Streaming Engine, 400 GB without). Cost is an index where this job's defaults are 100.</p>
+    <p class="kb-note"><b>Illustrative meters:</b> read direction, not numbers. Cost index: defaults = 100.</p>
    </div>
    <div class="kb-cards" id="kbCards"></div>
   </div>
@@ -784,7 +820,7 @@ html{scroll-padding-top:64px}
  <div class="wrapc">
   <p class="kick" style="--c:#0369a1"><span class="dot"></span>6 · Where Beam runs</p>
   <h2 id="h-cl" style="margin:4px 0 4px;font-size:clamp(24px,3vw,34px);letter-spacing:-.025em;font-weight:850">Beam on GCP, AWS and Azure</h2>
-  <p class="sent">Only GCP has a managed Beam runner. On AWS and Azure, Beam runs on Flink, so state, checkpoints and upgrades follow Flink's rules. Checked 7 Dec 2026. <span class="pip y" aria-hidden="true"></span>documented <span class="pip w" aria-hidden="true" style="margin-left:12px"></span>works with a catch <span class="pip u" aria-hidden="true" style="margin-left:12px"></span>not available or not confirmed</p>
+  <p class="sent">Tilecraft is on GCP. On AWS and Azure Beam runs on Flink. Checked 7 Dec 2026. <span class="pip y" aria-hidden="true"></span>documented <span class="pip w" aria-hidden="true" style="margin-left:12px"></span>works with a catch <span class="pip u" aria-hidden="true" style="margin-left:12px"></span>not available or not confirmed</p>
   <div class="cwrap"><div class="cgrid" role="table" aria-label="Beam runners across clouds" id="cgrid"></div></div>
   <div class="code" id="cd4"><span class="ctag">gcloud</span><ol></ol><button class="cpy" type="button">Copy</button></div>
   <p class="plain" id="pl4"></p>
@@ -796,11 +832,11 @@ html{scroll-padding-top:64px}
  <div class="wrapc">
   <p class="kick" style="--c:#b45309"><span class="dot"></span>7 · Hands-on</p>
   <h2 id="h-lab">Try it yourself</h2>
-  <p class="sent">Six steps on a laptop, no cloud account and no Java. You need Python 3.11 or newer (Beam 2.78.0 dropped 3.10). When a block starts with a file name, copy it into a text editor and save it under that name. Keep the files in one folder and run them there, for example <span class="mono">python s2.py</span>. Every output marked <span class="real">ran</span> was captured on 7 Dec 2026 with apache-beam 2.78.0 on Python 3.12 (macOS). On the first run the SDK tries to download the <button type="button" class="term" data-t="prism">Prism</button> runner binary from Beam's GitHub release; our network blocked that and the same results came from the SDK's Python runner. Spark and Flink runners need Java 17+ (or Docker); those parts are marked <span class="illu">illustrative</span> because we couldn't run them here.</p>
+  <p class="sent">Six laptop steps, Python 3.11+, no cloud. Outputs marked <span class="real">ran</span> were captured 7 Dec 2026, apache-beam 2.78.0, Python 3.12, macOS; the Python runner produced them. Spark and Flink parts are <span class="illu">illustrative</span>.</p>
   <ol class="xsteps">
    <li class="xstep" id="lab-s1">
     <h3>Install Beam in a fresh virtual environment</h3>
-    <p>One package. It pulls in the Python SDK, the local runners and the test utilities used below.</p>
+    
     <div class="snip"><button class="cpy" type="button">Copy</button><pre>python3.12 -m venv beamlab
 source beamlab/bin/activate
 pip install "apache-beam==2.78.0"
@@ -809,7 +845,7 @@ python -c "import apache_beam; print(apache_beam.__version__)"</pre><p class="pl
    </li>
    <li class="xstep" id="lab-s2">
     <h3>Run WordCount on the local runner</h3>
-    <p>The same six steps as beat 1, with an in-memory list instead of files. <span class="mono">with beam.Pipeline()</span> builds the graph, and leaving the block runs it.</p>
+    <p>Beat 1's steps on an in-memory list. Leaving the <span class="mono">with</span> block runs it.</p>
     <div class="snip"><button class="cpy" type="button">Copy</button><pre># s2.py
 import apache_beam as beam
 
@@ -821,7 +857,7 @@ with beam.Pipeline() as p:                       # DirectRunner by default
      | "PairWithOne"  &gt;&gt; beam.Map(lambda w: (w, 1))
      | "Count"        &gt;&gt; beam.CombinePerKey(sum)
      | "Format"       &gt;&gt; beam.MapTuple(lambda w, c: f"{w}: {c}")
-     | "Print"        &gt;&gt; beam.Map(print))</pre><p class="plain"><strong>In plain words:</strong> split three lines into words, count each word, print the counts. The order of output lines can change from run to run, because a PCollection has no order.</p></div>
+     | "Print"        &gt;&gt; beam.Map(print))</pre><p class="plain"><strong>In plain words:</strong> count words in three lines. Output order can vary: a PCollection has no order.</p></div>
     <div class="xout"><b>Expected <span class="real">ran</span></b><pre>the: 3
 cat: 1
 sat: 2
@@ -830,7 +866,7 @@ end: 1</pre></div>
    </li>
    <li class="xstep" id="lab-s3">
     <h3>Look at the graph Beam hands to a runner</h3>
-    <p>Before anything runs, Beam turns your pipeline into a Runner API proto. Composite transforms expand into smaller ones. Notice the <span class="mono">Reshuffle</span> hidden inside <span class="mono">Create</span>: Beam adds it so a runner can spread the created elements instead of fusing them to one worker.</p>
+    <p>Beam turns the pipeline into a Runner API proto. Composites expand; note the <span class="mono">Reshuffle</span> inside <span class="mono">Create</span>, so a runner can spread elements.</p>
     <div class="snip"><button class="cpy" type="button">Copy</button><pre># s3.py
 import apache_beam as beam
 
@@ -845,7 +881,7 @@ ts = proto.components.transforms
 leaves = [t.unique_name for t in ts.values() if not t.subtransforms]
 print("transforms in the proto:", len(ts), "| leaf steps:", len(leaves))
 for name in sorted(leaves):
-    print("  ", name)</pre><p class="plain"><strong>In plain words:</strong> you wrote 4 steps; the runner receives 19 transforms, 12 of them leaves. <span class="mono">CombinePerKey</span> became a GroupByKey plus a combine step, which is what lets Dataflow lift part of it before the shuffle.</p></div>
+    print("  ", name)</pre><p class="plain"><strong>In plain words:</strong> 4 steps written, 19 transforms received (12 leaves). <span class="mono">CombinePerKey</span> became GroupByKey plus a combine, so Dataflow can combine before the shuffle.</p></div>
     <div class="xout"><b>Expected <span class="real">ran</span></b><pre>transforms in the proto: 19 | leaf steps: 12
    Count/Combine/ParDo(CombineValuesDoFn)
    Count/GroupByKey
@@ -862,7 +898,7 @@ for name in sorted(leaves):
    </li>
    <li class="xstep" id="lab-s4">
     <h3>Drive the watermark by hand: late data is dropped</h3>
-    <p><span class="mono">TestStream</span> lets you add elements and move the watermark yourself, so lateness is exact. This is beat 2's run A: values 3, 5 and 4 land in window <span class="mono">[T0, T0+60)</span>, the watermark moves past the window end, then a 7 arrives late.</p>
+    <p><span class="mono">TestStream</span> moves the watermark by hand. Beat 2 run A: 3, 5, 4 land in <span class="mono">[T0, T0+60)</span>, the watermark passes, then a 7 arrives.</p>
     <div class="snip"><button class="cpy" type="button">Copy</button><pre># lab.py
 import sys
 import apache_beam as beam
@@ -895,14 +931,14 @@ with beam.Pipeline(options=opts) as p:
              accumulation_mode=getattr(trigger.AccumulationMode, MODE),
              allowed_lateness=LATENESS)
        | beam.CombinePerKey(sum)
-       | beam.ParDo(Show()))</pre><p class="plain"><strong>In plain words:</strong> one ON_TIME pane with 3 + 5 + 4 = 12. The 7 arrives after the watermark passed the window end and lateness is 0, so it's gone. Run it as <span class="mono">python lab.py</span>.</p></div>
+       | beam.ParDo(Show()))</pre><p class="plain"><strong>In plain words:</strong> one ON_TIME pane, 3 + 5 + 4 = 12. The 7 arrives after the watermark passed and lateness is 0: dropped.</p></div>
     <div class="xout"><b>Expected <span class="real">ran</span></b><pre>('k', 12) ON_TIME</pre></div>
    </li>
    <li class="xstep" id="lab-s5">
     <h3>Allow 10 minutes of lateness, then switch to DISCARDING</h3>
-    <p>Same script, two arguments: lateness in seconds and the accumulation mode. Extra arguments after those go to <span class="mono">PipelineOptions</span>, so you can add <span class="mono">--runner=PrismRunner</span> or <span class="mono">--runner=BundleBasedDirectRunner</span> to compare runners.</p>
+    <p>Same script: lateness in seconds, then accumulation mode.</p>
     <div class="snip"><button class="cpy" type="button">Copy</button><pre>python lab.py 600 ACCUMULATING
-python lab.py 600 DISCARDING</pre><p class="plain"><strong>In plain words:</strong> with lateness the 7 is kept and fires a LATE pane. ACCUMULATING sends the new running total (19), so the sink should overwrite. DISCARDING sends only what's new (7), so the sink must add.</p></div>
+python lab.py 600 DISCARDING</pre><p class="plain"><strong>In plain words:</strong> the 7 is kept and fires a LATE pane. ACCUMULATING sends the running total (19): sink overwrites. DISCARDING sends 7: sink adds.</p></div>
     <div class="xout"><b>Expected <span class="real">ran</span></b><pre>('k', 12) ON_TIME
 ('k', 19) LATE
 
@@ -911,7 +947,7 @@ python lab.py 600 DISCARDING</pre><p class="plain"><strong>In plain words:</stro
    </li>
    <li class="xstep" id="lab-s6">
     <h3>Watch session windows merge</h3>
-    <p>Each click starts a 30-second window. Windows for the same user that overlap merge into one session. This runs as a plain batch pipeline because the timestamps are attached by hand.</p>
+    <p>Each click opens a 30-second window; overlapping windows for one user merge.</p>
     <div class="snip"><button class="cpy" type="button">Copy</button><pre># s6.py
 import apache_beam as beam
 from apache_beam.transforms import window
@@ -929,12 +965,11 @@ with beam.Pipeline() as p:
        | beam.Map(lambda kv: window.TimestampedValue((kv[0], 1), kv[1]))
        | beam.WindowInto(window.Sessions(30))
        | beam.CombinePerKey(sum)
-       | beam.ParDo(WithWindow()))</pre><p class="plain"><strong>In plain words:</strong> ana's clicks at 0, 20 and 45 s chain into one session that ends 30 s after the last click (75 s). Everything else stands alone. Line order may differ.</p></div>
+       | beam.ParDo(WithWindow()))</pre><p class="plain"><strong>In plain words:</strong> ana's clicks at 0, 20, 45 s chain into one session ending at 75 s. Others stand alone.</p></div>
     <div class="xout"><b>Expected <span class="real">ran</span></b><pre>ana  [  0s,  75s)  clicks=3
 ana  [200s, 230s)  clicks=1
 bo   [ 10s,  40s)  clicks=1
 bo   [100s, 130s)  clicks=1</pre></div>
-    <p class="xnote">Want the portable path with a UI? With Go installed, <span class="mono">go install github.com/apache/beam/sdks/v2/go/cmd/prism@latest</span> then run <span class="mono">prism</span>, open <span class="mono">http://localhost:8074</span>, and submit with <span class="mono">--runner=PortableRunner --job_endpoint=localhost:8073 --environment_type=LOOPBACK</span>. For Flink, the Beam docs point to a job server container such as <span class="mono">apache/beam_flink1.20_job_server</span> on port 8099; check the tag exists for your Beam version. We didn't run either here. <span class="illu">illustrative</span></p>
    </li>
   </ol>
 
@@ -954,15 +989,15 @@ python -m apache_beam.examples.wordcount \
   --input gs://dataflow-samples/shakespeare/kinglear.txt \
   --output gs://YOUR_BUCKET/wordcount/out \
   --runner DataflowRunner --project YOUR_PROJECT --region us-central1 \
-  --temp_location gs://YOUR_BUCKET/tmp/</pre><p class="plain"><strong>In plain words:</strong> the GCP extras add the Dataflow client. The job graph is built on your laptop, sent to the Dataflow API, and workers in us-central1 run the fused stages.</p></div>
+  --temp_location gs://YOUR_BUCKET/tmp/</pre><p class="plain"><strong>In plain words:</strong> the extras add the Dataflow client; your laptop builds the graph, workers in us-central1 run it.</p></div>
    <div class="snip"><button class="cpy" type="button">Copy</button><pre>gcloud dataflow jobs list --region=us-central1 --status=active
 gcloud dataflow jobs describe JOB_ID --region=us-central1 --full --format=json &gt; job.json
 gcloud dataflow jobs drain JOB_ID --region=us-central1      # streaming only
-gcloud dataflow jobs cancel JOB_ID --region=us-central1</pre><p class="plain"><strong>In plain words:</strong> list running jobs, save the full job description (it includes the optimised stage list), and stop a job. Drain finishes in-flight work and fires all windows; cancel stops now and may lose buffered data.</p></div>
+gcloud dataflow jobs cancel JOB_ID --region=us-central1</pre><p class="plain"><strong>In plain words:</strong> list jobs, save the job description, stop a job. Drain fires all windows; cancel stops now and may lose buffered data.</p></div>
   </div>
   <div class="xpanel" role="tabpanel" id="xp-aws" aria-labelledby="xt-aws" hidden>
    <h3>Beam on Flink: EMR or Managed Service for Apache Flink</h3>
-   <p>AWS has no native Beam runner. EMR gives you a Flink cluster to run the Beam Flink runner yourself; Managed Service for Apache Flink runs a packaged Java Beam app for you.</p>
+   <p>No native Beam runner on AWS: run the Flink runner on EMR, or a packaged Java Beam app on Managed Service for Apache Flink.</p>
    <div class="snip"><button class="cpy" type="button">Copy</button><pre>aws emr create-cluster --name beam-flink --release-label emr-7.14.0 \
   --applications Name=Flink --instance-type m5.xlarge --instance-count 3 \
   --use-default-roles --ec2-attributes KeyName=YOUR_KEY
@@ -972,24 +1007,24 @@ flink-yarn-session -d
 # take JOBMANAGER_HOST:PORT from the YARN application or the Flink web UI, then:
 python lab.py 600 ACCUMULATING --runner=FlinkRunner \
   --flink_master=JOBMANAGER_HOST:PORT --flink_version=1.20 \
-  --environment_type=PROCESS --environment_config='{"command":"/opt/apache/beam/boot"}'</pre><p class="plain"><strong>In plain words:</strong> emr-7.14.0 ships Flink 1.20.0, which the Beam Flink runner supports. Flink runs on YARN there, so there's no JobManager to point at until <span class="mono">flink-yarn-session -d</span> starts one. The Python SDK harness defaults to Docker on the TaskManagers; either make Docker available on the core nodes or use <span class="mono">--environment_type=PROCESS</span> with the Beam SDK (and its boot binary) installed on every node. <span class="mono">lab.py</span>'s <span class="mono">print</span> output lands in the TaskManager logs, not your terminal; for real work, swap its TestStream for a real source and sink. The Python SDK starts a Flink job server (Java) for you and hands it the pipeline. Turn on Flink checkpointing with <span class="mono">--checkpointing_interval</span>; it's off by default.</p></div>
+  --environment_type=PROCESS --environment_config='{"command":"/opt/apache/beam/boot"}'</pre><p class="plain"><strong>In plain words:</strong> emr-7.14.0 ships Flink 1.20.0. On YARN, start a session with <span class="mono">flink-yarn-session -d</span> first. The SDK harness defaults to Docker; use Docker on core nodes or <span class="mono">--environment_type=PROCESS</span>. <span class="mono">print</span> lands in TaskManager logs. Checkpointing is off unless you set <span class="mono">--checkpointing_interval</span>.</p></div>
    <div class="snip"><button class="cpy" type="button">Copy</button><pre>aws kinesisanalyticsv2 create-application \
   --application-name beam-wordcount --runtime-environment FLINK-1_20 \
   --service-execution-role arn:aws:iam::111122223333:role/msf-beam \
   --application-configuration file://app-config.json
-aws kinesisanalyticsv2 start-application --application-name beam-wordcount</pre><p class="plain"><strong>In plain words:</strong> the service API still uses the old Kinesis Analytics name. <span class="mono">app-config.json</span> points at your Beam app jar in S3, built with the Beam Flink runner. Beam metrics don't show in this service's console, so export them yourself.</p></div>
+aws kinesisanalyticsv2 start-application --application-name beam-wordcount</pre><p class="plain"><strong>In plain words:</strong> the API keeps the old Kinesis Analytics name; the config points at your Beam jar in S3. Beam metrics do not show in the console.</p></div>
   </div>
   <div class="xpanel" role="tabpanel" id="xp-az" aria-labelledby="xt-az" hidden>
    <h3>Beam on Flink on AKS, or Azure Stream Analytics without Beam</h3>
-   <p>HDInsight on AKS, which offered managed Flink, was retired on 31 Jan 2025. Today you run Flink yourself on AKS with the Flink Kubernetes Operator, or skip Beam and use Stream Analytics SQL.</p>
+   <p>HDInsight on AKS (managed Flink) retired 31 Jan 2025. Run Flink on AKS with the Flink Kubernetes Operator, or use Stream Analytics SQL.</p>
    <div class="snip"><button class="cpy" type="button">Copy</button><pre>az aks create -g rg-beam -n aks-beam --node-count 3 --generate-ssh-keys
 az aks get-credentials -g rg-beam -n aks-beam
 helm repo add flink-operator-repo https://downloads.apache.org/flink/flink-kubernetes-operator-VERSION/
-helm install flink-kubernetes-operator flink-operator-repo/flink-kubernetes-operator</pre><p class="plain"><strong>In plain words:</strong> a three-node AKS cluster plus the Flink operator, which turns a <span class="mono">FlinkDeployment</span> YAML into a running Flink cluster. The operator's docs ask for cert-manager first. Then submit Beam with <span class="mono">--runner=FlinkRunner</span> as on AWS.</p></div>
+helm install flink-kubernetes-operator flink-operator-repo/flink-kubernetes-operator</pre><p class="plain"><strong>In plain words:</strong> AKS plus the Flink operator (needs cert-manager) turns a <span class="mono">FlinkDeployment</span> YAML into a cluster; submit with <span class="mono">--runner=FlinkRunner</span>.</p></div>
    <div class="snip"><button class="cpy" type="button">Copy</button><pre>SELECT System.Timestamp() AS window_end, COUNT(*) AS readings
 INTO output
 FROM input TIMESTAMP BY event_time
-GROUP BY TumblingWindow(minute, 1)</pre><p class="plain"><strong>In plain words:</strong> the Stream Analytics version of a 1-minute fixed window. <span class="mono">TIMESTAMP BY</span> switches it to event time; late and out-of-order handling is set by the job's event-ordering policy rather than by triggers.</p></div>
+GROUP BY TumblingWindow(minute, 1)</pre><p class="plain"><strong>In plain words:</strong> a 1-minute tumbling window. <span class="mono">TIMESTAMP BY</span> uses event time; lateness comes from the event-ordering policy, not triggers.</p></div>
   </div>
  </div>
 </section>
@@ -999,44 +1034,33 @@ GROUP BY TumblingWindow(minute, 1)</pre><p class="plain"><strong>In plain words:
  <div class="wrapc">
   <p class="kick" style="--c:#4338ca"><span class="dot"></span>8 · Reference</p>
   <h2 id="h-num">Numbers that matter</h2>
-  <p class="sent">Defaults, limits and list prices people actually hit, each from the linked page as of 7 Dec 2026. Prices are us-central1 list prices and change. Where a page disagreed with older guidance, we note it. Anything we couldn't confirm is left out.</p>
+  <p class="sent">Tilecraft's limits and bill, as of 7 Dec 2026. Prices are us-central1 list and change.</p>
   <div class="xnwrap"><table class="xnum">
    <thead><tr><th>Knob or fact</th><th>Value</th><th>Why you'd care</th><th>Source</th></tr></thead>
    <tbody>
     <tr class="xg" style="--b:#1d4ed8;--f:#dbeafe;--t:#1e3a8a"><td colspan="4">Beam model defaults</td></tr>
-    <tr><td>Allowed lateness</td><td class="v">0</td><td>Late data is dropped unless you set it.</td><td class="s"><a href="https://beam.apache.org/documentation/programming-guide/">Beam guide</a></td></tr>
-    <tr><td>Default window / trigger</td><td class="v">Global / at watermark</td><td>An unbounded GroupByKey in the global window with no trigger fails at construction.</td><td class="s"><a href="https://beam.apache.org/documentation/programming-guide/">Beam guide</a></td></tr>
-    <tr><td>Sliding window copies per element</td><td class="v">size ÷ period</td><td>60 s every 10 s puts each element in 6 windows: 6× the state.</td><td class="s"><a href="https://beam.apache.org/documentation/programming-guide/">Beam guide</a></td></tr>
-    <tr><td>Python SDK requires</td><td class="v">Python ≥ 3.11</td><td>apache-beam 2.78.0; 3.10 dropped in 2.77.0.</td><td class="s"><a href="https://pypi.org/project/apache-beam/">PyPI</a></td></tr>
-    <tr><td>Prism ports</td><td class="v">8073 job · 8074 UI</td><td>Local portable runner endpoints.</td><td class="s"><a href="https://beam.apache.org/documentation/runners/prism/">Prism runner</a></td></tr>
-    <tr><td>Flink runner versions</td><td class="v">Flink 1.19 – 2.2</td><td>Flink 2.2 artifact needs Beam ≥ 2.75.0; 1.17/1.18 dropped.</td><td class="s"><a href="https://beam.apache.org/documentation/runners/flink/">Flink runner</a></td></tr>
+    <tr><td>Default window / trigger</td><td class="v">Global / at watermark</td><td>Unbounded GroupByKey with no trigger fails at construction.</td><td class="s"><a href="https://beam.apache.org/documentation/programming-guide/">Beam guide</a></td></tr>
+    <tr><td>Sliding copies per element</td><td class="v">size ÷ period</td><td>60 s every 10 s: 6 windows, 6× state.</td><td class="s"><a href="https://beam.apache.org/documentation/programming-guide/">Beam guide</a></td></tr>
+    <tr><td>Python SDK</td><td class="v">Python ≥ 3.11</td><td>apache-beam 2.78.0; 3.10 dropped in 2.77.0.</td><td class="s"><a href="https://pypi.org/project/apache-beam/">PyPI</a></td></tr>
+    <tr><td>Flink runner versions</td><td class="v">Flink 1.19 – 2.2</td><td>2.2 needs Beam ≥ 2.75.0; 1.17/1.18 dropped.</td><td class="s"><a href="https://beam.apache.org/documentation/runners/flink/">Flink runner</a></td></tr>
     <tr class="xg" style="--b:#047857;--f:#d1fae5;--t:#064e3b"><td colspan="4">Dataflow limits</td></tr>
-    <tr><td>Workers per job</td><td class="v">2,000 (4,000)</td><td>4,000 for Streaming Engine and service-Shuffle batch jobs with no worker zone set.</td><td class="s"><a href="https://docs.cloud.google.com/dataflow/quotas">Quotas</a></td></tr>
-    <tr><td><span class="mono">--max_num_workers</span> default, batch</td><td class="v">2,000</td><td>Older guidance said 1,000; current page says 2,000.</td><td class="s"><a href="https://docs.cloud.google.com/dataflow/docs/horizontal-autoscaling">Autoscaling</a></td></tr>
-    <tr><td>Batch autoscaling re-check</td><td class="v">every 30 s</td><td>From remaining work, throughput and CPU.</td><td class="s"><a href="https://docs.cloud.google.com/dataflow/docs/horizontal-autoscaling">Autoscaling</a></td></tr>
-    <tr><td>Concurrent jobs</td><td class="v">25 / project</td><td>125 per org with org-level quotas.</td><td class="s"><a href="https://docs.cloud.google.com/dataflow/quotas">Quotas</a></td></tr>
-    <tr><td>Job creation request</td><td class="v">10 MB</td><td>Big graphs fail at submit; template launch is 1 MB.</td><td class="s"><a href="https://docs.cloud.google.com/dataflow/quotas">Quotas</a></td></tr>
-    <tr><td>Single element</td><td class="v">2 GB · 80 MB w/ SE</td><td>Streaming Engine caps elements at 80 MB.</td><td class="s"><a href="https://docs.cloud.google.com/dataflow/quotas">Quotas</a></td></tr>
-    <tr><td>Side input with Streaming Engine</td><td class="v">80 MB</td><td>Bigger lookups need a stateful join or an external store.</td><td class="s"><a href="https://docs.cloud.google.com/dataflow/quotas">Quotas</a></td></tr>
-    <tr><td>Key size</td><td class="v">batch 1.5 MB · SE 2 MB</td><td>Streaming keys over 64 KB already slow things down.</td><td class="s"><a href="https://docs.cloud.google.com/dataflow/quotas">Quotas</a></td></tr>
+    <tr><td>Workers per job</td><td class="v">2,000 (4,000)</td><td>4,000 with Streaming Engine or service Shuffle, no worker zone set.</td><td class="s"><a href="https://docs.cloud.google.com/dataflow/quotas">Quotas</a></td></tr>
+    <tr><td>Single element</td><td class="v">2 GB · 80 MB w/ SE</td><td>Streaming Engine cap.</td><td class="s"><a href="https://docs.cloud.google.com/dataflow/quotas">Quotas</a></td></tr>
+    <tr><td>Side input, Streaming Engine</td><td class="v">80 MB</td><td>Bigger: stateful join or external store.</td><td class="s"><a href="https://docs.cloud.google.com/dataflow/quotas">Quotas</a></td></tr>
+    <tr><td>Key size</td><td class="v">batch 1.5 MB · SE 2 MB</td><td>Streaming keys over 64 KB slow things.</td><td class="s"><a href="https://docs.cloud.google.com/dataflow/quotas">Quotas</a></td></tr>
     <tr><td>State tag value</td><td class="v">64 KB</td><td>Per <span class="mono">ValueState</span>/<span class="mono">BagState</span> entry.</td><td class="s"><a href="https://docs.cloud.google.com/dataflow/quotas">Quotas</a></td></tr>
-    <tr><td>Input per key, open windows (SE)</td><td class="v">60 GB</td><td>A hot key on a long window can hit this and stall.</td><td class="s"><a href="https://docs.cloud.google.com/dataflow/quotas">Quotas</a></td></tr>
-    <tr><td>Shuffle slots</td><td class="v">640 or 16 / project</td><td>640 in big regions, 16 elsewhere; 16 slots ≈ 10 TB of concurrent shuffle.</td><td class="s"><a href="https://docs.cloud.google.com/dataflow/quotas">Quotas</a></td></tr>
-    <tr><td>Streaming vs batch parallelism</td><td class="v">key · partition</td><td>In streaming, the smallest unit of parallelism is a key; Kafka keys come from partitions, so fan-out is bounded by the partition count. A 12-partition topic caps the read stage at 12-way, however many workers you add. Docs suggest at least 4 × <span class="mono">max_num_workers</span> partitions. Batch can split work in flight with dynamic work rebalancing.</td><td class="s"><a href="https://docs.cloud.google.com/dataflow/docs/guides/troubleshoot-slow-streaming-jobs">Slow streaming jobs</a> · <a href="https://docs.cloud.google.com/dataflow/docs/guides/read-from-kafka">Read from Kafka</a></td></tr>
-    <tr><td>Batch bundle retries</td><td class="v">4, then job fails</td><td>Streaming retries forever: a poison record stalls the pipeline.</td><td class="s"><a href="https://docs.cloud.google.com/dataflow/docs/pipeline-lifecycle">Pipeline lifecycle</a></td></tr>
-    <tr><td>Batch job lifetime</td><td class="v">10 days</td><td>Current quotas page; older guidance said 30 days.</td><td class="s"><a href="https://docs.cloud.google.com/dataflow/quotas">Quotas</a></td></tr>
-    <tr><td>Worker boot disk</td><td class="v">25 GB · 30 GB</td><td>With Shuffle (batch) · Streaming Engine. Without them: 250 GB / 400 GB PD.</td><td class="s"><a href="https://docs.cloud.google.com/dataflow/docs/shuffle-for-batch">Shuffle</a> · <a href="https://docs.cloud.google.com/dataflow/docs/streaming-engine">Streaming Engine</a> (25/30 GB); <a href="https://docs.cloud.google.com/dataflow/quotas">Quotas</a> (250/400 GB)</td></tr>
-    <tr><td>Worker log entries</td><td class="v">15,000 / 30 s</td><td>Per worker. Chatty DoFns lose logs.</td><td class="s"><a href="https://docs.cloud.google.com/dataflow/quotas">Quotas</a></td></tr>
+    <tr><td>Input per key, open windows (SE)</td><td class="v">60 GB</td><td>Hot key on a long window can stall.</td><td class="s"><a href="https://docs.cloud.google.com/dataflow/quotas">Quotas</a></td></tr>
+    <tr><td>Streaming parallelism</td><td class="v">key · partition</td><td>A 12-partition Kafka topic caps reads at 12-way. Docs suggest ≥ 4 × <span class="mono">max_num_workers</span> partitions.</td><td class="s"><a href="https://docs.cloud.google.com/dataflow/docs/guides/troubleshoot-slow-streaming-jobs">Slow jobs</a> · <a href="https://docs.cloud.google.com/dataflow/docs/guides/read-from-kafka">Kafka</a></td></tr>
+    <tr><td>Batch bundle retries</td><td class="v">4, then job fails</td><td>Streaming retries forever.</td><td class="s"><a href="https://docs.cloud.google.com/dataflow/docs/pipeline-lifecycle">Lifecycle</a></td></tr>
     <tr class="xg" style="--b:#b45309;--f:#fef3c7;--t:#78350f"><td colspan="4">Dataflow prices, us-central1 list</td></tr>
-    <tr><td>Batch vCPU / memory</td><td class="v">$0.056 / $0.003557</td><td>Per vCPU-hour / GiB-hour, billed per second.</td><td class="s"><a href="https://cloud.google.com/dataflow/pricing">Pricing</a></td></tr>
-    <tr><td>Streaming vCPU / memory</td><td class="v">$0.069 / $0.003557</td><td>1-yr CUD $0.0552 / 3-yr $0.0414 per vCPU-hour.</td><td class="s"><a href="https://cloud.google.com/dataflow/pricing">Pricing</a></td></tr>
-    <tr><td>Dataflow Shuffle (batch)</td><td class="v">$0.011 / GiB</td><td>First 250 GiB at −75%, next 4,870 GiB at −50%.</td><td class="s"><a href="https://cloud.google.com/dataflow/pricing">Pricing</a></td></tr>
-    <tr><td>Streaming Engine compute unit</td><td class="v">$0.089 / unit-hour</td><td>Resource-based billing; legacy data-processed is $0.018 / GiB.</td><td class="s"><a href="https://cloud.google.com/dataflow/pricing">Pricing</a></td></tr>
-    <tr><td>FlexRS vCPU / memory</td><td class="v">$0.0336 / $0.0021342</td><td>Batch that can wait: start is delayed within 6 hours.</td><td class="s"><a href="https://cloud.google.com/dataflow/pricing">Pricing</a></td></tr>
-    <tr><td>Dataflow Prime DCU</td><td class="v">$0.06 batch · $0.089 stream</td><td>1 DCU ≈ an hour of a 1 vCPU / 4 GB worker.</td><td class="s"><a href="https://cloud.google.com/dataflow/pricing">Pricing</a></td></tr>
-    <tr><td>Default batch worker</td><td class="v">1 vCPU · 3.75 GB</td><td>As listed on the pricing page.</td><td class="s"><a href="https://cloud.google.com/dataflow/pricing">Pricing</a></td></tr>
+    <tr><td>Batch vCPU / memory</td><td class="v">$0.056 / $0.003557</td><td>Per vCPU-hour / GiB-hour.</td><td class="s"><a href="https://cloud.google.com/dataflow/pricing">Pricing</a></td></tr>
+    <tr><td>Streaming vCPU / memory</td><td class="v">$0.069 / $0.003557</td><td>CUD 1-yr $0.0552, 3-yr $0.0414 per vCPU-hour.</td><td class="s"><a href="https://cloud.google.com/dataflow/pricing">Pricing</a></td></tr>
+    <tr><td>Dataflow Shuffle (batch)</td><td class="v">$0.011 / GiB</td><td>First 250 GiB −75%, next 4,870 GiB −50%.</td><td class="s"><a href="https://cloud.google.com/dataflow/pricing">Pricing</a></td></tr>
+    <tr><td>Streaming Engine unit</td><td class="v">$0.089 / unit-hour</td><td>Legacy: $0.018 / GiB.</td><td class="s"><a href="https://cloud.google.com/dataflow/pricing">Pricing</a></td></tr>
+    <tr><td>FlexRS vCPU / memory</td><td class="v">$0.0336 / $0.0021342</td><td>Start delayed up to 6 hours.</td><td class="s"><a href="https://cloud.google.com/dataflow/pricing">Pricing</a></td></tr>
+    <tr><td>Dataflow Prime DCU</td><td class="v">$0.06 batch · $0.089 stream</td><td>1 DCU ≈ 1 hour of 1 vCPU / 4 GB.</td><td class="s"><a href="https://cloud.google.com/dataflow/pricing">Pricing</a></td></tr>
    </tbody></table></div>
-  <p class="xcalc"><b>Two worked numbers:</b> shuffling 1,024 GiB in batch bills 250 × 25% + 774 × 50% = 449.5 GiB, about <b>$4.94</b> (the pricing page's own example). A streaming worker with 4 vCPU and 15 GB running a 730-hour month is 4 × $0.069 × 730 + 15 × $0.003557 × 730 ≈ <b>$240</b> before Streaming Engine units, disks and network.</p>
+  <p class="xcalc"><b>Worked:</b> 1,024 GiB batch shuffle bills 250 × 25% + 774 × 50% = 449.5 GiB, about <b>$4.94</b> (pricing page). One streaming worker, 4 vCPU, 15 GB, 730 h: 4 × $0.069 × 730 + 15 × $0.003557 × 730 ≈ <b>$240</b>, before Streaming Engine units and disks.</p>
  </div>
 </section>
 
@@ -1044,52 +1068,47 @@ GROUP BY TumblingWindow(minute, 1)</pre><p class="plain"><strong>In plain words:
 <section class="xsec xc" id="incidents" aria-labelledby="h-inc">
  <div class="wrapc">
   <p class="kick" style="--c:#be123c"><span class="dot"></span>9 · From the field</p>
-  <h2 id="h-inc">Five incidents, traced to the mechanism</h2>
-  <p class="sent">Every concept above breaks somewhere real. Two come from real Apache Beam issues, linked. The other three are failure patterns the Dataflow and Beam docs describe; their numbers are illustrative. None is a named company's postmortem.</p>
+  <h2 id="h-inc">Tilecraft's bad day, and failures from the field</h2>
+  <p class="sent">The timeline is the illustrative Tilecraft scenario. The cards are two real Beam issues and one documented pattern.</p>
+  <ol class="lbv lbv-timeline" aria-label="Tilecraft's bad day, from normal to repair">
+   <li data-phase="normal"><time>Mon</time><span class="lbv-phase">Normal</span><p>About 4,000 scores a second at peak. The leaderboard updates every minute. Defaults everywhere.</p></li>
+   <li data-phase="broke"><time>Tue 02:00</time><span class="lbv-phase">Broke</span><p>A nightly recount reads a manifest of 10 files. It crawls on 10 busy threads: fusion (beat 1).</p></li>
+   <li data-phase="broke"><time>Tue 19:00</time><span class="lbv-phase">Broke</span><p>Offline phones reconnect. Their scores arrive after the window closed and allowed lateness is 0, so they vanish. Only <code>droppedDueToLateness</code> shows it (beat 2).</p></li>
+   <li data-phase="broke"><time>Tue 19:20</time><span class="lbv-phase">Broke</span><p>A worker restarts mid-bundle. Some scores are counted twice (beat 3).</p></li>
+   <li data-phase="fix"><time>Wed</time><span class="lbv-phase">Fix</span><p>Reshuffle after the fan-out, allowed lateness plus early firings, ACCUMULATING into an overwriting sink, an alert on <code>droppedDueToLateness</code>.</p></li>
+  </ol>
+  <div class="lbv lbv-predict" data-lbv="predict" data-answer="c">
+   <p class="lbv-q">Predict. CPU is low, the backlog is near zero, yet data freshness climbs and no window fires. Tilecraft reads Pub/Sub plus one rarely used Kafka partition. What holds it?</p>
+   <fieldset><legend class="lbv-sr">Your guess</legend>
+    <label><input type="radio" value="a"> Too few workers: raise max workers</label>
+    <label><input type="radio" value="b"> A hot key on one worker</label>
+    <label><input type="radio" value="c"> One idle input holding the watermark back</label>
+   </fieldset>
+   <div class="lbv-answer"><p>The idle input. A stage's watermark is the minimum of its inputs. <code>CustomTimestampPolicyWithLimitedDelay</code> (KafkaIO) advances an idle partition only after it reads a record, so one empty partition holds every window. Fix: <code>advanceWatermarkBeforeFirstRecord</code>, early firings, a watermark-age alert.</p></div>
+  </div>
   <ul class="xinc">
-   <li class="xcard" style="--b:#047857;--t:#064e3b">
-    <h3>"Ten files, one busy worker"</h3>
-    <dl>
-     <dt>Symptom</dt><dd>A batch job reads a manifest of a few hundred GCS paths and expands each into millions of rows. It sits for hours with a handful of busy workers. Adding <code>max_num_workers</code> changes nothing.</dd>
-     <dt class="r">Root cause</dt><dd>Fusion (beat 1). The expansion was fused with the manifest read, so the stage's parallelism equals the number of paths. Dynamic work rebalancing can't split below one input element.</dd>
-     <dt class="f">Fix</dt><dd>Add <code>beam.Reshuffle()</code> (Java: <code>Redistribute.arbitrarily()</code>) right after the expansion, or read with a file-pattern source that splits by byte range.</dd>
-     <dt>Prevention</dt><dd>In the Execution details graph, check that wall time isn't piling up in one fused stage with few workers. Break fusion after any high fan-out step.</dd>
-    </dl>
-   </li>
    <li class="xcard" style="--b:#be123c;--t:#881337">
     <h3>"Exactly-once, with duplicates"</h3>
     <dl>
-     <dt>Symptom</dt><dd>A Java pipeline reading Kafka on Dataflow Runner v2 counted some records twice, even though the job ran in exactly-once mode.</dd>
-     <dt class="r">Root cause</dt><dd>Beam issue <a href="https://github.com/apache/beam/issues/32196">#32196</a>: the SDF-based Kafka read could redistribute and emit duplicates whatever the config. Dedup by record ID (beat 3) only protects shuffles inside the pipeline; the source must replay deterministically.</dd>
-     <dt class="f">Fix</dt><dd>Upgrade to a release with the fix and confirm in CHANGES.md; meanwhile, dedupe at the sink by a business key.</dd>
-     <dt>Prevention</dt><dd>Treat exactly-once as a property of runner + connector + version. Pin Beam versions and read the known-issues list in CHANGES.md before every upgrade.</dd>
+     <dt>Symptom</dt><dd>A Java Kafka pipeline on Dataflow Runner v2 counted some records twice in exactly-once mode.</dd>
+     <dt class="r">Root cause</dt><dd>Beam issue <a href="https://github.com/apache/beam/issues/32196">#32196</a>: the SDF-based Kafka read could redistribute and emit duplicates. Dedup by record ID (beat 3) only covers shuffles inside the pipeline; the source must replay deterministically.</dd>
+     <dt class="f">Fix</dt><dd>Upgrade to a fixed release (see CHANGES.md); dedupe at the sink by business key meanwhile. Pin versions.</dd>
     </dl>
    </li>
    <li class="xcard" style="--b:#6d28d9;--t:#3b0764">
     <h3>"TaskManagers out of memory"</h3>
     <dl>
-     <dt>Symptom</dt><dd>A Python pipeline using cross-language <code>ReadFromKafka(redistribute=True)</code> on Flink grew memory steadily until TaskManagers died.</dd>
-     <dt class="r">Root cause</dt><dd>Beam issue <a href="https://github.com/apache/beam/issues/41103">#41103</a>: without <code>redistribute_num_keys</code>, the redistribute used one key per record. Each key left timer state behind (state and timers are per key and window), so state grew without bound.</dd>
-     <dt class="f">Fix</dt><dd>Set <code>redistribute_num_keys</code>; newer releases default it to 32,768 keys, like Java's <code>withRedistribute()</code>.</dd>
-     <dt>Prevention</dt><dd>Watch state size per operator in Flink. Any keyed step whose key count grows with record count is a leak waiting to happen.</dd>
-    </dl>
-   </li>
-   <li class="xcard" style="--b:#1d4ed8;--t:#1e3a8a">
-    <h3>"Windows that never fire"</h3>
-    <dl>
-     <dt>Symptom</dt><dd>A streaming job into BigQuery shows data freshness climbing and no ON_TIME panes, while CPU is low and the backlog is near zero.</dd>
-     <dt class="r">Root cause</dt><dd>One input holds the watermark. Each stage's watermark is the minimum of its inputs (Go deeper), so one stuck input stops every window. Dataflow's Pub/Sub docs say an idle or very low-volume source delays the whole watermark, and messages with old event timestamps stall it. In KafkaIO, <code>CustomTimestampPolicyWithLimitedDelay</code> only advances an idle partition after it has read at least one record, so a partition that stays empty from job start holds the watermark.</dd>
-     <dt class="f">Fix</dt><dd>Kafka: set <code>advanceWatermarkBeforeFirstRecord</code> on that policy, or keep the default processing-time watermark. Add early firings (<code>AfterWatermark().withEarlyFirings(AfterProcessingTime…)</code>) as a backstop so results still flow. Try it in the playground with Source stalls on.</dd>
-     <dt>Prevention</dt><dd>Alert on per-stage watermark age and on the gap between data freshness and system lag, not on backlog alone.</dd>
+     <dt>Symptom</dt><dd>Python <code>ReadFromKafka(redistribute=True)</code> on Flink grew memory until TaskManagers died.</dd>
+     <dt class="r">Root cause</dt><dd>Beam issue <a href="https://github.com/apache/beam/issues/41103">#41103</a>: without <code>redistribute_num_keys</code> the redistribute used one key per record. Each key left timer state behind, so state grew without bound.</dd>
+     <dt class="f">Fix</dt><dd>Set <code>redistribute_num_keys</code>; newer releases default to 32,768 keys, like Java's <code>withRedistribute()</code>. Watch state size per operator.</dd>
     </dl>
    </li>
    <li class="xcard" style="--b:#b45309;--t:#78350f">
     <h3>"The model loaded four times"</h3>
     <dl>
-     <dt>Symptom</dt><dd>A Python streaming job with RunInference (or a big lookup dict) runs out of memory on a 4-vCPU worker, and workers restart in a loop.</dd>
-     <dt class="r">Root cause</dt><dd>Dataflow starts one Python SDK process per vCPU, and in streaming each process can run up to 12 threads. A 2 GB model loaded once per process is 4 copies on 4 vCPUs.</dd>
-     <dt class="f">Fix</dt><dd>Share the model across processes: <code>large_model=True</code> on the RunInference model handler, or an object held with <code>apache_beam.utils.shared</code>. Or use a high-memory machine type, <code>--experiments=no_use_multiple_sdk_containers</code> (one SDK process per worker), or a lower <code>--number_of_worker_harness_threads</code>.</dd>
-     <dt>Prevention</dt><dd>Size memory as model size × SDK processes, plus headroom for threads and buffers.</dd>
+     <dt>Symptom</dt><dd>A Python streaming job with RunInference runs out of memory on a 4-vCPU worker and restarts in a loop.</dd>
+     <dt class="r">Root cause</dt><dd>One Python SDK process per vCPU, up to 12 threads each in streaming: a 2 GB model is 4 copies on 4 vCPUs.</dd>
+     <dt class="f">Fix</dt><dd><code>large_model=True</code> or <code>apache_beam.utils.shared</code>; or a high-memory machine, <code>--experiments=no_use_multiple_sdk_containers</code>, fewer <code>--number_of_worker_harness_threads</code>. Memory = model × SDK processes.</dd>
     </dl>
    </li>
   </ul>
@@ -1100,8 +1119,8 @@ GROUP BY TumblingWindow(minute, 1)</pre><p class="plain"><strong>In plain words:
 <section class="xsec xd" id="quiz" aria-labelledby="h-quiz">
  <div class="wrapc">
   <p class="kick" style="--c:#4338ca"><span class="dot"></span>10 · Check yourself</p>
-  <h2 id="h-quiz">Six questions on the internals</h2>
-  <p class="sent">Pick an answer to see why it's right or wrong. One try per question; Try again resets everything.</p>
+  <h2 id="h-quiz">Six Tilecraft decisions</h2>
+  <p class="sent">One try per question. Try again resets everything.</p>
   <div class="xquiz" id="xquiz"></div>
   <div class="xscore" aria-live="polite"><span class="lab2">Score</span><span class="big" id="xscore">0 / 6</span><span id="xprog" style="color:var(--ink3);font-size:14px">0 of 6 answered</span><button type="button" class="rst" id="xretry">Try again</button></div>
  </div>
@@ -1112,73 +1131,54 @@ GROUP BY TumblingWindow(minute, 1)</pre><p class="plain"><strong>In plain words:
  <div class="wrapc">
   <p class="kick" style="--c:#0f766e"><span class="dot"></span>11 · Architect and interview questions</p>
   <h2 id="h-iv">Questions worth a whiteboard</h2>
-  <p class="sent">Try your own answer before opening the model one.</p>
+  <p class="sent">Each question is a Tilecraft moment. Try your own answer first.</p>
   <div class="xiv">
    <details>
-    <summary>Dataflow streaming is exactly-once. Why does an HTTP POST inside a DoFn still get called twice, and how do you design around it?</summary>
+    <summary>Tilecraft's DoFn POSTs each score to a partner API; the partner sees duplicates. Dataflow is exactly-once. Why?</summary>
     <div class="xans">
-     <p>Exactly-once in Dataflow is about the pipeline's own data: records crossing a shuffle are deduped by ID, and outputs are committed with state, so a retried bundle replays the same output. A side effect isn't output. If a worker dies after the POST but before the bundle commits, the bundle runs again and so does the POST.</p>
+     <p>Exactly-once covers pipeline data, not side effects. A worker that dies after the POST but before the bundle commits reruns both.</p>
      <ul>
-      <li>Make the call idempotent: send an idempotency key derived from the element (not a random UUID made inside the DoFn).</li>
-      <li>Put a <span class="mono">Reshuffle</span> before the side-effecting step and mark it <span class="mono">@RequiresStableInput</span>, so a retry sees exactly the same input.</li>
-      <li>Or dedupe at the receiving end, by business key or upsert.</li>
+      <li>Send an idempotency key derived from the element, not a random UUID.</li>
+      <li><span class="mono">Reshuffle</span> plus <span class="mono">@RequiresStableInput</span>, or upsert by business key at the receiver.</li>
      </ul>
     </div>
    </details>
    <details>
-    <summary>When would you turn on at-least-once mode for a Pub/Sub to BigQuery pipeline, and how do you size the trade-off?</summary>
+    <summary>The leaderboard sink upserts by player and minute. Turn on at-least-once mode?</summary>
     <div class="xans">
-     <p>When the sink is idempotent or duplicates are tolerable, and cost or latency matters. At-least-once skips the dedup and checkpoint work at each shuffle; it needs Streaming Engine with resource-based billing. Docs say duplicates are typically under 1% but can spike when workers fail.</p>
+     <p>Yes if duplicates are harmless and cost or latency matters: it skips dedup work at each shuffle. Needs Streaming Engine and resource-based billing. Docs: duplicates typically under 1%, spiking on worker failures.</p>
      <ul>
-      <li>Pair it with the Storage Write API at-least-once method (<span class="mono">STORAGE_API_AT_LEAST_ONCE</span> in Java, <span class="mono">use_at_least_once=True</span> in Python), not <span class="mono">FILE_LOADS</span>, which isn't compatible.</li>
-      <li>Measure: run both modes on a copy for a day, compare Streaming Engine compute units and end-to-end latency, and count duplicates by message ID in BigQuery.</li>
-      <li>Switching modes needs a replacement job, so decide before go-live.</li>
+      <li>BigQuery: Storage Write API at-least-once (<span class="mono">STORAGE_API_AT_LEAST_ONCE</span> Java, <span class="mono">use_at_least_once=True</span> Python), not <span class="mono">FILE_LOADS</span>.</li>
+      <li>Switching needs a replacement job: decide before go-live.</li>
      </ul>
     </div>
    </details>
    <details>
-    <summary>Data freshness keeps growing. Most workers sit at low CPU, one is at 100%. Walk through diagnosis and fixes.</summary>
+    <summary>Leaderboard freshness keeps growing. Most workers idle, one at 100%. Diagnose.</summary>
     <div class="xans">
-     <p>That shape is a hot key. Streaming Engine leases key ranges to workers, so all work for one key lands on one worker and adding workers doesn't help.</p>
+     <p>A hot key. Streaming Engine leases key ranges, so one key lands on one worker.</p>
      <ul>
-      <li>Confirm: Dataflow's hot key logging, per-stage wall time, and whether the slow stage follows a GroupByKey or stateful DoFn.</li>
-      <li>Check limits: per-key input for open windows (60 GB), keys over 64 KB, side inputs near 80 MB.</li>
-      <li>Fix: <span class="mono">Combine.perKey().withHotKeyFanout(n)</span> for combines, key salting with a second aggregation, shorter windows, or redesigning state so it isn't one giant bag per key.</li>
+      <li>Limits: 60 GB per key for open windows, keys over 64 KB, side inputs near 80 MB.</li>
+      <li>Fix: <span class="mono">Combine.perKey().withHotKeyFanout(n)</span>, key salting plus a second aggregation, shorter windows.</li>
      </ul>
     </div>
    </details>
    <details>
-    <summary>You need to rename two transforms and add a side input to a running streaming pipeline. What does --update allow, and what's your fallback?</summary>
+    <summary>Rename two transforms and add a side input to the running job. What does --update allow?</summary>
     <div class="xans">
-     <p>Renames are fine if you pass <span class="mono">--transform_name_mapping</span> from old to new names, same job name and region. Adding a side input to an existing transform is a compatibility failure, so the update is rejected. Dry-run it with the <span class="mono">graph_validate_only</span> service option first.</p>
+     <p>Renames work with <span class="mono">--transform_name_mapping</span> (same job name and region). A new side input fails compatibility. Dry-run with the <span class="mono">graph_validate_only</span> service option.</p>
      <ul>
-      <li>Fallback 1: take a Pub/Sub snapshot, drain the old job (closes windows with partial results), start the new one, and seek the subscription to the snapshot. Plan for the re-fired partial windows downstream.</li>
-      <li>Fallback 2: run the new job in parallel on its own subscription, compare outputs, then cut over.</li>
-      <li>Name every transform explicitly so future updates don't hit auto-generated names.</li>
+      <li>Fallback: Pub/Sub snapshot, drain (partial windows fire), start the new job, seek to the snapshot; or run in parallel on its own subscription and cut over.</li>
      </ul>
     </div>
    </details>
    <details>
-    <summary>A client wants one Beam pipeline on GCP and AWS. Compare Dataflow with Beam on Managed Service for Apache Flink.</summary>
+    <summary>One malformed score stalled the job for six hours. Batch would fail after 4 retries. Why?</summary>
     <div class="xans">
-     <p>The code ports; the operations don't.</p>
+     <p>Streaming retries a failing bundle forever; the stuck work holds the watermark, so windows stop firing.</p>
      <ul>
-      <li><b>State:</b> Dataflow keeps shuffle, state and timers in Streaming Engine, off the workers. On Flink they live in the TaskManager's state backend (RocksDB) with periodic checkpoints to S3.</li>
-      <li><b>Consistency:</b> Dataflow commits per bundle. Flink is consistent per checkpoint, and the Beam Flink runner has checkpointing off until you set <span class="mono">--checkpointing_interval</span>. Sources that ack on checkpoint (Pub/Sub-style) depend on it.</li>
-      <li><b>Upgrades:</b> Dataflow update with transform mapping, or drain. Flink uses snapshots (savepoints) and operator UIDs.</li>
-      <li><b>Observability:</b> Beam metrics don't appear in the Managed Flink console; plan your own export.</li>
-      <li>If the AWS side will dominate and needs Flink-only features, rewriting natively in Flink can be the honest answer.</li>
-     </ul>
-    </div>
-   </details>
-   <details>
-    <summary>A streaming job has been stuck for six hours on one element that throws every time. Batch would have failed after 4 retries. What happened, and how do you design for it?</summary>
-    <div class="xans">
-     <p>In streaming, Dataflow retries a bundle that contains a failing element indefinitely, so the pipeline can stall for good. The stuck work holds the watermark, so windows downstream stop firing too.</p>
-     <ul>
-      <li>Live job: update it with a DoFn that catches the error and routes the element out, or drain it if you can't.</li>
-      <li>Design: wrap parsing and side effects in try/except and emit failures to a tagged output (<span class="mono">beam.pvalue.TaggedOutput</span> in Python), then write them with the error and the raw payload to a BigQuery or GCS dead-letter table. Alert on its rate.</li>
-      <li>Don't lean on Pub/Sub dead-letter topics: Dataflow's docs say not to use them, because Dataflow acks a message once the first fused stage has processed it and also nacks for internal reasons such as a worker shutting down. Route failures inside the pipeline instead.</li>
+      <li>Live: update with a DoFn that catches the error, or drain.</li>
+      <li>Design: tagged output (<span class="mono">beam.pvalue.TaggedOutput</span>) to a dead-letter table with the raw payload; alert on its rate. Skip Pub/Sub dead-letter topics: Dataflow docs advise against them (it acks after the first fused stage and nacks internally).</li>
      </ul>
     </div>
    </details>
@@ -1191,7 +1191,7 @@ GROUP BY TumblingWindow(minute, 1)</pre><p class="plain"><strong>In plain words:
  <div class="wrapc">
   <h2 id="h-deep" class="sr">Go deeper</h2>
   <details class="more">
-   <summary>Go deeper: the portable runner, a bundle's life, watermark rules, drain vs update, splittable DoFns, state and timers</summary>
+   <summary>Go deeper: the portable runner, a bundle's life, watermark rules, drain vs update</summary>
    <div class="mgrid">
     <section>
      <h3>The portable architecture</h3>
@@ -1200,27 +1200,18 @@ GROUP BY TumblingWindow(minute, 1)</pre><p class="plain"><strong>In plain words:
         Prism :8073 · Flink/Spark job server :8099 · Dataflow API
 Runner harness ◀── Fn API (gRPC) ──▶ SDK harness container
         control · data · state · logging</pre>
-     <p class="hedge">Dataflow runs one runner harness and one or more SDK processes per VM. Multi-language pipelines (Python calling Java <span class="mono">KafkaIO</span>) go through an expansion service, and each transform runs in its own SDK container. Runner v2 is now called the Dataflow Portable Runner; Java streaming still defaults to the non-portable Streaming Java Runner.</p>
+     <p class="hedge">Per VM: one runner harness, one or more SDK processes. Runner v2 is now the Dataflow Portable Runner.</p>
     </section>
     <section>
-     <h3>One bundle, start to finish</h3>
-     <ol>
-      <li>Runner harness sends <span class="mono">ProcessBundleRequest</span> on the control channel.</li>
-      <li>Elements stream over the data channel into the fused DoFn chain.</li>
-      <li>Per DoFn: <span class="mono">@StartBundle</span>, <span class="mono">@ProcessElement</span> × N, <span class="mono">@FinishBundle</span>. <span class="mono">@Setup</span> and <span class="mono">@Teardown</span> wrap the instance; teardown is best effort.</li>
-      <li>State reads and writes go over the state channel.</li>
-      <li>Outputs return; streaming commits output, state and timers atomically to Streaming Engine.</li>
-     </ol>
-     <p class="hedge">A failed bundle is retried as a whole: 4 times in batch, forever in streaming.</p>
+     <h3>One bundle</h3>
+     <p class="hedge">Per DoFn: <span class="mono">@StartBundle</span>, <span class="mono">@ProcessElement</span> × N, <span class="mono">@FinishBundle</span>. A failed bundle is retried whole: 4 times in batch, forever in streaming. Streaming commits output, state and timers atomically.</p>
     </section>
     <section>
      <h3>How the watermark moves</h3>
      <ul>
-      <li>Sources compute it: Pub/Sub from the oldest unacked publish time or a timestamp attribute; Kafka from a <span class="mono">TimestampPolicy</span>; splittable DoFns from a <span class="mono">WatermarkEstimator</span>.</li>
-      <li>Each stage's output watermark = min(input watermark, oldest pending element or timer hold).</li>
-      <li>A window's state is dropped once the watermark passes end + allowed lateness.</li>
-      <li>"Data freshness" tracks event time; "system lag" tracks how long items have waited.</li>
-      <li>Drain sets the source watermark to infinity, so every window fires.</li>
+      <li>Sources compute it: Pub/Sub from oldest unacked publish time or a timestamp attribute; Kafka from a <span class="mono">TimestampPolicy</span>.</li>
+      <li>Stage watermark = min(input watermark, oldest pending element or timer hold).</li>
+      <li>Window state is dropped once the watermark passes end + allowed lateness.</li>
      </ul>
     </section>
     <section>
@@ -1230,44 +1221,15 @@ Runner harness ◀── Fn API (gRPC) ──▶ SDK harness container
       <tr><td>Force cancel</td><td>lost; VMs may leak</td><td>discarded</td></tr>
       <tr><td>Drain</td><td>finished, written</td><td>closed now, partial, all triggers fire</td></tr>
       <tr><td>Update</td><td>state carried over</td><td>kept; needs compatible graph</td></tr></tbody></table>
-     <p class="hedge" style="margin-top:6px">Batch jobs can't be drained or updated. Update fails on added or removed side inputs, removed stateful steps and incompatible coder changes. You can't switch a running job to Streaming Engine.</p>
-    </section>
-    <section>
-     <h3>Splittable DoFn: how sources split</h3>
-<pre class="sch">class ReadRange(beam.DoFn):
-    def process(self, element,
-                tracker=beam.DoFn.RestrictionParam(OffsetRangeProvider())):
-        pos = tracker.current_restriction().start
-        while tracker.try_claim(pos):   # False once the runner split the rest away
-            yield read_record(element, pos)
-            pos += 1</pre>
-     <p class="hedge">Dynamic work rebalancing asks a slow worker to split: the primary keeps [start, split), the residual goes to an idle worker, and <span class="mono">try_claim</span> stops a record being read twice. Unbounded sources return <span class="mono">ProcessContinuation.resume()</span> to checkpoint. <span class="mono">OffsetRangeProvider</span> and <span class="mono">read_record</span> stand in for your own code.</p>
-    </section>
-    <section>
-     <h3>State and timers (Java)</h3>
-<pre class="sch">@StateId("buf") StateSpec&lt;BagState&lt;Event&gt;&gt; buf = StateSpecs.bag();
-@TimerId("flush") TimerSpec flush = TimerSpecs.timer(TimeDomain.EVENT_TIME);
-
-@ProcessElement void process(@Element KV&lt;String, Event&gt; e,
-    @StateId("buf") BagState&lt;Event&gt; b, @TimerId("flush") Timer t, BoundedWindow w) {
-  b.add(e.getValue());
-  t.set(w.maxTimestamp());   // fires when the watermark passes the window end
-}</pre>
-     <p class="hedge">State is scoped to (key, window) and lives in Streaming Engine on Dataflow. <span class="mono">GroupIntoBatches</span> is the library version of this pattern.</p>
+     <p class="hedge" style="margin-top:6px">Batch jobs can't be drained or updated. Update fails on changed side inputs, removed stateful steps, incompatible coders.</p>
     </section>
    </div>
    <div class="mgrid" style="grid-template-columns:minmax(0,1fr)">
     <section>
      <h3>What we couldn't confirm</h3>
      <ul>
-      <li>Beam 2.78.0's date: the GitHub release says 2026-11-02, CHANGES.md says 2026-11-17 (tag vs announcement).</li>
-      <li>Prism becoming the default for most Python DirectRunner pipelines in 2.68.0 comes from CHANGES.md only.</li>
-      <li>The Spark runner page still says Spark 3.2.x while CHANGES.md lists a Spark 4 runner from 2.74.0.</li>
-      <li>New Dataflow Portable Runner experiment names for SDK 2.74+ were not tested on a live job.</li>
-      <li>Pub/Sub tracking subscriptions and the Pub/Sub ID-attribute dedup window weren't on current Dataflow pages.</li>
-      <li>The default streaming machine type with Streaming Engine isn't stated; the pricing page's 4 vCPU / 15 GB may only apply without it.</li>
-      <li>Azure items (Fabric Spark 4.1, Synapse 3.4 end of support, Stream Analytics status) come from search summaries; Managed Flink's full version list came from a third-party site.</li>
-      <li>The F0/F1/F2 split and the job JSON field names are illustrative. Cloud commands in the lab weren't run.</li>
+      <li>Prism as default DirectRunner in 2.68.0, Spark 4 runner from 2.74.0: CHANGES.md only. Azure items: third-party sources.</li>
+      <li>Tilecraft numbers, job JSON fields and cloud commands are illustrative, not run.</li>
      </ul>
     </section>
    </div>
@@ -1405,8 +1367,9 @@ function termKey(w) {
 function termify(text) { const seen = new Set(); return text.replace(TERM_RE, w => { const k = termKey(w); if (!GL[k] || seen.has(k)) return w; seen.add(k); return T(k, w); }); }
 
 /* cards */
+const SH={pipeline:'The graph of steps you build in code, sent to a runner as a proto.',pcoll:'An immutable, maybe endless bag of elements, each with a timestamp.',dofn:'Your per-element code: setup, start bundle, process, finish bundle, best-effort teardown.',bundle:'Elements committed together. A failure retries all: 4 times in Dataflow batch, forever in streaming.',gbk:'The shuffle: every value for a key and window, brought together.',combine:'A splittable aggregation, so the runner can pre-sum before the shuffle.',window:'Groups by event time: fixed, sliding, sessions or global.',watermark:"The runner's estimate that all data up to time W has arrived.",trigger:'When a window emits: at the watermark, plus optional early and late firings.',runner:'Runs the pipeline: Dataflow, Flink, Spark, Prism or Direct.',fusion:'Dataflow merges steps into one stage. Shuffles and Reshuffle break it.',engine:'Dataflow services holding shuffle, state and timers outside the VMs.'};
 $('#cards').innerHTML = Object.entries(GL).filter(([, g]) => g.no).map(([k, g]) =>
-  `<li class="pc" id="pc-${k}" style="--b:${g.b};--f:${g.f};--t:${g.t}"><div class="hd"><span class="gi" aria-hidden="true">${esc(g.ic)}</span><div><span class="no">${g.no}</span><h3>${esc(g.n)}</h3></div></div><p>${esc(g.def)}</p><p class="like"><b>Like</b> ${esc(g.like)}</p></li>`).join('');
+  `<li class="pc" id="pc-${k}" style="--b:${g.b};--f:${g.f};--t:${g.t}"><div class="hd"><span class="gi" aria-hidden="true">${esc(g.ic)}</span><div><span class="no">${g.no}</span><h3>${esc(g.n)}</h3></div></div><p>${esc(SH[k]||g.def)}</p></li>`).join('');
 
 /* tooltip */
 const tip = $('#tip');
@@ -1567,12 +1530,12 @@ const clock = s => { s = Math.round(s); const m = Math.floor(s / 60), r = s - m 
     '# paths = PCollection of 10 file names; read_all_rows(path) yields ~1M rows',
     'rows = paths | "Expand" >> beam.FlatMap(read_all_rows) | "Spread" >> beam.Reshuffle() | "Parse" >> beam.Map(parse)'
   ], [
-    'Each named step becomes a PTransform in the graph. Read splits the input files into ranges that workers can share.',
-    'ExtractWords is a ParDo: plain per-element code, so the runner can fuse it with whatever comes before and after.',
-    'CombinePerKey hides a GroupByKey. Dataflow runs a partial sum inside each bundle before the shuffle, then merges after it.',
-    'After the shuffle, merge, format and write fuse into stage F1. F2 runs once at the end and renames the temp files to their final names.',
-    'A different pipeline with the same rule. paths holds 10 file names, and read_all_rows turns each name into about a million rows inside one fused stage, so one thread owns all the rows from one file.',
-    'The fix for the fan-out trap: a Reshuffle right after the expansion writes the rows to the shuffle so many workers can read them back. Java calls it Redistribute.'
+    'Each named step is a PTransform. Read splits the input into ranges that workers share.',
+    'ExtractWords is a ParDo: plain per-element code, so the runner can fuse it with its neighbours.',
+    'CombinePerKey hides a GroupByKey. A partial sum runs inside each bundle before the shuffle; the merge runs after it.',
+    'After the shuffle, merge, format and write fuse into F1. F2 renames the temp files at the end.',
+    'Tilecraft replays a week of scores after a bug fix, from a manifest of 10 file names. Each name expands to about a million rows inside one fused stage, so one thread owns every row of one file.',
+    'The repair: a Reshuffle right after the expansion writes the rows to the shuffle so many workers read them back. Java calls it Redistribute.'
   ]);
   const els = ['optl', 'f0', 'wall', 'f1', 'f2', 'f2lab', 'liftl', 'bridge', 'fan', 'fz2', 'rsh', 'b1end', 'b1bad', 'b1brk'].reduce((o, k) => (o[k] = $('#' + k), o), {});
   const TOP = ['optl', 'f0', 'wall', 'f1', 'f2', 'f2lab', 'liftl'].map(k => els[k]).concat([$('#mv1')]);
@@ -1780,8 +1743,8 @@ const clock = s => { s = Math.round(s); const m = Math.floor(s / 60), r = s - m 
     '    allowed_lateness=600)',
     '       | "Sum" >> beam.CombinePerKey(sum)'
   ], [
-    'Assign each reading to a 1-minute window by its event time, not by when it arrived.',
-    'Fire at the watermark. Before that, fire early 30 s after the first reading in a pane; after it, fire once per late reading. Leave the trigger out and you get run A.',
+    'Assign each score to a 1-minute window by when it was played, not when it arrived.',
+    'Fire at the watermark; early 30 s after the first reading in a pane; once per late reading after it. Leave the trigger out and you get run A.',
     'Each pane carries the running total. Use DISCARDING instead if the sink adds up deltas.',
     'Keep the window open for 10 more minutes of watermark. The default is 0, which is why run A drops the 7.',
     'One sum per key and window, emitted once per pane.'
@@ -1932,8 +1895,8 @@ const clock = s => { s = Math.round(s); const m = Math.floor(s / 60), r = s - m 
     'beam.io.WriteToBigQuery(table, method="STORAGE_WRITE_API", use_at_least_once=True)',
     'gcloud dataflow jobs drain JOB_ID --region=us-central1'
   ], [
-    'A streaming job runs exactly-once by default: IDs on every record crossing a shuffle, a dedup check on receive, and outputs committed with their IDs.',
-    'Opt into at-least-once: no dedup or output checkpointing. It needs Streaming Engine with resource-based billing, and switching modes needs a replacement job.',
+    'Exactly-once is the default: IDs on every record crossing a shuffle, a dedup check on receive, outputs committed with their IDs.',
+    'At-least-once: no dedup or output checkpointing. Needs Streaming Engine with resource-based billing; switching needs a replacement job.',
     'Pair at-least-once with the BigQuery Storage Write API at-least-once method (Java: STORAGE_API_AT_LEAST_ONCE). FILE_LOADS is not compatible.',
     'Drain stops reading, finishes in-flight records and fires every open window, so nothing buffered in the shuffle is lost.'
   ], [
@@ -2228,13 +2191,13 @@ const clock = s => { s = Math.round(s); const m = Math.floor(s / 60), r = s - m 
     // sentence
     const n = acc ? 'ACCUMULATING' : 'DISCARDING';
     const multi = [...fired.values()].some(w => w.panes.length > 1);
-    let why = nd ? `${nd} reading${nd > 1 ? 's' : ''} arrived after the watermark had passed ${nd > 1 ? 'their' : 'its'} window's end plus ${L >= 60 ? L / 60 + ' min' : L + ' s'} of allowed lateness, so Beam dropped ${nd > 1 ? 'them' : 'it'} (Dataflow counts these as droppedDueToLateness). ` : 'Nothing has been dropped. ';
-    if (multi) why += acc ? 'With ACCUMULATING every pane repeats the running total, so the sink must overwrite by window; adding panes would double count. ' : 'With DISCARDING each pane carries only new data, so the sink must add panes up; overwriting would lose data. ';
-    if (+S.e) why += `Early firings ${S.e} s after the first reading give results before a window closes, at the cost of more panes. `;
-    else if (S.g >= 3 && !nd) why += 'A watermark that trails by this much drops less, but every ON_TIME result comes later. ';
-    if (S.w === 'sliding') why += 'Sliding windows of 60 s every 20 s put each reading in 3 windows. ';
-    if (S.w === 'session') why += 'Session windows grow and merge as readings arrive, so a window can fire, then reopen when a late reading bridges a gap. ';
-    if (S.s && S.p > STALL) why += `The source watermark is stuck at ${clock(r.wm)}, so no window ending after it gets an ON_TIME pane${+S.e ? '; early firings still run on processing time, which is why they are a safety net' : ''}. `;
+    let why = nd ? `${nd} arrived after the watermark passed their window's end plus ${L >= 60 ? L / 60 + ' min' : L + ' s'} of lateness, so Beam dropped them (droppedDueToLateness). ` : 'Nothing dropped. ';
+    if (multi) why += acc ? 'ACCUMULATING panes repeat the running total: the sink must overwrite by window. ' : 'DISCARDING panes carry only new data: the sink must add them up. ';
+    if (+S.e) why += `Early firings give results before the window closes, at the cost of more panes. `;
+    else if (S.g >= 3 && !nd) why += 'A lagging watermark drops less but fires later. ';
+    if (S.w === 'sliding') why += 'Each reading lands in 3 sliding windows. ';
+    if (S.w === 'session') why += 'Sessions merge as readings arrive; a late reading can reopen one. ';
+    if (S.s && S.p > STALL) why += `Watermark stuck at ${clock(r.wm)}: no later window gets an ON_TIME pane${+S.e ? '; early firings still run, a safety net' : ''}. `;
     $('#why').textContent = why.trim() || `Mode ${n}.`;
     // controls
     [['#fW', 'w'], ['#fE', 'e'], ['#fA', 'a'], ['#fS', 's']].forEach(([sel, k]) => $$(sel + ' .opt').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === String(S[k])))));
@@ -2273,28 +2236,25 @@ const clock = s => { s = Math.round(s); const m = Math.floor(s / 60), r = s - m 
 (() => {
   const H = [['GCP', 'Dataflow', '#1a73e8'], ['AWS', 'Managed Service for Apache Flink', '#c2410c'], ['AWS', 'EMR on EC2 · Flink', '#9a3412'], ['Azure', 'Flink on AKS, self-run', '#0078d4'], ['Azure', 'Stream Analytics', '#005a9e'], ['Laptop', 'Prism / Flink job server', '#475569']];
   const R = [
-    ['Runs Beam', ['y native runner for Python, Java, Go', 'y Java apps via the Beam Flink runner', 'y FlinkRunner on your cluster', 'w you install the Flink Kubernetes Operator', 'u no: its own SQL language, not Beam', 'y Prism (Go, most Python); Flink job server']],
-    ['Shuffle and state live in', ['y Dataflow Shuffle (batch), Streaming Engine (streaming), off the VMs', 'y Flink state backend, checkpoints to S3, managed', 'w Flink state backend you configure', 'w Flink state backend you configure', 'y managed by the service', 'w laptop memory']],
-    ['Exactly-once', ['y default; at-least-once is opt-in', 'y via Flink checkpoints; sinks must cooperate', 'w Beam Flink runner checkpointing is off until you set --checkpointing_interval', 'w same as EMR', 'w exactly-once to some outputs only', 'u for testing, not a guarantee']],
-    ['Scaling', ['y horizontal autoscaling; Prime adds vertical', 'w scales parallelism; you set the limits', 'w cluster scaling; Flink parallelism is yours', 'w node pools and parallelism are yours', 'y streaming units you set', 'u one machine']],
-    ['Stop and upgrade', ['y drain, cancel, update with transform mapping', 'y snapshots plus in-place version upgrade', 'w savepoints, run by you', 'w savepoints through the operator', 'y stop, restart from when last stopped', 'u not applicable']],
-    ['Versions, Dec 2026', ['y Beam 2.78.0 SDKs; Portable Runner default for Python, Go, Java batch', 'y Flink 2.2 GA March 2026; 1.x still supported', 'y emr-7.14.0: Flink 1.20.0', 'w HDInsight on AKS retired 31 Jan 2025', 'u GA, no retirement announced (secondary source)', 'y Beam Flink runner: Flink 1.19 to 2.2']],
-    ['Python Beam pipelines', ['y native: Python runs on the Portable Runner', 'w AWS documents Beam apps in its Java developer guide only; check before planning Python', 'w portable Flink runner: a job server plus an SDK harness on every node', 'w same as EMR: job server plus SDK harness containers', 'u not applicable', 'y Prism']],
-    ['Cost model', ['y per vCPU-hour and GiB-hour, plus Streaming Engine compute units (see Numbers)', 'y $0.11 per KPU-hour in us-east-1, plus 1 extra KPU per app for orchestration (AWS pricing page, 7 Dec 2026)', 'w EC2 plus the EMR fee, plus your team\'s ops time', 'w AKS VMs plus your team\'s ops time', 'y streaming units', 'u free, one machine']],
-    ['Pick this when', ['y GCP sources and sinks, Python, a small team, autoscaling wanted', 'y AWS-first, a Java team, Kinesis or MSK', 'w you need Flink tuning control, or Python Beam on AWS', 'w an Azure mandate plus a platform team to run Flink', 'w SQL-only aggregations, no need for Beam portability', 'y tests and learning, never production']],
-    ['Watch out', ['w Java streaming still defaults to the non-portable Streaming Java Runner', 'w Beam metrics are not shown in its console', 'w you own upgrades and checkpoint config', 'w no first-party managed Flink on Azure today', 'w Power BI output: no new jobs since 31 Oct 2024', 'w TestStream support differs by runner']]
+    ['Runs Beam', ['y native; Beam 2.78.0 SDKs', 'y Java apps on the Beam Flink runner', 'y FlinkRunner on your cluster', 'w you install the Flink operator', 'u no: its own SQL, not Beam', 'y Prism or Flink job server']],
+    ['State lives in', ['y Shuffle and Streaming Engine, off the VMs', 'y managed Flink state, checkpoints to S3', 'w Flink state backend you set up', 'w Flink state backend you set up', 'y managed', 'w laptop memory']],
+    ['Exactly-once', ['y default', 'y Flink checkpoints; sinks must cooperate', 'w off until --checkpointing_interval', 'w same as EMR', 'w some outputs only', 'u testing only']],
+    ['Stop and upgrade', ['y drain, cancel, update', 'y snapshots, in-place version upgrade', 'w savepoints, run by you', 'w savepoints via the operator', 'y restart from last stop', 'u n/a']],
+    ['Versions, Dec 2026', ['y Portable Runner default', 'y Flink 2.2 GA March 2026', 'y emr-7.14.0: Flink 1.20.0', 'w HDInsight on AKS retired 31 Jan 2025', 'u GA (secondary source)', 'y Flink 1.19 to 2.2']],
+    ['Pick when', ['y GCP, Python, small team', 'y AWS-first, Java, Kinesis or MSK', 'w Flink tuning, Python on AWS', 'w Azure mandate, platform team', 'w SQL-only', 'y tests and learning']],
+    ['Watch out', ['w Java streaming uses the Streaming Java Runner', 'w AWS documents Java only', 'w you own upgrades and checkpoints', 'w no first-party managed Flink on Azure', 'w Power BI output closed to new jobs', 'w TestStream differs by runner']]
   ];
   let h = '<div class="corner" role="columnheader"></div>' + H.map(([p, n, c]) => `<div class="chd" role="columnheader" style="--pc:${c}"><small>${p}</small>${esc(n)}</div>`).join('');
   R.forEach(([lab, cells]) => {
     h += `<div class="rh" role="rowheader">${esc(lab)}</div>` + cells.map(s => { const k = s[0], tx = s.slice(2); return `<div role="cell"><span class="pip ${k}" aria-label="${k === 'y' ? 'documented' : k === 'w' ? 'with a catch' : 'not available or not confirmed'}"></span>${esc(tx)}</div>`; }).join('');
   });
   $('#cgrid').innerHTML = h;
-  $('#cgrid').insertAdjacentHTML('afterend', '<p class="cfoot">Beam on Spark (EMR or Databricks) is a batch option: the Spark runner page says streaming isn\'t yet supported on the portable runner that Python uses, and the Structured Streaming runner is experimental and batch-only. The classic Java Spark runner streams on DStreams. <a href="https://beam.apache.org/documentation/runners/spark/">Beam Spark runner</a> · <a href="https://aws.amazon.com/managed-service-apache-flink/pricing/">Managed Flink pricing</a></p>');
+  $('#cgrid').insertAdjacentHTML('afterend', '<p class="cfoot">Beam on Spark is batch-oriented. <a href="https://beam.apache.org/documentation/runners/spark/">Beam Spark runner</a> · <a href="https://aws.amazon.com/managed-service-apache-flink/pricing/">Managed Flink pricing</a></p>');
   const code = Code($('#cd4'), $('#pl4'), [
     'gcloud dataflow jobs update-options JOB_ID --region=us-central1 \\',
     '  --min-num-workers=2 --max-num-workers=20 --worker-utilization-hint=0.7'
   ], [
-    'Only Dataflow lets you retune a running Streaming Engine job in place: new worker bounds and a target CPU use between 0.1 and 0.9, with no restart. On Flink-based options you rescale from a snapshot instead.'
+    'Tilecraft stays on Dataflow: it retunes a running job in place (worker bounds, CPU target 0.1 to 0.9). Flink rescales from a snapshot.'
   ]);
   code.mark(0); $$('#cd4 li').forEach(l => l.classList.remove('act'));
 })();
@@ -2342,60 +2302,60 @@ const DEF = {
 };
 const S = Object.assign({ wl: 'batch' }, DEF.batch);
 const WLD = {
-  batch: 'Batch: a manifest of 10 file names, each expanding to 1 M rows, summed per key and written to files. The data could keep 400 threads busy.',
-  stream: 'Streaming: Pub/Sub carries one event per new file, each expanding to many rows, summed per 1-minute window and written to BigQuery. Keeping up needs about 40 busy threads.'
+  batch: 'Replay: 10 file names, each 1 M score rows. Could keep 400 threads busy.',
+  stream: 'Live: Pub/Sub scores summed per minute into BigQuery. Needs about 40 busy threads.'
 };
 
 /* ---------- knob cards ---------- */
 const KN = [
   { id: 'sh', name: 'Shuffle outside the VMs', b: '#a16207', f: '#fef9c3', t: '#713f12',
-    means: `Where ${T('gbk', 'GroupByKey')} data and streaming state live: in a Dataflow service, or on the workers' own disks.`,
+    means: `Shuffle and state: Dataflow service, or worker disks.`,
     key: 'Batch: ' + T('dshuffle', 'Dataflow Shuffle') + ' (no flag needed). Streaming: --enableStreamingEngine (Java); always on in Python SDK 2.45+',
-    def: 'On for batch. Streaming Engine is on by default for Python (2.21+) and Go (2.33+) streaming jobs; the Java option defaults to false.',
-    turn: 'Leave it on. Java streaming jobs should opt in. A running job cannot be updated to enable Streaming Engine: drain and relaunch.',
-    bite: 'Off: workers hold shuffle data, so scale-down barely works, and each VM needs a big disk.',
+    def: 'Batch: on. Streaming Engine: Python 2.21+, Go 2.33+; Java off.',
+    turn: 'Leave on. Cannot enable on a running job.',
+    bite: 'Off: poor scale-down; big disks.',
     ctl: { kind: 'tg', label: 'Service-side shuffle', sub: 'Dataflow Shuffle / Streaming Engine' } },
   { id: 'mw', name: 'Max workers', b: '#4338ca', f: '#e0e7ff', t: '#1e1b4b',
-    means: `The ceiling for ${T('autoscale', 'autoscaling')}. Dataflow adds VMs up to this number, never past it.`,
+    means: `The ceiling for ${T('autoscale', 'autoscaling')}.`,
     key: '--max_num_workers (Python) · --maxNumWorkers (Java)',
-    def: 'Batch: 2,000. Streaming without Streaming Engine: you must set it.',
-    turn: 'Lower it to cap spend. Raise it when a backfill or a streaming backlog sits at the ceiling.',
-    bite: 'Too low: the job crawls or falls behind. Too high: it can\'t help a stage that can\'t split.',
+    def: 'Batch 2,000. Streaming without Streaming Engine: set it.',
+    turn: 'Lower to cap spend.',
+    bite: 'Too low: falls behind. Too high: no help if a stage cannot split.',
     ctl: { kind: 'range', min: 0, max: 4, ticks: MAXW.map(v => v.toLocaleString('en-US')) } },
   { id: 'vc', name: 'Machine type', b: '#475569', f: '#f1f5f9', t: '#1e293b',
-    means: `How many ${T('vcpu', 'vCPUs')} and how much memory each worker VM gets.`,
+    means: `vCPUs and memory per worker VM.`,
     key: '--machine_type (Python) · --workerMachineType (Java)',
-    def: 'Dataflow picks one for your job. The pricing page lists batch workers at 1 vCPU / 3.75 GB and streaming at 4 vCPU / 15 GB.',
-    turn: 'With Streaming Engine, Google recommends 2-vCPU types such as n4-standard-2. Go bigger for memory-hungry DoFns or large side inputs.',
-    bite: 'Big VMs scale in big steps, and idle vCPUs are still billed. Too small: out of memory on big keys or side inputs.',
+    def: 'Batch 1 vCPU / 3.75 GB; streaming 4 vCPU / 15 GB.',
+    turn: 'With Streaming Engine: n4-standard-2. Bigger for memory-heavy DoFns.',
+    bite: 'Big VMs bill idle vCPUs. Too small: out of memory.',
     ctl: { kind: 'seg', opts: VCS.map(v => [v, MTN[v]]) } },
   { id: 'rs', name: 'Fusion break after the fan-out', b: '#047857', f: '#d1fae5', t: '#064e3b',
-    means: `Forces a shuffle right after the step that turns few elements into many, so the rows can spread over every thread. See beat 1.`,
+    means: `Shuffle after the fan-out so rows spread over all threads (beat 1).`,
     key: 'beam.Reshuffle() (Python) · Redistribute.arbitrarily() (Java)',
     def: 'None. Dataflow fuses every step it can.',
-    turn: 'After a step that expands a few inputs into many rows, like file names into lines.',
-    bite: 'Missing: the stage is only as wide as its input, so 10 files means 10 busy threads. Extra: every break writes and reads all the data once more.',
+    turn: 'After a few-to-many fan-out.',
+    bite: 'Missing: 10 busy threads. Extra: rewrites all data.',
     ctl: { kind: 'tg', label: 'Reshuffle after Expand', sub: 'breaks fusion' } },
   { id: 'ea', name: 'Early firings', b: '#0369a1', f: '#e0f2fe', t: '#0c4a6e', stream: true,
-    means: `Emit a first result before the ${T('watermark', 'watermark')} says the window is complete.`,
+    means: `A result before the window closes.`,
     key: 'trigger=AfterWatermark(early=AfterProcessingTime(30), late=AfterCount(1)) plus accumulation_mode',
-    def: 'Off. The default trigger fires once when the watermark passes the window end.',
-    turn: 'A dashboard needs numbers before the window closes.',
-    bite: 'Each early pane is one more write. DISCARDING panes must be added up by the sink; ACCUMULATING panes must overwrite.',
+    def: 'Off: one firing at the watermark.',
+    turn: 'A dashboard needs numbers early.',
+    bite: 'Each pane is one more write. DISCARDING: sink adds. ACCUMULATING: overwrites.',
     ctl: { kind: 'seg', opts: [[0, 'Off (default)'], [30, 'every 30 s'], [10, 'every 10 s']] } },
   { id: 'la', name: 'Allowed lateness', b: '#b45309', f: '#fef3c7', t: '#78350f', stream: true,
-    means: `How long after the watermark passes a window's end late rows still update it.`,
+    means: `How long late rows still update a closed window.`,
     key: 'WindowInto(..., allowed_lateness=600) (Python) · .withAllowedLateness(...) (Java)',
     def: '0. Late rows are dropped.',
-    turn: 'Rows arrive after the watermark: phones coming back online, retried uploads.',
-    bite: '0: late rows vanish and only the droppedDueToLateness counter shows it. Long: window state is held longer, and each late row fires a LATE pane.',
+    turn: 'Phones come back online; uploads retry.',
+    bite: '0: late rows vanish (droppedDueToLateness). Long: more state.',
     ctl: { kind: 'range', min: 0, max: 2, ticks: ['0', '60 s', '10 min'] } },
   { id: 'alo', name: 'At-least-once mode', b: '#be123c', f: '#ffe4e6', t: '#881337', stream: true,
-    means: `Skip the record-ID dedup in the shuffle from beat 3. Cheaper and faster, with rare duplicates.`,
+    means: `Skip the beat 3 dedup: cheaper, rare duplicates.`,
     key: '--dataflow_service_options=streaming_mode_at_least_once',
     def: 'Exactly-once, for all Dataflow streaming jobs.',
-    turn: `The sink is ${T('idem', 'idempotent')} or duplicates are harmless: upserts by key, logs, metrics.`,
-    bite: 'Duplicates are usually under 1% but spike when workers fail. Not allowed with BigQuery FILE_LOADS; use STORAGE_API_AT_LEAST_ONCE. Switching needs a replacement job.',
+    turn: 'The sink upserts by key, or duplicates are harmless.',
+    bite: 'Duplicates usually under 1%. Not with BigQuery FILE_LOADS. Needs a replacement job.',
     ctl: { kind: 'tg', label: 'At-least-once', sub: 'needs Streaming Engine, turned on for you' } }
 ];
 
@@ -2469,7 +2429,7 @@ const lC = txt(472, 36, 'F1', 'tsm', '--t:#064e3b;font-weight:800', G);
 const bSrc = box(14, 44, 86, 68, '#475569', '#f1f5f9', '#1e293b', ['Source', '10 files', ''], G);
 box(114, 44, 88, 68, '#c2410c', '#ffedd5', '#7c2d12', ['Expand', '1 file →', '1 M rows'], G);
 el('line', { class: 'arr', x1: 202, y1: 78, x2: 288, y2: 78 }, G);
-const rsB = box(214, 44, 62, 68, '#a16207', '#fef9c3', '#713f12', ['Reshuffle', 'break', 'fusion'], G), gRs = rsB.g; gRs.classList.add('fade'); rsB.tl[0].style.fontSize = '9.5px';
+const rsB = box(214, 44, 62, 68, '#a16207', '#fef9c3', '#713f12', ['Reshuffle', 'break', 'fusion'], G), gRs = rsB.g; gRs.classList.add('fade'); rsB.tl[0].style.fontSize = '10px';
 box(288, 44, 92, 68, '#c2410c', '#ffedd5', '#7c2d12', ['Parse', '+ window', '+ partial sum'], G);
 const wall = el('g', {}, G);
 el('rect', { class: 'wall', x: 394, y: 40, width: 64, height: 76, rx: 8 }, wall);
@@ -2533,7 +2493,7 @@ function drawPool(m) {
       const gw = cols * sz + (cols - 1) * gap, gh = rows * sz + (rows - 1) * gap;
       const ox = x + (74 - gw) / 2 - (S.sh ? 0 : 8), oy = y + (60 - gh) / 2;
       for (let j = 0; j < v; j++) pips.push(el('rect', { class: 'kb-pip', x: ox + (j % cols) * (sz + gap), y: oy + Math.floor(j / cols) * (sz + gap), width: sz, height: sz, rx: 2 }, pool));
-      if (!S.sh) { el('rect', { class: 'kb-disk', x: x + 56, y: y + 38, width: 14, height: 16, rx: 3 }, pool); txt(x + 63, y + 50, 'PD', 'tsm c', '--t:#7c2d12;font-size:7px;font-weight:800', pool); }
+      if (!S.sh) { el('rect', { class: 'kb-disk', x: x + 56, y: y + 38, width: 14, height: 16, rx: 3 }, pool); txt(x + 63, y + 50, 'PD', 'tsm c', '--t:#7c2d12;font-size:10px;font-weight:800', pool); }
     }
     if (more) { const x = 12 + 7 * 83, y = 250; el('rect', { class: 'kb-vm', x, y, width: 74, height: 60, rx: 8, 'stroke-dasharray': '4 3' }, pool); txt(x + 37, y + 28, '+' + (m.vms - 15).toLocaleString('en-US'), 'tx c', '', pool); txt(x + 37, y + 44, 'more VMs', 'tsm c', '', pool); }
   }
@@ -2546,7 +2506,7 @@ function chip(x, y, label, fill, stroke, color) {
   const g = el('g', { class: 'kb-mk' }, mk);
   const w = label.length * 6.6 + 12;
   el('rect', { x: x - w / 2, y: y - 11, width: w, height: 18, rx: 9, fill, stroke, 'stroke-width': 1.5 }, g);
-  txt(x, y + 2, label, 'tsm c', `--t:${color};font-weight:800;font-size:10px`, g);
+  txt(x, y + 2, label, 'tsm c', `--t:${color};font-weight:800;font-size:11px`, g);
   el('line', { x1: x, y1: y + 7, x2: x, y2: AY, stroke, 'stroke-width': 1.5 }, g);
   if (!RM) { g.style.opacity = '0'; g.style.transform = 'translateY(-6px)'; requestAnimationFrame(() => requestAnimationFrame(() => { g.style.opacity = ''; g.style.transform = ''; })); }
   return g;
@@ -2696,21 +2656,21 @@ const PRE = {
 
 /* ---------- missions ---------- */
 const MIS = [
-  { t: 'Unstick the backfill', g: 'It runs for hours with 10 threads busy. Get above 90% of the 400 useful threads, and keep the cost index under 120.',
+  { t: 'Unstick the backfill', g: 'Replay crawls on 10 threads. Reach 90% of 400, cost under 120.',
     start: Object.assign({ wl: 'batch' }, DEF.batch),
     win: m => S.wl === 'batch' && m.busy >= 360 && idx(m) <= 120,
-    ok: 'Done. The Reshuffle writes the rows to the shuffle and reads them back by key range, so the stage is no longer 10 wide. Same work, spread wider: the time drops and the bill barely moves.',
-    hint: m => !S.rs ? 'Raising max workers or machine size won\'t help: the stage is still one thread per file name. Look at beat 1.' : idx(m) > 120 ? 'Threads are busy now, but idle or extra vCPUs push the cost up. Check the machine type.' : 'Close. Let the pool grow: check max workers.' },
-  { t: 'Fresh and complete dashboard', g: 'Show a first number within 40 s of the first click, and lose at most 0.5% of late clicks.',
+    ok: 'Done. Reshuffle writes rows out and reads them back by key range, so the stage is no longer 10 wide.',
+    hint: m => !S.rs ? 'More workers won\'t help: one thread per file name. See beat 1.' : idx(m) > 120 ? 'Threads busy, but idle vCPUs cost. Check machine type.' : 'Close. Check max workers.' },
+  { t: 'Fresh and complete dashboard', g: 'First number within 40 s; lose under 0.5% late.',
     start: Object.assign({ wl: 'stream' }, DEF.stream, { rs: true }),
     win: m => S.wl === 'stream' && m.keep && m.fresh <= 40 && m.drop <= 0.5,
-    ok: 'Done. Early firings give a speculative number before the watermark arrives; allowed lateness keeps the window open so late clicks fire a LATE pane instead of vanishing. Make sure the sink overwrites or adds panes to match your accumulation mode.',
-    hint: m => !m.keep ? 'The job is falling behind; fix the threads first.' : m.fresh > 40 ? 'The first result waits for the watermark. Which knob fires before it?' : 'Fast enough. Now the late clicks: they arrive after the watermark passed 12:01.' },
-  { t: 'Cut the streaming bill 30%', g: 'The sink upserts by key, so rare duplicates are harmless. Get the cost index to 70% of where this mission starts, still keeping up.',
+    ok: 'Done. Early firings give a number before the watermark; allowed lateness fires LATE panes instead of dropping. Match sink to accumulation mode.',
+    hint: m => !m.keep ? 'The job is falling behind; fix the threads first.' : m.fresh > 40 ? 'The first result waits for the watermark. Which knob fires earlier?' : 'Fast enough. Now the late scores.' },
+  { t: 'Cut the streaming bill 30%', g: 'Sink upserts. Cost to 70%, still keeping up.',
     start: { wl: 'stream', sh: true, mw: 2, vc: 16, rs: true, ea: 0, la: 1, alo: false },
     win: m => S.wl === 'stream' && m.keep && m.cost <= 0.7 * mBase,
-    ok: 'Done. Smaller VMs stop paying for idle vCPUs, and at-least-once mode drops the ID dedup and output checkpointing. Docs say that can significantly cut cost and latency; measure it on your own load.',
-    hint: m => !m.keep ? 'Too far: the job no longer keeps up.' : 'One knob alone gets you part of the way. The sink tolerates duplicates, and 16-vCPU VMs leave threads idle.' }
+    ok: 'Done. Smaller VMs stop paying for idle vCPUs; at-least-once drops dedup and checkpointing. Measure on your load.',
+    hint: m => !m.keep ? 'Too far: the job no longer keeps up.' : 'One knob is not enough. Duplicates are tolerable; 16-vCPU VMs idle.' }
 ];
 let mis = null, mBase = 0, won = new Set();
 $('#kbMis').innerHTML = MIS.map((q, i) => `<li><button type="button" class="kb-m" data-m="${i}" aria-pressed="false"><b>${i + 1} · ${esc(q.t)}</b>${esc(q.g)}</button></li>`).join('');
@@ -2765,36 +2725,36 @@ render();
   });
 
   var Q = [
-    { q: 'Default windowing and default trigger. A reading arrives 2 minutes after the watermark passed the end of its window. What happens?',
-      o: ['It fires a LATE pane with the updated total',
-          'It is dropped: allowed lateness is 0, so the window is already gone',
-          'It is put into the next window',
-          'The pipeline fails with a late-data error'],
-      a: 1, e: 'Window state is garbage-collected once the watermark passes end + allowed lateness. With the default of 0 there is nothing left to update, so the element is dropped and counted in droppedDueToLateness.' },
-    { q: 'Early firings every 30 s with ACCUMULATING emit 8, then 12, then 19. What would DISCARDING emit for the same input?',
+    { q: 'Tilecraft, defaults. A phone score arrives 2 minutes after the watermark passed the end of its window. What happens?',
+      o: ['A LATE pane fires with the new total',
+          'It is dropped: allowed lateness is 0',
+          'It joins the next window',
+          'The pipeline fails'],
+      a: 1, e: 'State is discarded once the watermark passes end + allowed lateness (0). Counted in droppedDueToLateness.' },
+    { q: 'Tilecraft fires early panes every 30 s. ACCUMULATING emits 8, 12, 19. What would DISCARDING emit?',
       o: ['8, 4, 7', '8, 12, 19', '19 once', '8, 20, 39'],
-      a: 0, e: 'DISCARDING panes hold only what arrived since the last pane: 8, then 12 − 8 = 4, then 19 − 12 = 7. The sink has to add them up.' },
-    { q: 'A sliding window of size 10 minutes and period 1 minute. How many windows does each element belong to?',
-      o: ['1', '6', '10', '60'],
-      a: 2, e: 'Each element lands in size ÷ period = 10 windows, so state and output grow 10×. That is the hidden cost of sliding windows.' },
-    { q: 'A batch job reads 20 file names and a ParDo expands them into 50 M rows. Why does it run on only a few workers, and what fixes it?',
-      o: ['The autoscaler is too slow; raise max_num_workers',
-          'Fusion ties the expansion to the 20-element input; add a Reshuffle (Redistribute) after it',
-          'GroupByKey is missing; add one before the ParDo',
-          'The files are gzip, so nothing helps'],
-      a: 1, e: 'The fused stage can only split its input, which is 20 elements. Rebalancing can’t split one element. A Reshuffle materialises the rows so the next stage can spread them by key range.' },
-    { q: 'Which Dataflow streaming mode is the default, and which BigQuery write method goes with the other one?',
-      o: ['At-least-once; FILE_LOADS goes with exactly-once',
-          'Exactly-once; FILE_LOADS goes with at-least-once',
-          'There is only one mode',
-          'Exactly-once; the Storage Write API at-least-once method goes with at-least-once'],
-      a: 3, e: 'Exactly-once is the default. At-least-once mode is not compatible with FILE_LOADS; pair it with STORAGE_API_AT_LEAST_ONCE (Java) or use_at_least_once=True (Python).' },
-    { q: 'You drain a streaming job 10 minutes into a 1-hour fixed window. What happens to that window?',
+      a: 0, e: 'DISCARDING emits only what arrived since the last pane: 8, 4, 7. The sink must add them.' },
+    { q: 'A 10-minute sliding leaderboard updated every minute. What does it cost?',
+      o: ['Nothing extra', '6× state', '10× state: each score lands in 10 windows', '60× state'],
+      a: 2, e: 'Each element lands in size ÷ period = 10 windows, so state and output grow 10×.' },
+    { q: 'Tilecraft\'s recount expands 20 file names into 50 M rows on a few workers. Best fix?',
+      o: ['Raise max_num_workers',
+          'Add a Reshuffle (Redistribute) after the expansion',
+          'Add a GroupByKey before the ParDo',
+          'Nothing helps: the files are gzip'],
+      a: 1, e: 'Fusion limits the stage to 20 inputs. A Reshuffle materialises the rows so the next stage spreads them.' },
+    { q: 'The leaderboard sink upserts by key and cost is the problem. Which setup fits?',
+      o: ['Exactly-once with FILE_LOADS',
+          'At-least-once with FILE_LOADS',
+          'Exactly-once, which is the default, and nothing to change',
+          'At-least-once with the Storage Write API at-least-once method'],
+      a: 3, e: 'An upsert tolerates duplicates. At-least-once excludes FILE_LOADS; use STORAGE_API_AT_LEAST_ONCE (Java) or use_at_least_once=True (Python).' },
+    { q: 'You drain the job 10 minutes into a 1-hour fixed window. What happens to the open window?',
       o: ['It is discarded',
-          'It waits the remaining 50 minutes, then fires',
-          'It closes now and fires its triggers with partial results, because the watermark jumps to infinity',
-          'It is saved and resumed by the next job'],
-      a: 2, e: 'Drain moves the source watermark to infinity, so every open window is complete at once and fires. A replacement job reading the same data may fire that window again, so plan for partial results downstream.' }
+          'It waits 50 minutes, then fires',
+          'It fires now with partial results: the watermark jumps to infinity',
+          'The next job resumes it'],
+      a: 2, e: 'Drain moves the watermark to infinity, so open windows fire at once. Expect partial results.' }
   ];
   var box = d.getElementById('xquiz'), scoreEl = d.getElementById('xscore'), progEl = d.getElementById('xprog');
   if (!box) return;
