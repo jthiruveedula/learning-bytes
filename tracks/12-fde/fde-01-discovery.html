@@ -2492,7 +2492,7 @@ svg{display:block;flex:none}
 .hd .vow{grid-column:1/-1;margin-top:6px;padding-right:8px;font:400 12.5px/1.4 var(--sans);color:var(--ink3);text-wrap:balance}
 .hd h2:focus-visible{outline:none}
 .hb{display:flex;gap:2px}
-.ib{min-width:40px;height:40px;padding:0 10px;border:0;border-radius:10px;background:none;color:var(--ink2);display:grid;place-items:center;font:650 13.5px/1 var(--sans)}
+.ib{min-width:44px;height:44px;padding:0 10px;border:0;border-radius:10px;background:none;color:var(--ink2);display:grid;place-items:center;font:650 13.5px/1 var(--sans)}
 .ib:hover{background:#f1f5f9;color:var(--ink)}
 .log{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 18px 20px;position:relative;scrollbar-width:thin;scrollbar-color:#cbd5e1 transparent}
 .log:focus-visible{outline-offset:-3px}
@@ -2515,7 +2515,7 @@ svg{display:block;flex:none}
 @keyframes in{from{opacity:0;transform:translateY(5px)}}
 .q{font:750 17px/1.35 var(--sans);letter-spacing:-.012em;white-space:pre-wrap;overflow-wrap:anywhere;text-wrap:pretty}
 .q.cut{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.lk{min-height:40px;padding:0 2px;border:0;background:none;color:var(--av-d);font:650 13.5px/1.2 var(--sans);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.lk{min-height:44px;padding:0 2px;border:0;background:none;color:var(--av-d);font:650 13.5px/1.2 var(--sans);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 .lk:hover{text-decoration-thickness:2px}
 .lead{margin-top:6px;font-size:14px;line-height:1.45;color:var(--ink3);text-wrap:pretty}
 .lead b{font-weight:700;color:var(--ink2)}
@@ -2574,7 +2574,7 @@ ol.li>li::before{content:counter(n);left:0;top:.12em;width:21px;height:21px;bord
 .cd>div:first-child{display:flex;align-items:center;gap:10px;min-height:48px;padding:4px 5px 4px 11px;background:var(--bg);border-bottom:1px solid var(--line)}
 .cd .bd{flex:none;padding:6px 8px;border-radius:7px;background:var(--a);color:#fff;font:800 11px/1 var(--mono)}
 .cd .nm{flex:1;min-width:0;font:650 13px/1.3 var(--sans);color:var(--ink2);overflow-wrap:anywhere}
-.cd .cp{flex:none;min-height:40px;padding:0 13px;border:1.5px solid var(--line2);border-radius:10px;background:#fff;color:#1e293b;font:700 13px/1 var(--sans)}
+.cd .cp{flex:none;min-height:44px;padding:0 13px;border:1.5px solid var(--line2);border-radius:10px;background:#fff;color:#1e293b;font:700 13px/1 var(--sans)}
 .cd .cp:hover{border-color:var(--a);background:#f8fafc}
 .cd .cp.ok{border-color:#16a34a;color:#166534}
 .cd pre{margin:0;padding:8px 0;font:12.5px/1.62 var(--mono);color:var(--ink)}
@@ -2588,7 +2588,7 @@ ol.li>li::before{content:counter(n);left:0;top:.12em;width:21px;height:21px;bord
 .cd .nt{padding:9px 13px 11px;border-top:1px solid var(--line);background:#fcfcfd;font-size:14px;line-height:1.5;color:var(--ink2)}
 
 /* where it came from */
-.src{display:inline-flex;align-items:center;gap:8px;max-width:100%;min-height:40px;padding:7px 13px 7px 10px;border:1px solid #f3dfa6;border-radius:11px;background:#fffdf6;color:var(--ink3);font:500 13.5px/1.3 var(--sans);text-align:left;text-decoration:none;transition:background .15s,border-color .15s}
+.src{display:inline-flex;align-items:center;gap:8px;max-width:100%;min-height:44px;padding:7px 13px 7px 10px;border:1px solid #f3dfa6;border-radius:11px;background:#fffdf6;color:var(--ink3);font:500 13.5px/1.3 var(--sans);text-align:left;text-decoration:none;transition:background .15s,border-color .15s}
 .src:hover{background:var(--amb-l);border-color:var(--amb)}
 .src span{min-width:0;overflow-wrap:anywhere}
 .src b{font-weight:650;color:var(--ink)}
@@ -2598,7 +2598,41 @@ ol.li>li::before{content:counter(n);left:0;top:.12em;width:21px;height:21px;bord
 .fol{margin-top:16px}
 .fol>p{font:700 13px/1.3 var(--sans);color:var(--ink3)}
 .fol .chips{margin-top:6px}
-.fol .chip{min-height:42px;font-size:14.5px;padding-top:7px;padding-bottom:7px}
+.fol .chip{min-height:44px;font-size:14.5px;padding-top:7px;padding-bottom:7px}
+
+/* source row above the text, and the notes around an answer */
+.srow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.srow .tag{flex:1 0 100%;font:700 12.5px/1.3 var(--sans);color:var(--amb-d)}
+.srow .cp.lcp{min-height:44px;padding:0 12px;border:1.5px solid var(--line2);border-radius:10px;background:#fff;color:#1e293b;font:700 13px/1 var(--sans)}
+.srow .cp.lcp:hover{border-color:var(--amb);background:#f8fafc}
+.srow .cp.lcp.ok{border-color:#16a34a;color:#166534}
+.fix{margin-top:6px;font-size:13.5px;line-height:1.4;color:var(--ink3)}
+.fix b{color:var(--ink);font-weight:700}
+.badge{display:inline-block;margin-top:8px;padding:4px 10px;border-radius:8px;background:var(--amb-l);color:var(--amb-d);font:650 12.5px/1.35 var(--sans)}
+.badge+.lead{margin-top:6px}
+.more-btn{display:block;margin-top:4px}
+.nc{padding:12px 14px 4px;border:1.5px solid var(--line);border-radius:12px;background:#f8fafc}
+.nc>p,.fol .sub{font:700 13px/1.3 var(--sans);color:var(--ink3)}
+.fol .sub{margin-top:12px}
+.tips{display:grid;gap:4px;margin-top:6px;color:var(--ink2);font-size:14px;line-height:1.4}
+.tips li{position:relative;padding-left:16px}
+.tips li::before{content:"";position:absolute;left:3px;top:.55em;width:6px;height:6px;border-radius:2px;background:var(--amb)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 10px}
+.acts .btn,.btn.sm{margin-top:0;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;font-size:14px;text-decoration:none}
+.btn.ghost{background:#fff;color:var(--av-d);border:1.5px solid var(--line2)}
+.btn.ghost:hover{background:var(--av-l);border-color:var(--av)}
+.alt:focus-visible{outline-offset:4px;border-radius:6px}
+.sg+.sg,.hello>.sg:first-of-type{margin-top:6px}
+.gh{margin-top:14px;font:700 12.5px/1.3 var(--sans);color:var(--ink3);text-transform:uppercase;letter-spacing:.04em}
+.sg .chips{margin-top:4px}
+.skip{position:absolute;left:12px;top:8px;z-index:3;padding:10px 14px;border:0;border-radius:10px;background:var(--deep);color:#fff;font:650 13.5px/1 var(--sans);transform:translateY(-200%)}
+.skip:focus{transform:none}
+.about{display:flex;align-items:center;gap:4px;max-width:100%;margin-bottom:8px;padding:2px 2px 2px 10px;border-radius:999px;background:var(--av-l);color:var(--av-d);font:600 13px/1.3 var(--sans);width:fit-content}
+.about b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.about .ab{flex:none;font-weight:500}
+.about .ax{position:relative;flex:none;width:28px;height:28px;border:0;border-radius:50%;background:none;color:var(--av-d);display:grid;place-items:center;padding:0}
+.about .ax::after{content:"";position:absolute;inset:-8px}
+.about .ax:hover{background:#c7d2fe}
 
 /* quiz */
 .qz{margin-top:12px;padding:14px;border:1.5px solid var(--line2);border-radius:14px}
@@ -2629,7 +2663,7 @@ ol.li>li::before{content:counter(n);left:0;top:.12em;width:21px;height:21px;bord
 /* ask box */
 .ft{flex:none;padding:10px 12px 12px;border-top:1px solid var(--line);background:#f8fafc}
 .mode{display:flex;gap:2px;margin-bottom:8px;padding:3px;border-radius:12px;background:#e9edf3}
-.mode button{flex:1;min-height:40px;border:0;border-radius:9px;background:none;color:var(--ink2);font:650 14px/1 var(--sans)}
+.mode button{flex:1;min-height:44px;border:0;border-radius:9px;background:none;color:var(--ink2);font:650 14px/1 var(--sans)}
 .mode button:hover{color:var(--ink)}
 .mode button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(15,23,42,.18)}
 .bx{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:end;gap:4px;padding:4px;border:1.5px solid #94a3b8;border-radius:14px;background:#fff;transition:border-color .15s,box-shadow .15s}
@@ -2660,6 +2694,12 @@ ol.li>li::before{content:counter(n);left:0;top:.12em;width:21px;height:21px;bord
  .log{padding-left:16px;padding-right:16px}
  .ft{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
  .launch i{display:none}
+ .fol .chips{flex-direction:row;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;border-top:0;padding-bottom:4px;scrollbar-width:none}
+ .fol .chips::-webkit-scrollbar{display:none}
+ .fol .chip{flex:none;width:auto;max-width:78%;scroll-snap-align:start;padding:7px 12px;border:1.5px solid var(--line2);border-radius:22px;background:#fff}
+ .fol .chip:hover{padding-left:12px}
+ .fol .chip svg{display:none}
+ .fol .chip{grid-template-columns:auto}
 }
 @media (max-height:480px){.hd .vow{display:none}.mode{margin-bottom:6px}.panel{height:calc(100vh - 24px)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -2692,7 +2732,7 @@ const SOFT = new Set(list(`use using used work works working happen happens happ
  help helps start starts stop stops run runs running run time times problem problems issue issues reason reasons purpose point important importance matter matters care useful actually pros cons
  advantage advantages disadvantage disadvantages benefit benefits drawback drawbacks tradeoff tradeoffs tradeoff's choose pick decide prefer recommended recommend simple simply terms big small new old first second third last
  people person user users system systems inside internally hood does behind basic basics overview step steps process handle handles handled common main typical typically usually default defaults limit limits change changes
- try keeps possible avoid prevent fix solve solution happens cost costs high low more less one two three between while during after before per percent ms sec seconds minutes actual instead side line list live lives last lasts ask asks asking question questions enable enables enabled write turn turned configure configured install`));
+ sometimes sometime never always often told wants seems seem seemed really just also already ever mostly suddenly lately later earlier whole entire bunch lot lots every each anymore somehow somewhere leaves leave gone found finds wonder wondering sure expect expected supposed should must cannot try keeps possible avoid prevent fix solve solution happens cost costs high low more less one two three between while during after before per percent ms sec seconds minutes actual instead side line list live lives last lasts ask asks asking question questions enable enables enabled write turn turned configure configured install`));
 // Everyday words that aren't typos of anything we teach.
 const PLAIN = new Set(list(`capital france paris london poem poet song joke story stock stocks buy sell weather today tomorrow yesterday football cricket movie film music game games recipe cook food dinner lunch
  president minister country city river mountain love life dog cat car house money salary job resume cover letter holiday birthday wedding doctor health medicine bitcoin crypto invest dating girlfriend boyfriend
@@ -2817,7 +2857,7 @@ const FOLLOW = {
   ordinal: /\b(?:the )?(first|second|third|fourth|fifth|last|1st|2nd|3rd|4th|5th)( one| item| point| option| row| step)?\b/i
 };
 const OFF = /\b(poem|haiku|joke|song|lyrics|essay|recipe|weather|horoscope|football|cricket|lottery|girlfriend|boyfriend|president of|prime minister|capital of|stock(s)? (tip|price|market|advice)|(buy|sell|invest)\b.*\b(stocks?|shares|bitcoin|crypto)|invest in|who won|translate (this|that|it|to)|my homework|love you|marry me|meaning of life)\b/i;
-const intentOf = t => { for (const [k, re] of INTENTS) if (re.test(t)) return k; return 'any'; };
+const intentOf = t => { const ask = /^\s*(so |and |ok )*(what|whats|wat|why|who|when|where)\b/i.test(t) && !/\b(code|snippet|script|commands?|sql|examples?|syntax|show me|write)\b/i.test(t); for (const [k, re] of INTENTS) { if (k === 'code' && ask) continue; if (re.test(t)) return k; } return 'any'; };
 
 // Which passages suit which question: [kinds, section kinds, boost]
 const FIT = {
@@ -2825,7 +2865,7 @@ const FIT = {
   simple: { k: { def: 1.6, term: 1.4, caption: 1.15, code: .2, row: .6 }, s: { pieces: 1.4, recap: 1.2, beat: 1.15, deeper: .7, next: .3 } },
   why: { k: { qa: 1.25, text: 1.15, quiz: 1.15, code: .35, row: .9, incident: 1, def: .7, term: .5 }, s: { beat: 1.15, interview: 1.1, next: .3 } },
   how: { k: { caption: 1.2, text: 1.15, def: 1.1, qa: 1.1, code: .5, row: .65 }, s: { beat: 1.25, next: .3, sim: .85, options: .7 } },
-  howto: { k: { code: 1.1, text: 1.1, list: 1.15, qa: 1.1, def: 1.05 }, s: { lab: 1.1, options: 1.15, beat: 1.1, next: .3 } },
+  howto: { k: { code: .9, text: 1.1, list: 1.15, qa: 1.1, def: 1.05 }, s: { lab: 1.1, options: 1.15, beat: 1.1, next: .3 } },
   code: { k: { code: 1.9, text: .7, row: .7, def: .7, caption: .5 }, s: { lab: 1.15, next: .2 } },
   number: { k: { row: 1.3, code: .4, quiz: .9 }, s: { numbers: 1.35, options: 1.1, clouds: 1.05, next: .3 } },
   trouble: { k: { incident: 1.6, qa: 1.1, code: .5, list: 1.1 }, s: { incidents: 1.35, next: .2 } },
@@ -2997,6 +3037,7 @@ function create(opts) {
       if (intent === 'number' && !/\d/.test(d.body)) b *= .55;
       if (o.seen && o.seen.includes(d.p.i)) b *= .45;
       if (intent === 'why' && /\b(because|since|so that|otherwise|that's why|which is why|without)\b|: /i.test(d.body)) b *= 1.12;
+      if (/^(why|trouble|howto)$/.test(intent) && d.k !== 'code' && d.k !== 'row') { const cues = (d.body.match(/\b(because|so that|cause[sd]?|root cause|fix(es|ed)?|instead|must|only if|only when|never|set |use |turn |raise |lower |check )/gi) || []).length; b *= 1 + Math.min(.25, .06 * cues); }
       if (o.cloud) b *= d.p.cl ? (d.p.cl === o.cloud ? 1.5 : .3) : CLOUDS[o.cloud].test(d.body + ' ' + (d.cols || '')) || d.p.rows && d.p.rows.some(x => CLOUDQ[o.cloud].test(x[0])) ? 1.35 : .6;
       if (d.p.lang === 'out') b *= .5; if (d.p.go || d.kb.slug === 'index' && page.slug !== 'index') b *= intent === 'where' && d.p.go ? 3 : .45; else if (intent === 'where' && page.slug === 'index' && d.kb !== page) b *= .5;
       if (ix !== here && d.kb.slug !== 'index') { const ti = d.kb.tk || (d.kb.tk = ' ' + toks(d.kb.title).join(' ') + ' '); const n = hard.filter(t => ti.includes(' ' + t + ' ')).length; if (n) b *= 1.3 + .3 * n / hard.length; }
@@ -3030,8 +3071,10 @@ function create(opts) {
   }
   const worth = (str, q) => { const st = ' ' + toks(str).join(' ') + ' '; let s = 0; for (const x of q.terms) { let b = 0; for (const [seq, w] of x.alts) if (w > b && seq.every(y => st.includes(' ' + y + ' '))) b = w; s += b * x.w; } return s; };
   function trim(t, q, max, lead) { // the run of whole sentences that answers best
-    if (t.length <= max + 60) return t; const se = sentences(t); if (se.length < 2) return t;
-    const v = se.map(([a, b], i) => worth(t.slice(a, b), q) + (lead && i === 0 ? lead : 0) + (i === 0 ? .4 : 0)); let best = 0; v.forEach((x, i) => { if (x > v[best] + .01) best = i; });
+    if (t.length <= max + 60) return t;
+    const ln = t.split('\n'); if (ln.length >= 3 && ln.filter(x => /^[A-Z][^:.\n]{1,28}: /.test(x)).length >= 3 && q.terms && q.terms.length) { // a block of labelled lines: keep the ones that match
+      const v = ln.map(x => worth(x, q)), top = Math.max(...v); if (top > 0) { const keep = ln.filter((_, i) => v[i] >= top * .6); if (keep.length < ln.length) t = keep.join('\n'); if (t.length <= max + 60) return t; } } const se = sentences(t); if (se.length < 2) return t;
+    const v = se.map(([a, b], i) => worth(t.slice(a, b), q) + (lead && i === 0 ? lead : 0) + (i === 0 ? .4 : 0)); if (q.cue) { const top = Math.max(...v); se.forEach(([a, b], i) => { if (v[i] > 0 && /\b(because|so that|root cause|caus(e|es|ed)|that's why|which is why|fix(es)?|instead|must|otherwise)\b/i.test(t.slice(a, b))) v[i] += top * .3; }); } let best = 0; v.forEach((x, i) => { if (x > v[best] + .01) best = i; });
     let a = best, b = best; const size = () => se[b][1] - se[a][0];
     while (a > 0 && /^["“(]?(it|its|this|that|these|those|they|so|but|and|then|either|both|the same|here|there|each|one|also|which|otherwise)\b/i.test(t.slice(se[a][0])) && size() < max) a--;
     for (;;) { const f = b + 1 < se.length ? v[b + 1] + .3 : -1, g = a > 0 ? v[a - 1] : -1; if (f < 0 && g < 0) break; const fwd = f >= g; const n = fwd ? se[b + 1][1] - se[a][0] : se[b][1] - se[a - 1][0]; if (n > max) break; if (fwd) b++; else a--; }
@@ -3053,7 +3096,7 @@ function create(opts) {
   function part(d, q, intent, o) {
     o = o || {}; const p = d.p, max = o.max || 330;
     if (p.k === 'row') return rowTable([d], q, { cols: o.cloud ? h => CLOUDQ[o.cloud].test(h) || CLOUDS[o.cloud].test(h) : null });
-    if (p.k === 'code') return { type: 'code', code: p.code, lang: p.lang, note: plainWords(p.note || ''), h: d.h, src: src(d) };
+    if (p.k === 'code') { const L = p.code.split('\n'); const cut = L.length > 26 && intent !== 'code' || L.length > 40; return { type: 'code', code: cut ? L.slice(0, intent === 'code' ? 30 : 16).join('\n') + '\n…' : p.code, lang: p.lang, note: plainWords(p.note || ''), h: d.h, src: src(d) }; }
     if (d.k === 'term' || d.k === 'about' || p.k === 'def') {
       let t = p.t || ''; if (!t && p.rows) return { type: 'table', head: ['', ''], rows: p.rows, more: 0, h: d.h, src: src(d) };
       const ask = p.rows && p.rows.map(r => [r, worth(r.join(' '), q) + (intent === 'trouble' && /bite/i.test(r[0]) ? 5 : 0) + (intent === 'number' && /default/i.test(r[0]) ? 6 : 0) + (/^(proscons|howto)$/.test(intent) && /turn|raise|lower|when/i.test(r[0]) && !/bite/i.test(r[0]) ? 4 : 0)]).sort((a, b) => b[1] - a[1])[0];
@@ -3065,7 +3108,7 @@ function create(opts) {
     if (p.items && d.item !== undefined) return { type: 'text', text: trim(d.body, q, max), h: p.h !== d.sec.h ? p.h : '', src: src(d) };
     if (p.items) return listPart(d, q, intent);
     if (p.k === 'incident') {
-      if (p.rows) { const want = intent === 'why' ? /cause|symptom/i : /symptom|cause|fix/i; const r = p.rows.filter(x => want.test(x[0])); return { type: 'table', head: ['', ''], rows: (r.length ? r : p.rows).map(x => [x[0], trim(x[1], q, 260)]), more: p.rows.length - (r.length || p.rows.length), h: p.h, src: src(d) }; }
+      if (p.rows) { const want = intent === 'why' && !/\b(fix|do|check|stop|prevent|settings?|change|avoid|solve|safe)\b/i.test(q.text || '') ? /cause|symptom/i : /symptom|cause|fix/i; const r = p.rows.filter(x => want.test(x[0])); return { type: 'table', head: ['', ''], rows: (r.length ? r : p.rows).map(x => [x[0], trim(x[1], q, 260)]), more: p.rows.length - (r.length || p.rows.length), h: p.h, src: src(d) }; }
       return { type: 'text', text: trim(p.t, q, max), h: p.h, src: src(d) };
     }
     if (p.k === 'qa' || p.k === 'quiz') return { type: 'text', text: trim(p.t, q, max + 60, 3), h: p.q, src: src(d) };
@@ -3151,9 +3194,12 @@ function create(opts) {
   // ---- X vs Y
   const CMP = [/\b(?:difference|differences|diff)\s+(?:between|b\/w|in|of)\s+(.+?)\s+(?:and|vs\.?|versus|&|or|to)\s+(.+)/i, /\bcompar(?:e|ed|ing|ison)(?: of| between)?\s+(.+?)\s+(?:and|vs\.?|versus|with|to|against|&)\s+(.+)/i, /(.+?)\s+(?:vs\.?|versus)\s+(.+)/i,
     /\bhow (?:is|are|does|do) (.+?) (?:different from|differ from|compare (?:to|with)|different to|different than)\s+(.+)/i, /\b(?:is|are|use|choose|pick|want|need)\s+(.+?)\s+(?:better than|faster than|cheaper than|the same as|same as|instead of|rather than|over|or)\s+(.+)/i, /^(?:when|why|should i|should we|which is better[,:]?|which is faster[,:]?|what is better[,:]?)?\s*(.+?)\s+(?:instead of|rather than|better than|or)\s+(.+)/i];
-  const tidy = s => s.replace(/^(what('?s| is| are)|which|is|are|the|a|an|when (should|would|do) (i|we|you) (use|choose|pick)|should i (use|choose|pick)|use|using)\s+/gi, '').replace(/^(the|a|an)\s+/i, '').replace(/[?.!,;].*$/, '').replace(/\s+(in|on|for|here|please|and when|which|when|with)\b.*$/i, '').trim();
+  // a comparative ("which is cheaper on demand or editions") is the question, not a side
+  const CMPW = /^((more|less|most|least) \w+|cheap(er|est)|better|best|fast(er|est)|slow(er|est)|saf(er|est)|eas(ier|iest)|simpl(er|est)|quick(er|est)|bigg?(er|est)|small(er|est)|costlier|pricier|preferred|recommended)( one| option| choice)?( than)?[,:]?(\s+|$)/i;
+  const tidy = s => { let x = s.trim(), y; do { y = x; x = x.replace(/^(what('?s| is| are)|which( one)?|is|are|the|a|an|when (should|would|do) (i|we|you) (use|choose|pick)|should i (use|choose|pick)|use|using)\s+/i, '').replace(CMPW, ''); } while (x !== y); return x; };
+  const tidy0 = s => tidy(s).replace(/([?.!,;]|:\s).*$/, '').replace(/\s+(in|on|for|here|please|and when|which|when|with)\b.*$/i, '').trim();
   function compare(text, ix, st) {
-    let a, b; for (const re of CMP) { const m = re.exec(text.replace(/\?+\s*$/, '')); if (m) { a = tidy(m[1]); b = tidy(m[2]); if (a && b && !/^(it|that|this)$/i.test(b)) break; } }
+    let a, b; for (const re of CMP) { const m = re.exec(text.replace(/\?+\s*$/, '')); if (m) { a = tidy0(m[1]); b = tidy0(m[2]); if (a && b && !/^(it|that|this)$/i.test(b)) break; } }
     if (a && b && /^(it|that|this)$/i.test(a) && st.about) a = st.about; if (a && b && /^(it|that|this)$/i.test(b) && st.about) b = st.about;
     if (!a || !b || a.split(' ').length > 6 || b.split(' ').length > 6) return null;
     const side = s => { const q = parse(s, ix); return q.terms.length ? q : parse(s, ix, true); };
@@ -3180,7 +3226,37 @@ function create(opts) {
     const miss = bestT || qaHit ? [] : sides.filter(s => !s.d);
     if (miss.length === 2 || !parts.length && !miss.length) return { miss: true, n: 2, parts: [], a, b };
     if (miss.length) { const s = sides.find(x => x.d); const x = part(s.d, s.q, 'define', {}); return { miss: true, n: 1, lost: miss[0].n, has: s.n, parts: parts.length ? parts : [Array.isArray(x) ? x[0] : x], a, b }; }
-    return { parts, a, b, level: bestT || da && db || qaHit ? 'high' : 'medium' };
+    // "which is faster X or Y": a passage that merely names both doesn't settle the comparative
+    const judged = new RegExp('\\b' + CMPW.source.slice(1), 'i').test(text) && !bestT && !(da && db);
+    return { parts, a, b, level: !judged && (bestT || da && db || qaHit) ? 'high' : 'medium' };
+  }
+
+  // two or three questions at once: each part answered, then pulled toward the lesson the others share
+  const homes = new Map(); const homeIx = slugs => { const k = [...slugs].sort().join(' '); if (!homes.has(k)) homes.set(k, makeIndex([...slugs].map(book).filter(Boolean))); return homes.get(k); };
+  const textOf = p => [p.text, p.name, p.code, (p.items || []).join(' '), (p.rows || []).map(r => r.join(' ')).join(' '), p.src && p.src.title].join(' ');
+  const covers = (s, ps) => { const q = parse(s, all()), h = q.hard.length ? q.hard : q.terms, w = h.reduce((a, x) => a + x.w, 0); if (!w) return 1; const t = ' ' + toks(ps.map(textOf).join(' ')).join(' ') + ' '; return h.reduce((a, x) => a + (x.alts.some(([seq]) => seq.every(y => t.includes(' ' + y + ' '))) ? x.w : 0), 0) / w; };
+  function multi(qs, text, st) {
+    const run = (x, prev, ix) => answer(x, prev, { sub: true, dry: true, ix }); const slugOf = r => r && r.level !== 'none' && r.parts[0] && r.parts[0].src ? r.parts[0].src.slug : null;
+    let prev = {}; const rs = qs.map(x => { const r = run(x, prev); if (r.about) prev = { about: r.about, shown: r.parts.map(p => p.src.p) }; return r; });
+    const lesson = page.slug !== 'index' ? page.slug : null, rank = { high: 2, medium: 1, none: 0 };
+    const pull = (i, home, ok) => { const own = slugOf(rs[i]); if (!home.size || own && home.has(own)) return; const r2 = run(qs[i], i && rs[0].about ? { about: rs[0].about } : {}, homeIx(home));
+      if (r2.level !== 'none' && r2.parts.length && ok(rs[i], r2)) rs[i] = r2; };
+    if (courseList.length) {
+      // the first question sets the topic; on a lesson page it is pulled toward this page or the lessons the other parts landed in
+      if (lesson) pull(0, new Set([lesson, ...rs.slice(1).map(slugOf).filter(Boolean)]), (r, r2) => rank[r2.level] >= rank[r.level]);
+      const home = new Set([lesson, slugOf(rs[0])].filter(Boolean)); for (let i = 1; i < rs.length; i++) pull(i, home, (r, r2) => !(r2.kind === 'compare' && r2.soft));
+    }
+    // one passage that answers every part beats a stitched answer
+    const whole = answer(text, st, { sub: true, dry: true }), ws = slugOf(whole), cv = qs.map(x => covers(x, whole.parts.slice(0, 2)));
+    if (whole.level === 'high' && ws && (ws === lesson || rs.some(r => slugOf(r) === ws)) && cv.every(x => x >= .7)) {
+      // only when the stitched answer is weaker: a soft part, a part that misses its own terms, or two parts on one passage
+      const firsts = rs.map(r => r.parts[0] && r.parts[0].src ? r.parts[0].src.slug + r.parts[0].src.p : '');
+      if (rs.some((r, i) => r.level !== 'high' || covers(qs[i], r.parts.slice(0, 2)) < cv[i] - .1 || firsts.indexOf(firsts[i]) !== i)) return whole;
+    }
+    const ok = rs.filter(r => r.level !== 'none' && r.parts.length); if (!(ok.length > 1 || ok.length && rs.length > ok.length)) return null;
+    const parts = [], seen = new Set(); rs.forEach((r, i) => { let n = 0; r.parts.forEach(p => { const k = p.src && p.src.p ? p.src.slug + p.src.p + p.type : JSON.stringify(p).slice(0, 200); if (n >= 2 || seen.has(k)) return; seen.add(k); parts.push(n ? p : Object.assign({ for: qs[i] }, p)); n++; }); });
+    const bad = qs.filter((_, i) => rs[i].level === 'none' || !rs[i].parts.length);
+    return result('multi', bad.length ? 'I found part of that. Nothing here on: “' + bad.join('”, “') + '”' : 'One at a time:', parts.slice(0, 5), bad.length ? 'medium' : 'high', { about: ok[0].about });
   }
 
   // ---------------------------------------------------------------- ask
@@ -3220,11 +3296,10 @@ function create(opts) {
     if (intent === 'prereq') { const r = before(tail); if (r) return r; }
 
     // two or three questions at once
-    if (!o.sub && !linked && !long) { const qs = splitQ(text); if (qs.length > 1) { let prev = {}; const rs = qs.map(x => { const r = answer(x, prev, { sub: true, dry: true }); if (r.about) prev = { about: r.about, shown: r.parts.map(p => p.src.p) }; return r; }); const ok = rs.filter(r => r.level !== 'none' && r.parts.length); if (ok.length > 1 || ok.length && rs.length > ok.length) { const parts = []; rs.forEach((r, i) => r.parts.slice(0, 2).forEach((p, j) => parts.push(j ? p : Object.assign({ for: qs[i] }, p)))); const bad = qs.filter((_, i) => rs[i].level === 'none' || !rs[i].parts.length);
-      return result('multi', bad.length ? 'I found part of that. Nothing here on: “' + bad.join('”, “') + '”' : 'One at a time:', parts.slice(0, 5), bad.length ? 'medium' : 'high', { about: ok[0].about }); } } }
+    if (!o.sub && !linked && !long) { const qs = splitQ(text); if (qs.length > 1) { const r = multi(qs, text, st); if (r) return r; } }
 
-    let res = look(used, intent, here, st, { cloud, clouds, skip, long, full, linked, seen: linked ? st.shown : null });
-    if ((wide || res.level === 'none' || res.level === 'medium' && res.soft && !linked) && courseList.length && !(linked && st.at === page.slug)) {
+    let res = look(used, intent, o.ix || here, st, { cloud, clouds, skip, long, full, linked, seen: linked ? st.shown : null, wide: !!o.ix });
+    if (!o.ix && (wide || res.level === 'none' || res.level === 'medium' && res.soft && !linked) && courseList.length && !(linked && st.at === page.slug)) {
       const far = look(used, intent, all(), st, { cloud, clouds, skip, long, full, linked, wide });
       const rank = { high: 2, medium: 1, none: 0 }; if (rank[far.level] > rank[res.level] || wide && rank[far.level] === rank[res.level] && far.level !== 'none') res = far;
     }
@@ -3239,7 +3314,12 @@ function create(opts) {
     if (!pro || content.length > 2) return false;
     return text.toLowerCase().indexOf(content[0].raw.toLowerCase()) > pro.index; // the pronoun comes first, so it isn't answered in the sentence
   }
-  function splitQ(t) { let v = t.split(/\?+\s*/).map(s => s.trim()).filter(s => s.length > 5); if (v.length < 2) { const m = /^(.{8,}?)[,;]? (?:and|also|then) ((?:what|why|how|when|where|which|who|can|does|is)\b.{6,})$/i.exec(t.replace(/\?+$/, '')); v = m && !CMP.some(r => r.test(t)) && /^(what|why|how|when|where|which|who|explain|define|tell|show)/i.test(m[1]) ? [m[1], m[2]] : v; } return v.slice(0, 3).map(s => s.replace(/^(and|also|then)\s+/i, '')); }
+  function splitQ(t) { // ?, ;, "and also", numbered asks; a bare "and" only before a new question word
+    const mk = /(?:^|\s)\(?([1-5])[.)]\s+/g, ns = [...t.matchAll(mk)].map(m => +m[1]);
+    let v = ns.length > 1 && ns.every((n, i) => n === i + 1) ? t.split(mk).filter((s, i) => i && i % 2 === 0) : t.split(/\?+\s*|;\s+|,?\s+and also\s+|,\s+also\s+/i);
+    v = v.map(s => s.trim().replace(/[?.!,;:]+$/, '')).filter(s => s.length > 5);
+    if (v.length < 2) { const m = /^(.{8,}?)[,;]? (?:and|also|then) ((?:what|why|how|when|where|which|who|can|does|is)\b.{6,})$/i.exec(t.replace(/\?+$/, '')); v = m && !CMP.some(r => r.test(t)) && /^(what|why|how|when|where|which|who|explain|define|tell|show)/i.test(m[1]) ? [m[1], m[2]] : v; }
+    return v.slice(0, 3).map(s => s.replace(/^(and|also|then)\s+/i, '')); }
 
   function pageFor(s) { const q = toks(s).filter(t => !STOP.has(t)); const all1 = all().books.map(b => b.kb).filter(k => k.slug !== 'index'); let best = null; all1.forEach(k => { const t = toks(k.title); const n = q.filter(x => t.includes(x)).length / (q.length || 1) - t.length / 400; if (n > .6 && (!best || n > best.n)) best = { n, k }; }); return best && best.k; }
   function nextUp(text) {
@@ -3259,7 +3339,7 @@ function create(opts) {
   function look(text, intent, ix, st, o) {
     const q0 = parse(text, ix), q = ix === here && intent !== 'define' && page.slug !== 'index' ? onTopic(q0) : q0; const fix = q.fixed.filter(([a, b]) => stem(a.toLowerCase()) !== b && nice(b, ix) !== a.toLowerCase());
     const note = fix.length ? ' (I read ' + fix.map(([a, b]) => '“' + a + '” as *' + nice(b, ix) + '*').join(', ') + '.)' : '';
-    const done = (parts, level, lead, extra) => { const b0 = parts[0] && parts[0].src; const far = b0 && b0.slug !== page.slug && !/^The page for that/.test(lead); lead = (far ? level === 'high' ? 'This page doesn’t cover that, but *' + b0.title + '* does:' : 'This page doesn’t cover that. The closest the course gets is *' + b0.title + '*:' : lead) + note; if (o.wide && b0 && !/^The page for that|side by side/.test(lead)) lead = (level === 'high' ? 'From *' : 'The closest I found is in *') + b0.title + '*:' + note; return result(intent, lead, parts, level, extra); };
+    const done = (parts, level, lead, extra) => { const b0 = parts[0] && parts[0].src; const far = b0 && b0.slug !== page.slug && !/^The page for that/.test(lead); lead = (far ? level === 'high' ? 'This page doesn’t cover that, but *' + b0.title + '* does:' : 'This page doesn’t cover that. The closest the course gets is *' + b0.title + '*:' : lead) + note; if (o.wide && b0 && !/^The page for that|side by side/.test(lead)) lead = (level === 'high' ? 'From *' : 'The closest I found is in *') + b0.title + '*:' + note; return result(intent, lead, parts, level, fix.length ? Object.assign({ fixed: { from: fix[0][0], to: nice(fix[0][1], ix) } }, extra) : extra); };
     const cmpOk = o.clouds.length < 2 || /\bvs\b|versus|differ|compar/i.test(text);
     if (intent === 'compare' && cmpOk || / or /i.test(text) && /\b(should|which|better|use|choose|pick)\b/i.test(text)) {
       const c = compare(text, ix, st);
@@ -3274,7 +3354,9 @@ function create(opts) {
     const g = gist(text); let cur = null; // a phrasing someone wrote down for this passage
     if (g.length && !o.skip) for (const b of ix.books) for (const a of b.asks) { const n = a.w.filter(x => g.includes(x)).length, s = n / (a.w.length + g.length - n); if (s > .74 && (!cur || s > cur.s)) cur = { s, ds: a.ds }; }
     if (cur) return done(compose(cur.ds.map(d => ({ d, s: 99, cov: 1, hit: 9 })), q, intent, { want: 3, cloud: o.cloud }), 'high', 'From *' + (cur.ds[0].sec.h || cur.ds[0].kb.title) + '*:', { about: q.hard.map(x => x.raw).join(' ') || cur.ds[0].name });
-    const subj = subject(text); const ent = subj && !(o.skip && intent !== 'code') ? named(subj, ix) : null;
+    const subj0 = subject(text); const head = subj0.replace(/\s+(do|does|did|in|on|for|within|inside|with|using|work|works|actually)\b.*$/i, '').trim();
+    let subj = subj0, ent = subj && !(o.skip && intent !== 'code') ? named(subj, ix) : null;
+    if (!ent && head && head !== subj0 && head.length > 2 && !(o.skip && intent !== 'code')) { ent = named(head, ix); if (ent) subj = head; }
     // whole-topic questions: "what can go wrong?", "show me the code", "which numbers"
     if (!q.hard.filter(x => !/^(incid|wrong|fail|crash|break|broken|mistak|pitfal|gotcha|cod|snippet|command|script|quer|sql|python|number|latenc|price|pric|rememb|outag|error|piec|compon|troubl|bug|debug|yaml|syntax|lab|option|knob|tun|advantag|disadvantag|bite)/.test(x.t)).length) {
       const pick = { trouble: d => d.p.k === 'incident', code: d => d.p.k === 'code' && d.p.lang !== 'out' && d.p.lang !== 'txt', number: d => d.sec.kind === 'numbers', list: d => d.p.k === 'def' && d.sec.kind === 'pieces', any: null }[intent];
@@ -3283,8 +3365,8 @@ function create(opts) {
     }
     if (ent && /^(define|simple|any|list|where)$/.test(intent) && ent.k !== 'row') {
       const topic = key(ent.name).includes(key(subj)) ? subj : ent.name;
-      const hits = [{ d: ent, s: 99, cov: 1, hit: 9 }]; const open = ent.k === 'about' && book(ent.kb.slug).docs.find(d => d.sec.kind === 'intro' && d.k === 'text' && d.body.length > 90); const rest = open ? [{ d: open, s: 98, cov: 1, hit: 1 }] : search(q, intent === 'simple' ? 'simple' : 'how', ix, o).filter(r => r.d.kb === ent.kb && r.d !== ent && r.d !== ent.card && r.cov > .75 && !/^(code|quiz|row|about|term)$/.test(r.d.k) && key(r.d.name) !== key(ent.name) && worth(r.d.body, q) > q.total * .7);
-      if (rest[0]) hits.push(rest[0]);
+      const hits = [{ d: ent, s: 99, cov: 1, hit: 9 }]; const open = ent.k === 'about' && book(ent.kb.slug).docs.find(d => d.sec.kind === 'intro' && d.k === 'text' && d.body.length > 90); const rest = open ? [{ d: open, s: 98, cov: 1, hit: 1 }] : search(q, intent === 'simple' ? 'simple' : 'how', ix, o).filter(r => r.d.kb === ent.kb && r.d !== ent && r.d !== ent.card && r.cov > .75 && /^(text|qa)$/.test(r.d.p.k) && r.d.k !== 'about' && r.d.item === undefined && !/^(next|lab|numbers|clouds|incidents|sim)$/.test(r.d.sec.kind) && !/^(how to read|sources|read next)/i.test(r.d.h || '') && key(r.d.name) !== key(ent.name) && worth(r.d.body, q) > q.total * .7);
+      if (rest[0] && (open || ent.k === 'about')) hits.push(rest[0]);
       const parts = compose(hits, q, intent === 'where' ? 'where' : 'define', { want: 2, max: 260 });
       return done(parts, 'high', ent.p.go ? 'The page for that is *' + ent.name + '*:' : intent === 'where' ? 'Look in *' + ent.sec.h + '*:' : 'From *' + ent.sec.h + '*:', { about: topic });
     }
@@ -3310,13 +3392,26 @@ function create(opts) {
     if (level === 'high' && strong.k === 'row' && !inHead && intent !== 'number') level = 'medium';
     const amount = intent === 'number' && !/how (big|large)|size/i.test(text) && measureFor(text); if (amount && level === 'high' && !hits.slice(0, 3).some(r => amount.test(r.d.body))) level = 'medium';
     if (gone && level === 'high') level = 'medium'; if (gone >= q.hard.length) level = 'none'; if (gone && q.hard.length < 3) level = 'none';
+    if (level === 'none' && !ent && !o.skip && gone < q.hard.length) { // a scenario: many words, and one passage carries most of them
+      const hw = q.hard.filter(x => !x.gone); let pick = null, pn = 0, pv = 0;
+      if (hw.length >= 4) for (const r of hits.slice(0, 12)) { const st2 = stemsOf(r.d) + toks(r.d.sec.h + ' ' + (r.d.cols || '') + ' ' + (ix === here ? '' : r.d.kb.title)).join(' ') + ' '; const n = hw.filter(x => x.alts.some(([seq, w]) => w > .5 && seq.every(y => st2.includes(' ' + y + ' ')))).length; const v = n - (r.d.k === 'code' && intent !== 'code' ? .6 : 0); if (v > pv) { pv = v; pn = n; pick = r; } }
+      if (pick && pn >= 4 && pn / hw.length >= .45) { hits.splice(hits.indexOf(pick), 1); hits.unshift(pick); level = 'medium'; }
+    }
     if (!q.hard.length) level = q.terms.length && linkedOnly(st) ? 'medium' : 'none';
     if (o.long && level === 'none' && hits[0].hit >= 3) level = 'medium';
     if (o.skip && o.skip.length) { const left = hits.filter(r => !o.skip.includes(r.d.p.i) && r.cov > .6); if (!left.length) return none(q); hits.splice(0, hits.length, ...left); }
     if (level === 'none') return none(q);
+    const qOf = d => { const t = ' ' + toks(d.q || '').join(' ') + ' '; return q.hard.reduce((a, x) => a + (x.alts.some(([seq, w]) => w > .5 && seq.every(y => t.includes(' ' + y + ' '))) ? x.w : 0), 0) / (hardW || 1); };
+    const board = d => /^(interview|quiz)$/.test(d.sec.kind) && qOf(d) < .6 && !/\b(interview|whiteboard|quiz|test me)\b/i.test(text);
+    if (board(hits[0].d) && /^(why|howto|trouble)$/.test(intent)) { const b0 = hits[0], i = hits.slice(1, 10).findIndex(r => !board(r.d) && r.d.k !== 'about' && !/^(intro|lab|sim|next|deeper)$/.test(r.d.sec.kind) && r.d.kb === b0.d.kb && r.s >= b0.s * .5 && r.d.k !== 'code' && (!hardW || inPass(r.d) >= hardW * (cov - .2))); if (i >= 0) { const r = hits.splice(i + 1, 1)[0]; r.s = Math.max(r.s, b0.s); hits.unshift(r); } }
     const floor = hits[0].s * (level === 'high' ? .58 : .75); const enough = hits.filter(r => r.s >= floor && r.d.kb === hits[0].d.kb && inPass(r.d) >= hardW * (cov - .3));
-    const want = level === 'medium' ? (intent === 'compare' ? 2 : 1) : intent === 'code' ? 2 : /^(list|proscons|trouble|any)$/.test(intent) ? 3 : 2;
-    const parts = compose(enough, q, intent, { want, cloud: o.cloud });
+    let want = level === 'medium' ? (intent === 'compare' ? 2 : 1) : intent === 'code' ? 2 : /^(list|proscons|trouble|any)$/.test(intent) ? 3 : 2;
+    if (level === 'medium' && /^(why|howto|trouble|any)$/.test(intent) && hits[0].d.sec.kind === 'intro' && hits[0].d.p.k === 'text' && !o.skip) { // the story names the case; add the passage that explains it
+      const b0 = hits[0], cue = d => Math.min(4, (d.body.match(/\b(cause[sd]?|root cause|fix(es|ed)?|because|so that|instead|look for|check|set |use )/gi) || []).length);
+      let pk = null, pv = 0; for (const r of hits.slice(1, 12)) { const d = r.d; if (d.kb !== b0.d.kb || d.k === 'about' || /^(intro|quiz)$/.test(d.sec.kind) || d.k === 'code' || d.k === 'caption' || r.s < b0.s * .15) continue; const v = r.s * (1 + .25 * cue(d)); if (cue(d) && v > pv) { pv = v; pk = r; } }
+      if (pk) { if (enough.includes(pk)) enough.splice(enough.indexOf(pk), 1); enough.splice(1, 0, pk); want = Math.max(want, 2); }
+    }
+    q.cue = /^(why|trouble|howto)$/.test(intent); const parts = compose(enough, q, intent, { want, cloud: o.cloud });
     if (!parts.length) return none(q);
     const s = hits[0].d; const about = ent ? ent.name : q.hard.filter(x => !x.gone).slice(0, 4).map(x => x.how === 'fix' ? nice(x.t, ix) : x.raw).join(' ') || s.name;
     const at = s.sec.h || s.kb.title; const lead = o.long ? 'That’s a long one, so I looked for ' + q.hard.filter(x => !x.gone).slice(0, 4).map(x => '*' + x.raw + '*').join(', ') + ':' : level === 'medium' ? 'The closest this page gets, from *' + at + '*:' : s.p.go ? 'The page for that is *' + s.name + '*:' : intent === 'where' ? 'Look in *' + at + '*:' : 'From *' + at + '*:';
@@ -3336,6 +3431,21 @@ function create(opts) {
     s = s.replace(/\b(in (simple|plain|easy|layman'?s?)\s?(terms|words|english)?|simply|please|pls|exactly|actually|to me|for (beginners?|dummies)|like i'?m (a |an )?\w+( years? old)?|mean(s|ing)?|stands? for|do(es)?|work(s|ing)?|used for|here|on this page|in this (page|context)|on (aws|gcp|azure)|again|and why.*|matter)\s*$/i, '').trim(); return s.replace(/\b(mean(s)?|stands? for|do(es)?|works?|matter)$/i, '').trim();
   }
 
+  // nearest lessons in the whole course, for answers that are weak or missing
+  function closest(text, about) {
+    if (!courseList.length) return [];
+    const ix = all(), q = parse(text + (about ? ' ' + about : ''), ix); if (!q.hard.length) return [];
+    const seen = new Set(), out = [];
+    for (const r of search(q, 'any', ix, { wide: true }).slice(0, 60)) {
+      const k = r.d.kb; if (k.slug === 'index' || seen.has(k.slug) || r.hit < 1) continue;
+      if (out.length && r.s < .35 * out[0].s) break; seen.add(k.slug);
+      const label = r.d.q || r.d.name || r.d.h || k.title;
+      out.push({ s: r.s, slug: k.slug, title: k.title, label: label.length > 90 ? label.slice(0, 87) + '…' : label, ask: askAbout(r.d) });
+      if (out.length >= 3) break;
+    }
+    return out.map(x => ({ slug: x.slug, title: x.title, label: x.label, ask: x.ask }));
+  }
+
   function suggest() {
     if (suggest.c) return suggest.c; const out = [], add = s => { if (s && out.length < 4 && !out.includes(s) && quick(s) === 'high') out.push(s); };
     if (page.slug === 'index') { ['Where should I start?', 'What is Iceberg?', 'What is a vector index?', 'What is this page about?', 'Where do I learn Kafka?', 'What is RAG?'].forEach(add); return suggest.c = out; }
@@ -3353,7 +3463,9 @@ function create(opts) {
     const items = r.parts.flatMap(p => p.type === 'list' ? p.items : p.type === 'table' ? p.rows.map(x => x[0]) : []);
     r.state = { about: keepTopic ? st.about : r.about || st.about, q: keepTopic ? st.q : r.linked ? st.q || text : text, intent: r.kind, shown: (r.linked ? st.shown || [] : []).concat(shown).slice(-24), items: items.length ? items : keepTopic || r.linked ? st.items : r.parts.map(p => p.name).filter(Boolean), at: r.sources[0] ? r.sources[0].slug : st.at, quiz: r.quiz === undefined ? st.quiz : r.quiz, asked: [...(st.asked || []), String(text || '').toLowerCase()].slice(-12), scope: st.scope };
     if (!r.follow.length && r.parts.length) r.follow = follow(r, { text: text || '', hard: r.about ? [1] : [] }, r.kind, r.state);
-    if (r.soft && !courseList.length) r.needCourse = true; delete r.about; delete r.linked; delete r.soft; delete r.quiz; return r;
+    if (r.soft && !courseList.length) r.needCourse = true;
+    if ((r.level === 'none' || r.level === 'medium') && !r.closest && !/^(hello|thanks|help|quiz)$/.test(r.kind) && !(r.linked && r.level === 'none')) { const c = closest(text || '', r.linked ? st.about : ''); if (c.length) r.closest = c; }
+    r.about = r.state.about || undefined; delete r.linked; delete r.soft; delete r.quiz; if (r.about === undefined) delete r.about; return r;
   }
   return { ask, suggest: () => suggest().slice(), setCourse };
 }
@@ -3376,7 +3488,7 @@ function el(t,c,txt){var n=D.createElement(t);if(c)n.className=c;if(txt!=null)n.
 function add(p){for(var i=1;i<arguments.length;i++)if(arguments[i])p.appendChild(arguments[i]);return p}
 function btn(c,txt,fn){var b=el('button',c,txt);b.type='button';if(fn)b.addEventListener('click',fn);return b}
 var IC={ask:'M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v10a1.5 1.5 0 0 1-1.5 1.5H11l-4.5 3.6V17h-1A1.5 1.5 0 0 1 4 15.5zM8 8.4h8',x:'M6 6l12 12M18 6L6 18',up:'M12 19V5.5M6 11l6-6 6 6',go:'M9 5.5l6.5 6.5L9 18.5',out:'M5 12h13.5M13 6l6 6-6 6',back:'M19 12H5.5M11 6l-6 6 6 6',
- page:'M7 3.8h7l4 4v12.4H7zM10 11.5h5M10 15h5'};
+ page:'M7 3.8h7l4 4v12.4H7zM10 11.5h5M10 15h5',link:'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1'};
 function icon(k,s,w){var N='http://www.w3.org/2000/svg',v=D.createElementNS(N,'svg');[['viewBox','0 0 24 24'],['width',s],['height',s],['fill','none'],['stroke','currentColor'],['stroke-width',w||2.2],['stroke-linecap','round'],['stroke-linejoin','round'],['aria-hidden','true']].forEach(function(a){v.setAttribute(a[0],a[1])});
  var p=D.createElementNS(N,'path');p.setAttribute('d',IC[k]);v.appendChild(p);
  if(k==='ask'){var q=D.createElementNS(N,'path');q.setAttribute('d','M8 12.4h5.5');q.setAttribute('stroke','#fbbf24');q.setAttribute('stroke-width','3');v.appendChild(q)}
@@ -3418,13 +3530,19 @@ var hd=el('header','hd'),tt=el('div'),h2=el('h2','',name);h2.id='t';h2.tabIndex=
 var hb=el('div','hb'),clear=btn('ib','Clear'),shut=btn('ib');clear.setAttribute('aria-label','Clear this conversation');shut.setAttribute('aria-label','Close');add(shut,icon('x',20));add(hb,clear,shut);
 var vow=el('p','vow','Answers come only from this course. No AI, nothing leaves this page.');vow.id='v';if(HOME)add(tt,vow);add(hd,tt,hb,HOME?null:vow);
 var log=el('div','log');log.setAttribute('role','log');log.setAttribute('aria-label','Questions and answers');log.setAttribute('aria-live','off');log.tabIndex=0;
-var ft=el('form','ft'),mode=el('div','mode');mode.setAttribute('role','group');mode.setAttribute('aria-label','Where to look');
+var ft=el('form','ft'),aboutEl=el('div','about'),mode=el('div','mode');mode.setAttribute('role','group');mode.setAttribute('aria-label','Where to look');
 var mP=btn('','This page',function(){setMode('page')}),mC=btn('','Whole course',function(){setMode('course')});add(mode,mP,mC);if(HOME)mode.hidden=true;
-var bx=el('div','bx'),box=el('textarea'),send=el('button','send off');box.rows=1;box.setAttribute('enterkeyhint','send');box.setAttribute('autocomplete','off');send.type='submit';send.setAttribute('aria-label','Ask');add(send,icon('up',20,2.6));add(bx,box,send);add(ft,mode,bx);
-add(panel,hd,log,ft);
+var bx=el('div','bx'),box=el('textarea'),send=el('button','send off');box.rows=1;box.setAttribute('enterkeyhint','send');box.setAttribute('autocomplete','off');send.type='submit';send.setAttribute('aria-label','Ask');add(send,icon('up',20,2.6));add(bx,box,send);aboutEl.hidden=true;add(ft,aboutEl,mode,bx);
+var skip=btn('skip','Skip to the question box',function(){box.focus()});
+add(panel,hd,skip,log,ft);
 var say=el('div','sr');say.setAttribute('role','status');
 add(R,launch,back,scrim,panel,say);
 function tell(s){say.textContent='';setTimeout(function(){say.textContent=s},40)}
+/* the topic the engine is following, shown so "and its cost?" is predictable */
+function aboutNow(){var s=mem.state&&typeof mem.state==='object'?mem.state.about:'';return typeof s==='string'&&s.trim()?s.trim().slice(0,80):''}
+function showAbout(){var a=aboutNow();aboutEl.textContent='';aboutEl.hidden=!a;if(!a)return;
+ var x=btn('ax','',function(){if(mem.state)delete mem.state.about;save();showAbout();tell('Forgot the topic');box.focus({preventScroll:true})});x.setAttribute('aria-label','Stop talking about '+a);add(x,icon('x',14,2.6));
+ add(aboutEl,el('span','ab','Talking about: '),el('b','',a),x)}
 function setMode(m){mem.mode=HOME?'course':m;mP.setAttribute('aria-pressed',String(mem.mode==='page'));mC.setAttribute('aria-pressed',String(mem.mode==='course'));
  var s=mem.mode==='page'?'Ask about this page':'Ask about the whole course';box.placeholder=s;box.setAttribute('aria-label',s);if(built)save()}
 
@@ -3435,7 +3553,7 @@ function same(a,b){return a&&b&&a.slug===b.slug&&idOf(a)===idOf(b)}
 function srcChip(s,texts,label){
  var here=s.slug===KB.slug,n,t=el('span');
  if(here){n=btn('src','',function(){jump(s,texts,n)});add(t,D.createTextNode(label||'Show on page: '),el('b','',s.h||s.title))}
- else{n=el('a','src');n.href=s.slug+'.html'+(idOf(s)?'#ask='+encodeURIComponent(idOf(s)):'');add(t,el('b','',s.title||s.slug));if(s.h&&s.h!==s.title)t.appendChild(D.createTextNode(' · '+s.h))}
+ else{n=el('a','src');n.href=s.slug+'.html'+(idOf(s)?'#ask='+encodeURIComponent(idOf(s)):'');add(t,D.createTextNode(label||'Open lesson: '),el('b','',s.title||s.slug));if(s.h&&s.h!==s.title)t.appendChild(D.createTextNode(' · '+s.h))}
  if(here)add(n,icon('page',18,2),t);else add(n,icon('out',18,2),t);
  return n}
 
@@ -3466,10 +3584,16 @@ function codeBox(p){
  if(cut<L.length){var all=btn('all','Show all '+L.length+' lines',function(){draw(L.length);all.remove();cp.focus({preventScroll:true})});c.appendChild(all)}
  if(note&&!file)c.appendChild(el('p','nt',note));
  return c}
-function copy(t,b){
- function done(ok){b.textContent=ok?'Copied':'Select it';b.classList.toggle('ok',ok);tell(ok?'Copied':'Copying is blocked here. Select the code instead.');clearTimeout(b._t);b._t=setTimeout(function(){b.textContent='Copy';b.classList.remove('ok')},1800)}
+function copy(t,b){var was=b.dataset.l||'Copy';
+ function done(ok){b.textContent=ok?'Copied':'Select it';b.classList.toggle('ok',ok);tell(ok?'Copied':'Copying is blocked here. Select the text instead.');clearTimeout(b._t);b._t=setTimeout(function(){b.textContent=was;b.classList.remove('ok')},1800)}
  function old(){var a=el('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0;top:0';panel.appendChild(a);a.select();var ok=false;try{ok=D.execCommand('copy')}catch(e){}a.remove();b.focus({preventScroll:true});done(ok)}
  try{navigator.clipboard.writeText(t).then(function(){done(true)},old)}catch(e){old()}}
+function linkTo(s){try{return new URL(s.slug+'.html'+(idOf(s)?'#ask='+encodeURIComponent(idOf(s)):''),W.location.href).href}catch(e){return ''}}
+function srcRow(s,words){var r=el('div','srow'),far=s.slug!==KB.slug;
+ if(far)r.appendChild(el('p','tag','From another lesson: '+(s.title||s.slug)));
+ r.appendChild(srcChip(s,words,far?'Open lesson: ':'Show on page: '));
+ var u=linkTo(s);if(u&&idOf(s)){var c=btn('cp lcp','Copy link',function(){copy(u,c)});c.dataset.l='Copy link';c.setAttribute('aria-label','Copy a link to this passage');r.appendChild(c)}
+ return r}
 function tableBox(p){
  var head=list(p.head),rows=list(p.rows).filter(Array.isArray),has=head.some(function(x){return x}),cols=Math.max.apply(0,[head.length].concat(rows.map(function(r){return r.length}))),long=0;
  rows.forEach(function(r){r.forEach(function(c){long=Math.max(long,String(c).length)})});
@@ -3489,25 +3613,55 @@ function part(p){
  if(p.more>0)out.push(el('p','more',p.more+' more on the page'));
  w=w.filter(Boolean).join('\n').split('\n');if(like)w.unshift(like);return{n:out,w:w}}
 function answer(T,fresh){
- var a=T.a,box=el('div','a'),none=a.level==='none',L=plain(a.lead);
+ var a=T.a,box=el('div','a'),none=a.level==='none',med=a.level==='medium',L=plain(a.lead),hasQuiz=list(a.parts).some(function(p){return p&&p.type==='quiz'});
+ var fx=a.fixed&&typeof a.fixed==='object'&&a.fixed.to?a.fixed:null;
+ if(fx){var fp=el('p','fix');add(fp,D.createTextNode('Showing results for '),el('b','',String(fx.to)));if(fx.from)fp.appendChild(D.createTextNode(' (you typed "'+String(fx.from)+'")'));box.appendChild(fp)}
+ if(med)box.appendChild(el('p','badge','Closest match, may not be exactly what you meant'));
  if(a.lead)box.appendChild(stars(el('p','lead'+(none||!list(a.parts).length?' big':'')),a.lead));
  if(T.miss)box.appendChild(el('p','lead',"The rest of the course couldn't be opened, so this is from this page only."));
- var g=null,gs=null,words=[],seen=[];
- function shutG(){if(g&&gs){add(g,srcChip(gs,words));seen.push(gs)}g=null;words=[]}
+ var g=null,gs=null,words=[],seen=[],blocks=[],grps=[];
+ function shutG(){if(g&&gs){g.insertBefore(srcRow(gs,words),g.firstChild);seen.push(gs)}g=null;words=[]}
  list(a.parts).forEach(function(p){
   if(!p||typeof p!=='object')return;
   if(p.type==='quiz'){shutG();gs=null;box.appendChild(quiz(p,T,fresh));return}
-  var s=refs(p.src);if(!g||!same(s,gs)){shutG();g=el('div','grp');gs=s;box.appendChild(g)}
+  var s=refs(p.src);if(!g||!same(s,gs)){shutG();g=el('div','grp');gs=s;box.appendChild(g);grps.push(g)}
   p.lab=!!p.h&&L.indexOf(p.h)<0&&(!s||p.h!==s.h)&&p.h!==p.name;
-  var r=part(p);r.n.forEach(function(x){g.appendChild(x)});words=words.concat(r.w)});
+  var r=part(p);r.n.forEach(function(x){g.appendChild(x)});blocks.push({g:g,n:r.n,len:r.n.reduce(function(m,x){return m+(x.textContent||'').length},0)});words=words.concat(r.w)});
  shutG();
- var extra=list(a.sources).map(refs).filter(function(s){return s&&!seen.some(function(x){return same(x,s)})&&!list(a.parts).some(function(p){return p&&p.type==='quiz'})}).slice(0,4);
+ /* long answers: the first few blocks, the rest behind Show more */
+ if(!hasQuiz&&blocks.length>3){var sum=0,cut=-1;blocks.forEach(function(b,k){if(cut<0&&k>0&&(k>=3||sum+b.len>600))cut=k;sum+=b.len});
+  if(cut>0&&blocks.length-cut>=2){var hid=[],lastG=blocks[cut-1].g;
+   blocks.slice(cut).forEach(function(b){b.n.forEach(function(x){x.hidden=true;hid.push(x)})});
+   grps.forEach(function(x){if(x!==lastG&&grps.indexOf(x)>grps.indexOf(lastG)){x.hidden=true;hid.push(x)}});
+   var mb=btn('lk more-btn','Show more ('+(blocks.length-cut)+' more parts)',function(){hid.forEach(function(x){x.hidden=false});mb.remove();var f=hid.filter(function(x){return x.tagName!=='DIV'||x.className!=='grp'})[0];if(f&&f.focus){f.tabIndex=-1;f.focus({preventScroll:true})}});
+   mb.setAttribute('aria-expanded','false');box.insertBefore(mb,lastG.nextSibling)}}
+ var extra=list(a.sources).map(refs).filter(function(s){return s&&!seen.some(function(x){return same(x,s)})&&!hasQuiz}).slice(0,4);
  if(extra.length){var al=el('div','also');extra.forEach(function(s){al.appendChild(srcChip(s,[]))});box.appendChild(al)}
- var near=list(a.near).filter(function(x){return x&&x.label});
+ var near=list(a.near).filter(function(x){return x&&x.label}),close=list(a.closest).filter(function(x){return x&&(x.label||x.title)&&refs(x)}),other=null;
+ function closeChips(){return chips(close.slice(0,4).map(function(x){var ti=x.title&&x.title!==x.label&&x.slug!==KB.slug?x.title:'';return[x.label||x.title,x.ask||x.label||x.title,ti,x.slug!==KB.slug]}))}
+ if(none){
+  var nb=el('div','fol nc');
+  add(nb,el('p','','This page may not cover that. You could:'),el('ul','tips'));
+  [ 'use a keyword from the lesson, in a few words','ask about one thing at a time',HOME?'':'search the whole course instead'].forEach(function(x){if(x)nb.lastChild.appendChild(el('li','',x))});
+  if(close.length){nb.appendChild(el('p','sub','Closest lessons'));nb.appendChild(closeChips())}
+  var act=el('div','acts next');
+  if(!HOME&&mem.mode==='page')act.appendChild(btn('btn sm','Search whole course',function(){setMode('course');ask(T.q)}));
+  if(!HOME){var br=el('a','btn sm ghost','Browse the lessons');br.href='index.html';act.appendChild(br)}
+  if(act.children.length)nb.appendChild(act);
+  box.appendChild(nb)}
+ else if(med){
+  other=el('div','fol alt');other.hidden=true;other.tabIndex=-1;
+  if(close.length||near.length){other.appendChild(el('p','','Other places it could be'));other.appendChild(close.length?closeChips():chips(near.slice(0,4).map(function(x){return[x.label,x.ask||x.label,x.src&&x.src.slug!==KB.slug?x.src.title:'']})))}
+  else other.appendChild(el('p','','Try again with a keyword from the lesson, or search the whole course.'));
+  var nm=el('div','acts next'),nw=btn('btn sm ghost','Not what I meant',function(){
+   if(!HOME&&mem.mode==='page'){setMode('course');ask(T.q);return}
+   other.hidden=false;nw.setAttribute('aria-expanded','true');nw.hidden=true;other.focus({preventScroll:true});into(other)});
+  nw.setAttribute('aria-expanded','false');nm.appendChild(nw);box.appendChild(nm);box.appendChild(other)}
+ if(!none&&close.length&&!med&&a.level!=='high'){var cb=el('div','fol');add(cb,el('p','','Closest lessons'),closeChips());box.appendChild(cb)}
  if(near.length){var f=el('div','fol near');add(f,el('p','','Nearest topics'),chips(near.slice(0,4).map(function(x){return[x.label,x.ask||x.label,x.src&&x.src.slug!==KB.slug?x.src.title:'']})));box.appendChild(f)}
- else if(list(a.follow).length&&!list(a.parts).some(function(p){return p&&p.type==='quiz'})){var f2=el('div','fol next');add(f2,el('p','',none?'You can ask':'Ask next'),chips(a.follow.slice(0,3).map(function(x){return[x,x]})));box.appendChild(f2)}
+ else if(!close.length&&list(a.follow).length&&!hasQuiz){var f2=el('div','fol next');add(f2,el('p','',none?'You can ask':'Ask next'),chips(a.follow.slice(0,3).map(function(x){return[x,x]})));box.appendChild(f2)}
  return box}
-function chips(L){var u=el('div','chips');L.forEach(function(x){var b=btn('chip','',function(){ask(x[1])});add(b,el('span','',x[0]+(x[2]?' ('+x[2]+')':'')),icon('go',16,2.4));u.appendChild(b)});return u}
+function chips(L){var u=el('div','chips');L.forEach(function(x){var b=btn('chip','',function(){if(x[3]&&mem.mode==='page'&&!HOME)setMode('course');ask(x[1]);if(!phone.matches)box.focus({preventScroll:true})});add(b,el('span','',x[0]+(x[2]?' ('+x[2]+')':'')),icon('go',16,2.4));u.appendChild(b)});return u}
 
 /* ---------- quiz round ---------- */
 function quiz(p,T,fresh){
@@ -3546,13 +3700,17 @@ function build(){
  log.textContent='';turnsEl=el('div');log.appendChild(turnsEl);
  if(!mem.turns.length){hello()}
  else mem.turns.forEach(function(T){try{turnsEl.appendChild(turnBox(T))}catch(e){}});
- tidy();clear.hidden=!mem.turns.length;built=true}
+ tidy();showAbout();clear.hidden=!mem.turns.length;built=true}
 function tidy(){var f=turnsEl.querySelectorAll('.next'),last=turnsEl.lastElementChild;f.forEach(function(x){x.hidden=!last||!last.contains(x)})}
 function hello(old){
  var h=el('div','hello');add(h,el('h3','',HOME?'What do you want to learn?':'What would you like to know?'),el('p','',HOME?"You'll get the exact words from the lessons, and a link to the place they come from.":"You'll get the exact words from this page, and a link to the place they come from."));
  if(old){var u=el('div','undo');add(u,el('span','','Conversation cleared.'),btn('lk','Undo',function(){mem.turns=old.turns;mem.state=old.state;save();build();toLast();box.focus()}));h.appendChild(u)}
- var s=[];try{s=list(eng().suggest()).slice(0,4)}catch(e){}
- if(s.length)h.appendChild(chips(s.map(function(x){return typeof x==='string'?[x,x]:[x.label||x.ask,x.ask||x.label]})));
+ var s=[];try{s=list(eng().suggest()).map(function(x){return typeof x==='string'?[x,x]:[x&&(x.label||x.ask),x&&(x.ask||x.label)]}).filter(function(x){return x[0]})}catch(e){}
+ var G={Learn:[],Check:[],Fix:[]};s.forEach(function(x){var t=x[1];G[/quiz|test me|check my|self.?test/i.test(t)?'Check':/wrong|fail|error|mistake|fix|debug|pitfall|trouble|break/i.test(t)?'Fix':'Learn'].push(x)});
+ var cap=phone.matches?3:6,left=cap;
+ if(!HOME){if(!G.Check.length)G.Check.push(['Quiz me','Quiz me']);if(!G.Fix.length)G.Fix.push(['What can go wrong?','What can go wrong?']);if(!G.Learn.length)G.Learn.push(['What is this page about?','What is this page about?'])}
+ ['Learn','Check','Fix'].forEach(function(k){var m=G[k].slice(0,Math.max(1,Math.min(2,left)));if(!m.length||left<1)return;left-=m.length;var w=el('div','sg');add(w,el('p','gh',k),chips(m));h.appendChild(w)});
+ var hw=el('div','sg');add(hw,el('p','gh','Not sure?'),chips([['What can you do?','What can you do?']]));h.appendChild(hw);
  log.appendChild(h)}
 function toLast(){var t=turnsEl.lastElementChild;if(t)log.scrollTop=t===turnsEl.firstElementChild?0:t.offsetTop+1}
 function askEngine(text){
@@ -3563,21 +3721,29 @@ function askEngine(text){
  var r;
  if(mem.mode==='page'){try{r=run()}catch(e){return Promise.resolve([bad(e)])}
   if(course||!(r&&(r.level==='none'&&r.tryCourse!==false||r.needCourse)))return Promise.resolve([r])}
- var slow=setTimeout(function(){wait.hidden=false;toLast()},250);
- return getCourse().then(function(){clearTimeout(slow);try{return[run()]}catch(e){return[bad(e)]}},function(){clearTimeout(slow);try{return[r||run(),true]}catch(e){return[bad(e)]}})}
-var wait=el('p','lead','Opening the rest of the course…');
+ var slow=setTimeout(function(){waitBtn.hidden=!r;wait.hidden=false;toLast()},250);
+ var load=getCourse().then(function(){clearTimeout(slow);try{return[run()]}catch(e){return[bad(e)]}},function(){clearTimeout(slow);try{return[r||run(),true]}catch(e){return[bad(e)]}});
+ if(!r)return load;
+ return Promise.race([load,new Promise(function(ok){stopWait=function(){clearTimeout(slow);ok([r])}})])}
+var wait=el('p','lead'),stopWait=null,waitBtn=btn('lk','Use this page only',function(){if(stopWait)stopWait()});
+wait.setAttribute('role','status');add(wait,el('span','','Opening the rest of the course… '),waitBtn);
 function ask(text){
  text=String(text).replace(/\r/g,'').trim();if(!text||busy)return;busy=true;
  var T={q:text.length>1500?text.slice(0,1500)+'…':text},h=log.querySelector('.hello');if(h)h.remove();
  var t=turnBox(T,true);turnsEl.appendChild(t);wait.hidden=true;t.appendChild(wait);toLast();clear.hidden=false;
  return askEngine(text.slice(0,8000)).then(function(r){
-  wait.remove();var a=r[0]||{level:'none',lead:"This page doesn't cover that.",parts:[]};
-  T.a={kind:a.kind,level:a.level,lead:a.lead,parts:a.parts,sources:a.sources,near:a.near,follow:a.follow};if(r[1]&&(a.level==='none'||mem.mode==='course'))T.miss=1;
+  stopWait=null;wait.remove();var a=r[0]||{level:'none',lead:"This page doesn't cover that.",parts:[]};
+  T.a={kind:a.kind,level:a.level,lead:a.lead,parts:a.parts,sources:a.sources,near:a.near,follow:a.follow,about:a.about,fixed:a.fixed,closest:list(a.closest).slice(0,4)};if(r[1]&&(a.level==='none'||mem.mode==='course'))T.miss=1;
   var n;try{n=answer(T,true)}catch(e){T.a={level:'none',lead:'That answer could not be shown.',parts:[]};n=answer(T,true)}
-  t.appendChild(n);mem.turns.push(T);if(a.state)mem.state=a.state;save();
+  t.appendChild(n);mem.turns.push(T);if(a.state)mem.state=a.state;if(typeof a.about==='string'&&a.about){if(!mem.state||typeof mem.state!=='object')mem.state={};mem.state.about=a.about}save();showAbout();
   while(turnsEl.children.length>KEEP)turnsEl.firstElementChild.remove();
   tidy();toLast();busy=false;
-  var x=n.querySelector('.tx,.def p,.li li,.qz h4,.tb,.cd .nm');tell(plain(a.lead)+' '+(x?x.textContent.slice(0,400):''))})}
+  var x=n.querySelector('.tx:not([hidden]),.def p,.li li,.qz h4,.tb,.cd .nm'),ns=list(a.sources).length,nf=n.querySelectorAll('.chip').length,m=[plain(a.lead)];
+  if(a.level==='none')m.push('Nothing found for that.');else if(a.level==='medium')m.push('Closest match, may not be exactly what you meant.');
+  if(a.fixed&&a.fixed.to)m.push('Showing results for '+a.fixed.to+'.');
+  if(x)m.push(x.textContent.slice(0,400));
+  if(ns)m.push(ns+(ns>1?' sources.':' source.'));if(nf)m.push(nf+(nf>1?' suggestions follow.':' suggestion follows.'));
+  tell(m.join(' '))})}
 
 /* ---------- open, close, peek ---------- */
 var openNow=false,from=null;
@@ -3590,7 +3756,7 @@ var keepY=0;
 function peek(){keepY=log.scrollTop;panel.hidden=true;scrim.hidden=true;back.hidden=false}
 function unpeek(){back.hidden=true;panel.hidden=false;scrim.hidden=false;log.scrollTop=keepY;if(from&&from.isConnected)from.focus({preventScroll:true});else h2.focus({preventScroll:true});wipe()}
 launch.addEventListener('click',open);shut.addEventListener('click',close);scrim.addEventListener('click',close);back.addEventListener('click',unpeek);
-clear.addEventListener('click',function(){var old={turns:mem.turns,state:mem.state};mem.turns=[];mem.state=null;save();log.textContent='';turnsEl=el('div');log.appendChild(turnsEl);hello(old);clear.hidden=true;log.scrollTop=0;tell('Conversation cleared');if(phone.matches)h2.focus();else box.focus()});
+clear.addEventListener('click',function(){var old={turns:mem.turns,state:mem.state};mem.turns=[];mem.state=null;save();showAbout();log.textContent='';turnsEl=el('div');log.appendChild(turnsEl);hello(old);clear.hidden=true;log.scrollTop=0;tell('Conversation cleared');if(phone.matches)h2.focus();else box.focus()});
 
 /* ---------- typing ---------- */
 var recall=-1;
