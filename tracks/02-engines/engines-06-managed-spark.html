@@ -1641,7 +1641,7 @@ function start(B) {
         o.extra.push({ el: pg, t: D * (j * 172 + 20) / WD });
       });
       o.lab = svg('text', { class: 'tsm fade hid', x: X0 + 4 * 172 + 4, y: by + 15, style: '--t:#334155;font-weight:800' }, g, '? minutes');
-      o.lab2 = svg('text', { class: 'tsm fade hid', x: X0 + 4 * 172 + 4, y: by + 31, style: '--t:#475569' }, g, 'no current vendor number');
+      o.lab2 = svg('text', { class: 'tsm fade hid', x: X0 + 4 * 172 + 4, y: by + 31, style: '--t:#475569;font-size:11.5px' }, g, 'no current vendor number');
       o.tLab = D * (4 * 172) / WD;
     } else {
       const xa = xs(d.a), xb = xs(d.b);
@@ -1662,7 +1662,7 @@ function start(B) {
         o.parts.push(r1, r2); o.tLab = D * (xa - X0) / WD;
       }
       const inside = xb > 960;
-      o.lab = svg('text', { class: 'tx fade hid' + (inside ? ' r' : ''), x: inside ? xb - 10 : xb + 10, y: by + 22, style: `--t:${inside ? '#0b1020' : d.c};font-size:16px` }, g, d.lab);
+      o.lab = svg('text', { class: 'tx fade hid' + (inside ? ' r' : ''), x: inside ? xb - 10 : xb + 10, y: by + 22, style: `--t:${inside ? '#0b1020' : d.c};font-size:${inside ? 14.5 : 16}px` }, g, d.lab);
       // "ready" check where the session can first take tasks
       const rx = X0 + WD * o.tLab / D;
       o.ok = svg('g', { transform: `translate(${rx} ${by})` }, g);
@@ -1671,11 +1671,11 @@ function start(B) {
       svg('path', { d: 'M-4 0l3 3 5-6', fill: 'none', stroke: '#047857', 'stroke-width': 2.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, o.okIn);
     }
     if (d.meter) {
-      o.mt = svg('text', { class: 'tsm fade hid', x: CHIPX, y: by + 12, style: '--t:#78350f;font-weight:800' }, g, 'idle meter, 5 warm workers (4 vCPU, 16 GB):');
+      o.mt = svg('text', { class: 'tsm fade hid', x: CHIPX, y: by + 12, style: '--t:#78350f;font-weight:800;font-size:12px' }, g, 'idle meter, 5 warm workers (4 vCPU, 16 GB):');
       const t2 = svg('text', { class: 'tx fade hid', x: CHIPX, y: by + 30, style: '--t:#78350f' }, g);
       o.mv = svg('tspan', {}, t2, '$0.00'); svg('tspan', { class: 'tsm', dx: 8, style: '--t:#78350f' }, t2, 'for 15 min idle before auto-stop');
       o.mt2 = t2;
-      o.mt3 = svg('text', { class: 'tsm fade hid', x: CHIPX, y: by + 46, style: '--t:#92400e' }, g, '15 min idle, compressed to 2.4 s · your bill');
+      o.mt3 = svg('text', { class: 'tsm fade hid', x: CHIPX, y: by + 46, style: '--t:#92400e;font-size:12px' }, g, '15 min idle, compressed to 2.4 s · your bill');
     }
     if (d.bill) {
       o.bc = svg('g', { class: 'bchip fade hid' }, g);
@@ -1868,7 +1868,7 @@ function start(B) {
     const lines = lane.store ? [['✓ read from serverless storage', '#047857'], ['worker-2 stopped billing when released,', '#475569'], ['not when the job ended', '#475569']]
       : lane.victim === 1 ? [['✕ FetchFailedException: map 1 lost', '#be123c'], ['→ only map 1 re-runs, on core-1', '#9f1239'], ['4 failed attempts in a row fail the job', '#9f1239']]
       : [['✓ all 3 outputs read from primaries', '#047857'], ['secondary loss costs only the task', '#475569'], ['it was running at the time', '#475569']];
-    lines.forEach(([txt, c], j) => o.st.push(svg('text', { class: (j ? 'tsm' : 'tx') + ' fade hid', x: sx, y: sy + (lane.store ? 4 : 0) + j * 18 + (j ? 2 : 0), style: `--t:${c};font-weight:800` }, g, txt)));
+    lines.forEach(([txt, c], j) => o.st.push(svg('text', { class: (j ? 'tsm' : 'tx') + ' fade hid', x: sx, y: sy + (lane.store ? 4 : 0) + j * 18 + (j ? 2 : 0), style: `--t:${c};font-weight:800${j ? ';font-size:12.5px' : ''}` }, g, txt)));
     return o;
   });
   const end = $('#b2end');
@@ -2015,7 +2015,7 @@ function start(B) {
   });
   const pill = (x, y, txt) => { const pg = svg('g', { class: 'fade hid' }, g); svg('rect', { class: 'pn c2r', x: x + 60, y, width: 200, height: 18, rx: 9, 'stroke-width': 2 }, pg); svg('text', { class: 'ptx small c', x: x + 160, y: y + 13 }, pg, txt); return pg; };
   const pillP = pill(CX[1], RY(6) - 15, 'ColumnarToRow');
-  const banner = (o, txt, c) => { svg('rect', { x: o.x, y: RY(NS) + 18, width: CW, height: 30, rx: 8, fill: '#fff', stroke: c, 'stroke-width': 2 }, o.ban); svg('text', { class: 'tsm', x: o.x + 12, y: RY(NS) + 38, style: `--t:${c};font-weight:800` }, o.ban, txt); };
+  const banner = (o, txt, c) => { svg('rect', { x: o.x, y: RY(NS) + 18, width: CW, height: 30, rx: 8, fill: '#fff', stroke: c, 'stroke-width': 2 }, o.ban); svg('text', { class: 'tsm', x: o.x + 12, y: RY(NS) + 38, style: `--t:${c};font-weight:800;font-size:13px` }, o.ban, txt); };
   banner(C[2], 'SET spark.sql.ansi.enabled = true', '#be123c');
   banner(C[1], '+ a Python UDF on amount', '#be123c');
   banner(C[0], 'the baseline every engine starts from', '#1d4ed8');
