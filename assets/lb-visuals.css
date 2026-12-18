@@ -1,0 +1,81 @@
+/* Learning Bytes shared visual patterns. Usage: docs/lb-visuals.md
+   Uses the lesson's own tokens (--ink, --line, --deep, --ok, --bad, --amb, --sans, --mono) with fallbacks. */
+.lbv{--lbv-ink:var(--ink,#0b1020);--lbv-ink2:var(--ink2,#334155);--lbv-ink3:var(--ink3,#475569);--lbv-line:var(--line,#e2e8f0);--lbv-line2:var(--line2,#cbd5e1);--lbv-deep:var(--deep,#1e1b4b);--lbv-acc:var(--av,#4338ca);--lbv-acc-l:var(--av-l,#eef2ff);--lbv-ok:var(--ok,#047857);--lbv-ok-l:var(--ok-l,#d1fae5);--lbv-bad:var(--bad,#e11d48);--lbv-bad-l:var(--bad-l,#ffe4e6);--lbv-amb:var(--amb-d,#854d0e);--lbv-amb-l:var(--amb-l,#fef3c7);
+  margin:18px 0;padding:16px;border:1px solid var(--lbv-line);border-radius:14px;background:#fff;color:var(--lbv-ink);font:15px/1.5 var(--sans,system-ui,sans-serif)}
+.lbv figcaption,.lbv .lbv-cap{margin-top:10px;color:var(--lbv-ink3);font-size:14px}
+.lbv-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.lbv button{min-height:44px;padding:0 16px;border:1px solid var(--lbv-line2);border-radius:10px;background:#fff;color:var(--lbv-ink);font:700 14px/1 var(--sans,system-ui,sans-serif);cursor:pointer}
+.lbv button:hover{border-color:var(--lbv-acc)}
+.lbv button[disabled]{opacity:.45;cursor:default}
+.lbv button.lbv-primary{border-color:var(--lbv-deep);background:var(--lbv-deep);color:#fff}
+.lbv :focus-visible{outline:3px solid var(--lbv-acc);outline-offset:2px}
+.lbv-ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:44px;margin-top:12px}
+.lbv-count{margin-left:auto;color:var(--lbv-ink3);font:600 13px/1 var(--mono,ui-monospace,monospace)}
+
+/* 1 · Step-through diagram */
+.lbv-stage{overflow-x:auto}
+.lbv-stage svg{display:block;width:100%;height:auto}
+.lbv-stage svg text{font-family:var(--sans,system-ui,sans-serif)}
+.lbv-js .lbv-steps [data-step]{opacity:.18;transition:opacity .35s}
+.lbv-js .lbv-steps [data-step].lbv-on{opacity:1}
+.lbv-js .lbv-steps [data-step].lbv-now>*:first-child{stroke:var(--lbv-acc);stroke-width:3}
+.lbv-steplist{margin:12px 0 0;padding-left:22px}
+.lbv-steplist li{margin:4px 0}
+.lbv-js .lbv-steps .lbv-steplist{padding:10px 12px;border-radius:10px;background:var(--lbv-acc-l);list-style:none;min-height:3em}
+.lbv-js .lbv-steps .lbv-steplist li{display:none;margin:0}
+.lbv-js .lbv-steps .lbv-steplist li.lbv-now{display:block}
+.lbv-steplist b.lbv-n{margin-right:6px;color:var(--lbv-acc);font-family:var(--mono,ui-monospace,monospace)}
+
+/* 2 · Predict, then reveal */
+.lbv-predict{border-left:5px solid var(--lbv-acc)}
+.lbv-predict .lbv-q{margin:0 0 10px;font-weight:700}
+.lbv-predict fieldset{margin:0;padding:0;border:0}
+.lbv-predict label{display:flex;gap:10px;align-items:flex-start;margin:6px 0;padding:10px 12px;border:1px solid var(--lbv-line);border-radius:10px;cursor:pointer}
+.lbv-predict label:has(input:checked){border-color:var(--lbv-acc);background:var(--lbv-acc-l)}
+.lbv-predict input{margin-top:4px;accent-color:var(--lbv-acc)}
+.lbv-predict label.lbv-right{border-color:var(--lbv-ok);background:var(--lbv-ok-l)}
+.lbv-predict label.lbv-wrong{border-color:var(--lbv-bad);background:var(--lbv-bad-l)}
+.lbv-predict .lbv-tag{margin-left:auto;font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.lbv-answer{margin-top:12px;padding:12px;border-radius:10px;background:#f8fafc}
+.lbv-answer>:first-child{margin-top:0}.lbv-answer>:last-child{margin-bottom:0}
+.lbv-js .lbv-predict:not(.lbv-done) .lbv-answer{display:none}
+
+/* 3 · Before / after toggle */
+.lbv-tabs{display:flex;flex-wrap:wrap;gap:6px;min-height:44px;margin-bottom:12px}
+.lbv-tabs [role=tab][aria-selected=true]{border-color:var(--lbv-deep);background:var(--lbv-deep);color:#fff}
+.lbv-panels{display:grid}
+.lbv-js .lbv-compare .lbv-panel{grid-area:1/1;visibility:hidden}
+.lbv-js .lbv-compare .lbv-panel.lbv-now{visibility:visible}
+.lbv-panel>h4:first-child{margin:0 0 6px}
+.lbv-compare .lbv-panel+.lbv-panel{margin-top:14px}
+.lbv-js .lbv-compare .lbv-panel+.lbv-panel{margin-top:0}
+.lbv-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0 0;padding:0;list-style:none}
+.lbv-stats li{padding:8px 10px;border:1px solid var(--lbv-line);border-radius:10px}
+.lbv-stats small{display:block;color:var(--lbv-ink3);font-size:12.5px}
+.lbv-stats b{font:800 18px/1.2 var(--mono,ui-monospace,monospace)}
+
+/* 4 · Numbers at scale */
+.lbv-scale ul{margin:0;padding:0;list-style:none}
+.lbv-scale li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;margin:0 0 10px}
+.lbv-scale .lbv-k{font-size:14px}
+.lbv-scale .lbv-v{font:700 14px/1.4 var(--mono,ui-monospace,monospace);text-align:right}
+.lbv-scale li::after{content:"";grid-column:1/-1;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--lbv-c,var(--lbv-acc)) var(--w,0%),#f1f5f9 var(--w,0%))}
+.lbv-scale li[data-tone=bad]{--lbv-c:var(--lbv-bad)}
+.lbv-scale li[data-tone=ok]{--lbv-c:var(--lbv-ok)}
+.lbv-scale li[data-tone=warn]{--lbv-c:#d97706}
+
+/* 5 · Incident timeline */
+ol.lbv-timeline{list-style:none;padding:16px 16px 16px 20px}
+.lbv-timeline>li{position:relative;margin:0;padding:0 0 16px 22px;border-left:3px solid var(--lbv-line2)}
+.lbv-timeline>li:last-child{padding-bottom:0}
+.lbv-timeline>li::before{content:"";position:absolute;left:-9px;top:3px;width:15px;height:15px;border-radius:50%;background:#fff;border:3px solid var(--lbv-c,var(--lbv-ink3))}
+.lbv-timeline>li[data-phase=normal]{--lbv-c:var(--lbv-ok)}
+.lbv-timeline>li[data-phase=broke]{--lbv-c:var(--lbv-bad)}
+.lbv-timeline>li[data-phase=fix]{--lbv-c:var(--lbv-acc)}
+.lbv-timeline time{margin-right:8px;font:700 13px/1 var(--mono,ui-monospace,monospace);color:var(--lbv-ink2)}
+.lbv-phase{display:inline-block;margin-right:8px;padding:2px 8px;border-radius:999px;background:#f1f5f9;color:var(--lbv-c,var(--lbv-ink3));font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.lbv-timeline p{margin:4px 0 0;color:var(--lbv-ink2)}
+
+@media (max-width:520px){.lbv{padding:12px}.lbv-count{margin-left:0;width:100%}}
+@media (prefers-reduced-motion:reduce){.lbv *,.lbv *::before,.lbv *::after{transition:none!important;animation:none!important}}
+@media print{.lbv-js .lbv-predict .lbv-answer,.lbv-js .lbv-compare .lbv-panel{display:block;visibility:visible}.lbv-ctrl,.lbv-tabs{display:none}}
