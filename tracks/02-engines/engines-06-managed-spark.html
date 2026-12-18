@@ -72,8 +72,8 @@ h1{margin:8px 0 6px;font-size:clamp(28px,3.6vw,44px);line-height:1.05;letter-spa
 
 /* svg atoms */
 .bx{fill:var(--f);stroke:var(--b);stroke-width:2}
-.tx{font:700 13px var(--mono);fill:var(--t,#0b1020)}
-.tsm{font:600 11px var(--mono);fill:var(--t,#334155)}
+.tx{font:700 15px var(--mono);fill:var(--t,#0b1020)}
+.tsm{font:600 14px var(--mono);fill:var(--t,#334155)}
 .tlb{font:800 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;fill:#475569}
 .tq{font:700 14px var(--mono);fill:#0b1020}
 .c{text-anchor:middle}.r{text-anchor:end}
@@ -386,8 +386,8 @@ pre.sch{margin:0 0 6px;padding:8px 10px;background:#fff;border:1.5px solid #c7d2
 .flag:empty{display:none}
 @media (max-width:760px){.mrow{grid-template-columns:110px minmax(0,1fr) 74px}.mrow .v.mo{display:none}.mrow .meta{grid-column:1/4}}
 /* clouds grid: 9 platforms */
-.cgrid.g9{grid-template-columns:minmax(104px,.75fr) repeat(9,minmax(0,1fr));font-size:12px}
-@media (max-width:1240px){.cgrid.g9{min-width:1180px}.cwrap{overflow-x:auto;padding-bottom:8px}}
+.cgrid.g9{grid-template-columns:minmax(104px,.75fr) repeat(6,minmax(0,1fr));font-size:12px}
+@media (max-width:1240px){.cgrid.g9{min-width:900px}.cwrap{overflow-x:auto;padding-bottom:8px}}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0;padding:0;list-style:none}
 .chips li{font:700 12.5px/1.3 var(--sans);padding:6px 10px;border-radius:999px;background:#fff;border:1.5px dashed #94a3b8;color:var(--ink2)}
 .chips li b{color:var(--ink)}
@@ -524,6 +524,7 @@ pre.sch{margin:0 0 6px;padding:8px 10px;background:#fff;border:1.5px solid #c7d2
 .kg.flash{animation:kf .6s var(--ease)}
 .illu{margin:8px 0 0;font:600 12px/1.4 var(--sans);color:var(--ink3)}
 .illu b{color:#9f1239}
+#kv .tsm,#kv .tlb{font:700 18px var(--sans);letter-spacing:0;text-transform:none}#kv .tlb{fill:#475569}
 #kv .kt{transition:transform .6s var(--ease),opacity .4s,fill .3s,stroke .3s}
 #kv .kf{transition:fill .3s,stroke .3s,opacity .4s}
 #kv .ksl.off{opacity:0}
@@ -550,6 +551,8 @@ pre.sch{margin:0 0 6px;padding:8px 10px;background:#fff;border:1.5px solid #c7d2
 
 /* tap-fit */@media (pointer:coarse),(max-width:760px){button.term{padding:10px 3px;margin:-10px -3px}.cpy{min-height:40px;min-width:48px}input[type=checkbox]{width:22px;height:22px}}
 </style>
+<link rel="stylesheet" href="lb-visuals.css">
+<script src="lb-visuals.js"></script>
 </head>
 <body>
 <!--edu-nav:start-->
@@ -616,7 +619,8 @@ html{scroll-padding-top:64px}
  <div class="wrapc">
   <p class="kick" style="--c:#be123c"><span class="dot"></span>Engines 06 · Managed Spark compared</p>
   <h1>Managed Spark compared: EMR vs Dataproc vs Databricks vs Fabric</h1>
-  <p class="lede">The same PySpark job runs on all of them. What changes is underneath: who starts the machines and when, which engine runs the plan, where the <button type="button" class="term" data-t="shuffle">shuffle</button> bytes live, which catalog finds the table, and which meter is ticking. Meet the 12 pieces, then watch three of those differences happen for real. A naming note first: Google renamed Dataproc to <b>Managed Service for Apache Spark</b> in April 2026. The <span class="mono">gcloud dataproc</span> commands didn't change, so this page uses both names. Any <span style="text-decoration:underline dotted;text-underline-offset:.18em">dotted word</span> explains itself on hover, tap or focus.</p>
+  <p class="lede">The nightly revenue job has to land by 06:00. Last night it finished at 06:10, after a Spot cluster lost a third of its nodes and Spark re-ran the shuffle. The bill doubled too. The team asks one question: would <b>EMR</b>, <b>Dataproc</b>, <b>Databricks</b> or <b>Fabric</b> have done better? The same PySpark runs on all four. Only the machinery underneath differs.</p>
+  <p class="sent" style="margin:8px 0 0;font-size:14px"><b>Illustrative scenario, built from public docs and issue reports.</b> One 500 GB nightly job follows us through every section. Google renamed Dataproc to <b>Managed Service for Apache Spark</b> in April 2026; the <span class="mono">gcloud dataproc</span> commands did not change. <span style="text-decoration:underline dotted;text-underline-offset:.18em">Dotted words</span> explain themselves on hover, tap or focus.</p>
   <nav aria-label="On this page"><ul class="toc">
    <li><a class="home" href="index.html">Curriculum home</a></li>
    <li><a href="#pieces">Pieces</a></li>
@@ -644,7 +648,21 @@ html{scroll-padding-top:64px}
    <h2 id="h-cast">Meet the pieces</h2>
    <p class="flow3"><span class="sr">In order: </span><span class="g" style="--b:#c2410c;--f:#ffedd5;--t:#7c2d12">1–7 Where Spark runs</span> <span class="ar" aria-hidden="true">→</span> <span class="g" style="--b:#6d28d9;--f:#ede9fe;--t:#3b0764">8–12 The five things that differ</span></p>
   </div>
-  <p class="sent runex" style="margin:10px 0 2px;font-size:15px"><b>The job we follow everywhere on this page:</b> read 500 GB of <span class="mono">lake.sales</span>, join the 4 MB <span class="mono">lake.stores</span> table to drop sales from closed stores, sum revenue by customer and day, write <span class="mono">lake.customer_daily_revenue</span>. Millions of customer-day groups barely shrink before the shuffle, so about 120 GB crosses it. Keep that job in mind; the twelve pieces below are what it touches.</p>
+  <p class="sent runex" style="margin:10px 0 2px;font-size:15px"><b>The job:</b> read 500 GB of <span class="mono">lake.sales</span>, join the 4 MB <span class="mono">lake.stores</span>, sum revenue by customer and day. About 120 GB crosses the shuffle. Here is one night of it, with the Spot loss that hurt.</p>
+  <figure class="lbv lbv-steps" data-lbv="steps">
+   <div class="lbv-stage"><svg viewBox="0 0 360 290" role="img" aria-label="One night of the job: the driver is submitted, four workers start, worker 3 is lost with its shuffle files, the map stage re-runs">
+    <g data-step="1"><rect x="110" y="10" width="140" height="44" rx="8" fill="#e0e7ff" stroke="#4338ca" stroke-width="2"/><text x="180" y="38" text-anchor="middle" font-size="15" font-weight="700" fill="#1e1b4b">Driver: job in</text></g>
+    <g data-step="2"><path d="M180 54V80M50 80H310M50 80V108M140 80V108M230 80V108M310 80V108" stroke="#475569" stroke-width="2" fill="none"/><g font-size="14" font-weight="700" fill="#1e293b" text-anchor="middle"><rect x="12" y="108" width="76" height="52" rx="8" fill="#ffedd5" stroke="#c2410c" stroke-width="2"/><text x="50" y="140">Node 1</text><rect x="102" y="108" width="76" height="52" rx="8" fill="#ffedd5" stroke="#c2410c" stroke-width="2"/><text x="140" y="140">Node 2</text><rect x="192" y="108" width="76" height="52" rx="8" fill="#ffedd5" stroke="#c2410c" stroke-width="2"/><text x="230" y="140">Node 3</text><rect x="272" y="108" width="76" height="52" rx="8" fill="#ffedd5" stroke="#c2410c" stroke-width="2"/><text x="310" y="140">Node 4</text></g></g>
+    <g data-step="3"><rect x="192" y="108" width="76" height="52" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="3" stroke-dasharray="6 4"/><text x="230" y="140" text-anchor="middle" font-size="14" font-weight="700" fill="#7f1d1d">LOST</text><text x="230" y="184" text-anchor="middle" font-size="14" font-weight="700" fill="#7f1d1d">its shuffle files are gone</text></g>
+    <g data-step="4"><rect x="12" y="204" width="336" height="64" rx="8" fill="#ede9fe" stroke="#6d28d9" stroke-width="2"/><text x="180" y="232" text-anchor="middle" font-size="14" font-weight="700" fill="#3b0764">Map stage runs again</text><text x="180" y="254" text-anchor="middle" font-size="14" fill="#3b0764">on nodes 1, 2, 4</text></g>
+   </svg></div>
+   <ol class="lbv-steplist">
+    <li>You submit the job. The driver turns it into stages and tasks.</li>
+    <li>Four machines start. On a cluster this takes about 5 minutes; serverless starts in seconds to a minute or two.</li>
+    <li>The cloud takes back Spot node 3. Its <button type="button" class="term" data-t="shuffle">shuffle files</button> go with it.</li>
+    <li>Reducers hit <button type="button" class="term" data-t="fetchfail">FetchFailedException</button>. Spark re-runs the map stage. Four failed attempts in a row fail the job.</li>
+   </ol>
+  </figure>
   <ol class="cards" id="cards"></ol>
  </div>
 </section>
@@ -656,11 +674,11 @@ html{scroll-padding-top:64px}
    <div>
     <p class="kick" style="--c:#a16207"><span class="dot"></span>1 · Start-up</p>
     <h2 id="h-b1">Same click, six clocks</h2>
-    <p class="sent">Press Run and something has to find machines, boot an image and start a Spark driver. The fast lanes skip that because the machines are already running in a <button type="button" class="term" data-t="warm">warm pool</button>. Someone pays for those idle machines. With a Fabric <button type="button" class="term" data-t="starter">starter pool</button> it's Microsoft. With EMR Serverless <button type="button" class="term" data-t="preinit">pre-initialized capacity</button>, it's you, until auto-stop.</p>
+    <p class="sent">The nightly job starts at 02:00. Something has to find machines, boot an image and start a Spark driver. Fast lanes skip that because machines already run in a <button type="button" class="term" data-t="warm">warm pool</button>. Someone pays for them: Microsoft for a Fabric <button type="button" class="term" data-t="starter">starter pool</button>, you for EMR Serverless <button type="button" class="term" data-t="preinit">pre-initialized capacity</button>.</p>
    </div>
    <button class="replay" type="button" data-replay="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Replay<span class="sr"> scene 1</span></button>
   </div>
-  <p class="fcap">Time from Run to a Spark session that can take tasks. <b>Square-root scale:</b> the early seconds are stretched so 5 s and 6 min both fit, which is why the 5 s gap looks almost as wide as the 2-to-6-minute stretch. Only start times printed in vendor docs on 7 Dec 2026 are solid bars.</p>
+  <p class="fcap">Time from Run to a Spark session that can take tasks. Square-root scale. Solid bars: start times printed in vendor docs.</p>
   <ul class="lgd" aria-label="Legend">
    <li><span class="sq warm" aria-hidden="true"></span>filled squares: machines already running (a warm pool)</li>
    <li><span class="sq" aria-hidden="true"></span>grey squares: nothing running yet</li>
@@ -669,7 +687,7 @@ html{scroll-padding-top:64px}
   </ul>
   <div class="scroll"><div class="stage" id="st1">
    <svg viewBox="0 0 1200 560" role="img" aria-labelledby="t1">
-    <title id="t1">Six lanes start at the same moment. Fabric starter pool is ready in 5 to 10 seconds because Microsoft keeps Medium-node clusters running. EMR Serverless with pre-initialized capacity starts in seconds, but you pay for the warm workers while idle until auto-stop after 15 minutes. Databricks serverless performance-optimized mode is typically under a minute, standard mode 4 to 6 minutes. Fabric falls back to an on-demand cluster in 2 to 5 minutes with Private Link, Managed VNet or non-Medium nodes. Classic clusters on EMR, Databricks and GCP must launch VMs, boot an image and run bootstrap scripts; no current vendor number was found, so that lane is drawn dashed.</title>
+    <title id="t1">Six start-up lanes from one click. Fabric starter pool: 5 to 10 s. EMR Serverless with pre-initialized capacity: seconds, idle workers billed until auto-stop (15 min). Databricks serverless: under 1 min (performance-optimized) or 4 to 6 min (standard). Fabric fallback: 2 to 5 min. Classic clusters on EMR, Databricks and GCP boot VMs first; no vendor number.</title>
     <defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#f8fafc"/><line x1="0" y1="0" x2="0" y2="8" stroke="#cbd5e1" stroke-width="3"/></pattern></defs>
     <g id="ax1"></g>
     <g id="ln1"></g>
@@ -680,14 +698,12 @@ html{scroll-padding-top:64px}
   </div></div>
   <div class="code" id="cd1"><span class="ctag">AWS CLI</span><ol></ol><button class="cpy" type="button">Copy</button></div>
   <p class="plain" id="pl1"></p>
-  <p class="real"><b>See it for real:</b> <a href="#lab-cloud">the EMR Serverless cloud step</a> reads back <span class="mono">totalResourceUtilization</span>, the vCPU-hours and GB-hours a run was billed for. Pre-initialized workers idling between runs don't appear there; they show up on the bill.</p>
+  <p class="real"><b>See it for real:</b> <a href="#lab-cloud">the EMR Serverless cloud step</a> reads back <span class="mono">totalResourceUtilization</span>, the billed vCPU-hours and GB-hours. Idle pre-initialized workers show up on the bill, not there.</p>
   <details class="bdeep">
    <summary>For architects: what "ready" hides</summary>
    <ul>
-    <li><b>Session up is not full width.</b> GCP serverless starts with 2 executors and grows by dynamic allocation (allocation ratio 0.3), so the first minutes of a big job run narrow. The same is true anywhere dynamic allocation starts small.</li>
-    <li><b>Libraries cost more than boot.</b> Fabric adds 30 s to 5 min for libraries in quick mode, 1 to 3 min in full mode. On classic clusters, init scripts and library installs run after the VM boots and add to the dashed lane.</li>
-    <li><b>Databricks instance pools</b> are the classic-compute warm pool. Idle pool instances cost no DBUs, but your cloud provider bills the VMs, and clusters built from them start and scale faster. Same trade as lane 2: the idle bill is yours.</li>
-    <li><b>Fabric custom live pools</b> keep dedicated clusters warm in a schedule you set, with libraries preinstalled; sessions start in about 5 s inside that window.</li>
+    <li><b>Up is not full width.</b> GCP serverless starts with 2 executors and grows by dynamic allocation (ratio 0.3), so our 500 GB job runs narrow at first.</li>
+    <li><b>Libraries cost more than boot.</b> Fabric adds 30 s to 5 min in quick mode, 1 to 3 min in full mode. Classic init scripts add to the dashed lane.</li>
    </ul>
   </details>
  </div>
@@ -700,33 +716,42 @@ html{scroll-padding-top:64px}
    <div>
     <p class="kick" style="--c:#6d28d9"><span class="dot"></span>2 · Shuffle</p>
     <h2 id="h-b2">A Spot node vanishes mid-shuffle</h2>
-    <p class="sent">A fast start is no use if the job dies halfway. Each map task writes its share of the 120 GB as a <span class="mono">.data</span> and <span class="mono">.index</span> file pair. Reducers fetch those files later. If they sit on the local disk of a <button type="button" class="term" data-t="spot">Spot</button> machine that gets reclaimed, the reducer hits <button type="button" class="term" data-t="fetchfail">FetchFailedException</button> and Spark re-runs the map work. GCP's <button type="button" class="term" data-t="efm">EFM</button> and EMR Serverless <button type="button" class="term" data-t="sstore">serverless storage</button> move the files off the machines that can disappear.</p>
+    <p class="sent">At 02:41 the cloud reclaims a <button type="button" class="term" data-t="spot">Spot</button> node. It held map output for the 120 GB shuffle on its local disk. The reducer hits <button type="button" class="term" data-t="fetchfail">FetchFailedException</button> and Spark re-runs the map work. GCP's <button type="button" class="term" data-t="efm">EFM</button> and EMR Serverless <button type="button" class="term" data-t="sstore">serverless storage</button> keep those files off machines that can disappear.</p>
    </div>
    <button class="replay" type="button" data-replay="2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Replay<span class="sr"> scene 2</span></button>
   </div>
   <div class="primer">
    <svg viewBox="0 0 330 46" aria-hidden="true" class="pmini"><rect x="2" y="9" width="92" height="28" rx="7" fill="#fef3c7" stroke="#b45309" stroke-width="2"/><text class="tsm c" x="48" y="27" style="--t:#78350f;font-weight:800">map task</text><path d="M98 23h32" stroke="#6d28d9" stroke-width="2.5" marker-end="url(#pmA)"/><rect x="136" y="16" width="40" height="14" rx="3" class="blk d"/><rect x="179" y="16" width="14" height="14" rx="3" class="blk i"/><path d="M198 23h32" stroke="#047857" stroke-width="2.5" marker-end="url(#pmB)"/><rect x="236" y="9" width="92" height="28" rx="7" fill="#f8fafc" stroke="#334155" stroke-width="2"/><text class="tsm c" x="282" y="27" style="--t:#0b1020;font-weight:800">reduce task</text><defs><marker id="pmA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6d28d9"/></marker><marker id="pmB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#047857"/></marker></defs></svg>
-   <p><b>Shuffle in one line:</b> Spark regroups rows by key. Map tasks (stage 7) write each group to a <span class="mono">.data</span> file with an <span class="mono">.index</span> beside it; reduce tasks (stage 8) fetch those files. Map writes, reduce reads. The question is where the files sit when a machine disappears.</p>
+   <p><b>Shuffle in one line:</b> Spark regroups rows by key. Map tasks (stage 7) write each group to a <span class="mono">.data</span> file with an <span class="mono">.index</span> beside it; reduce tasks (stage 8) fetch those files.</p>
   </div>
-  <p class="fcap">Shuffle 7 of the running example · 3 map outputs per lane: <span class="mono">shuffle_7_&lt;map&gt;_0.data</span> (wide) + <span class="mono">.index</span> (narrow) · the same loss hits each lane in turn, so watch one lane at a time</p>
+  <p class="fcap">Shuffle 7 of the nightly job: 3 map outputs per lane, <span class="mono">.data</span> (wide) + <span class="mono">.index</span> (narrow). The same loss hits each lane in turn.</p>
   <div class="scroll"><div class="stage" id="st2">
    <svg viewBox="0 0 1200 620" role="img" aria-labelledby="t2">
-    <title id="t2">Three lanes. Lane A, EMR on EC2 with Spot task nodes: each node keeps its map output on local disk; a Spot reclaim removes task-1 and its files, the reducer gets FetchFailedException and stage 7 is resubmitted. Lane B, GCP cluster with EFM primary-worker mode: the Spot secondary worker runs a map task but writes its output to a primary worker; when the secondary is preempted nothing is lost and the reducer reads all three outputs. Lane C, EMR Serverless with serverless storage: all map outputs go to an AWS-managed store, an idle worker is released immediately, and the reducer reads from the store.</title>
+    <title id="t2">Three lanes, one lost Spot node. A, EMR on EC2: local shuffle files vanish, FetchFailedException, stage 7 re-runs. B, GCP with EFM: the Spot worker writes to a primary worker, nothing lost. C, EMR Serverless storage: outputs live in an AWS-managed store, the reducer reads on.</title>
     <g id="ln2"></g>
     <text id="b2end" class="tx fade" x="20" y="610" style="--t:#3b0764">Spot and fast scale-in are only safe when shuffle files don't live on the machine that disappears.</text>
    </svg>
   </div></div>
   <div class="code" id="cd2"><span class="ctag">CLI</span><ol></ol><button class="cpy" type="button">Copy</button></div>
   <p class="plain" id="pl2"></p>
-  <p class="real"><b>See it for real:</b> <a href="#lab-s2">lab step 2</a> runs a small copy of this job and lists files such as <span class="mono">shuffle_0_1_0.data</span>: shuffle 0, map task 1, the same naming as the purple <span class="mono">shuffle_7_&lt;map&gt;_0.data</span> blocks above. <a href="#lab-s4">Step 4</a> kills an executor and shows only the lost map tasks re-running.</p>
+  <div class="lbv lbv-predict" data-lbv="predict" data-answer="b">
+   <p class="lbv-q">Predict: node 3 is reclaimed. Its map output sat on its own local disk. What does Spark do?</p>
+   <fieldset><legend class="lbv-sr">Pick one</legend>
+    <label><input type="radio" value="a"> Fails the job at once.</label>
+    <label><input type="radio" value="b"> Retries the fetch, then re-runs only the lost map tasks.</label>
+    <label><input type="radio" value="c"> Reads the files from another node's copy.</label>
+   </fieldset>
+   <div class="lbv-answer"><p>b. Nothing else holds a copy. After about 15 s of fetch retries Spark resubmits stage 7 for the lost partitions only. The job lives, but the clock keeps running: that is our 06:10 finish.</p></div>
+  </div>
+  <p class="real"><b>See it for real:</b> <a href="#lab-s2">lab step 2</a> lists files like <span class="mono">shuffle_0_1_0.data</span> (shuffle 0, map task 1). <a href="#lab-s4">Step 4</a> kills an executor.</p>
   <details class="bdeep">
    <summary>For architects: what a production answer adds</summary>
    <ul>
-    <li><b>Executor loss vs node loss.</b> With the external shuffle service (YARN's, on EMR on EC2), shuffle files outlive the executor that wrote them, so losing an executor costs nothing. They don't outlive the node: a Spot reclaim takes the disk.</li>
-    <li><b>The notice window.</b> AWS gives a Spot instance a 2-minute interruption notice. GCP Spot VMs get a best-effort shutdown period of up to 30 s, or a 120 s preemption notice if you set one at creation. Azure Spot sends Scheduled Events up to 30 s before eviction. With <span class="mono">spark.decommission.enabled</span> and <span class="mono">spark.storage.decommission.enabled</span> (both off by default; shuffle-block migration is on once they are), Spark tries to copy blocks to live executors inside that window. 120 GB rarely fits in 30 s.</li>
-    <li><b>What re-runs.</b> Spark re-runs only the map tasks whose output was lost, as in lane A. If the map output is indeterminate (for example a round-robin <span class="mono">repartition()</span>), it has to re-run the whole stage.</li>
-    <li><b>Before FetchFailed.</b> A failed fetch is retried <span class="mono">spark.shuffle.io.maxRetries</span> = 3 times, <span class="mono">retryWait</span> = 5 s apart, so about 15 s of retries come first. Four consecutive failed stage attempts (<span class="mono">spark.stage.maxConsecutiveAttempts</span>) abort the job: that's incident 1.</li>
-    <li><b>Open-source equivalents of EFM.</b> Remote shuffle services such as Apache Celeborn and Apache Uniffle keep shuffle off the executors on any Spark; AWS's Cloud Shuffle Storage Plugin writes it to S3 (built into Glue as <span class="mono">--write-shuffle-files-to-s3</span>).</li>
+    <li><b>Executor loss vs node loss.</b> With YARN's external shuffle service, files outlive the executor but not the node.</li>
+    <li><b>Notice windows.</b> AWS Spot: 2 min. GCP Spot: best-effort up to 30 s, or a 120 s notice if set at creation. Azure Spot: Scheduled Events up to 30 s. <span class="mono">spark.decommission.enabled</span> and <span class="mono">spark.storage.decommission.enabled</span> (off by default) try to copy blocks in that window. 120 GB rarely fits in 30 s.</li>
+    <li><b>What re-runs.</b> Only the lost map tasks, unless output is indeterminate (a round-robin <span class="mono">repartition()</span>), which re-runs the whole stage.</li>
+    <li><b>Before FetchFailed.</b> <span class="mono">spark.shuffle.io.maxRetries</span> = 3, <span class="mono">retryWait</span> = 5 s, about 15 s. Four failed stage attempts (<span class="mono">spark.stage.maxConsecutiveAttempts</span>) abort the job.</li>
+    <li><b>Open-source EFM.</b> Apache Celeborn, Apache Uniffle.</li>
    </ul>
   </details>
  </div>
@@ -739,12 +764,12 @@ html{scroll-padding-top:64px}
    <div>
     <p class="kick" style="--c:#0f766e"><span class="dot"></span>3 · Engine</p>
     <h2 id="h-b3">Native on is not native used</h2>
-    <p class="sent"><button type="button" class="term" data-t="catalyst">Catalyst</button> builds the same physical plan everywhere. Then the vendor engine swaps <button type="button" class="term" data-t="operator">operators</button>: <button type="button" class="term" data-t="photon">Photon</button> on Databricks, <button type="button" class="term" data-t="gluten">Gluten + Velox</button> under Fabric's Native Execution Engine and Google's Native Query Execution. Anything the native engine can't run falls back to the JVM, with a <button type="button" class="term" data-t="c2r">ColumnarToRow</button> conversion at the border. Spark 4 turned <button type="button" class="term" data-t="ansi">ANSI mode</button> on by default, and both Gluten engines fall back under ANSI.</p>
+    <p class="sent">After the shuffle, the job's last cost is the engine. <button type="button" class="term" data-t="catalyst">Catalyst</button> builds one physical plan everywhere. Then the vendor engine swaps <button type="button" class="term" data-t="operator">operators</button>: <button type="button" class="term" data-t="photon">Photon</button> on Databricks, <button type="button" class="term" data-t="gluten">Gluten + Velox</button> under Fabric and Google. Anything it can't run falls back to the JVM, with a <button type="button" class="term" data-t="c2r">ColumnarToRow</button> conversion at the border. Spark 4 made <button type="button" class="term" data-t="ansi">ANSI mode</button> the default, and both Gluten engines fall back under ANSI.</p>
    </div>
    <button class="replay" type="button" data-replay="3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Replay<span class="sr"> scene 3</span></button>
   </div>
-  <div class="primer"><p><b>A physical plan</b> is the list of steps Spark will actually run, read bottom (read files) to top (hand rows to the writer). Each box is one operator. A small token rides up each column after it's built: <b>vertical stripes</b> mean column batches, <b>horizontal stripes</b> mean rows. Watch where it turns.</p></div>
-  <p class="fcap">The running example's physical plan · node names marked * are listed by Microsoft; other native names are illustrative of the shape, not exact EXPLAIN text · the grey AQE row appears once the query has run (<span class="mono">isFinalPlan=true</span>)</p>
+  <div class="primer"><p><b>A physical plan</b> reads bottom (read files) to top (write). A token rides up each column: <b>vertical stripes</b> are column batches, <b>horizontal stripes</b> are rows. Watch where it turns.</p></div>
+  <p class="fcap">The nightly job's physical plan. Names marked * are listed by Microsoft; other native names show the shape, not exact EXPLAIN text. The grey AQE row appears after the query has run.</p>
   <ul class="lgd" aria-label="Legend">
    <li><span class="sw2" style="--c:#1d4ed8;--f:#dbeafe" aria-hidden="true"></span>JVM: rows, with <button type="button" class="term" data-t="codegen">whole-stage codegen</button></li>
    <li><span class="sw2" style="--c:#0f766e;--f:#ccfbf1" aria-hidden="true"></span>native: C++ on column batches</li>
@@ -754,25 +779,32 @@ html{scroll-padding-top:64px}
   </ul>
   <div class="scroll"><div class="stage" id="st3">
    <svg viewBox="0 0 1200 660" role="img" aria-labelledby="t3">
-    <title id="t3">Three copies of the same plan: scan lake.sales, broadcast lake.stores, broadcast hash join, partial aggregate, shuffle exchange, AQE shuffle read, final aggregate. The first copy runs in the JVM. In the second, Photon replaces every operator with a native one and converts to rows once at the top. In the third, Gluten and Velox do the same. Then ANSI mode is switched on for the Gluten copy: Gluten hands the whole query back to vanilla Spark, so every operator, scan included, runs in the JVM. Then a Python UDF is added to the Photon copy: a ColumnarToRow conversion and a BatchEvalPython node appear above the join, and the operators above them run in the JVM.</title>
+    <title id="t3">Three copies of one plan: scan, broadcast join, partial aggregate, shuffle, AQE read, final aggregate. JVM copy: all JVM. Photon copy: native operators, one row conversion at the top. Gluten and Velox copy: same, until ANSI mode makes it fall back to the JVM. A Python UDF in the Photon copy adds ColumnarToRow borders.</title>
     <g id="pl3g"></g>
     <text id="b3end" class="tx fade" x="20" y="648" style="--t:#134e4a">Count native nodes and conversions in EXPLAIN (or Fabric's Gluten tab) before you trust a speed-up.</text>
    </svg>
   </div></div>
   <div class="code" id="cd3"><span class="ctag">Fabric · Databricks · GCP</span><ol></ol><button class="cpy" type="button">Copy</button></div>
   <p class="plain" id="pl3"></p>
-  <div class="real"><p><b>See it for real:</b> <a href="#lab-s3">lab step 3</a> prints this plan's JVM column from open-source Spark. Four lines of it:</p>
+  <div class="lbv lbv-predict" data-lbv="predict" data-answer="c">
+   <p class="lbv-q">Predict: native is on, but the job still bills the same. You check EXPLAIN. What do you most likely see?</p>
+   <fieldset><legend class="lbv-sr">Pick one</legend>
+    <label><input type="radio" value="a"> The cluster ignored the setting.</label>
+    <label><input type="radio" value="b"> Every operator ran native, and the billing is wrong.</label>
+    <label><input type="radio" value="c"> A Python UDF or ANSI fallback pushed work back to the JVM, with ColumnarToRow at the border.</label>
+   </fieldset>
+   <div class="lbv-answer"><p>c. Asking for native is not proof. Count the native operators and the conversions in EXPLAIN. A plain Python UDF alone moves rows out of the native engine.</p></div>
+  </div>
+  <div class="real"><p><b>See it for real:</b> <a href="#lab-s3">lab step 3</a> prints the JVM column of this plan from open-source Spark.</p>
 <pre>+- HashAggregate(keys=[customer_id#2L, day#3L], functions=[sum(amount#4)])
-   +- Exchange hashpartitioning(customer_id#2L, day#3L, 200), ENSURE_REQUIREMENTS
-      +- HashAggregate(keys=[customer_id#2L, day#3L], functions=[partial_sum(amount#4)])
-         +- BroadcastHashJoin [store_id#1L], [store_id#8L], Inner, BuildRight, false</pre></div>
+   +- Exchange hashpartitioning(customer_id#2L, day#3L, 200), ENSURE_REQUIREMENTS</pre></div>
   <details class="bdeep">
    <summary>For architects: proving a native speed-up</summary>
    <ul>
-    <li><b>Python UDFs.</b> A plain Python UDF shows up as <span class="mono">BatchEvalPython</span>: rows are pickled out to a Python worker and back. A <span class="mono">pandas_udf</span> shows up as <span class="mono">ArrowEvalPython</span> and ships Arrow column batches instead, which is cheaper but still leaves the native engine.</li>
-    <li><b>Where Databricks shows it.</b> On classic compute, the Spark UI's SQL / DataFrame tab draws Photon operators in orange. On serverless and SQL warehouses, the query profile's execution details give the percentage of task time spent in Photon.</li>
-    <li><b>A/B the same query.</b> Fabric: <span class="mono">SET spark.native.enabled=FALSE</span> for one session. Plain Gluten: <span class="mono">spark.gluten.enabled=false</span> (marked experimental; the Gluten docs prefer toggling <span class="mono">spark.plugins</span>). Compare cost per run, not wall time alone.</li>
-    <li><b>AQE.</b> Adaptive query execution has been on by default since Spark 3.2. The 200 in <span class="mono">hashpartitioning</span> is the starting partition count; <span class="mono">AQEShuffleRead coalesced</span> in the final plan is what actually ran.</li>
+    <li><b>Python UDFs.</b> A plain one shows as <span class="mono">BatchEvalPython</span> (pickled rows). A <span class="mono">pandas_udf</span> shows as <span class="mono">ArrowEvalPython</span> (Arrow batches): cheaper, still outside native.</li>
+    <li><b>Databricks.</b> Classic: Photon operators in orange in the Spark UI SQL tab. Serverless and SQL warehouses: query profile shows the share of task time in Photon.</li>
+    <li><b>A/B.</b> Fabric: <span class="mono">SET spark.native.enabled=FALSE</span>. Gluten: <span class="mono">spark.gluten.enabled=false</span> (experimental). Compare cost per run, not wall time alone.</li>
+    <li><b>AQE</b> is on by default since Spark 3.2. The 200 in <span class="mono">hashpartitioning</span> is the starting count; <span class="mono">AQEShuffleRead coalesced</span> is what ran.</li>
    </ul>
   </details>
  </div>
@@ -783,7 +815,16 @@ html{scroll-padding-top:64px}
  <div class="wrapc">
   <p class="kick" style="--c:#475569"><span class="dot"></span>4 · Your turn</p>
   <h2 id="h-sim" style="margin:4px 0 6px;font-size:clamp(26px,3.4vw,40px);line-height:1.05;letter-spacing:-.03em;font-weight:850">Same job, different meters</h2>
-  <p class="sent">Every <button type="button" class="term" data-t="meter">billing unit</button> (<button type="button" class="term" data-t="dcu">DCU</button>, <button type="button" class="term" data-t="dpu">DPU</button>, <button type="button" class="term" data-t="cu">CU</button>, <button type="button" class="term" data-t="dbu">DBU</button>, vCPU-hour) is vCPU-time times a multiplier. Size the job and see what each meter charges for the same work, what it leaves out, and how fast it starts.</p>
+  <p class="sent">Same nightly job, four meters. Every <button type="button" class="term" data-t="meter">billing unit</button> (<button type="button" class="term" data-t="dcu">DCU</button>, <button type="button" class="term" data-t="dpu">DPU</button>, <button type="button" class="term" data-t="cu">CU</button>, <button type="button" class="term" data-t="dbu">DBU</button>, vCPU-hour) is vCPU-time times a multiplier. Size the job and see what each charges and leaves out.</p>
+  <div class="lbv lbv-predict" data-lbv="predict" data-answer="c">
+   <p class="lbv-q">Predict: the job needs 8 GB per vCPU, not 4. Which meter's price does not move?</p>
+   <fieldset><legend class="lbv-sr">Pick one</legend>
+    <label><input type="radio" value="a"> EMR Serverless, which bills GB-hours.</label>
+    <label><input type="radio" value="b"> GCP serverless, which adds 0.1 DCU per GiB.</label>
+    <label><input type="radio" value="c"> Fabric, which fixes 8 GB per VCore.</label>
+   </fieldset>
+   <div class="lbv-answer"><p>c. Fabric bills vCores and gives each 8 GB, so memory is free to add. Try it below: flip Memory per vCPU to 8 GB and watch the other rows jump.</p></div>
+  </div>
   <div class="simgrid">
    <div class="ctrls">
     <div class="cg"><label for="rW">Executor work per run (vCPU-hours)</label><input type="range" id="rW" min="0" max="6" step="1" value="3"><div class="ticks" id="tW"><span>8</span><span>16</span><span>32</span><span>64</span><span>128</span><span>256</span><span>512</span></div></div>
@@ -809,9 +850,9 @@ html{scroll-padding-top:64px}
     <fieldset class="cg"><legend>Native speed-up</legend><div class="seg3" id="fX">
      <button type="button" class="opt" data-v="1" aria-pressed="true">1.0×</button>
      <button type="button" class="opt" data-v="1.5" aria-pressed="false">1.5×</button>
-     <button type="button" class="opt" data-v="2.5" aria-pressed="false">2.5×</button></div><small class="hint">Your measured speed-up on the premium / native rows. It shortens the whole run.</small></fieldset>
+     <button type="button" class="opt" data-v="2.5" aria-pressed="false">2.5×</button></div><small class="hint">Applies to premium / native rows.</small></fieldset>
     <button type="button" class="tg" id="gCud" aria-pressed="false" style="--c:#0369a1"><span>1-year commitment<small>GCP serverless CUD rates; others not modelled</small></span><span class="sw" aria-hidden="true"></span></button>
-    <div class="cg"><label for="vmP">Your VM price per vCPU-hour</label><input class="numin" type="number" id="vmP" min="0" max="5" step="0.005" placeholder="e.g. 0.04" inputmode="decimal"><small class="hint">Turns the GCP clusters row into a full bill (busy VMs only). Leave empty for fee only.</small></div>
+    <div class="cg"><label for="vmP">Your VM price per vCPU-hour</label><input class="numin" type="number" id="vmP" min="0" max="5" step="0.005" placeholder="e.g. 0.04" inputmode="decimal"><small class="hint">Makes the GCP clusters row a full bill. Empty: fee only.</small></div>
     <button type="button" class="rst" id="simReset">Reset</button>
    </div>
    <div>
@@ -823,7 +864,7 @@ html{scroll-padding-top:64px}
     <div class="mtrs" id="mtrs"></div>
     <ul class="flag" id="flags" aria-live="polite"></ul>
     <p class="why" id="why" aria-live="polite"></p>
-    <p class="assume">Toy model, list prices in US regions read 7 Dec 2026. Every platform gets the same 4 vCPU / 16 GB driver for the whole run. EMR Serverless: x86 vCPU-hour + GB-hour, first 20 GB disk per worker free. Glue: 1 DPU = 4 vCPU + 16 GB (G workers give 4 GB per vCPU); at 8 GB per vCPU this doubles G DPUs (R-type workers give 8 GB per vCPU at the M-DPU rate, not modelled). GCP runtime 4.0 defaults to premium; set <span class="mono">dataproc.tier=standard</span> to get the $0.06 rate. GCP serverless: DCU = 0.6 per vCPU + 0.1 per GiB, plus shuffle storage held for the run. GCP clusters: only the $0.01 per vCPU-hour fee (+ $0.0025 Lightning); the VMs are extra and not priced here. Fabric: on-demand billing for Spark at 0.5 CU-hour per VCore-hour, 8 GB per VCore. <span class="b3p">3P</span> marks prices from third-party summaries because the vendor table renders client-side: Fabric $0.18 per CU-hour, Databricks Jobs Serverless $0.35 per DBU (AWS Premium). Databricks doesn't publish DBUs per vCPU-hour for serverless, so we show the break-even instead; read your real burn from <span class="mono">system.billing.usage</span>. EMR on EC2 and Databricks classic need your VM prices, so they're left out. The native speed-up divides the whole premium run (executors, driver and shuffle-storage time) by the factor you pick; measure yours with an A/B run. Commitment uses Google's published 1-year CUD rates for serverless ($0.054 standard, $0.0801 premium per DCU-hour); AWS, Fabric and Databricks commitments are negotiated or apply to other meters, so they aren't modelled.</p>
+    <p class="assume">Toy model, US list prices, 7 Dec 2026. Driver: 4 vCPU / 16 GB all run. EMR Serverless: vCPU-h + GB-h, 20 GB disk per worker free. Glue: 1 DPU = 4 vCPU + 16 GB. GCP serverless: DCU = 0.6 per vCPU + 0.1 per GiB, plus shuffle storage; <span class="mono">dataproc.tier=standard</span> gives $0.06 per DCU-h, premium is the default. GCP clusters: $0.01 per vCPU-hour fee (+ $0.0025 Lightning), VMs not priced. Fabric: 0.5 CU-h per VCore-h. <span class="b3p">3P</span> = third-party price (Fabric $0.18 per CU-h, Databricks $0.35 per DBU); read real burn from <span class="mono">system.billing.usage</span>. CUD: $0.054 standard, $0.0801 premium per DCU-h.</p>
    </div>
   </div>
  </div>
@@ -834,7 +875,7 @@ html{scroll-padding-top:64px}
  <div class="wrapc">
   <p class="kick" style="--c:#b45309"><span class="dot"></span>5 · Knobs that matter</p>
   <h2 id="h-opt">Eight knobs, one live Spark pool</h2>
-  <p class="sent">The beats above come down to a few settings you actually choose. Each card below is one of them. Flip it and the picture shows the mechanism move: machines booting, <button type="button" class="term" data-t="spot">Spot</button> nodes reclaimed, <button type="button" class="term" data-t="shuffle">shuffle files</button> lost or kept, plan operators going native or back to the JVM, and idle time you pay for. The faint bar in each meter is where it was a moment ago.</p>
+  <p class="sent">Eight settings decide the nightly job. Flip one and watch <button type="button" class="term" data-t="spot">Spot</button> nodes, <button type="button" class="term" data-t="shuffle">shuffle files</button>, native operators and idle time move. The <b>Nightly batch</b> preset is the repair for the 06:10 finish.</p>
   <div class="krow" role="group" aria-label="Recommended presets"><span class="lab">Recommended for</span>
    <button type="button" class="pbtn" data-p="batch" aria-pressed="false" style="--c:#c2410c">Nightly batch</button>
    <button type="button" class="pbtn" data-p="nb" aria-pressed="false" style="--c:#a16207">Interactive notebook</button>
@@ -851,10 +892,10 @@ html{scroll-padding-top:64px}
   <div class="kfb" id="knMis" hidden></div>
   <div class="kwrap">
    <div class="kvis">
-    <svg id="kv" viewBox="0 0 680 476" role="img" aria-labelledby="kvT"><title id="kvT">Live view of one Spark job under the current knobs. Row 1: the time from clicking Run to the first task, split into VM launch, image boot and bootstrap for clusters, a provider boot for serverless, or a hand-over from a warm pool. Row 2: the driver, up to sixteen workers drawn on-demand or Spot, the shuffle blocks each one holds, and a shuffle store on primary workers or a managed service when shuffle is moved off the workers. A Spot node is reclaimed and either its shuffle blocks are lost, forcing a map-stage re-run, or nothing is lost. Row 3: the seven physical plan operators, green when native and blue when they run in the JVM. Row 4: the twenty minutes after the job, showing idle time billed until auto-stop and whether the next run starts warm or cold.</title><g id="kvG"></g></svg>
+    <svg id="kv" viewBox="0 0 680 710" role="img" aria-labelledby="kvT"><title id="kvT">Live view of one Spark job under the current knobs. Row 1: time from Run to first task. Row 2: driver, up to sixteen workers (on-demand or Spot), their shuffle blocks, and a shuffle store when shuffle is moved off the workers. Row 3: seven plan operators, native or JVM. Row 4: the twenty minutes after the job, with idle time billed until auto-stop.</title><g id="kvG"></g></svg>
     <div class="kgs" id="kGs"></div>
     <p class="sr" id="kSay" aria-live="polite"></p>
-    <p class="illu"><b>Illustrative relative values.</b> A toy model of the running example (500 GB scan, one join, one shuffle) on any platform. Bill units are relative, not dollars. From the docs: Fabric starter pools start in 5 to 10 s with a 2 to 5 min fallback, Medium nodes only; Databricks standard serverless mode starts in 4 to 6 min; EMR Serverless auto-stop is 15 min by default; Spark 4.x has ANSI on. Cluster and serverless start times, Spot price and reclaim rate, native speed-up and price premium, and the serverless rate are made up to show direction. Warm pool = capacity you keep warm and pay for (EMR pre-initialized, Fabric custom live pool). Fabric starter pools are pre-warmed by Microsoft at no idle cost to you. Use the direction of change, not the numbers.</p>
+    <p class="illu"><b>Illustrative relative values.</b> Toy model of the nightly job. Bill units are relative, not dollars; start times, Spot price, reclaim rate and speed-up are made up. Read the direction.</p>
     <ul class="flag" id="kFlags" aria-live="polite"></ul>
    </div>
    <div class="kcards" id="kCards"></div>
@@ -867,13 +908,23 @@ html{scroll-padding-top:64px}
  <div class="wrapc">
   <p class="kick" style="--c:#0369a1"><span class="dot"></span>6 · Side by side</p>
   <h2 id="h-cl" style="margin:4px 0 4px;font-size:clamp(24px,3vw,34px);letter-spacing:-.025em;font-weight:850">Managed Spark on AWS, GCP and Azure</h2>
-  <p class="sent"><span class="pip y" aria-hidden="true"></span>documented <span class="pip w" aria-hidden="true" style="margin-left:12px"></span>works with a catch <span class="pip u" aria-hidden="true" style="margin-left:12px"></span>not confirmed in the docs we checked · status 7 Dec 2026</p>
+  <p class="sent">Move tonight's job to each cloud. <span class="pip y" aria-hidden="true"></span>documented <span class="pip w" aria-hidden="true" style="margin-left:12px"></span>works with a catch <span class="pip u" aria-hidden="true" style="margin-left:12px"></span>not confirmed · status 7 Dec 2026</p>
+  <figure class="lbv lbv-scale" data-lbv="scale">
+   <ul>
+    <li data-v="2.06" data-tone="ok"><span class="lbv-k">EMR Serverless, Flex</span><span class="lbv-v">$2.06</span></li>
+    <li data-v="4.09"><span class="lbv-k">GCP serverless, standard</span><span class="lbv-v">$4.09</span></li>
+    <li data-v="5.15"><span class="lbv-k">EMR Serverless, standard</span><span class="lbv-v">$5.15</span></li>
+    <li data-v="6.07"><span class="lbv-k">GCP serverless, premium</span><span class="lbv-v">$6.07</span></li>
+    <li data-v="6.12" data-tone="warn"><span class="lbv-k">Fabric (third-party rate)</span><span class="lbv-v">$6.12</span></li>
+    <li data-v="7.48"><span class="lbv-k">AWS Glue</span><span class="lbv-v">$7.48</span></li>
+   </ul>
+   <figcaption>Illustrative cost of one run: 64 executor vCPU-hours plus a 4 vCPU / 16 GB driver for 1 hour, 4 GB per vCPU. Our arithmetic from the list rates in the calculator (AWS, GCP checked 18 Dec 2026; Fabric, Databricks third-party). Not a quote; Spot, native speed-up and idle time change it.</figcaption>
+  </figure>
   <div class="cwrap"><div class="cgrid g9" role="table" aria-label="Managed Spark comparison" id="cgrid"></div></div>
   <ul class="chips" aria-label="Neighbours, one line each">
-   <li><b>Athena for Apache Spark</b> · notebook sessions on a Spark 3.5 engine, DPU-hours</li>
-   <li><b>EMR on EKS</b> · Spark pods on your EKS cluster, + $0.007084 per vCPU-hour</li>
-   <li><b>HDInsight on AKS</b> · retired 31 Jan 2025</li>
-   <li><b>Dataproc Metastore</b> · deprecated, move to the Lakehouse runtime catalog</li>
+   <li><b>Athena for Apache Spark</b> · Spark 3.5 notebook sessions, DPU-hours</li>
+   <li><b>EMR on EKS</b> · Spark pods on your EKS, + $0.007084 per vCPU-hour</li>
+   <li><b>HDInsight on AKS</b> · retired 31 Jan 2025. <b>Dataproc Metastore</b> · deprecated.</li>
    <li><b>Not Spark:</b> Dataflow (Beam), Managed Service for Apache Flink, Azure Stream Analytics</li>
   </ul>
   <div class="code" id="cd4"><span class="ctag">CLI</span><ol></ol><button class="cpy" type="button">Copy</button></div>
@@ -886,21 +937,20 @@ html{scroll-padding-top:64px}
  <div class="wrapc">
   <p class="kick" style="--c:#b45309"><span class="dot"></span>7 · Hands-on</p>
   <h2 id="h-lab">Try it yourself</h2>
-  <p class="sent">A managed service can't run on a laptop, but the mechanisms underneath can. Five steps with open-source Spark: find the shuffle files on disk, read the plan a native engine would rewrite, lose an executor the way a Spot reclaim does, then price one job on several meters. Steps 1 to 4 need <b>Java 17 or newer</b> (<span class="mono">java -version</span>) and Python 3.10+. Step 5 is plain Python.</p>
-  <p class="xnote"><b>Honest note:</b> we built this page on a machine without Java, so the outputs for steps 2 to 4 are illustrative. They show the shape you'll see; ids, counts and timings will differ. Step 5's output is real.</p>
+  <p class="sent">A managed service can't run on a laptop, but its mechanisms can. Run a small copy: find its shuffle files, read its plan, lose an executor, then price it. Steps 1 to 4 need <b>Java 17+</b> and Python 3.10+.</p>
+  <p class="xnote"><b>Honest note:</b> outputs for steps 2 to 4 are illustrative; ids and timings will differ. Step 5's output is real.</p>
   <ol class="xsteps">
    <li class="xstep">
     <h3>Install PySpark and check the versions</h3>
-    <p>The pip package ships Spark's jars, so no separate download is needed for local mode.</p>
-    <div class="snip"><button class="cpy" type="button">Copy</button><pre>java -version                      # needs 17 or newer for Spark 4
+        <div class="snip"><button class="cpy" type="button">Copy</button><pre>java -version                      # needs 17 or newer for Spark 4
 python3 -m pip install "pyspark==4.1.*"
-python3 -c "import pyspark; print(pyspark.__version__)"</pre><p class="plain"><strong>In plain words:</strong> check Java, install the same Spark line Fabric Runtime 2.0 uses (4.1), and print the version.</p></div>
+python3 -c "import pyspark; print(pyspark.__version__)"</pre><p class="plain"><strong>In plain words:</strong> check Java, install Spark 4.1, print the version.</p></div>
     <div class="xout"><b>Expected (illustrative)</b><pre>openjdk version "17.0.13" 2024-10-15
 4.1.1</pre></div>
    </li>
    <li class="xstep" id="lab-s2">
     <h3>Run the example job and find its shuffle files</h3>
-    <p>A small copy of the running example. <span class="mono">spark.local.dir</span> points shuffle output at a folder you can see. These are the files a Spot reclaim destroys. Copy this into a text editor, save it as <span class="mono">s2_shuffle_files.py</span>, then run <span class="mono">python3 s2_shuffle_files.py</span>.</p>
+    <p>Save as <span class="mono">s2_shuffle_files.py</span> and run it. <span class="mono">spark.local.dir</span> shows where shuffle output lands. A Spot reclaim destroys it.</p>
     <div class="snip"><button class="cpy" type="button">Copy</button><pre># s2_shuffle_files.py
 import glob, os
 from pyspark.sql import SparkSession, functions as F
@@ -921,13 +971,13 @@ files = glob.glob("spark-local/**/shuffle_*", recursive=True)
 print(sum(f.endswith(".data") for f in files), "data files,",
       sum(f.endswith(".index") for f in files), "index files")
 print(sorted(os.path.basename(f) for f in files)[:4])
-spark.stop()</pre><p class="plain"><strong>In plain words:</strong> four map tasks each wrote one <span class="mono">.data</span> file (the rows, sorted by target partition) and one <span class="mono">.index</span> file (where each reducer's slice starts). The small stores table was broadcast, so it made no shuffle files.</p></div>
+spark.stop()</pre><p class="plain"><strong>In plain words:</strong> each map task wrote a <span class="mono">.data</span> file (rows sorted by target partition) and an <span class="mono">.index</span> file (where each reducer's slice starts).</p></div>
     <div class="xout"><b>Expected (illustrative)</b><pre>4 data files, 4 index files
 ['shuffle_0_1_0.data', 'shuffle_0_1_0.index', 'shuffle_0_2_0.data', 'shuffle_0_2_0.index']</pre></div>
    </li>
    <li class="xstep" id="lab-s3">
     <h3>Read the plan a native engine would rewrite</h3>
-    <p>This is the JVM column of beat 3. Photon and Gluten replace these operators one by one. Note the ANSI line: on Spark 4 it prints true. Copy this into a text editor, save it as <span class="mono">s3_plan.py</span>, then run <span class="mono">python3 s3_plan.py</span>.</p>
+    <p>Save as <span class="mono">s3_plan.py</span> and run it. Photon and Gluten replace these operators one by one.</p>
     <div class="snip"><button class="cpy" type="button">Copy</button><pre># s3_plan.py
 from pyspark.sql import SparkSession, functions as F
 spark = SparkSession.builder.master("local[4]").getOrCreate()
@@ -936,7 +986,7 @@ sales = spark.range(0, 1_000_000).select(
     (F.col("id") % 500).alias("store_id"), (F.col("id") % 200_000).alias("customer_id"),
     (F.col("id") % 30).alias("day"), (F.col("id") % 97).cast("double").alias("amount"))
 stores = spark.range(0, 400).select(F.col("id").alias("store_id"))
-sales.join(stores, "store_id").groupBy("customer_id", "day").agg(F.sum("amount")).explain()</pre><p class="plain"><strong>In plain words:</strong> partial aggregate, shuffle exchange, final aggregate, with a broadcast hash join underneath: the six counted boxes in beat 3. The plan is printed before the query runs (<span class="mono">isFinalPlan=false</span>), so AQE's coalesced shuffle read isn't there yet.</p></div>
+sales.join(stores, "store_id").groupBy("customer_id", "day").agg(F.sum("amount")).explain()</pre><p class="plain"><strong>In plain words:</strong> partial aggregate, shuffle exchange, final aggregate over a broadcast hash join: the boxes counted in beat 3.</p></div>
     <div class="xout"><b>Expected (illustrative; ids differ)</b><pre>ANSI: true
 == Physical Plan ==
 AdaptiveSparkPlan isFinalPlan=false
@@ -945,15 +995,12 @@ AdaptiveSparkPlan isFinalPlan=false
       +- HashAggregate(keys=[customer_id#2L, day#3L], functions=[partial_sum(amount#4)])
          +- Project [customer_id#2L, day#3L, amount#4]
             +- BroadcastHashJoin [store_id#1L], [store_id#8L], Inner, BuildRight, false
-               :- Project [(id#0L % 500) AS store_id#1L, ...]
-               :  +- Range (0, 1000000, step=1, splits=4)
-               +- BroadcastExchange HashedRelationBroadcastMode(...), [plan_id=37]
-                  +- Project [id#6L AS store_id#8L]
-                     +- Range (0, 400, step=1, splits=4)</pre></div>
+               :- Project [...]
+               +- BroadcastExchange ...</pre></div>
    </li>
    <li class="xstep" id="lab-s4">
     <h3>Lose an executor like a Spot reclaim</h3>
-    <p><span class="mono">local-cluster[2,1,1024]</span> starts two real executor JVMs (1 core, 1 GB each) on your machine. Run a shuffle, run it again (the map stage is skipped, its files are reused), kill one executor, run it a third time. Copy this into a text editor, save it as <span class="mono">s4_reclaim.py</span>, then run <span class="mono">python3 s4_reclaim.py</span>.</p>
+    <p>Save as <span class="mono">s4_reclaim.py</span> and run it. <span class="mono">local-cluster[2,1,1024]</span> starts two real executor JVMs. It shuffles twice, kills one executor, then shuffles again.</p>
     <div class="snip"><button class="cpy" type="button">Copy</button><pre># s4_reclaim.py   run with: python3 s4_reclaim.py
 import json, time, urllib.request
 from operator import add
@@ -974,19 +1021,19 @@ pairs.count()                 # job 2: lost map outputs are recomputed first
 for s in sorted(get("/stages"), key=lambda s: (s["stageId"], s["attemptId"])):
     print("stage", s["stageId"], "attempt", s["attemptId"], s["status"],
           "tasks run:", s["numCompleteTasks"], s["name"].split(" at ")[0])
-spark.stop()</pre><p class="plain"><strong>In plain words:</strong> job 1 has no map stage at all because the files were there. After the kill, job 2 has to re-run only the map tasks whose files lived on the dead executor. That's the work a reclaimed Spot node costs you.</p></div>
+spark.stop()</pre><p class="plain"><strong>In plain words:</strong> after the kill, only the map tasks whose files died re-run. That is what a reclaimed Spot node costs.</p></div>
     <div class="xout"><b>Expected (illustrative)</b><pre>stage 0 attempt 0 COMPLETE tasks run: 8 reduceByKey
 stage 1 attempt 0 COMPLETE tasks run: 8 count
 stage 2 attempt 0 SKIPPED tasks run: 0 reduceByKey
 stage 3 attempt 0 COMPLETE tasks run: 8 count
 stage 4 attempt 0 COMPLETE tasks run: 4 reduceByKey
 stage 5 attempt 0 COMPLETE tasks run: 8 count</pre></div>
-    <p class="xnote">Each job numbers its stages afresh. Job 1's map stage (stage 2) was skipped because the files were still there. After the kill, job 2's map stage (stage 4) re-ran only the 4 map tasks whose files died with the executor. With a reducer already mid-fetch, the same loss would show up as a <span class="mono">FetchFailedException</span> first. If <span class="mono">local-cluster</span> won't start from the pip package on your machine, download the Spark tarball from spark.apache.org, set <span class="mono">SPARK_HOME</span> to it, and run again. We couldn't confirm the pip package supports this test master.</p>
+    <p class="xnote">Stage 2 was skipped (files reused). Stage 4 re-ran only 4 map tasks. If <span class="mono">local-cluster</span> won't start from pip, use a Spark tarball and set <span class="mono">SPARK_HOME</span>; pip support is unconfirmed.</p>
    </li>
    <li class="xstep">
     <h3>Price one job on several meters (no Java needed)</h3>
-    <p>The calculator above, in 20 lines. Every meter is vCPU-time times a multiplier. Copy this into a text editor, save it as <span class="mono">s5_bill.py</span>, then run <span class="mono">python3 s5_bill.py</span>.</p>
-    <div class="snip"><button class="cpy" type="button">Copy</button><pre># s5_bill.py - one job, six meters (US list prices read 7 Dec 2026)
+    <p>The calculator above in 20 lines: <span class="mono">s5_bill.py</span>.</p>
+    <div class="snip"><button class="cpy" type="button">Copy</button><pre># s5_bill.py - one job, six meters (list prices, AWS/GCP checked 18 Dec 2026)
 W, L, MEM = 64, 1.0, 4               # executor vCPU-hours, run hours, GB per vCPU
 V, M = W + 4 * L, W * MEM + 16 * L    # plus a 4 vCPU / 16 GB driver
 SHUFFLE_GB = 120
@@ -1001,7 +1048,7 @@ bills = {
 for name, usd in sorted(bills.items(), key=lambda kv: kv[1]):
     print(f"{name:28} ${usd:6.2f}")
 dcu = 4 * 0.6 + 16 * 0.1              # one 4 vCPU / 16 GiB node = 4 DCU
-print(f"default GCP batch: {3 * dcu:.0f} DCU, ${3 * dcu * 24 * 0.06:.2f} per 24 h")</pre><p class="plain"><strong>In plain words:</strong> the GCP cluster line is only the management fee, so it looks cheapest until you add the VMs. The last line checks Google's own example: a default batch is 12 DCU.</p></div>
+print(f"default GCP batch: {3 * dcu:.0f} DCU, ${3 * dcu * 24 * 0.06:.2f} per 24 h")</pre><p class="plain"><strong>In plain words:</strong> the GCP cluster line is only the fee; add the VMs. The last line checks Google's 12 DCU example.</p></div>
     <div class="xout"><b>Expected (real output, Python 3)</b><pre>GCP clusters, fee only       $  0.68
 EMR Serverless, Flex         $  2.06
 GCP serverless, standard     $  4.09
@@ -1020,14 +1067,14 @@ default GCP batch: 12 DCU, $17.28 per 24 h</pre></div>
   </div>
   <div class="xpanel" role="tabpanel" id="xp-aws" aria-labelledby="xt-aws">
    <h3>EMR Serverless: run the job with serverless storage, then read the meter</h3>
-   <p>Run the three commands one at a time, because each needs a value from the one before. Replace <span class="mono">YOUR_BUCKET</span> with your bucket. After the first command, copy the <span class="mono">applicationId</span> it prints and set <span class="mono">APP_ID=YOUR_APPLICATION_ID</span> and <span class="mono">ROLE_ARN=YOUR_JOB_ROLE_ARN</span>. After the second, copy the <span class="mono">jobRunId</span> and set <span class="mono">RUN_ID=YOUR_JOB_RUN_ID</span>. Serverless storage needs release 7.12 or later and can't be combined with pre-initialized capacity.</p>
+   <p>Run one at a time; each needs a value from the last. Replace <span class="mono">YOUR_BUCKET</span>. Serverless storage needs release 7.12+ and can't be combined with pre-initialized capacity.</p>
    <div class="snip"><button class="cpy" type="button">Copy</button><pre>aws emr-serverless create-application --name lab --type SPARK --release-label emr-7.14.0
 
 aws emr-serverless start-job-run --application-id $APP_ID --execution-role-arn $ROLE_ARN \
   --job-driver '{"sparkSubmit":{"entryPoint":"s3://YOUR_BUCKET/jobs/customer_daily_revenue.py","sparkSubmitParameters":"--conf spark.aws.serverlessStorage.enabled=true"}}'
 
 aws emr-serverless get-job-run --application-id $APP_ID --job-run-id $RUN_ID \
-  --query 'jobRun.[state,totalResourceUtilization]'</pre><p class="plain"><strong>In plain words:</strong> make an application, run the script with shuffle and spill sent to AWS-managed storage, then read back the vCPU-hours and GB-hours the job was billed for.</p></div>
+  --query 'jobRun.[state,totalResourceUtilization]'</pre><p class="plain"><strong>In plain words:</strong> shuffle and spill go to AWS-managed storage; then read back the billed vCPU-hours and GB-hours.</p></div>
    <div class="xout"><b>Expected (illustrative)</b><pre>[
     "SUCCESS",
     {
@@ -1039,25 +1086,25 @@ aws emr-serverless get-job-run --application-id $APP_ID --job-run-id $RUN_ID \
   </div>
   <div class="xpanel" role="tabpanel" id="xp-gcp" aria-labelledby="xt-gcp" hidden>
    <h3>Managed Service for Apache Spark (serverless): premium tier with native execution</h3>
-   <p>Set the TTL yourself. Runtime 4.0 changed the default to 1 hour on 1 Dec 2026, and the clock includes time in the queue.</p>
+   <p>Set the TTL yourself: runtime 4.0's default is 1 hour, queue time included.</p>
    <div class="snip"><button class="cpy" type="button">Copy</button><pre>gcloud dataproc batches submit pyspark gs://YOUR_BUCKET/jobs/customer_daily_revenue.py \
   --region=us-central1 --ttl=4h \
   --properties=dataproc.tier=premium,spark.dataproc.lightningEngine.runtime=native
 
 gcloud dataproc batches describe BATCH_ID --region=us-central1 \
-  --format='value(state,runtimeInfo.approximateUsage)'</pre><p class="plain"><strong>In plain words:</strong> submit on the premium tier (Lightning Engine) with Gluten + Velox turned on, then read the DCU-seconds and shuffle GB-seconds the batch used.</p></div>
+  --format='value(state,runtimeInfo.approximateUsage)'</pre><p class="plain"><strong>In plain words:</strong> premium tier with native execution on; then read the DCU-seconds and shuffle GB-seconds used.</p></div>
    <div class="xout"><b>Expected (illustrative)</b><pre>SUCCEEDED	{'milliDcuSeconds': '244800000', 'shuffleStorageGbSeconds': '432000'}</pre></div>
   </div>
   <div class="xpanel" role="tabpanel" id="xp-az" aria-labelledby="xt-az" hidden>
    <h3>Fabric notebook: turn the Native Execution Engine on, then check it's used</h3>
-   <p>Run the first cell before anything else in the session. Then compare plans with and without native execution.</p>
+   <p>Run the first cell first in the session.</p>
    <div class="snip"><button class="cpy" type="button">Copy</button><pre>%%configure -f
 { "conf": { "spark.native.enabled": "true" } }</pre><p class="plain"><strong>In plain words:</strong> restart the session with the Native Execution Engine on.</p></div>
    <div class="snip"><button class="cpy" type="button">Copy</button><pre>print(spark.conf.get("spark.sql.ansi.enabled"))
 df = (spark.read.table("sales").join(spark.read.table("stores"), "store_id")
         .groupBy("customer_id", "day").sum("amount"))
-df.explain()     # native: nodes ending in Transformer, NativeFileScan; border: VeloxColumnarToRowExec</pre><p class="plain"><strong>In plain words:</strong> if ANSI prints true, expect fallbacks. Count the Transformer nodes against the conversions. The Spark UI's Gluten SQL / DataFrame tab gives the same counts.</p></div>
-   <p class="xnote">On Azure Databricks the same check is <span class="mono">EXPLAIN</span> on the query: Photon operators show up with a <span class="mono">Photon</span> prefix. To switch NEE off for one query in Fabric: <span class="mono">SET spark.native.enabled=FALSE</span>.</p>
+df.explain()     # native: nodes ending in Transformer, NativeFileScan; border: VeloxColumnarToRowExec</pre><p class="plain"><strong>In plain words:</strong> if ANSI prints true, expect fallbacks. Count Transformer nodes against conversions.</p></div>
+   <p class="xnote">On Databricks, <span class="mono">EXPLAIN</span> shows Photon operators with a <span class="mono">Photon</span> prefix. Fabric: <span class="mono">SET spark.native.enabled=FALSE</span> switches NEE off.</p>
   </div>
  </div>
 </section>
@@ -1067,50 +1114,33 @@ df.explain()     # native: nodes ending in Transformer, NativeFileScan; border: 
  <div class="wrapc">
   <p class="kick" style="--c:#4338ca"><span class="dot"></span>8 · Reference</p>
   <h2 id="h-num">Numbers that matter</h2>
-  <p class="sent">Defaults, limits and prices that people tune, each checked against the linked page on 7 Dec 2026. Prices are US list prices and change. Third-party prices and unpublished start times are left out.</p>
+  <p class="sent">The numbers behind tonight's job, checked on 18 Dec 2026. Prices are US list prices and change.</p>
   <div class="xnwrap"><table class="xnum">
    <thead><tr><th>Knob or fact</th><th>Value</th><th>Why you'd care</th><th>Source</th></tr></thead>
    <tbody>
     <tr class="xg" style="--b:#a16207;--f:#fef9c3;--t:#713f12"><td colspan="4">Start-up and idle</td></tr>
-    <tr><td>Fabric starter pool session start</td><td class="v">5–10 s</td><td>Falls back to an on-demand cluster in 2–5 min with Private Link, Managed VNet or non-Medium nodes.</td><td class="s"><a href="https://learn.microsoft.com/en-us/fabric/data-engineering/spark-compute">Fabric Spark compute</a></td></tr>
-    <tr><td>Fabric custom pool / custom live pool</td><td class="v">~3 min / ~5 s</td><td>Live pools keep a scheduled warm window with libraries installed.</td><td class="s"><a href="https://learn.microsoft.com/en-us/fabric/data-engineering/spark-compute">Fabric Spark compute</a></td></tr>
-    <tr><td>Fabric session expiry / pool release</td><td class="v">20 min / +2 min</td><td>An idle notebook holds capacity for up to 22 minutes.</td><td class="s"><a href="https://learn.microsoft.com/en-us/fabric/data-engineering/spark-compute">Fabric Spark compute</a></td></tr>
-    <tr><td>Databricks serverless start</td><td class="v">&lt; 1 min / 4–6 min</td><td>Performance-optimized vs standard mode.</td><td class="s"><a href="https://docs.databricks.com/aws/en/compute/serverless/performance-modes">Databricks performance modes</a></td></tr>
-    <tr><td>EMR Serverless auto-stop</td><td class="v">15 min idle</td><td>Pre-initialized workers bill until this fires.</td><td class="s"><a href="https://docs.aws.amazon.com/emr/latest/EMR-Serverless-UserGuide/app-behavior.html">EMR Serverless app behavior</a></td></tr>
+    <tr><td>Fabric starter pool start</td><td class="v">5–10 s</td><td>2–5 min fallback with Private Link, Managed VNet or non-Medium nodes.</td><td class="s"><a href="https://learn.microsoft.com/en-us/fabric/data-engineering/spark-compute">Fabric</a></td></tr>
+    <tr><td>Fabric idle session</td><td class="v">20 min + 2 min</td><td>Idle notebook holds capacity.</td><td class="s"><a href="https://learn.microsoft.com/en-us/fabric/data-engineering/spark-compute">Fabric</a></td></tr>
+    <tr><td>Databricks serverless start</td><td class="v">&lt; 1 min / 4–6 min</td><td>Performance-optimized / standard mode.</td><td class="s"><a href="https://docs.databricks.com/aws/en/compute/serverless/performance-modes">Databricks</a></td></tr>
+    <tr><td>EMR Serverless auto-stop</td><td class="v">15 min idle</td><td>Warm workers bill until it fires.</td><td class="s"><a href="https://docs.aws.amazon.com/emr/latest/EMR-Serverless-UserGuide/app-behavior.html">EMR</a></td></tr>
     <tr class="xg" style="--b:#6d28d9;--f:#ede9fe;--t:#3b0764"><td colspan="4">Shuffle, scaling and retries</td></tr>
-    <tr><td>EMR Serverless free disk per worker</td><td class="v">20 GB (up to 200)</td><td>Big shuffles on the default disk end in "No space left on device".</td><td class="s"><a href="https://docs.aws.amazon.com/emr/latest/EMR-Serverless-UserGuide/app-behavior.html">EMR Serverless app behavior</a></td></tr>
-    <tr><td>EMR Serverless serverless storage per job</td><td class="v">200 GB → 1 TB</td><td>200 GB on 7.12, 7.13, emr-spark-8.0; 1 TB on 7.14+ and 8.1+ in most regions; 24 h job limit.</td><td class="s"><a href="https://docs.aws.amazon.com/emr/latest/EMR-Serverless-UserGuide/jobs-serverless-storage.html">Serverless storage</a></td></tr>
-    <tr><td>EMR Serverless worker sizes</td><td class="v">1–32 vCPU</td><td>Serverless storage isn't available on 1–2 vCPU workers.</td><td class="s"><a href="https://docs.aws.amazon.com/emr/latest/EMR-Serverless-UserGuide/app-behavior.html">EMR Serverless app behavior</a></td></tr>
-    <tr><td>EMR managed scaling: min release / YARN decommission</td><td class="v">5.30.0 / 60 min</td><td>Shuffle-aware scale-down won't remove nodes holding active shuffle.</td><td class="s"><a href="https://docs.aws.amazon.com/emr/latest/ManagementGuide/emr-managed-scaling.html">EMR managed scaling</a></td></tr>
-    <tr><td>GCP serverless autoscaling defaults</td><td class="v">2 / 2 / 1000</td><td>Initial / min / max executors (max cap 2000), allocation ratio 0.3. Runtime 3.0: min 0, initial 1.</td><td class="s"><a href="https://docs.cloud.google.com/dataproc-serverless/docs/concepts/autoscaling">Serverless autoscaling</a></td></tr>
-    <tr><td>GCP runtime 4.0 default TTL</td><td class="v">1 h</td><td>Was 4 h for batches. Counts queue time. Set <span class="mono">--ttl</span>.</td><td class="s"><a href="https://docs.cloud.google.com/managed-spark/docs/release-notes">GCP release notes</a></td></tr>
-    <tr><td>GCP preemptible secondary worker life</td><td class="v">24 h max</td><td>Keep preemptibles under 50% of workers; Spot VMs have no max life.</td><td class="s"><a href="https://docs.cloud.google.com/dataproc/docs/concepts/compute/secondary-vms">Secondary workers</a></td></tr>
-    <tr><td>GCP EFM shuffle mode</td><td class="v">primary-worker</td><td>Images 2.0.31+, 2.1.6+, 2.2+. Not with primary-worker autoscaling.</td><td class="s"><a href="https://docs.cloud.google.com/dataproc/docs/concepts/configuring-clusters/flex">EFM</a></td></tr>
-    <tr><td>Databricks optimized autoscaling look-back</td><td class="v">40 s / 150 s</td><td>Scale-down decision window for jobs vs all-purpose compute.</td><td class="s"><a href="https://docs.databricks.com/aws/en/compute/configure">Databricks compute</a></td></tr>
-    <tr><td>Spark <span class="mono">stage.maxConsecutiveAttempts</span></td><td class="v">4</td><td>Four fetch failures in a row and the job dies.</td><td class="s"><a href="https://spark.apache.org/docs/latest/configuration.html">Spark configuration</a></td></tr>
-    <tr><td>Spark <span class="mono">shuffle.io.maxRetries</span> / <span class="mono">retryWait</span></td><td class="v">3 / 5 s</td><td>A failed fetch is retried for about 15 s before FetchFailed is raised.</td><td class="s"><a href="https://spark.apache.org/docs/latest/configuration.html">Spark configuration</a></td></tr>
-    <tr><td>Spot notice before reclaim</td><td class="v">AWS 2 min · GCP ≤ 30 s · Azure ≤ 30 s</td><td>GCP Spot VMs can be created with a 120 s preemption notice. This is the window decommissioning has to move shuffle blocks.</td><td class="s"><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-instance-termination-notices.html">AWS</a> · <a href="https://docs.cloud.google.com/compute/docs/instances/spot">GCP</a> · <a href="https://learn.microsoft.com/en-us/azure/virtual-machines/spot-vms">Azure</a></td></tr>
-    <tr><td>Spark <span class="mono">dynamicAllocation.executorIdleTimeout</span></td><td class="v">60 s</td><td>How long an idle executor lives before Spark releases it.</td><td class="s"><a href="https://spark.apache.org/docs/latest/configuration.html">Spark configuration</a></td></tr>
-    <tr><td>EMR Serverless default job timeout</td><td class="v">12 h</td><td>Change it with <span class="mono">executionTimeoutMinutes</span> on the job run.</td><td class="s"><a href="https://docs.aws.amazon.com/emr/latest/EMR-Serverless-UserGuide/considerations.html">EMR Serverless considerations</a></td></tr>
-    <tr><td>Fabric throttling stages</td><td class="v">10 min / 60 min / 24 h</td><td>Future capacity used before interactive delay (20 s), interactive rejection, background rejection.</td><td class="s"><a href="https://learn.microsoft.com/en-us/fabric/enterprise/throttling">Fabric throttling</a></td></tr>
-    <tr class="xg" style="--b:#475569;--f:#f1f5f9;--t:#1e293b"><td colspan="4">Meters</td></tr>
-    <tr><td>EMR Serverless x86, standard</td><td class="v">$0.052624 vCPU-h + $0.0057785 GB-h</td><td>Per second, 1-minute minimum.</td><td class="s"><a href="https://aws.amazon.com/emr/pricing/">EMR pricing</a></td></tr>
-    <tr><td>EMR Serverless Flex (Spark batch, x86)</td><td class="v">$0.021050 + $0.002311</td><td>About 60% less for interruptible capacity.</td><td class="s"><a href="https://aws.amazon.com/emr/pricing/">EMR pricing</a></td></tr>
-    <tr><td>EMR on EKS uplift</td><td class="v">$0.007084 vCPU-h + $0.000777875 GB-h</td><td>On top of EC2 or Fargate, plus $0.10/h per EKS cluster.</td><td class="s"><a href="https://aws.amazon.com/emr/pricing/">EMR pricing</a></td></tr>
-    <tr><td>Glue for Spark</td><td class="v">$0.44 / DPU-h (Flex $0.29)</td><td>1 DPU = 4 vCPU + 16 GB; per second, 1-minute minimum.</td><td class="s"><a href="https://aws.amazon.com/glue/pricing/">Glue pricing</a></td></tr>
-    <tr><td>GCP serverless DCU</td><td class="v">$0.06 / $0.089 per DCU-h</td><td>Standard / premium. Interactive sessions are always premium.</td><td class="s"><a href="https://cloud.google.com/dataproc/pricing">GCP pricing</a></td></tr>
-    <tr><td>GCP shuffle storage</td><td class="v">$0.000054795 / $0.000136986 GiB-h</td><td>Standard / premium, about $0.04 / $0.10 per GiB-month.</td><td class="s"><a href="https://cloud.google.com/dataproc/pricing">GCP pricing</a></td></tr>
-    <tr><td>GCP clusters fee</td><td class="v">$0.01 / vCPU-h</td><td>On every vCPU, plus your VMs. Lightning adds $0.0025 since 1 Jun 2026.</td><td class="s"><a href="https://cloud.google.com/dataproc/pricing">GCP pricing</a></td></tr>
-    <tr><td>Fabric CU to Spark</td><td class="v">1 CU = 2 VCores, ×3 burst</td><td>An F64 can run 384 Spark VCores in its pools.</td><td class="s"><a href="https://learn.microsoft.com/en-us/fabric/data-engineering/spark-compute">Fabric Spark compute</a></td></tr>
-    <tr><td>Fabric on-demand billing for Spark</td><td class="v">0.5 CU-h per VCore-h</td><td>Bills only while jobs run; no bursting or smoothing.</td><td class="s"><a href="https://learn.microsoft.com/en-us/fabric/data-engineering/autoscale-billing-for-spark-overview">Fabric on-demand billing</a></td></tr>
-    <tr class="xg" style="--b:#be123c;--f:#ffe4e6;--t:#881337"><td colspan="4">Versions today</td></tr>
-    <tr><td>Apache Spark latest</td><td class="v">4.3.0</td><td>Released 30 Oct 2026.</td><td class="s"><a href="https://spark.apache.org/news/">Spark news</a></td></tr>
-    <tr><td>Databricks Runtime 19 / 18 LTS</td><td class="v">Spark 4.3.0 / 4.1.0</td><td>18 LTS supported to 10 Jun 2029.</td><td class="s"><a href="https://docs.databricks.com/aws/en/release-notes/runtime/">DBR release notes</a></td></tr>
-    <tr><td>GCP serverless runtime 4.0 LTS</td><td class="v">Spark 4.2.0</td><td>GA 9 Nov 2026, Java 25, Python 3.13.</td><td class="s"><a href="https://docs.cloud.google.com/dataproc-serverless/docs/concepts/versions/spark-runtime-versions">Runtime versions</a></td></tr>
-    <tr><td>Fabric Runtime 2.0</td><td class="v">Spark 4.1, Delta 4.2</td><td>Java 21, Python 3.13; Runtime 1.3 (Spark 3.5) is end of support announced.</td><td class="s"><a href="https://learn.microsoft.com/en-us/fabric/data-engineering/spark-compute">Fabric Spark compute</a></td></tr>
-    <tr><td>Synapse Spark</td><td class="v">Runtime 3.5</td><td>No Spark 4 runtime; no retirement announced.</td><td class="s"><a href="https://learn.microsoft.com/en-us/azure/synapse-analytics/spark/apache-spark-version-support">Synapse runtimes</a></td></tr>
+    <tr><td>EMR Serverless disk per worker</td><td class="v">20 GB (up to 200)</td><td>Past it: "No space left on device".</td><td class="s"><a href="https://docs.aws.amazon.com/emr/latest/EMR-Serverless-UserGuide/app-behavior.html">EMR</a></td></tr>
+    <tr><td>EMR serverless storage per job</td><td class="v">200 GB; 1 TB on 7.14+</td><td>200 GB on 7.12, 7.13; not on 1–2 vCPU workers.</td><td class="s"><a href="https://docs.aws.amazon.com/emr/latest/EMR-Serverless-UserGuide/jobs-serverless-storage.html">EMR storage</a></td></tr>
+    <tr><td>GCP serverless autoscaling</td><td class="v">2 / 2 / 1000</td><td>Initial / min / max executors.</td><td class="s"><a href="https://docs.cloud.google.com/dataproc-serverless/docs/concepts/autoscaling">GCP</a></td></tr>
+    <tr><td>GCP runtime 4.0 TTL</td><td class="v">1 h</td><td>Was 4 h. Counts queue time. Set <span class="mono">--ttl</span>.</td><td class="s"><a href="https://docs.cloud.google.com/managed-spark/docs/release-notes">GCP notes</a></td></tr>
+    <tr><td>GCP EFM shuffle</td><td class="v">primary-worker</td><td>Images 2.0.31+, 2.1.6+, 2.2+.</td><td class="s"><a href="https://docs.cloud.google.com/dataproc/docs/concepts/configuring-clusters/flex">EFM</a></td></tr>
+    <tr><td>Spark <span class="mono">stage.maxConsecutiveAttempts</span></td><td class="v">4</td><td>Four in a row kill the job.</td><td class="s"><a href="https://spark.apache.org/docs/latest/configuration.html">Spark</a></td></tr>
+    <tr><td>Spark <span class="mono">shuffle.io.maxRetries</span> / <span class="mono">retryWait</span></td><td class="v">3 / 5 s</td><td>About 15 s of retries before FetchFailed.</td><td class="s"><a href="https://spark.apache.org/docs/latest/configuration.html">Spark</a></td></tr>
+    <tr><td>Spot notice before reclaim</td><td class="v">AWS 2 min · GCP ≤ 30 s · Azure ≤ 30 s</td><td>The window for moving shuffle blocks.</td><td class="s"><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-instance-termination-notices.html">AWS</a></td></tr>
+    <tr><td>Fabric throttling</td><td class="v">10 min / 60 min / 24 h</td><td>Interactive delay (20 s), interactive rejection, background rejection.</td><td class="s"><a href="https://learn.microsoft.com/en-us/fabric/enterprise/throttling">Fabric</a></td></tr>
+    <tr class="xg" style="--b:#475569;--f:#f1f5f9;--t:#1e293b"><td colspan="4">Meters (US list)</td></tr>
+    <tr><td>EMR Serverless standard / Flex</td><td class="v">$0.052624 + $0.0057785 / $0.021050 + $0.002311</td><td>Per vCPU-h + GB-h, per second, 1-minute minimum.</td><td class="s"><a href="https://aws.amazon.com/emr/pricing/">EMR</a></td></tr>
+    <tr><td>Glue for Spark</td><td class="v">$0.44 / DPU-h (Flex $0.29)</td><td>1 DPU = 4 vCPU + 16 GB.</td><td class="s"><a href="https://aws.amazon.com/glue/pricing/">Glue</a></td></tr>
+    <tr><td>GCP serverless DCU</td><td class="v">$0.06 / $0.089 per DCU-h</td><td>Standard / premium. Shuffle storage extra.</td><td class="s"><a href="https://cloud.google.com/dataproc/pricing">GCP</a></td></tr>
+    <tr><td>GCP clusters fee</td><td class="v">$0.01 / vCPU-h</td><td>Plus your VMs; Lightning adds $0.0025.</td><td class="s"><a href="https://cloud.google.com/dataproc/pricing">GCP</a></td></tr>
+    <tr><td>Fabric on-demand Spark</td><td class="v">0.5 CU-h per VCore-h</td><td>No bursting. Shared F64: 1 CU = 2 VCores, ×3 burst = 384.</td><td class="s"><a href="https://learn.microsoft.com/en-us/fabric/data-engineering/autoscale-billing-for-spark-overview">Fabric</a></td></tr>
    </tbody></table></div>
-  <p class="xcalc"><b>Put three rows together:</b> Google's default serverless batch is a 4 vCPU / 16 GiB driver plus two executors of the same size. Each is 4 × 0.6 + 16 × 0.1 = 4 DCU, so 12 DCU. Left running for 24 hours at $0.06 that's $17.28, before shuffle storage. The same 12 vCPUs on EMR Serverless standard cost 12 × $0.052624 + 48 × $0.0057785 = $0.91 per hour, or $21.81 a day.</p>
+  <p class="xcalc"><b>Put three rows together:</b> Google's default batch is 12 DCU. Left running 24 hours at $0.06 that's $17.28, before shuffle storage. The same 12 vCPUs on EMR Serverless standard cost $21.81 a day.</p>
  </div>
 </section>
 
@@ -1118,43 +1148,36 @@ df.explain()     # native: nodes ending in Transformer, NativeFileScan; border: 
 <section class="xsec xc" id="incidents" aria-labelledby="h-inc">
  <div class="wrapc">
   <p class="kick" style="--c:#be123c"><span class="dot"></span>9 · From the field</p>
-  <h2 id="h-inc">Four incidents, traced to the mechanism</h2>
-  <p class="sent">Each difference above turns up as a surprise somewhere. Composite cases built from documented behaviour; the numbers are illustrative, not from a named company's postmortem.</p>
+  <h2 id="h-inc">The night the job finished at 06:10</h2>
+  <p class="sent">Our nightly job, traced from a normal night to the repair. Illustrative times; the mechanisms are documented behaviour.</p>
+  <ol class="lbv lbv-timeline" aria-label="Timeline of the nightly job that missed its 06:00 deadline">
+   <li data-phase="normal"><time>02:00</time><span class="lbv-phase">Normal</span><p>The job starts on a cluster with 80% Spot task nodes. Shuffle files sit on those nodes.</p></li>
+   <li data-phase="broke"><time>02:41</time><span class="lbv-phase">Broke</span><p>A capacity crunch reclaims 30 Spot nodes in the middle of the shuffle. Their files go with them.</p></li>
+   <li data-phase="broke"><time>03:00</time><span class="lbv-phase">Broke</span><p>Reducers throw <code>FetchFailedException</code>. The map stage re-runs on fewer nodes and loses more (beat 2).</p></li>
+   <li data-phase="broke"><time>06:10</time><span class="lbv-phase">Broke</span><p>It finishes after the 06:00 deadline, and the retries doubled the bill. One more failed attempt would have killed it: the limit is 4 in a row.</p></li>
+   <li data-phase="fix"><time>Next day</time><span class="lbv-phase">Fix</span><p>Shuffle moves off reclaimable machines: EFM on GCP, serverless storage on EMR Serverless, or On-Demand core nodes on EMR on EC2. Spot stays on tasks. Alert on stage retries, not just failure.</p></li>
+  </ol>
+  <p class="sent">Three more surprises, one per mechanism. Composite cases from documented behaviour.</p>
   <ul class="xinc">
-   <li class="xcard" style="--b:#6d28d9;--t:#3b0764">
-    <h3>"The Spot cluster that never finished"</h3>
-    <dl>
-     <dt>Symptom</dt><dd>A nightly 6 TB join on a cluster with 80% Spot task nodes failed at 06:10 after hours of retries, missing its SLA.</dd>
-     <dt class="r">Root cause</dt><dd>A capacity crunch reclaimed 30 nodes during the reduce stage. Their shuffle files went with them, reducers threw <code>FetchFailedException</code>, the map stage re-ran on fewer nodes and got reclaimed again. Four consecutive stage attempts and the job failed (beat 2, lane A).</dd>
-     <dt class="f">Fix</dt><dd>Move shuffle off reclaimable machines: EFM on GCP, or EMR Serverless with serverless storage. On EMR on EC2, keep Spot to task nodes, keep the Spark application master on On-Demand core nodes with node labels, and spread instance fleets over several types.</dd>
-     <dt>Prevention</dt><dd>Alert on stage retries, not just job failure. Cap the share of Spot capacity for jobs with big shuffles.</dd>
-    </dl>
-   </li>
    <li class="xcard" style="--b:#0f766e;--t:#134e4a">
-    <h3>"Native turned on, nothing got faster"</h3>
+    <h3>Native on, nothing faster</h3>
     <dl>
-     <dt>Symptom</dt><dd>After moving to a Spark 4 runtime with the Native Execution Engine enabled, jobs ran no faster and capacity use went up about 15%.</dd>
-     <dt class="r">Root cause</dt><dd>Spark 4 defaults to ANSI mode, and Gluten (<code>spark.gluten.sql.ansiFallback.enabled=true</code> by default) hands the whole query back to vanilla Spark. Plans showed no Transformer nodes at all; the few that did go native were broken up by Python UDFs, with <code>VeloxColumnarToRowExec</code> borders. The extra capacity went on a native-enabled setup that got no offload (beat 3).</dd>
-     <dt class="f">Fix</dt><dd>Read EXPLAIN and the Gluten tab per job. Decide on ANSI explicitly per workload, move Python UDFs out of hot paths, and cast date literals so comparisons match types.</dd>
-     <dt>Prevention</dt><dd>Make "native operator share" a tracked metric next to cost per run. Re-check it after every runtime upgrade.</dd>
+     <dt class="r">Cause</dt><dd>Spark 4 defaults to ANSI mode, and Gluten (<code>spark.gluten.sql.ansiFallback.enabled=true</code> by default) hands the whole query back to vanilla Spark. No Transformer nodes in the plan (beat 3).</dd>
+     <dt class="f">Fix</dt><dd>Read EXPLAIN per job. Decide on ANSI per workload and move Python UDFs out of hot paths. Track native operator share next to cost per run.</dd>
     </dl>
    </li>
    <li class="xcard" style="--b:#0369a1;--t:#0c4a6e">
-    <h3>"The 1-hour wall"</h3>
+    <h3>The 1-hour wall</h3>
     <dl>
-     <dt>Symptom</dt><dd>A 90-minute backfill on GCP serverless was killed at exactly 60 minutes, every time, right after a runtime upgrade.</dd>
-     <dt class="r">Root cause</dt><dd>Runtime 4.0's default TTL became 1 hour on 1 Dec 2026 (batches used to get 4 hours), and the TTL clock includes time spent queued. The job never set <code>--ttl</code>.</dd>
-     <dt class="f">Fix</dt><dd>Set <code>--ttl</code> explicitly on every batch submission and re-run.</dd>
-     <dt>Prevention</dt><dd>Template every submit with an explicit TTL. Alert on batches that end by TTL, and read release notes before moving runtimes.</dd>
+     <dt class="r">Cause</dt><dd>GCP runtime 4.0's default TTL became 1 hour on 1 Dec 2026 (batches had 4 hours), and queue time counts. A 90-minute backfill died at 60 minutes.</dd>
+     <dt class="f">Fix</dt><dd>Set <code>--ttl</code> on every batch submit. Read release notes before moving runtimes.</dd>
     </dl>
    </li>
    <li class="xcard" style="--b:#047857;--t:#064e3b">
-    <h3>"The dashboards that froze at 9 a.m."</h3>
+    <h3>Dashboards freeze at 9 a.m.</h3>
     <dl>
-     <dt>Symptom</dt><dd>Power BI users on a shared F64 got <code>CapacityLimitExceeded</code> errors all morning. Nothing in Power BI had changed.</dd>
-     <dt class="r">Root cause</dt><dd>An overnight Spark backfill ran on the same capacity, bursting to its 384 VCores (1 CU = 2 VCores, ×3 burst). Smoothing spread its CU use into future capacity. Past 10 minutes of future capacity used, Fabric delays new interactive work by 20 s; past 60 minutes it rejects new interactive work; past 24 hours it rejects background jobs too. Throttling lasts until the debt burns down.</dd>
-     <dt class="f">Fix</dt><dd>Move Spark to on-demand billing for Spark (it runs outside the shared capacity, with no bursting or smoothing) or to its own capacity, and cap pool max nodes.</dd>
-     <dt>Prevention</dt><dd>Set capacity threshold alerts and watch the Throttling and Overages charts in the Capacity Metrics app. Treat "Spark and BI on one capacity" as a design decision, not a default.</dd>
+     <dt class="r">Cause</dt><dd>An overnight Spark backfill on a shared F64 bursts to 384 VCores. Smoothing pushes its debt into the future, and Fabric then delays, then rejects, interactive work.</dd>
+     <dt class="f">Fix</dt><dd>Run Spark on on-demand billing or its own capacity, cap pool max nodes, and alert on capacity thresholds.</dd>
     </dl>
    </li>
   </ul>
@@ -1165,8 +1188,8 @@ df.explain()     # native: nodes ending in Transformer, NativeFileScan; border: 
 <section class="xsec xd" id="quiz" aria-labelledby="h-quiz">
  <div class="wrapc">
   <p class="kick" style="--c:#4338ca"><span class="dot"></span>10 · Check yourself</p>
-  <h2 id="h-quiz">Six questions on the internals</h2>
-  <p class="sent">Pick an answer to see why it's right or wrong. One try per question; Try again resets everything.</p>
+  <h2 id="h-quiz">Six questions on tonight's job</h2>
+  <p class="sent">Pick an answer to see why. One try each.</p>
   <div class="xquiz" id="xquiz"></div>
   <div class="xscore" aria-live="polite"><span class="lab2">Score</span><span class="big" id="xscore">0 / 6</span><span id="xprog" style="color:var(--ink3);font-size:14px">0 of 6 answered</span><button type="button" class="rst" id="xretry">Try again</button></div>
  </div>
@@ -1176,80 +1199,47 @@ df.explain()     # native: nodes ending in Transformer, NativeFileScan; border: 
 <section class="xsec xe" id="interview" aria-labelledby="h-iv">
  <div class="wrapc">
   <p class="kick" style="--c:#0f766e"><span class="dot"></span>11 · Architect and interview questions</p>
-  <h2 id="h-iv">Questions worth a whiteboard</h2>
-  <p class="sent">Try your own answer before opening the model one.</p>
+  <h2 id="h-iv">Four calls on the nightly job</h2>
+  <p class="sent">Your team owns the 02:00 job that finished at 06:10. Try your own answer before opening the model one.</p>
   <div class="xiv">
    <details>
-    <summary>"Serverless Spark is always cheaper for spiky workloads." Defend or attack it.</summary>
+    <summary>Finance asks: "Serverless is always cheaper for spiky work, so move it." Defend or attack.</summary>
     <div class="xans">
-     <p>Attack the "always". Reduce every option to vCPU-seconds times a multiplier, then add what each one leaves out.</p>
      <ul>
-      <li><b>Unit math:</b> serverless rates per vCPU-hour are higher than raw VMs, but you stop paying the moment the job ends. A cluster that sits 70% idle loses; one that's busy 90% of the day usually wins.</li>
-      <li><b>Warm pools:</b> fast starts cost someone idle time. EMR pre-initialized capacity bills you until auto-stop (15 min default). Fabric starter pools and Databricks performance-optimized mode carry it themselves.</li>
-      <li><b>Hidden meters:</b> GCP shuffle storage per GiB-hour, EMR Serverless disk beyond 20 GB per worker, Databricks performance mode using more DBUs.</li>
-      <li><b>Answer:</b> cheaper for short, bursty, unpredictable runs; not automatically for steady pipelines. Prove it with cost per run from billing data, not list prices.</li>
+      <li><b>Attack "always":</b> reduce each option to vCPU-seconds times a multiplier, then add what it leaves out. A cluster 70% idle loses; one 90% busy usually wins.</li>
+      <li><b>Hidden meters:</b> warm-pool idle, GCP shuffle storage, EMR disk beyond 20 GB per worker.</li>
+      <li><b>Answer:</b> cheaper for short, bursty runs. Prove it with cost per run from billing data.</li>
      </ul>
     </div>
    </details>
    <details>
-    <summary>Design a Spot-heavy Spark platform that survives losing 30% of nodes mid-shuffle.</summary>
+    <summary>Make the job survive losing 30% of nodes mid-shuffle.</summary>
     <div class="xans">
-     <p>Separate the three things Spot can't hold: shuffle files, drivers and application masters, and long-lived state.</p>
      <ul>
-      <li><b>Shuffle:</b> on machines that don't get reclaimed. GCP EFM writes shuffle only to primary workers; EMR Serverless serverless storage keeps it in a managed store; on EMR on EC2 keep shuffle-holding core nodes On-Demand.</li>
-      <li><b>Drivers and AMs:</b> On-Demand. EMR node labels keep AMs on <span class="mono">ON_DEMAND</span>/<span class="mono">CORE</span>; Databricks keeps the driver On-Demand.</li>
-      <li><b>Scale-in:</b> pick nodes by shuffle held and idle time. EMR managed scaling is shuffle-aware; GCP autoscaling v2 chooses by shuffle size and migrates it with graceful decommission.</li>
-      <li><b>Diversity:</b> several instance types per fleet so one reclaim wave doesn't take everything.</li>
-      <li><b>Guard:</b> alert on <span class="mono">FetchFailedException</span> counts and stage attempts.</li>
+      <li><b>Shuffle</b> on machines that don't get reclaimed: GCP EFM, EMR Serverless serverless storage, or On-Demand core nodes on EMR on EC2.</li>
+      <li><b>Drivers and application masters</b> On-Demand.</li>
+      <li><b>Guard:</b> several instance types per fleet; alert on <span class="mono">FetchFailedException</span> counts.</li>
      </ul>
     </div>
    </details>
    <details>
-    <summary>Photon, Lightning/NQE and Fabric NEE all promise C++ speed. How do you know a query benefits?</summary>
+    <summary>The vendor promises C++ speed (Photon, Lightning, Fabric NEE). How do you know this job benefits?</summary>
     <div class="xans">
-     <p>A query benefits when most of its time is in operators the engine supports and the data stays columnar end to end.</p>
      <ul>
-      <li><b>Good fits:</b> scans, filters, joins and aggregations over Parquet or Delta with simple types.</li>
-      <li><b>Poor fits:</b> Python UDFs, RDD code, ML, nested types (NQE can't read Parquet structs, arrays or maps), I/O-bound jobs, and anything that hits a fallback rule such as ANSI mode on Gluten engines.</li>
-      <li><b>Proof:</b> count native nodes and conversions in EXPLAIN or the Gluten tab, then compare cost per run, not wall time alone. A native engine can cost more per hour (GCP premium DCU, Photon's DBU rate) and still lose.</li>
+      <li><b>Good fits:</b> scans, filters, joins and aggregations over Parquet or Delta.</li>
+      <li><b>Poor fits:</b> Python UDFs, RDD code, I/O-bound jobs, ANSI mode on Gluten engines.</li>
+      <li><b>Proof:</b> count native nodes and conversions in EXPLAIN, then compare cost per run.</li>
      </ul>
     </div>
    </details>
    <details>
-    <summary>One table must be read by Spark on two clouds. Glue + Lake Formation, Lakehouse runtime catalog, Unity Catalog or OneLake?</summary>
-    <div class="xans">
-     <p>The data files are easy to share. The catalog and the permissions are the hard part.</p>
-     <ul>
-      <li><b>Glue Data Catalog:</b> native to EMR, Glue and Athena; Iceberg through the Glue catalog or Glue's Iceberg REST endpoint. Lake Formation permissions stay on AWS.</li>
-      <li><b>Lakehouse runtime catalog (ex-BigLake metastore):</b> an Iceberg REST catalog, default for GCP serverless batches since 9 Nov 2026. Any Iceberg REST client can read it.</li>
-      <li><b>Unity Catalog:</b> one namespace across Databricks on all three clouds, with credential vending; serverless requires it.</li>
-      <li><b>OneLake:</b> Delta tables in Fabric, with shortcuts to S3, ADLS and GCS so nothing is copied.</li>
-      <li><b>What breaks:</b> two catalogs both writing one table means two commit protocols. Pick one writer and catalog, give the other cloud read-only access through REST or shortcuts, and expect egress charges.</li>
-     </ul>
-    </div>
-   </details>
-   <details>
-    <summary>Fabric capacity, Fabric on-demand billing or Databricks serverless: how do you stop noisy neighbours and keep costs predictable?</summary>
+    <summary>Fabric capacity, Fabric on-demand or Databricks serverless: how do you stop noisy neighbours?</summary>
     <div class="xans">
      <ul>
-      <li><b>Fabric capacity:</b> one F SKU feeds Spark, Power BI and everything else. A big notebook can use burst VCores and throttle interactive work. Predictable bill, unpredictable latency.</li>
-      <li><b>Fabric on-demand billing for Spark:</b> Spark moves off the shared capacity and bills 0.5 CU-hour per VCore-hour while jobs run, up to a max-CU limit; excess jobs queue. Isolation, but the bill varies.</li>
-      <li><b>Databricks serverless:</b> no shared pool to fight over; pick performance-optimized for latency or standard for cost. Watch the runs-over-7-days limit and that most Spark configs are rejected.</li>
-      <li><b>Pattern:</b> keep BI on capacity, move bursty Spark to on-demand or serverless with budgets and per-workspace limits, and track cost per run per team.</li>
-     </ul>
-    </div>
-   </details>
-   <details>
-    <summary>Run a fair bake-off of four managed Sparks. What do you control and what do you report?</summary>
-    <div class="xans">
-     <p>Most bake-offs compare a warm run on one platform with a cold run on another and call it a result.</p>
-     <ul>
-      <li><b>Same inputs:</b> the same data, file layout and table format, and the same Spark line where you can pick it. Note where you can't (versionless Databricks serverless).</li>
-      <li><b>Cold and warm separately:</b> report start time and run time as two numbers. Warm pools move cost, they don't remove it (beat 1).</li>
-      <li><b>Distributions, not means:</b> many runs per platform; report p50 and p95.</li>
-      <li><b>Cost from the bill:</b> AWS Cost and Usage Reports, GCP billing export, Databricks <span class="mono">system.billing.usage</span>, the Fabric Capacity Metrics app. List prices are a sanity check only.</li>
-      <li><b>Engine evidence:</b> record the native operator share and conversions per job (beat 3), and any fallback, so a speed-up has a cause.</li>
-      <li><b>Failure modes:</b> repeat with a node or Spot loss mid-shuffle (beat 2) and with the platform's default timeouts left on.</li>
+      <li><b>Fabric capacity:</b> one F SKU feeds Spark and Power BI. Predictable bill, unpredictable latency.</li>
+      <li><b>On-demand Spark:</b> isolated, variable bill.</li>
+      <li><b>Databricks serverless:</b> no shared pool.</li>
+      <li><b>Pattern:</b> BI on capacity, bursty Spark on on-demand or serverless. Track cost per run per team.</li>
      </ul>
     </div>
    </details>
@@ -1262,39 +1252,25 @@ df.explain()     # native: nodes ending in Transformer, NativeFileScan; border: 
  <div class="wrapc">
   <h2 id="h-deep" class="sr">Go deeper</h2>
   <details class="more">
-   <summary>Go deeper: two autoscalers, Spot per platform, catalogs, meters, fallback rules, picking one</summary>
+   <summary>Go deeper: autoscalers, Spot, catalogs, meters, fallback rules, picking one</summary>
    <div class="mgrid">
     <section>
      <h3>Two autoscalers that can fight</h3>
-     <p>Spark's dynamic allocation asks for executors when tasks pile up and releases idle ones after 60 s. The platform's autoscaler adds and removes machines. They have to agree.</p>
+     <p>Spark's dynamic allocation releases idle executors after 60 s. The platform's autoscaler adds and removes machines. They must agree.</p>
      <ul>
-      <li><b>EMR on EC2:</b> keep dynamic allocation on, or managed scaling grows the cluster to its max.</li>
-      <li><b>Databricks classic:</b> don't also set <span class="mono">spark.dynamicAllocation.enabled</span>; optimized autoscaling does the job.</li>
-      <li><b>GCP serverless:</b> the Google autoscaler drives dynamic allocation. v1 (default) removes random nodes; v2 (<span class="mono">spark.dataproc.scaling.version=2</span>) picks by shuffle size and idle time.</li>
-      <li><b>Fabric:</b> pool min/max nodes plus dynamic allocation; one executor per node, one node is the driver.</li>
+      <li><b>EMR on EC2:</b> keep dynamic allocation on.</li>
+      <li><b>Databricks classic:</b> don't also set <span class="mono">spark.dynamicAllocation.enabled</span>.</li>
+      <li><b>GCP serverless:</b> v1 (default) removes random nodes; v2 (<span class="mono">spark.dataproc.scaling.version=2</span>) picks by shuffle size and idle time.</li>
      </ul>
     </section>
     <section>
-     <h3>Spot and preemptible, per platform</h3>
+     <h3>Spot and preemptible</h3>
      <table class="mt"><thead><tr><th>platform</th><th>mechanism</th></tr></thead><tbody>
-      <tr><td>EMR on EC2</td><td>Spot task nodes; instance fleets up to 5 types; node labels keep AMs on On-Demand</td></tr>
+      <tr><td>EMR on EC2</td><td>Spot task nodes; fleets of up to 5 types; node labels keep AMs On-Demand</td></tr>
       <tr><td>EMR Serverless</td><td>Flex rates, about 60% less</td></tr>
-      <tr><td>Glue</td><td>Flex $0.29 vs $0.44 per DPU-h</td></tr>
       <tr><td>GCP clusters</td><td>preemptible (24 h) or Spot secondaries; pair with EFM</td></tr>
-      <tr><td>Databricks classic</td><td>Spot workers, driver always On-Demand</td></tr>
+      <tr><td>Databricks classic</td><td>Spot workers, driver On-Demand</td></tr>
       <tr><td>Fabric</td><td>no Spot; you buy capacity</td></tr></tbody></table>
-    </section>
-    <section>
-     <h3>Who resolves <span class="mono">lake.sales</span></h3>
-     <ul>
-      <li><b>EMR, Glue, Athena:</b> Glue Data Catalog; Lake Formation for fine-grained access.</li>
-      <li><b>GCP:</b> Lakehouse runtime catalog (Iceberg REST), default for serverless batches since 9 Nov 2026.</li>
-      <li><b>Databricks:</b> Unity Catalog, <span class="mono">catalog.schema.table</span>.</li>
-      <li><b>Fabric:</b> a Lakehouse item; tables are Delta folders in OneLake.</li>
-     </ul>
-     <div class="snip"><button class="cpy" type="button">Copy</button><pre>spark.sql.catalog.lake=org.apache.iceberg.spark.SparkCatalog
-spark.sql.catalog.lake.catalog-impl=org.apache.iceberg.aws.glue.GlueCatalog
-spark.sql.catalog.lake.warehouse=s3://YOUR_BUCKET/warehouse/</pre><p class="plain"><strong>In plain words:</strong> on EMR, name an Iceberg catalog <span class="mono">lake</span> and back it with the Glue Data Catalog.</p></div>
     </section>
     <section>
      <h3>Every meter is vCPU-time × a multiplier</h3>
@@ -1305,38 +1281,34 @@ GCP serverless  = DCU-h × 0.06        (DCU = 0.6·vCPU + 0.1·GiB)
 GCP clusters    = VMs + vCPU-h × 0.01
 Fabric          = capacity CU-h, or 0.5 CU-h per VCore-h on demand
 Databricks      = DBU × $/DBU (+ VMs on classic)</pre>
-     <p class="hedge">GCP adds 0.2 DCU per GiB above 8 GiB per vCPU. EMR Serverless and Glue bill per second with a 1-minute minimum.</p>
     </section>
     <section>
      <h3>Native-engine fallback rules</h3>
      <ul>
-      <li><b>GCP NQE:</b> falls back with ANSI mode on, case-sensitive mode on, or partition paths missing partition info. No Parquet struct, array or map. Not with GPUs. Large shuffle partition counts can run out of memory.</li>
-      <li><b>Fabric NEE:</b> no Structured Streaming, no XML, no ANSI mode, no storage behind managed private endpoints. Mismatched date comparisons skip acceleration.</li>
-      <li><b>Photon:</b> unsupported operators, UDFs included, run in the JVM after a ColumnarToRow transition. The query profile shows the share of task time spent in Photon.</li>
-      <li><b>A/B it:</b> Fabric <span class="mono">SET spark.native.enabled=FALSE</span>; plain Gluten <span class="mono">spark.gluten.enabled=false</span> (experimental) on the same query.</li>
+      <li><b>GCP NQE:</b> falls back with ANSI or case-sensitive mode on. No Parquet struct, array or map.</li>
+      <li><b>Fabric NEE:</b> no Structured Streaming, XML or ANSI mode. Mismatched date comparisons skip acceleration.</li>
+      <li><b>Photon:</b> unsupported operators, UDFs included, run in the JVM. The query profile shows the Photon share.</li>
      </ul>
     </section>
     <section>
      <h3>Picking one</h3>
      <table class="mt"><thead><tr><th>if you…</th><th>start with</th></tr></thead><tbody>
-      <tr><td>live in Databricks and Unity Catalog</td><td>Databricks; serverless for spiky, jobs compute for steady</td></tr>
-      <tr><td>are a Microsoft 365 / Power BI shop</td><td>Fabric Spark; watch capacity contention</td></tr>
-      <tr><td>want cheap steady batch on AWS</td><td>EMR on EC2 + Spot task nodes + managed scaling</td></tr>
-      <tr><td>run bursty AWS batch, no cluster ops</td><td>EMR Serverless + serverless storage</td></tr>
-      <tr><td>are BigQuery-centric on GCP</td><td>GCP serverless, premium tier</td></tr>
-      <tr><td>need custom images or HDFS on GCP</td><td>GCP clusters + EFM + Spot secondaries</td></tr>
-      <tr><td>run Synapse Spark today</td><td>stay on 3.5 for now, plan Fabric</td></tr></tbody></table>
+      <tr><td>live in Databricks</td><td>serverless for spiky, jobs compute for steady</td></tr>
+      <tr><td>are a Power BI shop</td><td>Fabric Spark; watch capacity contention</td></tr>
+      <tr><td>want cheap steady AWS batch</td><td>EMR on EC2 + Spot tasks + managed scaling</td></tr>
+      <tr><td>run bursty AWS batch</td><td>EMR Serverless + serverless storage</td></tr>
+      <tr><td>are BigQuery-centric</td><td>GCP serverless, premium tier</td></tr>
+      <tr><td>need custom images or HDFS on GCP</td><td>clusters + EFM + Spot secondaries</td></tr></tbody></table>
     </section>
    </div>
    <div class="mgrid" style="grid-template-columns:minmax(0,1fr)">
     <section>
      <h3>What we couldn't confirm</h3>
      <ul>
-      <li>Cold-start times for EMR on EC2, Databricks classic, GCP clusters and serverless, Glue and Synapse aren't in current vendor docs, so beat 1 draws them without numbers.</li>
-      <li>Databricks $/DBU and Fabric $/CU-hour come from third-party summaries (the vendor tables render client-side). Photon's DBU multiplier wasn't verified.</li>
-      <li>Whether Fabric Runtime 2.0, GCP runtime 4.0 and DBR 18/19 override Spark 4's ANSI default wasn't confirmed.</li>
-      <li>Photon and Gluten node names other than <span class="mono">*Transformer</span>, <span class="mono">*NativeFileScan</span> and <span class="mono">VeloxColumnarToRowExec</span> are illustrative.</li>
-      <li>EMR Serverless Flex interruption behaviour, the "Shuffle Optimized" disk setting and its config key; the default table format for <span class="mono">saveAsTable</span> on EMR 8.x and GCP; DBR 20's release; HDInsight 5.1's end-of-support date; whether pip PySpark supports <span class="mono">local-cluster</span>.</li>
+      <li>Cold-start times for EMR on EC2, Databricks classic, GCP, Glue and Synapse are not in vendor docs.</li>
+      <li>Databricks $/DBU and Fabric $/CU-hour come from third-party summaries. Photon's DBU multiplier was not verified.</li>
+      <li>Whether Fabric Runtime 2.0, GCP runtime 4.0 and DBR 18/19 override Spark 4's ANSI default was not confirmed.</li>
+      <li>Other plan node names are illustrative.</li>
      </ul>
     </section>
    </div>
@@ -1362,8 +1334,8 @@ Databricks      = DBU × $/DBU (+ VMs on classic)</pre>
    <li><a href="cloud-02-workload-identity.html"><small>cloud 02</small><b>How the job signs in without keys</b></a></li>
   </ul>
   <details class="src"><summary>Sources (checked Dec 2026)</summary><ul>
-   <li><a href="https://cloud.google.com/dataproc/pricing">Managed Service for Apache Spark pricing</a></li>
-   <li><a href="https://docs.cloud.google.com/managed-spark/docs/release-notes">GCP Managed Spark release notes</a></li>
+   <li><a href="https://cloud.google.com/dataproc/pricing">GCP pricing</a></li>
+   <li><a href="https://docs.cloud.google.com/managed-spark/docs/release-notes">GCP release notes</a></li>
    <li><a href="https://docs.cloud.google.com/dataproc-serverless/docs/guides/lightning-engine">Lightning Engine (clusters)</a></li>
    <li><a href="https://docs.cloud.google.com/managed-spark/docs/guides/lightning-engine-serverless">Lightning Engine (serverless)</a></li>
    <li><a href="https://docs.cloud.google.com/dataproc-serverless/docs/tiers">Serverless tiers</a></li>
@@ -1416,18 +1388,18 @@ const SVGNS = 'http://www.w3.org/2000/svg';
 /* ---------- glossary: cards + tooltips share it ---------- */
 const P = (b, f, t) => ({ b, f, t });
 const GL = {
-  emrec2: { n: 'EMR on EC2', no: '01', ic: 'EC2', ...P('#c2410c', '#ffedd5', '#7c2d12'), def: 'A cluster of EC2 instances you can see: a primary node, core nodes that run YARN and HDFS, and task nodes that only compute, which makes them the safe place for Spot.', like: 'renting a whole kitchen with staff you schedule yourself.' },
-  emrsl: { n: 'EMR Serverless', no: '02', ic: 'λ', ...P('#b45309', '#fef3c7', '#78350f'), def: 'An "application" names a release and a size cap. Each job gets workers of 1 to 32 vCPU from AWS-owned capacity and gives them back when done.', like: 'a commercial kitchen you book by the minute.' },
-  gcpcl: { n: 'GCP clusters (ex-Dataproc)', no: '03', ic: 'GCE', ...P('#1d4ed8', '#dbeafe', '#1e3a8a'), def: 'Managed Service for Apache Spark on Compute Engine VMs: primary workers keep HDFS and shuffle, secondary workers are preemptible or Spot and only compute.', like: 'your own kitchen with a crew of temps who can be called away.' },
-  gcpsl: { n: 'GCP serverless (ex-Dataproc Serverless)', no: '04', ic: 'DCU', ...P('#0369a1', '#e0f2fe', '#0c4a6e'), def: 'Spark batches and sessions on Google-managed machines, billed in DCUs. The premium tier adds Lightning Engine and faster shuffle storage.', like: 'a catering order: you say what to cook, they bring the kitchen.' },
-  dbxcl: { n: 'Databricks classic compute', no: '05', ic: 'DBR', ...P('#be123c', '#ffe4e6', '#881337'), def: 'VMs started in your own cloud account running Databricks Runtime, a patched Spark with Photon on by default. You pay DBUs plus the VMs.', like: 'a franchise kitchen in your building, run with their recipes.' },
-  dbxsl: { n: 'Databricks serverless', no: '06', ic: 'SL', ...P('#be185d', '#fce7f3', '#831843'), def: 'Compute in Databricks\' own account, always on the latest runtime, Photon always on, Spark Connect only. Performance-optimized or standard start-up.', like: 'the franchise delivering from their kitchen instead of yours.' },
-  fabric: { n: 'Fabric Spark', no: '07', ic: 'F', ...P('#047857', '#d1fae5', '#064e3b'), def: 'Spark pools carved out of a Fabric capacity (an F SKU). Starter pools are clusters Microsoft keeps running. Tables are Delta in OneLake.', like: 'a canteen included in your office rent.' },
-  warm: { n: 'Warm pool', no: '08', ic: '◔', ...P('#a16207', '#fef9c3', '#713f12'), def: 'Machines already booted and waiting, so a job skips VM launch and image boot. Fast start, but someone pays for the idle time.', like: 'a taxi rank: cars wait so you don\'t have to.' },
-  shuffle: { n: 'Shuffle files', no: '09', ic: '⇄', ...P('#6d28d9', '#ede9fe', '#3b0764'), def: 'Map tasks write shuffle_<id>_<map>_0.data plus .index on executor disk. Reducers fetch them later. Lose the disk, lose the files, re-run the map work.', like: 'parcels left at a depot for the next driver to collect.' },
-  native: { n: 'Native engine', no: '10', ic: 'C++', ...P('#0f766e', '#ccfbf1', '#134e4a'), def: 'C++ vectorized operators that replace JVM ones: Photon (Databricks), Gluten + Velox (Fabric NEE, GCP NQE). Unsupported work falls back to the JVM.', like: 'a faster machine on the line that only takes certain parts.' },
-  catalog: { n: 'Catalog', no: '11', ic: 'cat', ...P('#4338ca', '#e0e7ff', '#1e1b4b'), def: 'What turns lake.sales into files: Glue Data Catalog (AWS), Lakehouse runtime catalog (GCP), Unity Catalog (Databricks), OneLake Lakehouse (Fabric).', like: 'the address book the driver looks up before leaving.' },
-  meter: { n: 'Billing meter', no: '12', ic: '$', ...P('#475569', '#f1f5f9', '#1e293b'), def: 'Each platform bills a different unit: vCPU-hour, DPU, DCU, DBU or CU. All of them come down to vCPU-time times a multiplier.', like: 'the same fuel sold by the litre, gallon or tank.' },
+  emrec2: { n: 'EMR on EC2', no: '01', ic: 'EC2', ...P('#c2410c', '#ffedd5', '#7c2d12'), def: 'A cluster of EC2 instances you can see: a primary node, core nodes that run YARN and HDFS, and task nodes that only compute, which makes them the safe place for Spot.', sh: 'A cluster of EC2 instances you can see. Task nodes are the safe place for Spot.' },
+  emrsl: { n: 'EMR Serverless', no: '02', ic: 'λ', ...P('#b45309', '#fef3c7', '#78350f'), def: 'An "application" names a release and a size cap. Each job gets workers of 1 to 32 vCPU from AWS-owned capacity and gives them back when done.', sh: 'Per-job workers of 1 to 32 vCPU from AWS-owned capacity, returned when done.' },
+  gcpcl: { n: 'GCP clusters (ex-Dataproc)', no: '03', ic: 'GCE', ...P('#1d4ed8', '#dbeafe', '#1e3a8a'), def: 'Managed Service for Apache Spark on Compute Engine VMs: primary workers keep HDFS and shuffle, secondary workers are preemptible or Spot and only compute.', sh: 'Compute Engine VMs: primary workers hold shuffle, secondary workers may be Spot.' },
+  gcpsl: { n: 'GCP serverless (ex-Dataproc Serverless)', no: '04', ic: 'DCU', ...P('#0369a1', '#e0f2fe', '#0c4a6e'), def: 'Spark batches and sessions on Google-managed machines, billed in DCUs. The premium tier adds Lightning Engine and faster shuffle storage.', sh: 'Google-run batches billed in DCUs. Premium adds Lightning Engine.' },
+  dbxcl: { n: 'Databricks classic compute', no: '05', ic: 'DBR', ...P('#be123c', '#ffe4e6', '#881337'), def: 'VMs started in your own cloud account running Databricks Runtime, a patched Spark with Photon on by default. You pay DBUs plus the VMs.', sh: 'VMs in your account running Databricks Runtime with Photon. You pay DBUs plus VMs.' },
+  dbxsl: { n: 'Databricks serverless', no: '06', ic: 'SL', ...P('#be185d', '#fce7f3', '#831843'), def: 'Compute in Databricks\' own account, always on the latest runtime, Photon always on, Spark Connect only. Performance-optimized or standard start-up.', sh: 'Databricks-run compute, always on the latest runtime, Photon always on.' },
+  fabric: { n: 'Fabric Spark', no: '07', ic: 'F', ...P('#047857', '#d1fae5', '#064e3b'), def: 'Spark pools carved out of a Fabric capacity (an F SKU). Starter pools are clusters Microsoft keeps running. Tables are Delta in OneLake.', sh: 'Spark pools carved from a Fabric capacity. Starter pools stay warm. Delta in OneLake.' },
+  warm: { n: 'Warm pool', no: '08', ic: '◔', ...P('#a16207', '#fef9c3', '#713f12'), def: 'Machines already booted and waiting, so a job skips VM launch and image boot. Fast start, but someone pays for the idle time.', sh: 'Machines already booted. Fast start, but you pay for the idle time.' },
+  shuffle: { n: 'Shuffle files', no: '09', ic: '⇄', ...P('#6d28d9', '#ede9fe', '#3b0764'), def: 'Map tasks write shuffle_<id>_<map>_0.data plus .index on executor disk. Reducers fetch them later. Lose the disk, lose the files, re-run the map work.', sh: 'Map output on executor disk. Lose the disk, lose the files, re-run the map.' },
+  native: { n: 'Native engine', no: '10', ic: 'C++', ...P('#0f766e', '#ccfbf1', '#134e4a'), def: 'C++ vectorized operators that replace JVM ones: Photon (Databricks), Gluten + Velox (Fabric NEE, GCP NQE). Unsupported work falls back to the JVM.', sh: 'C++ operators in place of JVM ones: Photon, Fabric NEE, GCP NQE. Unsupported work falls back.' },
+  catalog: { n: 'Catalog', no: '11', ic: 'cat', ...P('#4338ca', '#e0e7ff', '#1e1b4b'), def: 'What turns lake.sales into files: Glue Data Catalog (AWS), Lakehouse runtime catalog (GCP), Unity Catalog (Databricks), OneLake Lakehouse (Fabric).', sh: 'What turns lake.sales into files: Glue, Unity Catalog, OneLake and others.' },
+  meter: { n: 'Billing meter', no: '12', ic: '$', ...P('#475569', '#f1f5f9', '#1e293b'), def: 'Each platform bills a different unit: vCPU-hour, DPU, DCU, DBU or CU. All of them come down to vCPU-time times a multiplier.', sh: 'vCPU-hour, DPU, DCU, DBU or CU. All are vCPU-time times a multiplier.' },
   /* tooltip-only terms */
   starter: { n: 'Starter pool', ...P('#047857', '#d1fae5', '#064e3b'), def: 'Fabric\'s prewarmed Spark clusters of Medium nodes. Sessions start in 5–10 s; best-effort, with a 2–5 min fallback.' },
   preinit: { n: 'Pre-initialized capacity', ...P('#b45309', '#fef3c7', '#78350f'), def: 'An EMR Serverless warm pool of drivers and executors. Jobs start in seconds; you\'re billed while they idle, until auto-stop (15 min default).' },
@@ -1487,7 +1459,7 @@ function termify(text, self) { const seen = new Set(self ? [self] : []); return 
 
 /* cards */
 $('#cards').innerHTML = Object.entries(GL).filter(([, g]) => g.no).map(([k, g]) =>
-  `<li class="pc" id="pc-${k}" style="--b:${g.b};--f:${g.f};--t:${g.t}"><div class="hd"><span class="gi" aria-hidden="true">${esc(g.ic)}</span><div><span class="no">${g.no}</span><h3>${esc(g.n)}</h3></div></div><p>${termify(esc(g.def), k)}</p><p class="like"><b>Like</b> ${esc(g.like)}</p></li>`).join('');
+  `<li class="pc" id="pc-${k}" style="--b:${g.b};--f:${g.f};--t:${g.t}"><div class="hd"><span class="gi" aria-hidden="true">${esc(g.ic)}</span><div><span class="no">${g.no}</span><h3>${esc(g.n)}</h3></div></div><p>${esc(g.sh)}</p></li>`).join('');
 
 /* tooltip */
 const tip = $('#tip');
@@ -1610,7 +1582,7 @@ function start(B) {
   // the one Run button every lane shares
   const runG = svg('g', { class: 'runb' }, ax);
   svg('rect', { x: X0 - 30, y: 36, width: 60, height: 24, rx: 12, fill: '#1e1b4b' }, runG);
-  svg('text', { class: 'tsm c', x: X0, y: 52, style: '--t:#fde68a;font-weight:800;font-size:12px' }, runG, 'Run ▸');
+  svg('text', { class: 'tsm c', x: X0, y: 52, style: '--t:#fde68a;font-weight:800;font-size:15px' }, runG, 'Run ▸');
   const LN = [
     { k: 'fabric', name: 'Fabric starter pool', s1: 'Microsoft keeps clusters', s2: 'running for you', warm: 1, a: 5, b: 10, lab: '5–10 s', c: '#047857', bill: "Microsoft's bill" },
     { k: 'emrsl', name: 'EMR Serverless', s1: 'pre-initialized capacity', s2: 'you pay while it idles', warm: 1, a: 0, b: 10, fuzzy: 1, lab: '"seconds" (AWS wording)', c: '#b45309', meter: 1 },
@@ -1624,7 +1596,7 @@ function start(B) {
   const L = LN.map((d, i) => {
     const top = 80 + i * 72, by = top + 10, bh = 34;
     const g = svg('g', {}, ln);
-    svg('text', { class: 'tsm', x: 20, y: top + 18, style: 'font-weight:800;--t:#0b1020;font-size:12.5px' }, g, d.name);
+    svg('text', { class: 'tsm', x: 20, y: top + 18, style: 'font-weight:800;--t:#0b1020;font-size:15px' }, g, d.name);
     svg('text', { class: 'tsm', x: 20, y: top + 34, style: '--t:#475569' }, g, d.s1);
     svg('text', { class: 'tsm', x: 20, y: top + 49, style: '--t:#475569' }, g, d.s2);
     const pool = svg('g', { class: 'pool' + (d.warm ? ' warm' : '') }, g);
@@ -1661,7 +1633,7 @@ function start(B) {
         o.parts.push(r1, r2); o.tLab = D * (xa - X0) / WD;
       }
       const inside = xb > 960;
-      o.lab = svg('text', { class: 'tx fade hid' + (inside ? ' r' : ''), x: inside ? xb - 10 : xb + 10, y: by + 22, style: `--t:${inside ? '#0b1020' : d.c};font-size:13.5px` }, g, d.lab);
+      o.lab = svg('text', { class: 'tx fade hid' + (inside ? ' r' : ''), x: inside ? xb - 10 : xb + 10, y: by + 22, style: `--t:${inside ? '#0b1020' : d.c};font-size:16px` }, g, d.lab);
       // "ready" check where the session can first take tasks
       const rx = X0 + WD * o.tLab / D;
       o.ok = svg('g', { transform: `translate(${rx} ${by})` }, g);
@@ -1697,10 +1669,10 @@ function start(B) {
     '  --auto-stop-configuration \'{"enabled":true,"idleTimeoutMinutes":15}\'',
     '# Fabric starter pool: nothing to create. Databricks serverless: choose the performance mode on the job.'
   ], [
-    'An EMR Serverless application is a pool definition: which release to run and how far it may grow. On its own it holds no machines.',
-    'Pre-initialized capacity: 1 driver and 4 executors of 4 vCPU and 16 GB, kept started so jobs begin in seconds. You pay for them while they wait.',
-    'Auto-stop gives the warm workers back after 15 idle minutes, the default. That idle quarter hour after the job is the $0.38 ticking in lane 2.',
-    'The other warm pools belong to someone else. Microsoft runs Fabric\'s starter pools; Databricks runs the serverless warm pool.'
+    'An EMR Serverless application is a pool definition. On its own it holds no machines.',
+    'Pre-initialized capacity: 1 driver and 4 executors of 4 vCPU and 16 GB, kept started. You pay while they wait.',
+    'Auto-stop frees them after 15 idle minutes. That quarter hour is the $0.38 in lane 2.',
+    'Microsoft runs Fabric\'s starter pools; Databricks runs its serverless warm pool.'
   ]);
   const allParts = L.flatMap(o => o.parts);
   const fmtClk = s => { s = Math.round(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -1812,7 +1784,7 @@ function start(B) {
   };
   const LS = LANES.map(lane => {
     const Y = lane.Y, g = svg('g', { class: 'lane' }, root), o = { lane, g, nodes: [], blocks: [], fl: [], st: [] };
-    svg('text', { class: 'tsm', x: 20, y: Y + 40, style: 'font-weight:800;--t:#0b1020;font-size:13px' }, g, lane.name);
+    svg('text', { class: 'tsm', x: 20, y: Y + 40, style: 'font-weight:800;--t:#0b1020;font-size:15px' }, g, lane.name);
     svg('text', { class: 'tsm', x: 20, y: Y + 57, style: '--t:#475569' }, g, lane.s1);
     svg('text', { class: 'tsm', x: 20, y: Y + 73, style: '--t:#475569' }, g, lane.s2);
     o.lbl = g.lastChild;
@@ -1823,7 +1795,7 @@ function start(B) {
       if (lane.ess) {
         const eg = svg('g', {}, g);
         svg('rect', { class: 'ess', x: NX[i] + NW - 44, y: Y + 26, width: 36, height: 16, rx: 5 }, eg);
-        svg('text', { class: 'tsm c', x: NX[i] + NW - 26, y: Y + 38, style: '--t:#3b0764;font-weight:800;font-size:10px' }, eg, 'ESS');
+        svg('text', { class: 'tsm c', x: NX[i] + NW - 26, y: Y + 38, style: '--t:#3b0764;font-weight:800;font-size:15px' }, eg, 'ESS');
         svg('title', {}, eg, 'external shuffle service: survives executor loss, not node loss');
       }
       o.nodes.push(r);
@@ -1879,12 +1851,12 @@ function start(B) {
     'aws emr-serverless start-job-run --application-id $APP_ID --execution-role-arn $ROLE_ARN \\',
     '  --job-driver \'{"sparkSubmit":{"entryPoint":"s3://YOUR_BUCKET/jobs/customer_daily_revenue.py","sparkSubmitParameters":"--conf spark.aws.serverlessStorage.enabled=true"}}\''
   ], [
-    'Lane A has nothing to configure: map output lands on the node\'s own disk. YARN\'s external shuffle service keeps it readable if an executor dies, but not if the Spot node itself is reclaimed. Then Spark re-runs only the lost map tasks.',
+    'Lane A has nothing to configure: map output lands on the node\'s own disk. It survives an executor dying, not the Spot node being reclaimed.',
     'A GCP cluster on image 2.2, one of the image lines that supports EFM.',
-    '4 primary workers and 4 Spot secondaries: 1 to 1, the ratio Google suggests to start with. Secondaries only compute.',
+    '4 primary workers and 4 Spot secondaries. Secondaries only compute.',
     'EFM: every shuffle file is written to a primary worker, so losing a secondary loses no shuffle.',
     'On EMR Serverless the same idea is one Spark property on the job run.',
-    'Serverless storage keeps shuffle and spill in an AWS-managed store, free, up to 1 TB per job on 7.14+. It can\'t be combined with pre-initialized capacity.'
+    'Serverless storage keeps shuffle and spill in an AWS-managed store, free, up to 1 TB per job on 7.14+.'
   ]);
   const place = (bg, home) => { bg.style.transform = home ? '' : `translate(${bg.dataset.dx}px,${bg.dataset.dy}px)`; };
   const A = LS[0];
@@ -2036,9 +2008,9 @@ function start(B) {
   ], [
     'In a Fabric notebook this cell restarts the session with new Spark settings.',
     'Turn on the Native Execution Engine (Gluten + Velox) for the session.',
-    'Asking for it is not proof. EXPLAIN shows which operators really went native and where rows are converted.',
-    'On Spark 4 runtimes this prints true unless your platform overrides it. Under ANSI both Gluten engines hand the whole query back to vanilla Spark (spark.gluten.sql.ansiFallback.enabled, default true).',
-    'A plain Python UDF ships rows to a Python worker (BatchEvalPython). Photon has to convert its column batches to rows first, and everything above that border runs in the JVM.',
+    'EXPLAIN shows which operators really went native.',
+    'On Spark 4 this prints true. Under ANSI both Gluten engines hand the whole query back to vanilla Spark (spark.gluten.sql.ansiFallback.enabled, default true).',
+    'A plain Python UDF ships rows to a Python worker. Photon must convert batches to rows first; everything above that border runs in the JVM.',
     'The GCP version: the premium tier turns on Lightning Engine, and the second property adds Native Query Execution.'
   ]);
   const end = $('#b3end');
@@ -2215,12 +2187,12 @@ function start(B) {
       dbx: 'Jobs serverless, break-even'
     };
     const meta = {
-      emr: (S.warm ? `<b>Starts in seconds.</b> Warm pool idles 15 min after each run: ${fmt$(R.idle)} of this (hatched) is idle time, on your bill.` : '<b>Cold start not published.</b> No warm pool, nothing billed between runs.'),
-      glue: '<b>Start time not published.</b> G workers give 4 GB per vCPU' + (R.m === 8 ? '; at 8 GB per vCPU this doubles G DPUs (R-type workers give 8 GB per vCPU at the M-DPU rate, not modelled).' : '.'),
-      gcps: `<b>Start time not published.</b> ${(R.dcu / R.sp).toFixed(1)} DCU-hours; shuffle storage is ${fmt$(R.shuf)} of it.` + (S.prem && R.sp > 1 ? ` Run ${R.sp}× shorter on the native engine.` : ''),
-      gcpc: S.vm ? '<b>Busy VMs only.</b> Cluster start, idle time between runs and disks are extra.' : '<b>Not a full bill.</b> Add your Compute Engine VMs and disks (enter a VM price to the left); they are most of the cost.',
-      fab: '<b>Starter pool: 5–10 s</b>, kept warm by Microsoft. 8 GB per VCore whatever you pick.',
-      dbx: `<b>&lt; 1 min</b> (performance-optimized) or <b>4–6 min</b> (standard). Matches the lowest bill at ${R.dbxDBU.toFixed(1)} DBUs per run; check your real burn.`
+      emr: (S.warm ? `<b>Starts in seconds.</b> ${fmt$(R.idle)} (hatched) is idle time, on your bill.` : '<b>Cold start not published.</b>'),
+      glue: '<b>Start time not published.</b>' + (R.m === 8 ? ' At 8 GB per vCPU, G DPUs double.' : ''),
+      gcps: `<b>Start time not published.</b> ${(R.dcu / R.sp).toFixed(1)} DCU-hours; shuffle ${fmt$(R.shuf)}.`,
+      gcpc: S.vm ? '<b>Busy VMs only.</b> Disks and idle are extra.' : '<b>Not a full bill.</b> VMs are most of the cost; enter a VM price.',
+      fab: '<b>Starter pool: 5–10 s.</b>',
+      dbx: `<b>&lt; 1 min</b> (performance-optimized) or <b>4–6 min</b> (standard). Break-even at ${R.dbxDBU.toFixed(1)} DBUs per run.`
     };
     ROWS.forEach(r => {
       const row = $('#m-' + r.id), v = vals[r.id];
@@ -2252,18 +2224,18 @@ function start(B) {
     // flags
     const fl = [];
     const freeDisk = R.nW * 20;
-    if (S.s > 1024) fl.push(`EMR Serverless: ${S.s.toLocaleString('en-US')} GB of shuffle is over serverless storage's 1 TB per-job limit (7.14+). Plan bigger worker disks (billed) or split the job.`);
-    else if (S.s > freeDisk) fl.push(`EMR Serverless: ${S.s} GB of shuffle over ${R.nW} workers is more than their ${freeDisk} GB of free disk. Add disk (billed) or turn on serverless storage (free).`);
-    if (S.warm && S.s > 0) fl.push('Serverless storage can\'t be used with pre-initialized capacity, so with a warm pool the shuffle stays on worker disks.');
-    if (S.flex) fl.push('Flex prices are for interruptible capacity. GCP serverless and Fabric have no Spot option, so their bars don\'t change.');
-    if (R.L / R.sp >= 1) fl.push(`GCP runtime 4.0 kills batches after 1 h by default (since 1 Dec 2026), queue time included. A ${fmtL(+(R.L / R.sp).toFixed(2))} run needs an explicit --ttl.`);
-    if (S.x > 1 && !S.prem) fl.push('The speed-up only applies to the premium / native rows. Turn on "Native / premium engine" to use it.');
+    if (S.s > 1024) fl.push(`EMR Serverless: ${S.s.toLocaleString('en-US')} GB of shuffle is over serverless storage's 1 TB per-job limit. Add billed disk or split the job.`);
+    else if (S.s > freeDisk) fl.push(`EMR Serverless: ${S.s} GB of shuffle exceeds the ${freeDisk} GB free disk on ${R.nW} workers. Add disk or use serverless storage.`);
+    if (S.warm && S.s > 0) fl.push('Serverless storage does not work with a warm pool.');
+    if (S.flex) fl.push('Flex is interruptible capacity. GCP serverless and Fabric have no Spot option.');
+    if (R.L / R.sp >= 1) fl.push(`GCP runtime 4.0 ends batches after 1 h by default. A ${fmtL(+(R.L / R.sp).toFixed(2))} run needs --ttl.`);
+    if (S.x > 1 && !S.prem) fl.push('Speed-up applies only to premium / native rows.');
     $('#flags').innerHTML = fl.map(f => '<li>' + esc(f) + '</li>').join('');
     // sentence
-    let why = `${R.W} executor vCPU-hours over ${fmtL(R.L)}: the lowest full bill is ${names[R.bestId]} at ${fmt$(best)} a run. `;
-    if (!S.vm) why += `The GCP cluster fee looks cheapest at ${fmt$(R.gcpc)}, but it leaves out the VMs. `;
-    if (S.warm) why += `The EMR warm pool adds ${fmt$(R.idle)} of idle time per run; Fabric's and Databricks' warm pools are run by the vendor. `;
-    else why += 'Turn on the warm pool to see what fast starts cost when the idle time is yours. ';
+    let why = `${R.W} executor vCPU-hours over ${fmtL(R.L)}: lowest full bill: ${names[R.bestId]}, ${fmt$(best)} a run. `;
+    if (!S.vm) why += `GCP clusters show ${fmt$(R.gcpc)} but omit VMs. `;
+    if (S.warm) why += `The EMR warm pool adds ${fmt$(R.idle)} idle per run. `;
+    else why += '';
     if (S.prem) why += `GCP premium pays off above a ${R.breakEven.toFixed(2)}× speed-up on this job; at ${R.sp}× it ${R.sp >= R.breakEven ? 'wins' : 'loses'} against standard.`;
     $('#why').textContent = why.trim();
     // controls
@@ -2284,20 +2256,15 @@ function start(B) {
 
 /* ================= CLOUD GRID + strip ================= */
 (() => {
-  const H = [['AWS', 'EMR on EC2', '#c2410c'], ['AWS', 'EMR Serverless', '#b45309'], ['AWS', 'Glue for Spark', '#9a3412'], ['GCP', 'Clusters (ex-Dataproc)', '#1d4ed8'], ['GCP', 'Serverless', '#0369a1'], ['Any cloud', 'Databricks classic', '#be123c'], ['Any cloud', 'Databricks serverless', '#be185d'], ['Azure', 'Fabric Spark', '#047857'], ['Azure', 'Synapse Spark', '#0e7490']];
+  const H = [['AWS', 'EMR on EC2', '#c2410c'],['AWS', 'EMR Serverless', '#b45309'],['GCP', 'Clusters (ex-Dataproc)', '#1d4ed8'],['GCP', 'Serverless', '#0369a1'],['Any cloud', 'Databricks serverless', '#be185d'],['Azure', 'Fabric Spark', '#047857']];
   const R = [
-    ['Model', ['y cluster of EC2 instances', 'y app + per-job workers', 'y serverless job', 'y cluster of GCE VMs', 'y batches + sessions', 'y VMs in your account', 'y Databricks-owned compute', 'w pools carved from a capacity', 'y serverless pools']],
-    ['Latest Spark', ['u emr-spark-8.2.0 → 4.1.3', 'u same release line', 'u Glue 6.1 → 4.1.3', 'y image 3.0 → 4.1.2', 'y runtime 4.0 → 4.2.0', 'y DBR 19 → 4.3.0', 'y versionless, latest', 'y Runtime 2.0 → 4.1', 'w Runtime 3.5, no Spark 4']],
-    ['Engine', ['y OSS Spark + AWS patches', 'y same', 'y same + DynamicFrame', 'y Lightning optional, NQE = Gluten', 'y premium tier + Lightning by default on runtime 4.0', 'y DBR + Photon on by default', 'y Photon always on', 'y NEE = Gluten + Velox', 'y OSS + Synapse patches']],
-    ['Shuffle lives', ['w local disk; scale-in is shuffle-aware; S3 shuffle plugin optional', 'y 20 GB free disk, or serverless storage', 'y local disk; or S3 via --write-shuffle-files-to-s3', 'y local; EFM puts it on primaries', 'y Google-managed, per GiB-hour', 'w local worker disks', 'u managed, not visible', 'u local pool disks', 'u local disks']],
-    ['Config and images', ['y bootstrap actions, custom AMIs', 'y custom images', 'u job parameters; images not checked', 'y custom images, initialization actions', 'y custom containers', 'y init scripts, Container Services', 'w most Spark confs rejected; no init scripts or containers', 'y environments (libraries, Spark properties)', 'u pool packages; not checked']],
-    ['Hard limits', ['u none found by default', 'y job timeout 12 h by default', 'u not checked', 'u none found by default', 'w TTL 1 h by default on runtime 4.0', 'u none found by default', 'w runs end at 7 days; no query timeout by default', 'w batch jobs queue at capacity, 24 h expiry; then HTTP 430', 'u not checked']],
-    ['Private networking', ['y your VPC subnets', 'w one IP per worker in your subnets', 'u not checked', 'y your VPC', 'u not checked', 'y your VPC or VNet', 'y NCC: regional private endpoints', 'w Private Link / Managed VNet: no starter pools, 2–5 min starts', 'u not checked']],
-    ['Catalog', ['y Glue Data Catalog + Lake Formation', 'y Glue Data Catalog', 'y Glue Data Catalog', 'y Lakehouse runtime catalog; Metastore deprecated', 'y Lakehouse runtime catalog, default', 'y Unity Catalog', 'y Unity Catalog required', 'y OneLake Lakehouse', 'y Hive metastore']],
-    ['Default table format', ['u Parquet / Hive', 'u Parquet / Hive', 'u Parquet / Hive', 'u Parquet / Hive; Iceberg via catalog', 'u Iceberg via catalog', 'y Delta', 'y Delta', 'y Delta', 'u Parquet']],
-    ['Spot', ['y Spot task nodes, instance fleets', 'y Flex rates', 'y Flex $0.29 / DPU-h', 'y preemptible or Spot secondaries', 'w none', 'y Spot workers, On-Demand driver', 'w none', 'w none: you buy capacity', 'w none']],
-    ['Meter', ['y EC2 + EMR uplift', 'y vCPU-h + GB-h', 'y DPU-h', 'y GCE + $0.01 / vCPU-h', 'y DCU-h + shuffle GiB-h', 'w DBU + VMs (rate 3P)', 'w DBU, infra included (rate 3P)', 'y CU-h; 0.5 per VCore-h on demand', 'u vCore-h, price not checked']],
-    ['Start', ['u minutes, not published', 'y "seconds" if pre-initialized', 'u not published', 'u not published', 'u not published', 'u minutes, not published', 'y < 1 min or 4–6 min', 'y 5–10 s starter pool', 'u not published']]
+    ['Model', ['y cluster of EC2 instances', 'y app + per-job workers', 'y cluster of GCE VMs', 'y batches + sessions', 'y Databricks-owned compute', 'w pools carved from a capacity']],
+    ['Engine', ['y OSS Spark + AWS patches', 'y same', 'y Lightning optional, NQE = Gluten', 'y premium tier + Lightning on runtime 4.0', 'y Photon always on', 'y NEE = Gluten + Velox']],
+    ['Shuffle lives', ['w local disk; scale-in is shuffle-aware', 'y 20 GB free disk, or serverless storage', 'y local; EFM puts it on primaries', 'y Google-managed, per GiB-hour', 'u managed, not visible', 'u local pool disks']],
+    ['Hard limits', ['u none found by default', 'y job timeout 12 h by default', 'u none found by default', 'w TTL 1 h by default on runtime 4.0', 'w runs end at 7 days', 'w batch jobs queue at capacity, 24 h expiry']],
+    ['Spot', ['y Spot task nodes, instance fleets', 'y Flex rates', 'y preemptible or Spot secondaries', 'w none', 'w none', 'w none: you buy capacity']],
+    ['Meter', ['y EC2 + EMR uplift', 'y vCPU-h + GB-h', 'y GCE + $0.01 / vCPU-h', 'y DCU-h + shuffle GiB-h', 'w DBU, infra included (rate 3P)', 'y CU-h; 0.5 per VCore-h on demand']],
+    ['Start', ['u minutes, not published', 'y "seconds" if pre-initialized', 'u not published', 'u not published', 'y < 1 min or 4–6 min', 'y 5–10 s starter pool']]
   ];
   let h = '<div class="corner" role="columnheader"></div>' + H.map(([p, n, c], j) => `<div class="chd" role="columnheader" data-c="${j}" style="--pc:${c}"><small>${p}</small>${esc(n)}</div>`).join('');
   R.forEach(([lab, cells], i) => {
@@ -2315,14 +2282,14 @@ function start(B) {
     const out = new Set(on < 0 ? [] : R[on][1].map((s, j) => s[0] === 'y' ? -1 : j).filter(j => j >= 0));
     $$('[data-c]', grid).forEach(c => c.classList.toggle('dimc', out.has(+c.dataset.c)));
     $$('button[data-r]', grid).forEach(x => { x.setAttribute('aria-pressed', String(+x.dataset.r === on)); x.parentNode.classList.toggle('on', +x.dataset.r === on); });
-    hint.textContent = on < 0 ? HINT0 : `${R[on][0]}: ${9 - out.size} of 9 platforms documented without a catch. Click "${R[on][0]}" again to clear.`;
+    hint.textContent = on < 0 ? HINT0 : `${R[on][0]}: ${H.length - out.size} of ${H.length} platforms documented without a catch. Click "${R[on][0]}" again to clear.`;
   });
   const code = Code($('#cd4'), $('#pl4'), [
     'aws emr-serverless start-job-run --application-id $APP_ID --execution-role-arn $ROLE_ARN --job-driver \'{"sparkSubmit":{"entryPoint":"s3://YOUR_BUCKET/jobs/customer_daily_revenue.py"}}\'',
     'gcloud dataproc batches submit pyspark gs://YOUR_BUCKET/jobs/customer_daily_revenue.py --region=us-central1 --ttl=4h',
     'databricks jobs submit --json @run.json'
   ], [
-    'The same script, three submit commands. AWS: one job run on an EMR Serverless application. GCP: one serverless batch, with the TTL set. Databricks: a one-time run described in run.json; with serverless jobs enabled, a task with no cluster settings runs on serverless compute. In Fabric you attach the script to a Spark job definition and run it from the workspace or its REST API.'
+    'The same script, three submit commands: an EMR Serverless job run, a GCP serverless batch with the TTL set, a Databricks one-time run from run.json (no cluster settings means serverless). In Fabric, attach the script to a Spark job definition.'
   ]);
   code.mark(0); $$('#cd4 li').forEach(l => l.classList.remove('act'));
 })();
@@ -2342,60 +2309,50 @@ function start(B) {
   const C = (b, f, t) => ({ b, f, t });
   const KN = [
     { id: 'model', name: 'Compute model', ...C('#a16207', '#fef9c3', '#713f12'), ctl: 'seg', opts: [['cluster', 'Cluster'], ['serverless', 'Serverless'], ['warm', 'Warm pool']],
-      means: 'Who boots the machines, and when they boot.',
-      keys: '<code>performance_target</code> (Databricks serverless jobs, <button type="button" class="term" data-t="perfmode">modes</button>) · <code>initialCapacity</code> (EMR Serverless) · default pool = starter pool (Fabric workspace)',
-      def: 'Set by the product you pick. Databricks serverless jobs default to PERFORMANCE_OPTIMIZED. EMR Serverless has no pre-initialized capacity unless you add it.',
-      turn: 'Bursty or interactive work: serverless or a warm pool. Long steady batch: a cluster you size.',
-      bite: 'Warm pools bill while idle (EMR pre-initialized capacity until auto-stop). Databricks STANDARD mode starts in 4 to 6 minutes.' },
+      means: 'Who boots the machines, and when.',
+      keys: '<code>performance_target</code> (Databricks, <button type="button" class="term" data-t="perfmode">modes</button>)',
+      def: 'Databricks serverless jobs: PERFORMANCE_OPTIMIZED. EMR Serverless: no pre-initialized capacity.',
+      bite: 'Warm pools bill while idle.' },
     { id: 'size', name: 'Node size', ...C('#4338ca', '#e0e7ff', '#1e1b4b'), ctl: 'seg', opts: [['S', 'Small 4'], ['M', 'Medium 8'], ['L', 'Large 16'], ['XL', 'X-Large 32']],
-      means: 'How many vCPUs (and how much memory) each worker gets.',
-      keys: 'Node size (Fabric pool) · <code>node_type_id</code> (Databricks) · <code>spark.executor.cores</code>, <code>spark.executor.memory</code> (EMR Serverless)',
-      def: 'Fabric starter pools use Medium: 8 vCores, 64 GB. Fabric sizes run from Small (4, 32 GB) to XX-Large (64, 512 GB).',
-      turn: 'Bigger when tasks spill or one executor holds a big broadcast. Smaller for many light jobs.',
-      bite: 'On Fabric any size but Medium skips the starter pool: 2 to 5 minutes to start. Big Spot nodes take more shuffle files with them when reclaimed.' },
+      means: 'vCPUs and memory per worker.',
+      keys: '<code>node_type_id</code> (Databricks) · <code>spark.executor.cores</code> (EMR Serverless)',
+      bite: 'Fabric: any size but Medium skips the starter pool.' },
     { id: 'maxi', name: 'Autoscale ceiling', ...C('#0369a1', '#e0f2fe', '#0c4a6e'), ctl: 'range', vals: MAXN, fmt: v => String(v),
       means: 'The most workers one job may grow to.',
-      keys: '<code>autoscale.max_workers</code> (Databricks) · <code>MaximumCapacityUnits</code> (EMR managed scaling) · <code>spark.dynamicAllocation.maxExecutors</code> (GCP serverless)',
-      def: 'GCP serverless: 1000 executors. Fabric starter pool on an F64: 10 nodes, up to 16. Databricks: you set it, above min_workers.',
-      turn: 'Raise it when tasks wait in the queue. Cap it on shared capacity.',
-      bite: 'Too low and the job crawls. Too high on a shared Fabric capacity and one job takes VCores others need. On EMR, dynamic allocation off makes managed scaling grow to the max.' },
+      keys: '<code>autoscale.max_workers</code> (Databricks) · <code>spark.dynamicAllocation.maxExecutors</code> (GCP)',
+      bite: 'Too low and the job crawls. Too high on shared Fabric capacity and one job takes VCores others need.' },
     { id: 'spot', name: 'Spot share', ...C('#c2410c', '#ffedd5', '#7c2d12'), ctl: 'range', vals: SPOTS, fmt: v => v + '%',
-      means: 'How much of the pool runs on cheap capacity the cloud can take back.',
-      keys: '<code>TargetSpotCapacity</code> (EMR instance fleets) · <code>--secondary-worker-type=spot|preemptible</code> (GCP) · <code>aws_attributes.availability</code>, <code>first_on_demand</code> (Databricks)',
-      def: 'EMR: On-Demand only while TargetSpotCapacity is 0. GCP: secondary workers are preemptible unless you say otherwise. Databricks Clusters API: AWS defaults to SPOT_WITH_FALLBACK with first_on_demand 0, so even the driver can land on Spot unless you set it to 1 or more. Azure (ON_DEMAND_AZURE) and GCP (ON_DEMAND_GCP) default to on-demand with first_on_demand 1.',
-      turn: 'Steady batch where a rerun costs less than the saving.',
-      bite: 'A reclaimed node takes its shuffle files: FetchFailedException, the map stage re-runs, and 4 failed attempts in a row fail the job. GCP advises preemptibles under 50% of workers.' },
+      means: 'Share of the pool on cheap capacity the cloud can take back.',
+      keys: '<code>TargetSpotCapacity</code> (EMR) · <code>--secondary-worker-type</code> (GCP) · <code>first_on_demand</code> (Databricks)',
+      def: 'EMR: On-Demand while TargetSpotCapacity is 0. Databricks on AWS: first_on_demand 0, so even the driver can land on Spot.',
+      bite: 'A reclaimed node takes its shuffle files: FetchFailedException, the map stage re-runs, 4 failed attempts fail the job.' },
     { id: 'shuf', name: 'Shuffle off the workers', ...C('#6d28d9', '#ede9fe', '#3b0764'), ctl: 'tg', tgl: 'Shuffle on primaries or a managed store', tgs: 'EFM on GCP clusters, serverless storage on EMR Serverless',
-      means: 'Write map output somewhere that survives losing a worker.',
-      keys: '<code>dataproc:efm.spark.shuffle=primary-worker</code> (GCP clusters, onto <button type="button" class="term" data-t="primary">primary workers</button>) · <code>spark.aws.serverlessStorage.enabled=true</code> (EMR Serverless 7.12+)',
-      def: 'Off. Shuffle files go to the executor\'s local disk (spark.local.dir).',
-      turn: 'Whenever you use Spot or let the autoscaler remove workers fast.',
-      bite: 'EFM: primary workers need disk for all shuffle, and it can\'t be combined with primary-worker autoscaling. Serverless storage: up to 1 TB per job on 7.14+ (200 GB before), not with pre-initialized capacity.' },
+      means: 'Write map output where it survives losing a worker.',
+      keys: '<code>dataproc:efm.spark.shuffle=primary-worker</code> (GCP, onto <button type="button" class="term" data-t="primary">primary workers</button>) · <code>spark.aws.serverlessStorage.enabled=true</code> (EMR 7.12+)',
+      def: 'Off: files go to local disk.',
+      bite: 'EFM: primaries need disk for all shuffle. Serverless storage: up to 1 TB per job on 7.14+ (200 GB before).' },
     { id: 'nat', name: 'Native engine', ...C('#0f766e', '#ccfbf1', '#134e4a'), ctl: 'tg', tgl: 'Run operators in C++', tgs: 'Photon, Fabric NEE, GCP Native Query Execution',
       means: 'Swap JVM operators for C++ vectorized ones.',
-      keys: '<code>runtime_engine: PHOTON</code> (Databricks) · <code>spark.native.enabled=true</code> (Fabric) · <code>spark.dataproc.lightningEngine.runtime=native</code> (GCP, with <code>--engine=lightning</code> or <code>dataproc.tier=premium</code>)',
-      def: 'Databricks: Photon always on in serverless; a classic cluster created through the API with no runtime_engine gets STANDARD. Fabric and GCP: off until you set it.',
-      turn: 'Scan, join and aggregate-heavy SQL and DataFrame work.',
-      bite: 'Gluten-based engines (Fabric, GCP) hand the plan back to the JVM when ANSI mode is on. Python UDFs and unsupported types add ColumnarToRow borders that can make it slower.' },
+      keys: '<code>runtime_engine: PHOTON</code> (Databricks) · <code>spark.native.enabled=true</code> (Fabric) · <code>spark.dataproc.lightningEngine.runtime=native</code> (GCP)',
+      def: 'Databricks serverless: Photon always on. Fabric and GCP: off until you set it.',
+      bite: 'Gluten engines (Fabric, GCP) hand the plan back to the JVM under ANSI. Python UDFs add ColumnarToRow borders.' },
     { id: 'rt', name: 'Runtime and ANSI', ...C('#be123c', '#ffe4e6', '#881337'), ctl: 'seg', opts: [['35', 'Spark 3.5'], ['4x', 'Spark 4.x'], ['4xoff', '4.x, ANSI off']],
-      means: 'Which Spark version runs, and whether SQL fails on bad casts and overflow.',
-      keys: '<code>spark_version</code> (Databricks) · <code>--release-label</code> (EMR) · <code>--version</code> (GCP batches) · <code>spark.sql.ansi.enabled</code>',
-      def: 'spark.sql.ansi.enabled is true in Spark 4.x. Fabric Runtime 2.0 is Spark 4.1; GCP serverless runtime 4.0 is Spark 4.2.',
-      turn: 'Upgrade for support and fixes. Decide ANSI on purpose, not by accident.',
-      bite: 'Spark 4 turns ANSI on, so Gluten-based native engines fall back. GCP serverless runtime 4.0 ends batches after 1 hour by default (since 1 Dec 2026): set --ttl.' },
+      means: 'Spark version, and whether SQL fails on bad casts and overflow.',
+      keys: '<code>spark_version</code> (Databricks) · <code>--release-label</code> (EMR) · <code>spark.sql.ansi.enabled</code>',
+      def: 'ANSI is on in Spark 4.x.',
+      bite: 'ANSI on makes Gluten engines fall back.' },
     { id: 'stop', name: 'Auto-stop', ...C('#475569', '#f1f5f9', '#1e293b'), ctl: 'range', vals: STOPS, fmt: v => v + 'm',
-      means: 'How long idle compute waits before it shuts down.',
+      means: 'How long idle compute waits before it stops.',
       keys: '<code>autoStopConfiguration.idleTimeoutMinutes</code> (EMR Serverless) · <code>autotermination_minutes</code> (Databricks)',
-      def: 'EMR Serverless: on, 15 min. Databricks API: no auto-termination unless you set 10 to 43,200 (0 = never). Fabric sessions expire after 20 min.',
-      turn: 'Just above the gap between runs for interactive work. Short for one-off batch.',
-      bite: 'Too short and every run cold-starts. Too long and you pay for idle machines; EMR releases pre-initialized capacity only when the app stops.' }
+      def: 'EMR Serverless: on, 15 min. Databricks API: none unless set. Fabric sessions expire after 20 min.',
+      bite: 'Too short: every run cold-starts. Too long: you pay for idle.' }
   ];
   const KM = Object.fromEntries(KN.map(k => [k.id, k]));
   const PRE = {
-    batch: { k: { model: 'cluster', size: 'L', maxi: 3, spot: 2, shuf: true, nat: true, rt: '4xoff', stop: 0 }, why: 'Nightly batch: a sized cluster, half Spot with shuffle kept on primaries (EFM), native on with ANSI off so it stays native, short auto-stop. Keep ANSI on if your SQL relies on its errors.' },
-    nb: { k: { model: 'warm', size: 'M', maxi: 2, spot: 0, shuf: false, nat: true, rt: '4xoff', stop: 2 }, why: 'Interactive notebook: a warm pool of Medium nodes so sessions start in seconds, no Spot, and auto-stop longer than the 20-minute gap between runs. Serverless storage stays off: it doesn\'t work with pre-initialized capacity.' },
-    spiky: { k: { model: 'serverless', size: 'M', maxi: 4, spot: 0, shuf: true, nat: true, rt: '4xoff', stop: 0 }, why: 'Spiky ad-hoc jobs: serverless with a high ceiling, shuffle in a managed store so idle workers are released at once, nothing held between runs.' },
-    strict: { k: { model: 'cluster', size: 'M', maxi: 3, spot: 0, shuf: false, nat: false, rt: '4x', stop: 1 }, why: 'Strict SQL errors: Spark 4.x with ANSI on. A Gluten-based engine would fall back anyway, so native is off and you don\'t pay for it. Photon has its own rules.' }
+    batch: { k: { model: 'cluster', size: 'L', maxi: 3, spot: 2, shuf: true, nat: true, rt: '4xoff', stop: 0 }, why: 'Nightly batch: sized cluster, half Spot, shuffle on primaries (EFM), native on with ANSI off, short auto-stop. Keep ANSI on if your SQL relies on its errors.' },
+    nb: { k: { model: 'warm', size: 'M', maxi: 2, spot: 0, shuf: false, nat: true, rt: '4xoff', stop: 2 }, why: 'Interactive notebook: warm pool of Medium nodes, no Spot, auto-stop longer than the gap between runs.' },
+    spiky: { k: { model: 'serverless', size: 'M', maxi: 4, spot: 0, shuf: true, nat: true, rt: '4xoff', stop: 0 }, why: 'Spiky ad-hoc jobs: serverless, high ceiling, shuffle in a managed store so idle workers go at once.' },
+    strict: { k: { model: 'cluster', size: 'M', maxi: 3, spot: 0, shuf: false, nat: false, rt: '4x', stop: 1 }, why: 'Strict SQL errors: Spark 4.x, ANSI on. Gluten would fall back anyway, so native is off.' }
   };
 
   /* ---- the toy model ---- */
@@ -2434,7 +2391,7 @@ function start(B) {
     if (k.ctl === 'range') return `<input type="range" min="0" max="${k.vals.length - 1}" step="1" data-k="${k.id}" aria-label="${esc(k.name)}"><div class="ticks" aria-hidden="true">${k.vals.map(v => `<span>${esc(k.fmt(v))}</span>`).join('')}</div>`;
     return `<button type="button" class="tg" data-k="${k.id}" aria-pressed="false" style="--c:${k.b}"><span>${esc(k.tgl)}<small>${esc(k.tgs)}</small></span><span class="sw" aria-hidden="true"></span></button>`;
   };
-  $('#kCards').innerHTML = KN.map((k, i) => `<div class="kn" id="kn-${k.id}" style="--b:${k.b};--f:${k.f};--t:${k.t}"><span class="klamp" aria-hidden="true"></span><h3><span class="no">${String(i + 1).padStart(2, '0')}</span>${esc(k.name)}</h3><p class="means">${termify(esc(k.means))}</p>${ctlHTML(k)}<p class="bitenow" aria-live="polite"></p><p class="keys">${k.keys}</p><dl><dt>Default</dt><dd>${termify(esc(k.def))}</dd><dt>Turn it when</dt><dd>${termify(esc(k.turn))}</dd><dt>When it bites</dt><dd class="bt">${termify(esc(k.bite))}</dd></dl></div>`).join('');
+  $('#kCards').innerHTML = KN.map((k, i) => `<div class="kn" id="kn-${k.id}" style="--b:${k.b};--f:${k.f};--t:${k.t}"><span class="klamp" aria-hidden="true"></span><h3><span class="no">${String(i + 1).padStart(2, '0')}</span>${esc(k.name)}</h3><p class="means">${termify(esc(k.means))}</p>${ctlHTML(k)}<p class="bitenow" aria-live="polite"></p><p class="keys">${k.keys}</p><dl><dt>Default</dt><dd>${termify(esc(k.def))}</dd><dt>When it bites</dt><dd class="bt">${termify(esc(k.bite))}</dd></dl></div>`).join('');
 
   function syncCtl() {
     KN.forEach(k => {
@@ -2452,41 +2409,40 @@ function start(B) {
 
   /* ---- live picture ---- */
   const G = $('#kvG');
-  const X0 = 130, XW = 530, TMAX = 330, AMAX = 25;
+  const X0 = 14, XW = 652, TMAX = 330, AMAX = 25;
   const sx = sec => sec / TMAX * XW, ax = m => Math.min(m, AMAX) / AMAX * XW;
   const SL = [];
-  for (let i = 0; i < 16; i++) SL.push({ x: 124 + (i % 8) * 50, y: i < 8 ? 102 : 178 });
-  const OPS = ['Scan sales', 'Scan stores', 'Broadcast', 'BHJoin', 'Partial agg', 'Exchange', 'Final agg'];
+  for (let i = 0; i < 16; i++) SL.push({ x: 124 + (i % 8) * 46, y: i < 8 ? 176 : 252 });
+  const OPS = ['Scan sales', 'Scan stores', 'Broadcast', 'BHJoin', 'Partial agg', 'Exchange', 'Final agg'], OX = i => 14 + (i % 4) * 166, OY = i => i < 4 ? 446 : 490;
   G.innerHTML = `
-  <text class="tlb" x="14" y="20">1 · Run clicked → first task</text>
-  <text id="kv1t" class="tsm r" x="666" y="20" style="--t:#1e1b4b;font-weight:800"></text>
-  <rect x="${X0}" y="32" width="${XW}" height="24" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
-  ${[0, 1, 2].map(i => `<g class="kt" id="kvs${i}" style="transform:translate(${X0}px,32px)"><rect class="kf" width="${XW}" height="24" rx="5" style="transform-origin:0 0" id="kvr${i}"/></g><text class="tsm kf" id="kvl${i}" y="48" style="--t:#0b1020;font-weight:700"></text>`).join('')}
-  <g class="kt" id="kvM" style="transform:translateX(${X0}px)"><line x1="0" y1="27" x2="0" y2="62" stroke="#1e1b4b" stroke-width="2.5" stroke-dasharray="4 3"/></g>
-  <text class="tsm" x="14" y="49" style="--t:#475569">0 s</text><text class="tsm r" x="${X0 + XW}" y="70" style="--t:#475569">5:30</text>
-  <text class="tlb" x="14" y="88">2 · Pool: driver, workers, shuffle files</text>
-  <text id="kv2t" class="tsm r" x="666" y="88" style="--t:#1e1b4b;font-weight:800"></text>
-  <rect x="14" y="102" width="96" height="140" rx="9" fill="#1e1b4b"/>
-  <text class="tsm c" x="62" y="164" style="--t:#fde68a;font-weight:800">driver</text>
-  <text class="tsm c" x="62" y="180" style="--t:#c7d2fe">on-demand</text>
-  ${SL.map((p, i) => `<g class="ksl kt off" id="ks${i}" style="transform:translate(${p.x}px,${p.y}px)"><rect class="kbody kf" width="44" height="64" rx="7"/><rect class="kcpu kt" x="5" y="6" width="6" height="52" rx="2" fill="#1d4ed8" opacity=".55" style="transform-origin:0 58px"/>${[0, 1, 2].map(j => `<rect class="kblk kf" x="${15 + (j % 2) * 13}" y="${12 + Math.floor(j / 2) * 13}" width="10" height="9" rx="2"/>`).join('')}<path class="kx kf" d="M8 8L36 56M36 8L8 56" stroke="#9f1239" stroke-width="3"/><text class="tsm c kf" x="26" y="58" style="--t:#7c2d12;font-size:9.5px;font-weight:800"></text></g>`).join('')}
-  <g id="kvStore" class="kt" style="opacity:0"><rect x="530" y="102" width="138" height="140" rx="10" fill="#f5f3ff" stroke="#6d28d9" stroke-width="2"/><text id="kvStT" class="tsm c" x="599" y="122" style="--t:#3b0764;font-weight:800"></text><text id="kvStS" class="tsm c" x="599" y="137" style="--t:#6d28d9"></text>
-   ${Array.from({ length: 12 }, (_, j) => `<rect class="kblk kf" id="kvb${j}" x="${548 + (j % 4) * 26}" y="${150 + Math.floor(j / 4) * 26}" width="18" height="16" rx="3"/>`).join('')}</g>
-  <text id="kvMore" class="tsm" x="14" y="263" style="--t:#475569"></text>
-  <g id="kvChip" class="kt" style="opacity:0"><rect id="kvChR" x="196" y="248" width="472" height="22" rx="11"/><text id="kvChT" class="tsm c" x="432" y="263" style="font-weight:800"></text></g>
-  <text class="tlb" x="14" y="296">3 · Physical plan</text>
-  <text id="kv3t" class="tsm r" x="666" y="296" style="--t:#1e1b4b;font-weight:800"></text>
-  ${OPS.map((o, i) => `<rect class="kop kf jvm" id="ko${i}" x="${14 + i * 84}" y="306" width="78" height="30" rx="7"/><text class="tsm c" x="${53 + i * 84}" y="325" style="--t:#0b1020;font-weight:700">${o}</text>`).join('')}
-  <g id="kvC2R" class="kt" style="opacity:0"><rect class="kop c2r" x="602" y="306" width="66" height="30" rx="7"/><text class="tsm c" x="635" y="325" style="--t:#7c2d12;font-weight:800">ToRow</text></g>
-  <text class="tlb" x="14" y="372">4 · After the run · next run comes ${GAP} min later</text>
-  <text id="kv4t" class="tsm r" x="666" y="372" style="--t:#1e1b4b;font-weight:800"></text>
-  <rect x="${X0}" y="386" width="${XW}" height="26" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
-  <text class="tsm" x="14" y="404" style="--t:#475569">job ends</text>
-  <g class="kt" id="kvI" style="transform:translate(${X0}px,386px)"><rect class="kf" id="kvIr" width="${XW}" height="26" rx="5" style="transform-origin:0 0"/></g>
-  <text id="kvIl" class="tsm" x="${X0 + 8}" y="403" style="--t:#713f12;font-weight:800"></text>
-  <g class="kt" id="kvS" style="transform:translateX(${X0}px)"><line x1="0" y1="380" x2="0" y2="420" stroke="#475569" stroke-width="2.5"/><text id="kvSl" class="tsm" text-anchor="middle" x="0" y="434" style="--t:#334155;font-weight:800"></text></g>
-  <line x1="${X0 + ax(GAP)}" y1="380" x2="${X0 + ax(GAP)}" y2="452" stroke="#1e1b4b" stroke-width="2" stroke-dasharray="4 3"/>
-  <g id="kvN"><rect id="kvNr" x="${X0 + ax(GAP) - 106}" y="444" width="212" height="24" rx="12"/><text id="kvNt" class="tsm c" x="${X0 + ax(GAP)}" y="460" style="font-weight:800"></text></g>`;
+  <text class="tlb" x="14" y="22">1 · Run clicked → first task</text>
+  <text id="kv1t" class="tsm" x="14" y="46" style="--t:#1e1b4b;font-weight:800"></text>
+  <rect x="${X0}" y="56" width="${XW}" height="30" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
+  ${[0, 1, 2].map(i => `<g class="kt" id="kvs${i}" style="transform:translate(${X0}px,56px)"><rect class="kf" width="${XW}" height="30" rx="5" style="transform-origin:0 0" id="kvr${i}"/></g><text class="tsm kf" id="kvl${i}" y="78" style="--t:#0b1020;font-weight:700"></text>`).join('')}
+  <g class="kt" id="kvM" style="transform:translateX(${X0}px)"><line x1="0" y1="52" x2="0" y2="92" stroke="#1e1b4b" stroke-width="2.5" stroke-dasharray="4 3"/></g>
+  <text class="tsm" x="${X0}" y="110" style="--t:#475569">0 s</text><text class="tsm r" x="${X0 + XW}" y="110" style="--t:#475569">5:30</text>
+  <text class="tlb" x="14" y="140">2 · Pool: driver, workers, shuffle files</text>
+  <text id="kv2t" class="tsm" x="14" y="164" style="--t:#1e1b4b;font-weight:800"></text>
+  <rect x="14" y="176" width="96" height="140" rx="9" fill="#1e1b4b"/>
+  <text class="tsm c" x="62" y="240" style="--t:#fde68a;font-weight:800">driver</text>
+  <text class="tsm c" x="62" y="264" style="--t:#c7d2fe">on-demand</text>
+  ${SL.map((p, i) => `<g class="ksl kt off" id="ks${i}" style="transform:translate(${p.x}px,${p.y}px)"><rect class="kbody kf" width="44" height="64" rx="7"/><rect class="kcpu kt" x="5" y="6" width="6" height="52" rx="2" fill="#1d4ed8" opacity=".55" style="transform-origin:0 58px"/>${[0, 1, 2].map(j => `<rect class="kblk kf" x="${15 + (j % 2) * 13}" y="${12 + Math.floor(j / 2) * 13}" width="10" height="9" rx="2"/>`).join('')}<path class="kx kf" d="M8 8L36 56M36 8L8 56" stroke="#9f1239" stroke-width="3"/><text class="tsm c kf" x="22" y="58" style="--t:#7c2d12;font-size:18px;font-weight:800"></text></g>`).join('')}
+  <g id="kvStore" class="kt" style="opacity:0"><rect x="496" y="176" width="170" height="140" rx="10" fill="#f5f3ff" stroke="#6d28d9" stroke-width="2"/><text id="kvStT" class="tsm c" x="581" y="198" style="--t:#3b0764;font-weight:800"></text><text id="kvStS" class="tsm c" x="581" y="220" style="--t:#6d28d9"></text>
+   ${Array.from({ length: 12 }, (_, j) => `<rect class="kblk kf" id="kvb${j}" x="${516 + (j % 4) * 36}" y="${236 + Math.floor(j / 4) * 26}" width="22" height="16" rx="3"/>`).join('')}</g>
+  <text id="kvMore" class="tsm" x="14" y="338" style="--t:#475569"></text>
+  <g id="kvChip" class="kt" style="opacity:0"><rect id="kvChR" x="14" y="346" width="652" height="34" rx="17"/><text id="kvChT" class="tsm c" x="340" y="369" style="font-weight:800"></text></g>
+  <text class="tlb" x="14" y="412">3 · Physical plan</text>
+  <text id="kv3t" class="tsm" x="14" y="436" style="--t:#1e1b4b;font-weight:800"></text>
+  ${OPS.map((o, i) => `<rect class="kop kf jvm" id="ko${i}" x="${OX(i)}" y="${OY(i)}" width="156" height="34" rx="8"/><text class="tsm c" x="${OX(i) + 78}" y="${OY(i) + 24}" style="--t:#0b1020;font-weight:700">${o}</text>`).join('')}
+  <g id="kvC2R" class="kt" style="opacity:0"><rect class="kop c2r" x="${OX(3)}" y="490" width="156" height="34" rx="8"/><text class="tsm c" x="${OX(3) + 78}" y="514" style="--t:#7c2d12;font-weight:800">ColumnarToRow</text></g>
+  <text class="tlb" x="14" y="560">4 · After the run · next run ${GAP} min later</text>
+  <text id="kv4t" class="tsm" x="14" y="584" style="--t:#1e1b4b;font-weight:800"></text>
+  <rect x="${X0}" y="594" width="${XW}" height="30" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <g class="kt" id="kvI" style="transform:translate(${X0}px,594px)"><rect class="kf" id="kvIr" width="${XW}" height="30" rx="5" style="transform-origin:0 0"/></g>
+  <text id="kvIl" class="tsm" x="${X0 + 8}" y="615" style="--t:#713f12;font-weight:800"></text>
+  <g class="kt" id="kvS" style="transform:translateX(${X0}px)"><line x1="0" y1="588" x2="0" y2="632" stroke="#475569" stroke-width="2.5"/><text id="kvSl" class="tsm" text-anchor="middle" x="0" y="652" style="--t:#334155;font-weight:800"></text></g>
+  <line x1="${X0 + ax(GAP)}" y1="588" x2="${X0 + ax(GAP)}" y2="668" stroke="#1e1b4b" stroke-width="2" stroke-dasharray="4 3"/>
+  <g id="kvN"><rect id="kvNr" x="${X0 + ax(GAP) - 300}" y="668" width="300" height="34" rx="17"/><text id="kvNt" class="tsm c" x="${X0 + ax(GAP) - 150}" y="691" style="font-weight:800"></text></g>`;
 
   const setBar = (id, x, w, y) => { const g = $('#' + id); g.style.transform = `translate(${x}px,${y}px)`; return g; };
   const fmtS = s => s < 60 ? Math.round(s) + ' s' : Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0');
@@ -2505,7 +2461,7 @@ function start(B) {
       if (!s) { r.style.transform = 'scaleX(0)'; l.textContent = ''; return; }
       setBar('kvs' + i, X0 + sx(s[0]), 0, 32);
       r.style.transform = `scaleX(${Math.max(0.004, sx(s[1] - s[0]) / XW)})`; r.style.fill = s[3]; r.style.stroke = s[4]; r.style.strokeWidth = '1.5';
-      const w = sx(s[1] - s[0]); l.setAttribute('x', X0 + sx(s[0]) + 6); l.textContent = w > s[2].length * 6.8 + 12 ? s[2] : '';
+      const w = sx(s[1] - s[0]); l.setAttribute('x', X0 + sx(s[0]) + 6); l.textContent = w > s[2].length * 10 + 12 ? s[2] : '';
     });
     $('#kvM').style.transform = `translateX(${X0 + sx(m.start)}px)`;
     $('#kv1t').textContent = (K.model === 'warm' && !m.fallback ? 'warm hand-over · ' : '') + 'first task at ' + fmtS(m.start);
@@ -2525,7 +2481,7 @@ function start(B) {
     const st = $('#kvStore');
     st.style.opacity = K.shuf ? '1' : '0';
     $('#kvStT').textContent = K.model === 'cluster' ? 'primary workers' : 'managed store';
-    $('#kvStS').textContent = K.model === 'cluster' ? 'EFM shuffle' : K.model === 'warm' ? 'not with warm pool!' : 'serverless storage';
+    $('#kvStS').textContent = K.model === 'cluster' ? 'EFM shuffle' : K.model === 'warm' ? 'warm: unsupported' : 'serverless storage';
     $$('#kvStore .kblk').forEach((b, j) => b.classList.toggle('away', j >= Math.min(12, act * 2)));
     $('#kvMore').textContent = m.N > 16 ? `16 of ${m.N} drawn` : (act < shown ? 'dashed = allowed, idle' : '');
     $('#kv2t').textContent = `${m.usedN} × ${SZ[K.size][0]} (${m.v} vCPU) working${m.spotN ? ` · ${m.spotN} on Spot` : ''}`;
@@ -2534,14 +2490,14 @@ function start(B) {
     const nat = m.natShare > 0;
     OPS.forEach((o, i) => { const r = $('#ko' + i); r.classList.toggle('nat', nat); r.classList.toggle('jvm', !nat); });
     $('#kvC2R').style.opacity = nat ? '1' : '0';
-    $('#kv3t').textContent = nat ? 'native: 7 of 7, one ColumnarToRow at the top' : K.nat ? 'ANSI on: whole plan back in the JVM' : 'JVM: native engine off';
+    $('#kv3t').textContent = nat ? 'native: 7 of 7, one ColumnarToRow on top' : K.nat ? 'ANSI on: whole plan back in the JVM' : 'JVM: native engine off';
     /* row 4: after */
     const ir = $('#kvIr'), il = $('#kvIl');
     ir.style.transform = `scaleX(${Math.max(0.004, ax(m.idleMin) / XW)})`;
     ir.style.fill = K.model === 'serverless' ? '#e2e8f0' : '#fef3c7'; ir.style.stroke = K.model === 'serverless' ? '#cbd5e1' : '#b45309';
     il.textContent = K.model === 'serverless' ? 'nothing held between runs' : `idle ${m.idleMin} min, you pay · ${m.idle.toFixed(1)} units`;
     $('#kvSl').textContent = m.T > AMAX ? `auto-stop ${m.T} min →` : `auto-stop ${m.T} min`;
-    $('#kvSl').setAttribute('text-anchor', m.T > AMAX ? 'end' : 'middle');
+    $('#kvSl').setAttribute('text-anchor', ax(Math.min(m.T, AMAX - 1.5)) > XW - 130 ? 'end' : 'middle');
     $('#kvS').style.transform = `translateX(${X0 + ax(Math.min(m.T, AMAX - 1.5))}px)`;
     $('#kv4t').textContent = K.model === 'serverless' ? 'serverless: idle costs nothing' : (m.nextWarm ? 'still up when the next run arrives' : 'stopped before the next run');
     const nr = $('#kvNr'), nt = $('#kvNt'), warmNext = m.next < 60;
@@ -2603,22 +2559,22 @@ function start(B) {
     const put = (id, lvl, msg) => { B[id] = { lvl, msg }; };
     if (K.model === 'cluster') put('model', 'info', `VMs boot for every cold run: ${fmtS(m.start)} before the first task (illustrative).`);
     if (K.model === 'warm' && !m.fallback) put('model', 'warn', `Warm workers bill while idle: ${m.idle.toFixed(1)} units until auto-stop.`);
-    if (m.fallback) put('size', 'on', `Not Medium: Fabric skips the starter pool and builds an on-demand cluster (2 to 5 min).`);
+    if (m.fallback) put('size', 'on', `Not Medium: no starter pool, 2 to 5 min.`);
     else if (m.lost && !K.shuf && m.v >= 16) put('size', 'warn', `Each reclaimed ${SZ[K.size][0]} node takes ${m.v} vCPUs of shuffle output with it.`);
-    if (m.want > PAR) put('maxi', 'warn', `Only ${m.usedN} of ${m.N} workers get tasks. On a shared capacity the spare ceiling lets one job crowd others.`);
+    if (m.want > PAR) put('maxi', 'warn', `Only ${m.usedN} of ${m.N} workers get tasks. Spare ceiling lets one job crowd shared capacity.`);
     else if (m.compMin > 30) put('maxi', 'warn', `${m.usedN} workers: the run itself takes ${fmtM(m.compMin)}.`);
-    if (K.model !== 'cluster') put('spot', 'info', 'No Spot knob here. EMR Serverless and Glue offer Flex rates for interruptible capacity instead.');
+    if (K.model !== 'cluster') put('spot', 'info', 'No Spot knob. EMR Serverless and Glue have Flex rates.');
     else if (m.lost && !K.shuf) put('spot', 'on', m.failed ? `${m.lost} nodes reclaimed. Map stage keeps re-running and the job fails.` : `${m.lost} reclaimed: FetchFailedException, ${Math.round(m.redo * 100)}% of map work redone.`);
-    else if (SPOTS[K.spot] > 50) put('spot', 'warn', 'Over 50% Spot. GCP advises keeping preemptible workers under half the pool.');
+    else if (SPOTS[K.spot] > 50) put('spot', 'warn', 'Over 50% Spot: GCP advises under half.');
     if (K.shuf && K.model === 'warm') put('shuf', 'on', 'EMR serverless storage doesn\'t work with pre-initialized capacity.');
-    else if (K.shuf && K.model === 'cluster' && !m.spotN) put('shuf', 'info', 'No Spot workers: EFM only moves shuffle load onto the primaries.');
-    else if (!K.shuf && K.model === 'serverless') put('shuf', 'warn', 'Workers holding shuffle files can\'t be released early; the tail costs extra.');
-    if (K.nat && m.ansi) put('nat', 'on', 'ANSI is on: Gluten-based engines run the whole plan in the JVM. You pay for native and get JVM.');
+    else if (K.shuf && K.model === 'cluster' && !m.spotN) put('shuf', 'info', 'No Spot workers: EFM only loads the primaries.');
+    else if (!K.shuf && K.model === 'serverless') put('shuf', 'warn', 'Workers holding shuffle files stay up; the tail costs extra.');
+    if (K.nat && m.ansi) put('nat', 'on', 'ANSI on: Gluten engines run the whole plan in the JVM.');
     if (m.ttl) put('rt', 'on', `On GCP serverless runtime 4.0 this ${fmtM(m.resMin)} run passes the 1 h default TTL. Set --ttl.`);
-    else if (K.rt === '35') put('rt', 'warn', 'Spark 3.5 lines are ageing: Fabric Runtime 1.3 already has an end-of-support announcement.');
-    else if (K.rt === '4xoff') put('rt', 'info', 'Invalid casts return NULL and integer overflow wraps silently instead of failing the query.');
+    else if (K.rt === '35') put('rt', 'warn', 'Spark 3.5 is ageing out.');
+    else if (K.rt === '4xoff') put('rt', 'info', 'Bad casts give NULL and overflow wraps silently.');
     if (!m.nextWarm && K.model !== 'serverless') put('stop', 'warn', `Stops before the next run: it starts cold again (${fmtS(m.next)}).`);
-    else if (m.nextWarm && K.model !== 'serverless') put('stop', 'info', `Stays up through the ${GAP}-minute gap: ${m.idle.toFixed(1)} idle units for a warm next start.`);
+    else if (m.nextWarm && K.model !== 'serverless') put('stop', 'info', `Stays up through the ${GAP}-minute gap: ${m.idle.toFixed(1)} idle units.`);
     KN.forEach(k => {
       const card = $('#kn-' + k.id), b = B[k.id], p = $('.bitenow', card), l = $('.klamp', card);
       p.textContent = b ? b.msg : ''; p.className = 'bitenow' + (b && b.lvl !== 'on' ? ' ' + b.lvl : '');
@@ -2630,15 +2586,15 @@ function start(B) {
 
   /* ---- missions ---- */
   const MIS = [
-    { t: 'Spot without reruns', goal: 'Run the pool at 50% Spot or more and keep redone map work under 10%.',
+    { t: 'Spot without reruns', goal: '50% Spot or more, under 10% map work redone.',
       chk: m => [['A cluster (Spot needs VMs you rent)', K.model === 'cluster'], ['Spot share 50% or more', K.model === 'cluster' && SPOTS[K.spot] >= 50], ['Map work redone under 10%', m.redo < 0.1]],
-      win: 'Solved. Reclaims still happen, but shuffle lives on the primaries or a store, so reducers find every file.' },
+      win: 'Solved. Reclaims still happen; shuffle survives.' },
     { t: 'Every operator native', goal: 'Get all seven plan operators green.',
       chk: () => [['Native engine on', K.nat], ['ANSI not forcing a fallback', K.rt !== '4x']],
-      win: 'Solved. Note what you traded: with ANSI off, bad casts give NULL instead of an error.' },
-    { t: 'Seconds to start, twice', goal: 'First task in under 10 s, and the next run 20 minutes later starts warm too.',
+      win: 'Solved. Trade-off: ANSI off, bad casts give NULL.' },
+    { t: 'Seconds to start, twice', goal: 'First task under 10 s, and the next run 20 minutes later too.',
       chk: m => [['First task under 10 s', m.start < 10], ['Next run under 10 s', m.next < 10]],
-      win: 'Solved. A Medium warm pool kept past the gap. Look at the idle bill: that is the price of the second fast start.' }
+      win: 'Solved. Look at the idle bill: the price of the second fast start.' }
   ];
   let mis = -1; const solved = new Set();
   function misView(m) {
@@ -2742,36 +2698,36 @@ boot();
 
 
   var Q = [
-    { q: 'A GCP cluster uses Spot secondary workers, and big Spark jobs keep failing with FetchFailedException after preemptions. Which setting fixes the root cause?',
+    { q: 'Our job lost 30 Spot nodes mid-shuffle and reducers threw FetchFailedException. On a GCP cluster, which change fixes the root cause?',
       o: ['spark.stage.maxConsecutiveAttempts=10',
           'dataproc:efm.spark.shuffle=primary-worker',
           'Add more secondary workers',
           'spark.sql.shuffle.partitions=2000'],
-      a: 1, e: 'EFM writes all shuffle files to primary workers, so a preempted secondary takes no shuffle with it. More retries only delay the same failure.' },
-    { q: 'With serverless storage on, EMR Serverless can release an idle worker right away. Why is that safe?',
-      o: ['AWS doesn\'t bill idle workers anyway',
-          'Shuffle and spill live in an AWS-managed store, so the idle worker holds nothing a reducer still needs',
+      a: 1, e: 'EFM writes shuffle files to primary workers, so a preempted secondary takes none with it. More retries only delay the same failure.' },
+    { q: 'On EMR Serverless with serverless storage on, an idle worker can be released at once. Why is that safe?',
+      o: ['AWS doesn\'t bill idle workers',
+          'Shuffle lives in an AWS-managed store, so the worker holds nothing a reducer needs',
           'Serverless storage turns off dynamic allocation',
-          'The worker is pre-initialized and comes back instantly'],
-      a: 1, e: 'Normally an executor must stay alive while its shuffle files may still be fetched. Moving those files off the worker removes the reason to keep it.' },
-    { q: 'On a Fabric F64 capacity, how many Spark VCores can a custom pool use at most?',
-      o: ['64', '128', '384', '512'],
-      a: 2, e: '64 CU × 2 Spark VCores per CU × 3 burst factor = 384 VCores.' },
-    { q: 'A default GCP serverless batch (4 vCPU / 16 GiB driver, two executors the same size) runs 24 hours on the standard tier. What does the compute cost?',
-      o: ['$5.76', '$17.28', '$24.48', '$1.44'],
-      a: 1, e: 'Each node is 4 × 0.6 + 16 × 0.1 = 4 DCU, so 12 DCU. 12 × 24 h × $0.06 = $17.28, plus any shuffle storage.' },
-    { q: 'You enabled Fabric\'s Native Execution Engine, but EXPLAIN shows VeloxColumnarToRowExec low in the plan and almost no Transformer nodes. What is the most likely cause?',
-      o: ['The pool has too few nodes',
-          'The query uses something unsupported, such as a Python UDF (ANSI mode, the Spark 4 default, would instead send the whole plan to the JVM)',
-          'Delta tables can\'t be read natively',
-          'The session started on a starter pool'],
-      a: 1, e: 'With ANSI on, Gluten hands the whole query to the JVM (no Transformer nodes at all). A VeloxColumnarToRowExec low in the plan means native work stopped early because of something unsupported, such as a Python UDF.' },
-    { q: 'A nightly batch on Databricks serverless has three hours of slack before its deadline. Which performance mode fits?',
+          'The worker comes back instantly'],
+      a: 1, e: 'An executor stays alive while its shuffle files may be fetched. Moving them off removes the reason.' },
+    { q: 'Our nightly job has three hours of slack before 06:00. On Databricks serverless, which performance mode fits?',
       o: ['Performance-optimized, because it starts in under a minute',
-          'Standard: a 4–6 minute start doesn\'t matter with hours of slack, and it costs less',
+          'Standard: a 4–6 minute start is nothing against hours of slack',
           'Neither: serverless can\'t run scheduled jobs',
           'All-purpose classic compute'],
-      a: 1, e: 'Performance-optimized buys a fast start with more DBUs. With hours of slack, standard mode\'s slower start costs nothing that matters.' }
+      a: 1, e: 'Performance-optimized buys a fast start with more DBUs. Slack makes it pointless.' },
+    { q: 'A 90-minute backfill on GCP serverless runtime 4.0 is killed at exactly 60 minutes. What do you check first?',
+      o: ['Executor memory', 'Whether --ttl is set: the default became 1 hour', 'The shuffle partition count', 'The Spot reclaim notice'],
+      a: 1, e: 'Runtime 4.0 changed the default TTL to 1 hour, and queue time counts against it.' },
+    { q: 'Native Execution Engine is on in Fabric, but EXPLAIN shows almost no Transformer nodes and VeloxColumnarToRowExec low in the plan. Most likely cause?',
+      o: ['The pool has too few nodes',
+          'Something unsupported, such as a Python UDF, stopped native work early',
+          'Delta tables can\'t be read natively',
+          'The session started on a starter pool'],
+      a: 1, e: 'A ColumnarToRow node low in the plan means native work stopped at an unsupported operator. ANSI on would send the whole plan to the JVM.' },
+    { q: 'Google\'s default serverless batch is 12 DCU. Run for 24 hours on the standard tier, what does the compute cost?',
+      o: ['$5.76', '$17.28', '$24.48', '$1.44'],
+      a: 1, e: '12 DCU × 24 h × $0.06 = $17.28, plus any shuffle storage.' }
   ];
   var box = d.getElementById('xquiz'), scoreEl = d.getElementById('xscore'), progEl = d.getElementById('xprog');
   if (!box) return;
