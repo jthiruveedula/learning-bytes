@@ -1558,7 +1558,7 @@ function slideIn(B, sel, dx, dy, t, ms) {
     ${wr('A', y + 12)}${wr('B', y + 64)}${sl(0, y + 12)}${sl(1, y + 46)}${sl(2, y + 80)}
     <g id="b1st${i}"><rect x="772" y="${y + 12}" width="408" height="98" rx="11" fill="${f}" fill-opacity=".5" stroke="${c}" stroke-width="2.5"/>
     <text x="788" y="${y + 32}" class="bh" style="fill:${d}">${l.store}</text>
-    <text id="b1p${i}_0" x="788" y="${y + 56}" class="mt" style="font-size:15px"></text><text id="b1p${i}_1" x="788" y="${y + 78}" class="mt" style="font-size:15px"></text><text id="b1p${i}_2" x="788" y="${y + 100}" class="mt" style="font-size:15px"></text></g>`;
+    <text id="b1p${i}_0" x="788" y="${y + 56}" class="mt" style="font-size:15px"></text><text id="b1p${i}_1" x="788" y="${y + 78}" class="mt" style="font-size:12.5px"></text><text id="b1p${i}_2" x="788" y="${y + 100}" class="mt" style="font-size:15px"></text></g>`;
   });
   svg.insertAdjacentHTML('beforeend', s);
   const fx = S('g', {}, svg); B.fx = fx;
@@ -1635,8 +1635,8 @@ function slideIn(B, sel, dx, dy, t, ms) {
     <g id="b2b${i}"><rect x="20" y="${y + 10}" width="176" height="100" rx="11" fill="${f}" stroke="${c}" stroke-width="2.5"/>
     <text x="34" y="${y + 40}" style="font:850 17px var(--sans);fill:${d}">${l.n}</text><text x="34" y="${y + 64}" style="font:800 13px var(--sans);fill:${d}">${l.m}</text><text x="34" y="${y + 86}" class="lbl">${l.s}</text></g>
     <g id="b2o${i}" class="fade"><rect x="214" y="${y + 8}" width="300" height="104" rx="10" fill="${f}" fill-opacity=".55" stroke="${c}" stroke-width="2"/>
-    <text x="224" y="${y + 24}" class="tn" style="font-size:15px">${l.file}</text>${rows(214, y, i, `b2o${i}r`, false)}
-    <text id="b2oc${i}" x="224" y="${y + 106}" class="ts">+ 999,997 more rows · 128 MiB</text></g>
+    <text x="224" y="${y + 24}" class="tn" style="font-size:11.5px">${l.file}</text>${rows(214, y, i, `b2o${i}r`, false)}
+    <text id="b2oc${i}" x="224" y="${y + 106}" class="ts" style="font-size:10.5px">+ 999,997 more rows · 128 MiB</text></g>
     <text id="b2x${i}" x="934" y="${y + 106}" class="ts"></text>
     <text x="934" y="${y + 28}" class="lbl">written by this UPDATE</text><text id="b2v${i}" x="934" y="${y + 58}" style="font:850 24px var(--sans);font-variant-numeric:tabular-nums"></text>
     <text id="b2c${i}a" x="934" y="${y + 80}" style="font:700 12.5px var(--sans);fill:#334155"></text><text id="b2c${i}b" x="934" y="${y + 97}" class="ts"></text>`;
@@ -1646,7 +1646,7 @@ function slideIn(B, sel, dx, dy, t, ms) {
   s += `<g id="b2n0" class="sh fade"><rect x="560" y="${y0 + 8}" width="300" height="104" rx="10" fill="#ffe4e6" stroke="#e11d48" stroke-width="2.4"/><text x="570" y="${y0 + 24}" class="tn" style="font-size:15px">00000-1-8d2e…-00001.parquet</text>${rows(560, y0, 0, 'b2n0r', true)}<text x="570" y="${y0 + 106}" style="font:700 12px var(--sans);fill:#9f1239">all 1,000,000 rows written again</text></g>
   <g id="b2n1a" class="sh fade"><rect x="560" y="${y1 + 12}" width="340" height="40" rx="9" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/><text x="572" y="${y1 + 29}" class="tn" style="font-size:15px">part-00000-61b0….c000.snappy.parquet</text><text x="572" y="${y1 + 45}" class="ts">1 row: id 3 · closed</text></g>
   <g id="b2n1b" class="sh fade"><rect x="560" y="${y1 + 62}" width="340" height="40" rx="9" fill="#fce7f3" stroke="#be185d" stroke-width="2"/><text x="572" y="${y1 + 79}" class="tn" style="font-size:15px;fill:#831843">deletion_vector_d2c6….bin</text><text x="572" y="${y1 + 95}" class="ts" style="fill:#831843">Roaring bitmap {2} on part-00000-4e1c…</text></g>
-  <g id="b2n2" class="sh fade"><rect x="560" y="${y2 + 12}" width="340" height="46" rx="9" fill="#fff7ed" stroke="#c2410c" stroke-width="2" stroke-dasharray="6 3"/><text x="572" y="${y2 + 30}" class="tn" style="font-size:15px">.3f2a…-0_20261207102000999.log.1_0-20-55</text><text x="572" y="${y2 + 48}" class="ts">data block: id 3 → closed</text></g>
+  <g id="b2n2" class="sh fade"><rect x="560" y="${y2 + 12}" width="340" height="46" rx="9" fill="#fff7ed" stroke="#c2410c" stroke-width="2" stroke-dasharray="6 3"/><text x="572" y="${y2 + 30}" class="tn" style="font-size:13.5px">.3f2a…-0_20261207102000999.log.1_0-20-55</text><text x="572" y="${y2 + 48}" class="ts">data block: id 3 → closed</text></g>
   <path id="b2n2l" class="sh fade" d="M514 ${y2 + 40} L560 ${y2 + 35}" stroke="#c2410c" stroke-width="2" stroke-dasharray="4 3"/>
   <text id="b2n2t" class="sh fade" x="572" y="${y2 + 84}" style="font:700 12px var(--sans);fill:#065f46">same file group 3f2a…-0 · base untouched</text>
   <g id="b2n3" class="sh fade"><rect x="560" y="${y3 + 12}" width="340" height="46" rx="9" fill="#ede9fe" stroke="#6d28d9" stroke-width="2"/><text x="572" y="${y3 + 30}" class="tn" style="font-size:15px">L0 · bucket-0/data-77fa…-0.parquet</text><text x="572" y="${y3 + 48}" class="ts">_SEQUENCE_NUMBER 4 · +I · id 3 → closed</text></g>
@@ -1691,7 +1691,7 @@ function slideIn(B, sel, dx, dy, t, ms) {
   ]);
   const B = { scene: sc, R: runner(), code };
   const X = [12, 408, 804];
-  const chip = (id, x, y, w, h, fill, stroke, t1, extra) => `<g id="${id}" class="fade"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="${fill}" stroke="${stroke}" stroke-width="2"${extra || ''}/><text x="${x + 10}" y="${y + h / 2 + 4}" class="tn" style="font-size:15px">${t1}</text></g>`;
+  const chip = (id, x, y, w, h, fill, stroke, t1, extra) => `<g id="${id}" class="fade"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="${fill}" stroke="${stroke}" stroke-width="2"${extra || ''}/><text x="${x + 10}" y="${y + h / 2 + 4}" class="tn" style="font-size:13.5px">${t1}</text></g>`;
   let s = '';
   X.forEach(x => { s += `<rect x="${x}" y="10" width="384" height="450" rx="14" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>`; });
   /* Hudi panel */
@@ -1702,7 +1702,7 @@ function slideIn(B, sel, dx, dy, t, ms) {
   ${chip('b3h2', x + 46, 142, 322, 24, '#fff7ed', '#c2410c', '.log.2 · delete id 2', ' stroke-dasharray="5 3"')}
   ${chip('b3h3', x + 46, 172, 322, 24, '#fff7ed', '#c2410c', '.log.3 · id 7 → paid', ' stroke-dasharray="5 3"')}
   <path id="b3ha" class="sh fade" d="M${x + 192} 204 L${x + 192} 236 M${x + 184} 228 L${x + 192} 238 L${x + 200} 228" fill="none" stroke="#047857" stroke-width="2.6"/>
-  <g id="b3h4" class="sh fade"><rect x="${x + 16}" y="242" width="352" height="34" rx="8" fill="#d1fae5" stroke="#047857" stroke-width="2.4"/><text x="${x + 26}" y="264" class="tn" style="font-size:15px">3f2a…-0_0-31-77_20261207110000500.parquet</text></g>
+  <g id="b3h4" class="sh fade"><rect x="${x + 16}" y="242" width="352" height="34" rx="8" fill="#d1fae5" stroke="#047857" stroke-width="2.4"/><text x="${x + 26}" y="264" class="tn" style="font-size:13.5px">3f2a…-0_0-31-77_20261207110000500.parquet</text></g>
   <text id="b3ht1" class="sh fade" x="${x + 16}" y="304" style="font:600 11.5px var(--mono);fill:#7c2d12">20261207110000500.compaction.requested</text>
   <text id="b3ht2" class="sh fade" x="${x + 16}" y="326" style="font:700 11.5px var(--mono);fill:#047857">20261207110000500_20261207110004321.commit</text>
   <text x="${x + 16}" y="364" class="lbl">files a snapshot read opens</text><text id="b3hc" x="${x + 16}" y="400" class="big">4</text>
