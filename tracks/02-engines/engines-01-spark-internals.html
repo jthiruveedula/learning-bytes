@@ -536,6 +536,7 @@ pre.sch{margin:0 0 6px;padding:8px 10px;background:#fff;border:1.5px solid #c7d2
 .knflag li.calm{color:#065f46;background:#ecfdf5;border-left-color:#047857}
 /* svg */
 #knv .tsm{font-size:12px}
+svg[aria-labelledby=t1] .tsm,svg[aria-labelledby=t2] .tsm,svg[aria-labelledby=t3] .tsm{font-size:12.5px}
 .knscroll{overflow-x:auto}.knscroll svg{min-width:680px}
 .knn{transition:opacity .45s var(--ease)}
 .knn.off{opacity:0}
@@ -699,7 +700,7 @@ GROUP  BY s.region;</div>
   </div>
   <p class="fcap">Read bottom-up. <button type="button" class="term" data-t="exprid">Expression ids</button> like <span class="mono">amount#12</span> are illustrative.</p>
   <div class="scroll"><div class="stage" id="st1">
-   <svg viewBox="0 0 1200 570" role="img" aria-labelledby="t1">
+   <svg viewBox="0 0 1200 592" role="img" aria-labelledby="t1">
     <title id="t1">A plan tree for the running query. Parse: Aggregate over Filter over Join over two unresolved relations. Analyze: names resolved against the catalog. Optimize: 1 = 1 folds to true and disappears, the country filter moves under stores, the sale_date filter moves under sales, isnotnull(store_id) is inferred on both sides, unused columns are pruned. Plan: the join becomes BroadcastHashJoin BuildRight with a BroadcastExchange, the aggregate splits into partial and final with an Exchange, the sale_date filter becomes a PartitionFilter in the scan. Codegen: operators get star badges marking fused stages.</title>
     <g id="w1" class="fade"><path class="wire" d="M740 72V100"/><path class="wire" d="M740 164V196"/><path class="wire" d="M640 244L510 318"/><path class="wire" d="M840 244L970 318"/><path class="wire" d="M510 374V400"/><path class="wire" d="M970 374V400"/></g>
     <path id="hull" class="hull" pathLength="1" d="M512 127H968V188H988V252H728V488H292V310L492 252V188H512Z"/>
@@ -715,13 +716,13 @@ GROUP  BY s.region;</div>
     <g id="nEx" class="fade" style="--b:#be123c;--f:#ffe4e6;--t:#881337"><rect class="bx" x="520" y="94" width="440" height="30" rx="7"/><text class="tsm c" x="740" y="114" style="font-weight:800">Exchange hashpartitioning(region#21, 200)</text></g>
     <g id="nPa" class="fade" style="--b:#4338ca;--f:#e0e7ff;--t:#1e1b4b"><rect class="bx" x="520" y="134" width="440" height="30" rx="7"/><text class="tsm c" x="740" y="154" style="font-weight:800">HashAggregate (partial) · per-task sums</text></g>
     <g id="nJoin" class="fade" style="--b:#0f766e;--f:#ccfbf1;--t:#134e4a"><rect class="bx" x="500" y="196" width="480" height="48" rx="9"/><text id="tJoin" class="tx c" x="740" y="225"></text></g>
-    <g id="nBx" class="fade" style="--b:#be123c;--f:#ffe4e6;--t:#881337"><rect class="bx" x="860" y="261" width="300" height="48" rx="7"/><text class="tsm c" x="1010" y="280" style="font-weight:800">BroadcastExchange</text><text class="tsm c" x="1010" y="298" style="font-size:14.5px">collect to driver → torrent to executors</text></g>
+    <g id="nBx" class="fade" style="--b:#be123c;--f:#ffe4e6;--t:#881337"><rect class="bx" x="860" y="261" width="300" height="48" rx="7"/><text class="tsm c" x="1010" y="280" style="font-weight:800">BroadcastExchange</text><text class="tsm c" x="1010" y="298" style="font-size:12.5px">collect to driver → torrent to executors</text></g>
     <g id="sS" class="fade"><rect class="slot" x="300" y="318" width="420" height="56" rx="9"/><text class="tsm" x="310" y="351" style="--t:#4338ca;font-weight:800">Filter</text></g>
     <g id="sT" class="fade"><rect class="slot" x="760" y="318" width="420" height="56" rx="9"/><text class="tsm" x="770" y="351" style="--t:#4338ca;font-weight:800">Filter</text></g>
-    <g id="iS" class="fade"><rect class="chipr inf" x="588" y="328" width="128" height="36" rx="8"/><text class="tsm c" x="652" y="350" style="--t:#365314;font-weight:700">isnotnull(store_id)</text></g>
-    <g id="iT" class="fade"><rect class="chipr inf" x="1046" y="328" width="128" height="36" rx="8"/><text class="tsm c" x="1110" y="350" style="--t:#365314;font-weight:700">isnotnull(store_id)</text></g>
-    <g id="scS" class="fade" style="--b:#0369a1;--f:#e0f2fe;--t:#0c4a6e"><rect class="bx" x="300" y="400" width="420" height="80" rx="9"/><text id="sS1" class="tx" x="314" y="426"></text><text id="sS2" class="tsm" x="314" y="448" style="font-size:14.5px"></text><text id="sS3" class="tsm" x="314" y="468" style="--t:#9a3412;font-weight:700"></text></g>
-    <g id="scT" class="fade" style="--b:#0369a1;--f:#e0f2fe;--t:#0c4a6e"><rect class="bx" x="760" y="400" width="420" height="80" rx="9"/><text id="sT1" class="tx" x="774" y="426"></text><text id="sT2" class="tsm" x="772" y="448" style="font-size:14.5px"></text><text id="sT3" class="tsm" x="774" y="468" style="--t:#9a3412;font-weight:700"></text></g>
+    <g id="iS" class="fade"><rect class="chipr inf" x="588" y="328" width="128" height="36" rx="8"/><text class="tsm c" x="652" y="350" style="--t:#365314;font-weight:700;font-size:11px">isnotnull(store_id)</text></g>
+    <g id="iT" class="fade"><rect class="chipr inf" x="1046" y="328" width="128" height="36" rx="8"/><text class="tsm c" x="1110" y="350" style="--t:#365314;font-weight:700;font-size:11px">isnotnull(store_id)</text></g>
+    <g id="scS" class="fade" style="--b:#0369a1;--f:#e0f2fe;--t:#0c4a6e"><rect class="bx" x="300" y="400" width="420" height="80" rx="9"/><text id="sS1" class="tx" x="314" y="426"></text><text id="sS2" class="tsm" x="314" y="448" style="font-size:12.5px"></text><text id="sS3" class="tsm" x="314" y="468" style="--t:#9a3412;font-weight:700;font-size:12.5px"></text></g>
+    <g id="scT" class="fade" style="--b:#0369a1;--f:#e0f2fe;--t:#0c4a6e"><rect class="bx" x="760" y="400" width="420" height="80" rx="9"/><text id="sT1" class="tx" x="774" y="426"></text><text id="sT2" class="tsm" x="772" y="448" style="font-size:11.5px"></text><text id="sT3" class="tsm" x="774" y="468" style="--t:#9a3412;font-weight:700;font-size:12.5px"></text></g>
     <g id="chC" class="mv"><rect class="chipr" x="495" y="114" width="170" height="36" rx="8"/><text id="tC" class="tsm c" x="580" y="136" style="--t:#1e1b4b;font-weight:700"></text></g>
     <g id="chD" class="mv"><rect class="chipr" x="680" y="114" width="220" height="36" rx="8"/><text id="tD" class="tsm c" x="790" y="136" style="--t:#1e1b4b;font-weight:700"></text></g>
     <g id="chK" class="mv"><rect id="rK" class="chipr" x="915" y="114" width="110" height="36" rx="8"/><text id="tK" class="tsm c" x="970" y="136" style="--t:#1e1b4b;font-weight:700"></text></g>
@@ -747,7 +748,7 @@ GROUP  BY s.region;</div>
     </g>
     <g id="dotg"></g>
     <text id="e1a" class="tx fade" x="20" y="526" style="--t:#78350f">*(n) = one generated Java function. Exchange and BroadcastExchange end a chain (no star).</text>
-    <text id="e1b" class="tsm fade" x="20" y="548">Same answer as the SQL you wrote. Fewer rows, fewer columns, no shuffle of the 2 TB side, and tight compiled loops instead of a next() call per row per operator.</text>
+    <text id="e1b" class="tsm fade" x="20" y="548" data-wrap="125">Same answer as the SQL you wrote. Fewer rows, fewer columns, no shuffle of the 2 TB side, and tight compiled loops instead of a next() call per row per operator.</text>
    </svg>
   </div></div>
   <div class="meter"><span class="lab">Pass</span><ul class="pills" id="pp1"><li>Parse</li><li>Analyze</li><li>Optimize</li><li>Plan</li><li>Codegen</li></ul></div>
@@ -802,10 +803,10 @@ q.explain()
    <div class="lbv-answer"><p>1,280. Read tasks follow input size (160 GB ÷ 128 MB), not the shuffle setting or the core count. The 80 cores only decide how many run at once: 16 waves.</p></div>
   </div>
   <div class="scroll"><div class="stage" id="st2">
-   <svg viewBox="0 0 1200 668" role="img" aria-labelledby="t2">
+   <svg viewBox="0 0 1200 690" role="img" aria-labelledby="t2">
     <title id="t2">The physical plan runs left to right: scan sales, filter, broadcast hash join with stores broadcast in a separate job, partial aggregate, exchange, final aggregate. A cut at the exchange splits it into stage 0 with 1,280 tasks and stage 1 with 200 tasks. Tasks fill 80 core slots on 20 executors in 16 waves. One map task on executor 7 writes shuffle_0_1437_0.data: 200 buckets, but after the partial aggregate only 4 hold rows, one per region, plus an index of 201 offsets. Sizes go to the MapOutputTracker on the driver. AQE coalesces the 200 planned reduce partitions into 1 task, which fetches the 4 non-empty buckets from every map output. Then executor 7 is reclaimed: its map outputs vanish, the fetch fails, and stage 0 re-runs only its 64 lost tasks.</title>
     <g id="tint0" class="tint hid"><rect x="10" y="44" width="783" height="62" rx="10" fill="#dbeafe"/><text class="tlb" x="20" y="124" style="fill:#1d4ed8">Stage 0 · ShuffleMapStage · 1,280 tasks</text></g>
-    <g id="tint1" class="tint hid"><rect x="793" y="44" width="397" height="62" rx="10" fill="#dcfce7"/><text class="tlb" x="803" y="124" style="fill:#047857">Stage 1 · ResultStage · 200 planned → AQE ≈1</text></g>
+    <g id="tint1" class="tint hid"><rect x="793" y="44" width="397" height="62" rx="10" fill="#dcfce7"/><text class="tlb" x="803" y="124" style="fill:#047857;letter-spacing:.03em">Stage 1 · ResultStage · 200 planned → AQE ≈1</text></g>
     <g id="pstrip" class="fade">
      <g class="pbx" style="--b:#0369a1;--f:#e0f2fe;--t:#0c4a6e"><rect class="bx" x="20" y="54" width="150" height="42" rx="8"/><text class="tsm c" x="95" y="80" style="font-weight:800">Scan parquet sales</text></g>
      <g class="pbx" style="--b:#4338ca;--f:#fff;--t:#1e1b4b"><rect class="bx" x="182" y="54" width="80" height="42" rx="8"/><text class="tsm c" x="222" y="80" style="font-weight:800">Filter</text></g>
@@ -829,7 +830,7 @@ q.explain()
      <rect class="bx" x="20" y="140" width="280" height="262" rx="12"/><text class="tlb" x="34" y="162" style="fill:#1e3a8a">Driver</text>
      <g id="dDag"><rect x="34" y="172" width="252" height="58" rx="8" fill="#fff" stroke="#1d4ed8" stroke-width="1.5"/><text class="tsm" x="46" y="194" style="font-weight:800">DAGScheduler</text><text class="tsm" x="46" y="214">Job 1 → Stage 0, then Stage 1</text></g>
      <g id="dTs"><rect x="34" y="238" width="252" height="58" rx="8" fill="#fff" stroke="#047857" stroke-width="1.5"/><text class="tsm" x="46" y="260" style="font-weight:800;--t:#064e3b">TaskScheduler</text><text class="tsm" x="46" y="280" style="--t:#064e3b">TaskSet of 1,280 · locality first</text></g>
-     <g id="dMo"><rect x="34" y="304" width="252" height="88" rx="8" fill="#fff" stroke="#1d4ed8" stroke-width="1.5"/><text class="tsm" x="46" y="326" style="font-weight:800">MapOutputTracker</text><text class="tsm" x="46" y="346">shuffle 0: bytes per reduce partition</text><text class="tsm" x="46" y="368">maps reported: <tspan id="moN" style="font-weight:800">0</tspan> / 1,280</text><text class="tsm" x="46" y="386">200 sizes per map</text></g>
+     <g id="dMo"><rect x="34" y="304" width="252" height="88" rx="8" fill="#fff" stroke="#1d4ed8" stroke-width="1.5"/><text class="tsm" x="46" y="326" style="font-weight:800">MapOutputTracker</text><text class="tsm" x="46" y="346" style="font-size:10.5px">shuffle 0: bytes per reduce partition</text><text class="tsm" x="46" y="368">maps reported: <tspan id="moN" style="font-weight:800">0</tspan> / 1,280</text><text class="tsm" x="46" y="386">200 sizes per map</text></g>
     </g>
     <g id="exs"></g>
     <text id="wv" class="tx fade" x="330" y="412" style="--t:#1e3a8a">Stage 0 · wave 0 / 16 · tasks done 0 / 1,280</text>
@@ -840,11 +841,11 @@ q.explain()
      <text class="tsm" x="344" y="454" style="font-weight:800">exec 7 · local disk · one map task's output · blockmgr-…/0c/</text>
      <text class="tsm" x="344" y="482">shuffle_0_1437_0.data</text>
      <g id="dseg"></g>
-     <text id="dsegL" class="tsm" x="690" y="482">200 buckets (one per reducer): 4 hold rows, 196 are empty, 0 bytes</text>
+     <text id="dsegL" class="tsm" x="690" y="482" style="font-size:12.5px">200 buckets (one per reducer): 4 hold rows, 196 are empty, 0 bytes</text>
      <text class="tsm" x="344" y="518">shuffle_0_1437_0.index</text>
      <g id="iseg"></g>
      <text class="tsm" x="1006" y="518" style="font-weight:800">201 offsets (R + 1)</text>
-     <text class="tsm" x="344" y="544">bucket r spans offset[r] to offset[r+1], so a reducer seeks straight to it; empty buckets repeat an offset</text>
+     <text class="tsm" x="344" y="544" style="font-size:13px">bucket r spans offset[r] to offset[r+1], so a reducer seeks straight to it; empty buckets repeat an offset</text>
     </g>
     <path id="conn" class="wire fade hid" d="M862 207C862 300 900 420 560 470" style="stroke:#b45309;stroke-dasharray:5 4"/>
     <path id="rep" class="wire fade" d="M520 470C420 470 330 420 286 360" style="stroke:#1d4ed8;stroke-dasharray:5 4"/>
@@ -855,7 +856,7 @@ q.explain()
      <g id="red"></g>
     </g>
     <text id="lostL" class="tsm fade hid" x="20" y="634" style="font-weight:800;--t:#9f1239"></text>
-    <text id="e2" class="tx fade" x="20" y="658" style="--t:#1e3a8a">Only rows that cross the Exchange get written to disk and sent over the network. Everything left of the cut stayed in one task's loop.</text>
+    <text id="e2" class="tx fade" x="20" y="658" data-wrap="120" style="--t:#1e3a8a">Only rows that cross the Exchange get written to disk and sent over the network. Everything left of the cut stayed in one task's loop.</text>
    </svg>
   </div></div>
   <div class="meter"><span class="lab">Step</span><ul class="pills" id="pp2"><li>Cut stages</li><li>Schedule waves</li><li>Write shuffle files</li><li>Report sizes</li><li>Reducers fetch</li><li>Lose an executor</li></ul></div>
@@ -896,7 +897,7 @@ GROUP  BY s.region;<span class="qn">Same query, but the dimension is now too big
   <p class="fcap">Sizes are illustrative. Defaults: broadcast at 10 MB or less, coalesce toward 64 MB, skewed if over 5 × median and over 256 MB. AQE refuses to broadcast a side with under 20% non-empty partitions (<span class="mono">nonEmptyPartitionRatioForBroadcastJoin</span> = 0.2).</p>
   <div class="abtog off" id="ab3" role="group" aria-label="Choose which AQE outcome to show"><span class="lab">Compare outcomes</span><button type="button" class="opt" data-o="A" aria-pressed="false">Outcome A · measured 6 MB</button><button type="button" class="opt" data-o="B" aria-pressed="false">Outcome B · measured 900 MB</button><span id="abn" aria-live="polite"></span></div>
   <div class="scroll"><div class="stage" id="st3">
-   <svg viewBox="0 0 1200 640" role="img" aria-labelledby="t3">
+   <svg viewBox="0 0 1200 662" role="img" aria-labelledby="t3">
     <title id="t3">Initial adaptive plan: sort-merge join with two exchanges of 200 partitions. After both shuffle stages run, a bar chart shows 200 partition sizes on the sales side with one 300 MB outlier. Outcome A: the filtered dimension side measured 6 MB, so AQE converts to a broadcast hash join and reads the sales shuffle locally. Outcome B: the dimension side measured 900 MB, so the sort-merge join stays; small partitions are coalesced toward 64 MB and the 300 MB partition is split into 5 pieces with the matching dimension partition copied to each.</title>
     <g id="ip" class="fade" style="--b:#475569;--f:#fff;--t:#1e293b"><rect class="bx" x="20" y="16" width="370" height="176" rx="10"/><text id="ipT" class="tlb" x="32" y="36">Initial plan · before running</text></g>
     <g id="est" class="fade" style="--b:#be185d;--f:#fdf2f8;--t:#831843"><rect class="bx" x="406" y="16" width="384" height="176" rx="10"/><text class="tlb" x="418" y="36" style="fill:#9d174d">AQE re-optimizer</text>
@@ -918,7 +919,7 @@ GROUP  BY s.region;<span class="qn">Same query, but the dimension is now too big
     <g id="bT"></g>
     <g id="dcl"></g>
     <text id="tTot" class="tx fade r" x="1180" y="516" style="--t:#5b21b6"></text>
-    <text id="e3" class="tx fade" x="20" y="622" style="--t:#9d174d"></text>
+    <text id="e3" class="tx fade" x="20" y="622" data-wrap="120" style="--t:#9d174d"></text>
    </svg>
   </div></div>
   <div class="meter"><span class="lab">AQE step</span><ul class="pills" id="pp3"><li>Stages run</li><li>Measure</li><li>A: convert to broadcast</li><li>B: coalesce</li><li>B: split skew</li></ul></div>
@@ -1261,18 +1262,34 @@ AdaptiveSparkPlan (n)
     <tr><td>Max broadcast rows</td><td class="v">≈358 million (357,913,941) for hash-join build sides; 512,000,000 only for a single BIGINT key or non-hash broadcasts</td><td>Hard limit; a hint can't bypass it.</td><td class="s"><a href="https://github.com/apache/spark/blob/master/sql/core/src/main/scala/org/apache/spark/sql/execution/exchange/BroadcastExchangeExec.scala">BroadcastExchangeExec</a></td></tr>
     <tr><td><span class="mono">spark.sql.maxBroadcastTableSize</span></td><td class="v">8 GB</td><td>Configurable since 4.1.0.</td><td class="s"><a href="https://github.com/apache/spark/blob/master/sql/catalyst/src/main/scala/org/apache/spark/sql/internal/SQLConf.scala">SQLConf</a></td></tr>
         <tr><td><span class="mono">spark.sql.cbo.enabled</span> / <span class="mono">cbo.joinReorder.enabled</span></td><td class="v">false / false</td><td>Off: filters don't shrink estimates.</td><td class="s"><a href="https://github.com/apache/spark/blob/master/sql/catalyst/src/main/scala/org/apache/spark/sql/internal/SQLConf.scala">SQLConf</a></td></tr>
+    <tr><td><span class="mono">spark.sql.join.preferSortMergeJoin</span></td><td class="v">true</td><td>Why shuffled hash join rarely appears without a hint or AQE.</td><td class="s"><a href="https://github.com/apache/spark/blob/master/sql/catalyst/src/main/scala/org/apache/spark/sql/internal/SQLConf.scala">SQLConf</a></td></tr>
     <tr class="xg" style="--b:#1d4ed8;--f:#dbeafe;--t:#1e3a8a"><td colspan="4">Partitions and tasks</td></tr>
     <tr><td><span class="mono">spark.sql.shuffle.partitions</span></td><td class="v">200</td><td>Reduce tasks per shuffle before coalescing.</td><td class="s"><a href="https://spark.apache.org/docs/latest/sql-performance-tuning.html">Tuning guide</a></td></tr>
     <tr><td><span class="mono">files.maxPartitionBytes</span> / <span class="mono">files.openCostInBytes</span></td><td class="v">128 MB / 4 MB</td><td>Read tasks: 160 GB → ~1,280.</td><td class="s"><a href="https://spark.apache.org/docs/latest/sql-performance-tuning.html">Tuning guide</a></td></tr>
+    <tr><td><span class="mono">spark.shuffle.sort.bypassMergeThreshold</span></td><td class="v">200</td><td>No map-side aggregation and at most this many reduce partitions: skip the merge-sort.</td><td class="s"><a href="https://spark.apache.org/docs/latest/configuration.html">Configuration</a></td></tr>
+    <tr><td><span class="mono">spark.task.maxFailures</span> / <span class="mono">stage.maxConsecutiveAttempts</span></td><td class="v">4 / 4</td><td>FetchFailed stage aborts after 4 consecutive attempts.</td><td class="s"><a href="https://spark.apache.org/docs/latest/configuration.html">Configuration</a></td></tr>
+    <tr><td><span class="mono">spark.decommission.enabled</span> / <span class="mono">storage.decommission.enabled</span></td><td class="v">false / false</td><td>Turn both on to migrate shuffle blocks off a decommissioned executor (<span class="mono">shuffleBlocks.enabled</span> is true).</td><td class="s"><a href="https://spark.apache.org/docs/latest/configuration.html">Configuration</a></td></tr>
     <tr class="xg" style="--b:#be185d;--f:#fce7f3;--t:#831843"><td colspan="4">Adaptive Query Execution</td></tr>
     <tr><td><span class="mono">spark.sql.adaptive.enabled</span></td><td class="v">true</td><td>On by default since 3.2.0.</td><td class="s"><a href="https://spark.apache.org/docs/latest/sql-performance-tuning.html">Tuning guide</a></td></tr>
     <tr><td><span class="mono">advisoryPartitionSizeInBytes</span> / <span class="mono">coalescePartitions.minPartitionSize</span></td><td class="v">64 MB / 1 MB</td><td>Coalesce target and floor. <span class="mono">parallelismFirst=true</span> (default) relaxes the target.</td><td class="s"><a href="https://spark.apache.org/docs/latest/sql-performance-tuning.html">Tuning guide</a></td></tr>
     <tr><td><span class="mono">skewJoin.skewedPartitionFactor</span> / <span class="mono">ThresholdInBytes</span></td><td class="v">5.0 / 256 MB</td><td>Both must hold.</td><td class="s"><a href="https://spark.apache.org/docs/latest/sql-performance-tuning.html">Tuning guide</a></td></tr>
     <tr><td><span class="mono">nonEmptyPartitionRatioForBroadcastJoin</span></td><td class="v">0.2</td><td>No AQE broadcast if under 0.2 of partitions are non-empty.</td><td class="s"><a href="https://github.com/apache/spark/blob/master/sql/catalyst/src/main/scala/org/apache/spark/sql/internal/SQLConf.scala">SQLConf</a></td></tr>
+    <tr><td><span class="mono">maxShuffledHashJoinLocalMapThreshold</span></td><td class="v">0</td><td>AQE's SMJ → shuffled hash switch stays off unless set.</td><td class="s"><a href="https://spark.apache.org/docs/latest/sql-performance-tuning.html">Tuning guide</a></td></tr>
+    <tr class="xg" style="--b:#6d28d9;--f:#ede9fe;--t:#3b0764"><td colspan="4">Pruning at runtime</td></tr>
+    <tr><td>DPP <span class="mono">enabled</span> / <span class="mono">fallbackFilterRatio</span> / <span class="mono">reuseBroadcastOnly</span></td><td class="v">true / 0.5 / true</td><td>DPP fires when it can reuse the dimension's broadcast.</td><td class="s"><a href="https://github.com/apache/spark/blob/master/sql/catalyst/src/main/scala/org/apache/spark/sql/internal/SQLConf.scala">SQLConf</a></td></tr>
+    <tr><td><span class="mono">optimizer.runtime.bloomFilter.enabled</span></td><td class="v">true</td><td>Shrinks the big side before its shuffle when the key isn't a partition column.</td><td class="s"><a href="https://github.com/apache/spark/blob/master/sql/catalyst/src/main/scala/org/apache/spark/sql/internal/SQLConf.scala">SQLConf</a></td></tr>
         <tr class="xg" style="--b:#b45309;--f:#fef3c7;--t:#78350f"><td colspan="4">Tungsten codegen and memory</td></tr>
     <tr><td><span class="mono">codegen.wholeStage</span> / <span class="mono">hugeMethodLimit</span> / <span class="mono">maxFields</span></td><td class="v">true / 65535 / 100</td><td>Methods over 65,535 bytes or schemas over 100 fields fall back.</td><td class="s"><a href="https://github.com/apache/spark/blob/master/sql/catalyst/src/main/scala/org/apache/spark/sql/internal/SQLConf.scala">SQLConf</a></td></tr>
     <tr><td>Reserved / <span class="mono">memory.fraction</span> / <span class="mono">storageFraction</span></td><td class="v">300 MB / 0.6 / 0.5</td><td>Unified execution + storage pool.</td><td class="s"><a href="https://spark.apache.org/docs/latest/configuration.html">Configuration</a></td></tr>
     <tr><td><span class="mono">executor.memoryOverheadFactor</span></td><td class="v">0.10, min 384 MB</td><td>0.40 for non-JVM jobs on Kubernetes. Too low: container killed (137).</td><td class="s"><a href="https://spark.apache.org/docs/latest/configuration.html">Configuration</a></td></tr>
+    <tr><td><span class="mono">spark.sql.ansi.enabled</span></td><td class="v">true (4.0+)</td><td>Bad casts and overflow throw instead of returning NULL.</td><td class="s"><a href="https://spark.apache.org/releases/spark-release-4-0-0.html">4.0.0 notes</a></td></tr>
+    <tr><td>Spark UI / History Server port</td><td class="v">4040 / 18080</td><td>Where the SQL tab lives.</td><td class="s"><a href="https://spark.apache.org/docs/latest/monitoring.html">Monitoring</a></td></tr>
+    <tr class="xg" style="--b:#475569;--f:#f1f5f9;--t:#1e293b"><td colspan="4">List prices (US regions)</td></tr>
+    <tr><td>EMR Serverless (Standard, x86)</td><td class="v">$0.052624 vCPU-h · $0.0057785 GB-h</td><td>Per second, 1-minute minimum.</td><td class="s"><a href="https://aws.amazon.com/emr/pricing/">EMR pricing</a></td></tr>
+    <tr><td>EMR on EKS uplift</td><td class="v">$0.007084 vCPU-h · $0.000777875 GB-h</td><td>On top of your EKS/EC2 cost.</td><td class="s"><a href="https://aws.amazon.com/emr/pricing/">EMR pricing</a></td></tr>
+    <tr><td>AWS Glue Spark job</td><td class="v">$0.44 / DPU-h</td><td>1 DPU = 4 vCPU + 16 GB; 1-minute minimum.</td><td class="s"><a href="https://aws.amazon.com/glue/pricing/">Glue pricing</a></td></tr>
+    <tr><td>GCP serverless Spark (us-central1)</td><td class="v">$0.06 / $0.089 DCU-h</td><td>Standard / Premium (adds Lightning Engine); plus shuffle storage.</td><td class="s"><a href="https://cloud.google.com/products/managed-service-for-apache-spark/pricing">GCP pricing</a></td></tr>
+    <tr><td>GCP Spark clusters</td><td class="v">$0.01 / vCPU-h</td><td>On top of Compute Engine.</td><td class="s"><a href="https://cloud.google.com/products/managed-service-for-apache-spark/pricing">GCP pricing</a></td></tr>
             </tbody>
   </table></div>
   <p class="xcalc">Worked example, <span class="mono">executor.memory=8g</span>: (8,192 − 300 MB) × 0.6 ≈ <b>4.6 GB</b> shared by execution and cache, ≈ 2.3 GB of it protected cache. Container: 8 GB + max(384 MB, 10%) ≈ 8.8 GB.</p>
@@ -1371,6 +1388,18 @@ AdaptiveSparkPlan (n)
     </div>
    </details>
    <details>
+    <summary>Lower or raise the broadcast threshold?</summary>
+    <div class="xans">
+     <p>Lower it when estimates are unreliable (stale stats, compressed Parquet size, no-stats views): a bad estimate costs driver heap and every executor's memory. Raise it only with measured sizes; hard limits ≈358 million rows (512 million for one BIGINT key) and 8 GB. Usually leave it and let AQE convert after measuring.</p>
+    </div>
+   </details>
+   <details>
+    <summary>Photon, Fabric's Native Execution Engine or Lightning Engine vs whole-stage codegen?</summary>
+    <div class="xans">
+     <p>Catalyst still plans; native vectorized C++ operators replace generated Java over <span class="mono">UnsafeRow</span>s. Unsupported operators fall back to the JVM with row/columnar conversion cost, so count native nodes vs fallbacks in your own plans. Pricing differs: Photon changes the DBU rate, Lightning comes with Premium, Fabric runs inside capacity units.</p>
+    </div>
+   </details>
+   <details>
     <summary>Plan the move of 300 Spark 3.5 jobs to Spark 4.1.</summary>
     <div class="xans">
      <ul>
@@ -1394,15 +1423,15 @@ AdaptiveSparkPlan (n)
     <section>
      <h3>UnsafeRow, byte by byte</h3>
      <p>Row <span class="mono">(store_id=42, region="South", amount=19.99)</span> as Tungsten stores it: no object per field, so no GC work.</p>
-     <svg class="rowfig" viewBox="0 0 400 96" role="img" aria-label="40-byte UnsafeRow: 8-byte null bitset, three 8-byte fixed slots, and an 8-byte variable region holding South, pointed to by an offset and size in the region slot.">
-      <rect x="2" y="20" width="76" height="34" rx="4" fill="#f1f5f9" stroke="#475569" stroke-width="1.5"/><text class="tsm c" x="40" y="42">bitset 000</text>
+     <svg class="rowfig" viewBox="0 0 400 114" role="img" aria-label="40-byte UnsafeRow: 8-byte null bitset, three 8-byte fixed slots, and an 8-byte variable region holding South, pointed to by an offset and size in the region slot.">
+      <rect x="2" y="20" width="76" height="34" rx="4" fill="#f1f5f9" stroke="#475569" stroke-width="1.5"/><text class="tsm c" x="40" y="42" style="font-size:11.5px">bitset 000</text>
       <rect x="80" y="20" width="76" height="34" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/><text class="tsm c" x="118" y="42">42</text>
-      <rect x="158" y="20" width="76" height="34" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/><text class="tsm c" x="196" y="42">off 32 | 5</text>
+      <rect x="158" y="20" width="76" height="34" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/><text class="tsm c" x="196" y="42" style="font-size:11.5px">off 32 | 5</text>
       <rect x="236" y="20" width="76" height="34" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/><text class="tsm c" x="274" y="42">19.99</text>
       <rect x="314" y="20" width="84" height="34" rx="4" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/><text class="tsm c" x="356" y="42">South···</text>
       <text class="tsm" x="2" y="14">0</text><text class="tsm" x="80" y="14">8</text><text class="tsm" x="158" y="14">16</text><text class="tsm" x="236" y="14">24</text><text class="tsm" x="314" y="14">32</text><text class="tsm r" x="398" y="14">40 B</text>
       <path d="M196 56C196 84 356 84 356 58" fill="none" stroke="#b45309" stroke-width="1.6" stroke-dasharray="3 3"/>
-      <text class="tsm" x="2" y="90">null bits · 8-byte fixed slots · variable tail (8-byte aligned)</text>
+      <text class="tsm" x="2" y="88" style="font-size:13px">null bits · 8-byte fixed slots ·</text><text class="tsm" x="2" y="106" style="font-size:13px">variable tail (8-byte aligned)</text>
      </svg>
      <p class="hedge">From <span class="mono">UnsafeRow.java</span>: one bitset word per 64 fields, 8 bytes per field, strings as (offset &lt;&lt; 32 | size).</p>
     </section>
@@ -1423,6 +1452,7 @@ container     = heap + max(384 MB, 0.10 * heap)
       <li><b>Sort-merge</b> if keys are sortable: the big-big default.</li>
       <li>No equi keys: <b>broadcast nested loop</b> if one side is under the threshold, else <b>Cartesian</b> (inner-like), else broadcast nested loop as last resort.</li>
      </ol>
+     <p class="hedge">Hints win in this order: BROADCAST &gt; MERGE &gt; SHUFFLE_HASH &gt; SHUFFLE_REPLICATE_NL; a hint that can't apply is ignored with a warning.</p>
     </section>
     <section>
      <h3>Dynamic partition pruning and runtime Bloom filters</h3>
@@ -1734,7 +1764,15 @@ function intro(B, key, el) {
 function clear(st) { $$('.halo,.gchip', st).forEach(f => { f.getAnimations().forEach(a => a.cancel()); f.remove(); }); }
 const show = (el, on = true) => el.classList.toggle('hid', !on);
 const svg = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
-const setTxt = (el, s) => { el.textContent = s; };
+const setTxt = (el, s) => {
+  const n = +el.getAttribute('data-wrap');
+  if (!n || !el.ownerSVGElement) { el.textContent = s; return; }
+  el.textContent = '';
+  const x = el.getAttribute('x'); let line = '';
+  const out = []; s.split(' ').forEach(w => { if (line && (line + ' ' + w).length > n) { out.push(line); line = w; } else line = line ? line + ' ' + w : w; }); if (line) out.push(line);
+  out.forEach((l, k) => { const t = document.createElementNS('http://www.w3.org/2000/svg', 'tspan'); t.setAttribute('x', x); if (k) t.setAttribute('dy', '19'); t.textContent = l; el.appendChild(t); });
+};
+['e1b', 'e2'].forEach(i => { const el = document.getElementById(i); if (el) setTxt(el, el.textContent); });
 function flashT(el) { el.classList.remove('flashT'); void el.getBoundingClientRect(); el.classList.add('flashT'); }
 const pulse = el => { if (!RM && el) el.animate([{ stroke: '#be123c', strokeWidth: 2 }, { stroke: '#e11d48', strokeWidth: 6 }, { stroke: '#be123c', strokeWidth: 2 }], { duration: 600, easing: 'ease-out' }); };
 // dots that travel along an SVG path
@@ -2850,7 +2888,7 @@ function start(B, from = 0) {
     H[0].style.opacity = on && !st ? 1 : 0; H[1].style.opacity = on ? 1 : 0; H[2].style.opacity = on && smj ? 1 : 0; H[3].style.opacity = on && st ? 1 : 0;
     stars.forEach((x, i) => { x.style.opacity = H[i].style.opacity; });
     cgOff.style.opacity = on ? 0 : 1;
-    planTxt.textContent = planText(m);
+    planTxt.textContent = planText(m); planTxt.style.fontSize = ''; { const pw = planTxt.getComputedTextLength(); if (pw > 664) planTxt.style.fontSize = (12 * 664 / pw).toFixed(2) + 'px'; }
     // bars
     const prevTops = prev && prev.tops ? prev.tops : null;
     while (barsG.firstChild) barsG.firstChild.remove();
@@ -2905,7 +2943,7 @@ function start(B, from = 0) {
     parts.tail = Math.max(0, m.joinTime - parts.join);
     let x = TX;
     SEG.forEach(s => { const wd = TW * parts[s.id] / scale; s.r.setAttribute('x', x); s.r.setAttribute('width', Math.max(0, wd)); s.r.style.x = x + 'px'; s.r.style.width = Math.max(0, wd) + 'px'; x += wd; });
-    if (prev) { const gw = TW * prev.total / scale; tg.style.width = gw + 'px'; tg.setAttribute('width', gw); tg.style.opacity = 1; tgL.textContent = 'previous: ' + fmtS(prev.total); tgL.setAttribute('x', Math.max(TX, Math.min(TX + gw - 96, TX + TW - 100))); }
+    if (prev) { const gw = TW * prev.total / scale; tg.style.width = gw + 'px'; tg.setAttribute('width', gw); tg.style.opacity = 1; tgL.textContent = 'previous: ' + fmtS(prev.total); tgL.setAttribute('x', Math.max(TX, Math.min(TX + gw - 96, TX + TW - 130))); }
     else { tg.style.opacity = 0; tgL.textContent = ''; }
     segTxt.textContent = `Total ${fmtS(m.total)}: ` + [m.bcTime ? 'broadcast ' + fmtS(m.bcTime) : '', 'scan ' + fmtS(m.mapTime), m.tasks.length ? 'join ' + fmtS(m.joinTime) : '', parts.tail > 1 ? `of which ${fmtS(parts.tail)} waiting on stragglers` : ''].filter(Boolean).join(' · ');
     // meters
