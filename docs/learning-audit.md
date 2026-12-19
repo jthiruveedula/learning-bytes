@@ -408,7 +408,10 @@ The reviewers could not confirm these claims from the lesson text alone. Checked
 
 - **query-04-trino:** verified. Trino 484 dated 15 Oct 2026 in `docs/src/main/sphinx/release/release-484.md`; the deployment docs require Java 25.
 - **query-05-duckdb:** verified. GitHub releases list v2.0.1 on 20 Nov 2026 and v1.5.6 on 28 Sep 2026.
-- **stream-01-kafka-log:** not re-checked in this pass (reworked lesson).
+- **stream-01-kafka-log:** verified against the Kafka downloads page and 4.4 config docs: 4.4.0 on 22 Oct 2026, 4.1.0 on 2 Sep 2025, 4.0.0 on 18 Mar 2025; `linger.ms` default 5 (changed from 0 in 4.0); `broker.session.timeout.ms` 9000, `log.cleaner.dedupe.buffer.size` 128 MiB, `offsets.topic.num.partitions` 50, KIP-848 heartbeat 5 s and session 45 s. `leader.imbalance.per.broker.percentage` is absent from the 4.4 broker configs, so the lesson no longer quotes a default for it.
+- **query-04-trino (Dataproc):** verified. The Dataproc 3.0 and 2.3 image release pages list the Trino optional component as 480 and 432.
+- **Bot-blocked links (403/406/000):** all 15 checked by browser, DOI handle API or the Wayback Machine; all live. One fix: the Fabric native execution engine post moved to community.fabric.microsoft.com (engines-05).
+- **Primer visuals (V1):** added a read-path diagram (catalog to data files, with pruning counts) to the wrap-up.
 - **cloud-05-secure-delivery:** verified. Advisory GHSA-69fq-xp46-6x23: malicious v0.69.4 public 18:22 to about 21:42 UTC on 19 Mar 2026 (3 h 20 min); trivy-action exposed about 12 hours.
 - **genai-04-agents:** MCP `2026-07-28` verified (spec folder in modelcontextprotocol/modelcontextprotocol). The \$40-to-\$900 story has no public source, so the lesson now labels it a composite case.
 - **genai-06-transformer:** fixed. The lesson now cites the ruling itself, Moffatt v. Air Canada, 2024 BCCRT 149 (CanLII), with the commentary kept as a second source.
