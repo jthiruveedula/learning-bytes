@@ -9,6 +9,7 @@ if [[ -e "$out" ]]; then
   echo "$out already exists; remove it or pass another output dir" >&2
   exit 1
 fi
+python3 scripts/sync_ask_course.py --check
 mkdir -p "$out"
 cp index.html .nojekyll "$out/"
 cp assets/* "$out/"
