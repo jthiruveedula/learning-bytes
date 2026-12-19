@@ -87,13 +87,13 @@ h1{margin:8px 0 6px;font-size:clamp(28px,3.6vw,44px);line-height:1.05;letter-spa
 .stage text{font-family:var(--sans);fill:var(--ink)}
 .stage .mt{font-family:var(--mono);font-weight:600}
 .stage .h{font-size:20px;font-weight:850}
-.stage .s{font-size:13.5px;fill:var(--ink3);font-weight:600}
-.stage .bh{font-size:12.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
-.stage .lbl{font-size:12px;font-weight:700;fill:var(--ink3)}
+.stage .s{font-size:15px;fill:var(--ink3);font-weight:600}
+.stage .bh{font-size:15px;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
+.stage .lbl{font-size:15px;font-weight:700;fill:var(--ink3)}
 .stage .big{font-size:30px;font-weight:850;font-variant-numeric:tabular-nums}
 .stage .bx{fill:#fff;stroke-width:2.5}
 .stage .ix{stroke:var(--ix)}.stage .hn{stroke:var(--hn)}.stage .pl{stroke:var(--pl)}
-.stage .row text{font-size:14.5px}
+.stage .row text{font-size:15px}
 .stage .row rect{fill:transparent;transition:fill .3s}
 .stage .row.old text{fill:#64748b}
 .stage .row.new text{fill:var(--ky-d)}
@@ -107,10 +107,10 @@ h1{margin:8px 0 6px;font-size:clamp(28px,3.6vw,44px);line-height:1.05;letter-spa
 .stage .fade{transition:opacity .45s var(--ease)}
 .stage .disk rect{fill:#e7e5e4;stroke:var(--pl);stroke-width:2}
 .stage .disk ellipse{fill:#f5f5f4;stroke:var(--pl);stroke-width:2}
-.stage .disk text{font:700 11px var(--mono);fill:var(--pl-d)}
+.stage .disk text{font:700 15px var(--mono);fill:var(--pl-d)}
 .stage .inode rect{fill:var(--hn-l);stroke:var(--hn);stroke-width:2.5}
-.stage .inode text{font:700 14px var(--mono);fill:var(--hn-d)}
-.stage .inode .in{font:700 10.5px var(--sans);fill:var(--hn);letter-spacing:.05em}
+.stage .inode text{font:700 15px var(--mono);fill:var(--hn-d)}
+.stage .inode .in{font:700 15px var(--sans);fill:var(--hn);letter-spacing:.05em}
 .stage .edge{fill:none;stroke:#a21caf;stroke-width:2.5;stroke-linecap:round}
 .stage .edge.hot{stroke:var(--et);stroke-width:4}
 .stage .barbg{fill:#f1f5f9;stroke:#cbd5e1}
@@ -119,15 +119,15 @@ h1{margin:8px 0 6px;font-size:clamp(28px,3.6vw,44px);line-height:1.05;letter-spa
 .stage .slot.filled rect{fill:var(--et-l);stroke:var(--et)}
 .stage .slot.won rect{fill:var(--ok-l);stroke:var(--ok)}
 .stage .slot.lost rect{fill:var(--bad-l);stroke:var(--bad)}
-.stage .slot text{font:600 14px var(--mono)}
+.stage .slot text{font:600 15px var(--mono)}
 .stage .wr rect{fill:#fff;stroke:var(--fe);stroke-width:2.5;transition:fill .3s,stroke .3s}
 .stage .wr.ok rect{fill:var(--ok-l);stroke:var(--ok)}
 .stage .wr.bad rect{fill:var(--bad-l);stroke:var(--bad)}
 .stage .env rect{stroke-width:2}
-.stage .env text{font:700 12px var(--mono)}
+.stage .env text{font:700 15px var(--mono)}
 .stage .pt{stroke:#fff;stroke-width:3;transition:fill .4s}
 .stage .pt.cool{fill:#c7d2fe}.stage .pt.hot{fill:#fb7185}.stage .pt.okp{fill:#86efac}
-.stage .ptl{font:800 12px var(--mono);fill:var(--up-d)}
+.stage .ptl{font:800 15px var(--mono);fill:var(--up-d)}
 .stage .shake{animation:shake .45s}
 @keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
 
@@ -394,6 +394,8 @@ h1{margin:8px 0 6px;font-size:clamp(28px,3.6vw,44px);line-height:1.05;letter-spa
 .ko-vbox{background:#fff;border:2px solid #cbd5e1;border-radius:16px;box-shadow:5px 6px 0 #cbd5e1;padding:10px;min-width:0}
 @media (min-width:1101px) and (min-height:860px){.ko-vbox{position:sticky;top:8px}}
 .ko-svg{display:block;width:100%;height:auto}
+.ko-vbox{overflow-x:auto}
+@media (max-width:760px){.ko-svg{min-width:700px}}
 .ko-svg .ko-vl{font:800 10.5px var(--sans);letter-spacing:.07em;fill:#475569}
 .ko-svg .ko-vq{font:700 11.5px var(--mono);fill:var(--et-d)}
 .ko-svg .ko-mn{font:700 13px var(--mono);fill:var(--ink)}
@@ -503,6 +505,8 @@ summary{padding-top:10px;padding-bottom:10px}
 
 /* tap-fit */@media (pointer:coarse),(max-width:760px){button.term{padding:10px 3px;margin:-10px -3px}.cpy{min-height:40px;min-width:48px}input[type=checkbox]{width:22px;height:22px}}
 </style>
+<link rel="stylesheet" href="lb-visuals.css">
+<script src="lb-visuals.js"></script>
 </head>
 <body>
 <!--edu-nav:start-->
@@ -569,11 +573,12 @@ html{scroll-padding-top:64px}
  <div class="wrapc">
   <p class="kick" style="--c:var(--ic)"><span class="dot"></span><a href="index.html">Home</a> · <a href="storage-04-delta-lake-log.html">← Storage 04</a> · Storage 05 · Table formats compared · <a href="storage-06-small-files-compaction.html">Storage 06 →</a></p>
   <h1>Iceberg, Delta, Hudi and Paimon: same idea, four machines</h1>
-  <p class="lede">All four keep Parquet files on object storage and make a change visible with one atomic metadata write. They differ in where that write lives, what one <span class="mono">UPDATE</span> puts on disk, how rows are found, and who folds the leftovers back. Meet the pieces, watch three scenes with real file names, then drive a table yourself. Any <span style="text-decoration:underline dotted;text-underline-offset:.18em">dotted word</span> explains itself on hover, tap or focus.</p>
+  <p class="lede">All four keep Parquet files on object storage and make a change visible with one atomic metadata write. They differ in where that write lives, what an <span class="mono">UPDATE</span> leaves on disk, and who cleans up. Dotted words explain themselves on hover, tap or focus.</p>
+  <p class="lede"><b>Illustrative scenario, built from public docs and issue reports.</b> Brightcart, an online retailer, streams MySQL order changes (up to 10,000 rows a second) through Flink into one Paimon <span class="mono">orders</span> table; dashboards read an Iceberg copy. Then a backfill job joins in. Follow what breaks.</p>
   <p class="thesis" aria-label="The one idea"><span style="--b:var(--ink3);--f:#fff;--t:var(--ink)">one atomic metadata write</span><i>=</i><span style="--b:var(--ic);--f:var(--ic-l);--t:var(--ic-d)">catalog pointer swap</span><i>·</i><span style="--b:var(--de);--f:var(--de-l);--t:var(--de-d)">_delta_log/N.json</span><i>·</i><span style="--b:var(--hu);--f:var(--hu-l);--t:var(--hu-d)">completed instant</span><i>·</i><span style="--b:var(--pa);--f:var(--pa-l);--t:var(--pa-d)">snapshot/snapshot-N</span></p>
   <ul class="vers" aria-label="Versions quoted on this page">
    <li style="--b:var(--ic);--f:var(--ic-l);--t:var(--ic-d)">Iceberg 1.12.0</li>
-   <li style="--b:var(--de);--f:var(--de-l);--t:var(--de-d)">Delta 4.4.1 · 3.3.3 for Spark 3.5</li>
+   <li style="--b:var(--de);--f:var(--de-l);--t:var(--de-d)">Delta 4.5.0 · 3.3.3 for Spark 3.5</li>
    <li style="--b:var(--hu);--f:var(--hu-l);--t:var(--hu-d)">Hudi 1.2.1 · table version 9</li>
    <li style="--b:var(--pa);--f:var(--pa-l);--t:var(--pa-d)">Paimon 2.1.1</li>
    <li style="--b:#64748b;--f:#f1f5f9;--t:#334155">XTable 0.5.0-incubating</li>
@@ -592,63 +597,51 @@ html{scroll-padding-top:64px}
   <ol class="cards">
    <li class="pc" style="--b:var(--ic);--f:var(--ic-l);--t:var(--ic-d)">
     <div class="hd"><span class="gi"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="9" width="12" height="14" rx="3" fill="#1d4ed8"/><path d="M15 16h7" stroke="#1d4ed8" stroke-width="2.4"/><path d="M20 12l5 4-5 4" fill="none" stroke="#1d4ed8" stroke-width="2.4" stroke-linejoin="round"/><rect x="25" y="10" width="5" height="12" rx="1.5" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.6"/></svg></span><div><span class="no">01 · ICEBERG</span><h3>Catalog pointer</h3></div></div>
-    <p>The catalog stores where the current <span class="mono">metadata.json</span> is. A commit swaps that pointer, but only if nobody moved it first.</p>
-    <p class="like"><b>Like</b> a signpost only one person can turn at a time.</p>
+    <p>The catalog stores where the current <span class="mono">metadata.json</span> is. A commit swaps that pointer only if nobody moved it first.</p>
    </li>
    <li class="pc" style="--b:var(--up);--f:var(--up-l);--t:var(--up-d)">
     <div class="hd"><span class="gi"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="11" y="2" width="10" height="7" rx="2" fill="#4338ca"/><path d="M16 9v4M16 13l-9 5M16 13l9 5" stroke="#4338ca" stroke-width="2" fill="none"/><rect x="3" y="18" width="9" height="6" rx="1.5" fill="#e0e7ff" stroke="#4338ca" stroke-width="1.6"/><rect x="20" y="18" width="9" height="6" rx="1.5" fill="#e0e7ff" stroke="#4338ca" stroke-width="1.6"/><path d="M5 27h5M22 27h5" stroke="#4338ca" stroke-width="2"/></svg></span><div><span class="no">02 · ICEBERG</span><h3>Metadata tree</h3></div></div>
-    <p><span class="mono">metadata.json</span> points to a manifest list per snapshot, which points to manifests, which list data and delete files.</p>
-    <p class="like"><b>Like</b> a book's contents page, chapter pages, then the pages.</p>
+    <p><span class="mono">metadata.json</span> → manifest list per snapshot → manifests → data and delete files.</p>
    </li>
    <li class="pc" style="--b:var(--de);--f:var(--de-l);--t:var(--de-d)">
     <div class="hd"><span class="gi"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="3" width="22" height="26" rx="3" fill="#fff" stroke="#0f766e" stroke-width="2"/><path d="M9 9h14M9 14h14M9 19h14" stroke="#14b8a6" stroke-width="2.2"/><rect x="8" y="22" width="16" height="4" rx="1" fill="#0f766e"/></svg></span><div><span class="no">03 · DELTA</span><h3>Log commit N.json</h3></div></div>
-    <p>Each commit is one numbered JSON file of actions (<span class="mono">add</span>, <span class="mono">remove</span>, <span class="mono">metaData</span>…). Whoever creates N.json first wins.</p>
-    <p class="like"><b>Like</b> numbered pages in a ledger: two people can't both write page 7.</p>
+    <p>One numbered JSON file of actions per commit. First writer to create N.json wins.</p>
    </li>
    <li class="pc" style="--b:var(--bk);--f:var(--bk-l);--t:var(--bk-d)">
     <div class="hd"><span class="gi"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="#bae6fd" stroke="#0369a1" stroke-width="1.5"><rect x="3" y="5" width="7" height="9" rx="1.5"/><rect x="12" y="5" width="7" height="9" rx="1.5"/></g><path d="M20 10h3" stroke="#0369a1" stroke-width="2"/><rect x="23" y="4" width="7" height="24" rx="2" fill="#0369a1"/><path d="M4 22h15" stroke="#0369a1" stroke-width="2" stroke-dasharray="2 2"/></svg></span><div><span class="no">04 · DELTA</span><h3>Checkpoint</h3></div></div>
-    <p>A Parquet <button type="button" class="term" data-t="checkpoint">summary</button> of the whole log so far, so readers don't replay thousands of JSON files. Every 10 commits by default.</p>
-    <p class="like"><b>Like</b> a bank statement instead of every receipt.</p>
+    <p>A Parquet <button type="button" class="term" data-t="checkpoint">summary</button> of the log so far. Every 10 commits by default.</p>
    </li>
    <li class="pc" style="--b:var(--hu);--f:var(--hu-l);--t:var(--hu-d)">
     <div class="hd"><span class="gi"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 16h26" stroke="#c2410c" stroke-width="2"/><circle cx="7" cy="16" r="3.5" fill="#fff" stroke="#c2410c" stroke-width="2" stroke-dasharray="2 1.5"/><circle cx="16" cy="16" r="3.5" fill="#fed7aa" stroke="#c2410c" stroke-width="2"/><circle cx="25" cy="16" r="3.5" fill="#c2410c"/></svg></span><div><span class="no">05 · HUDI</span><h3>Timeline</h3></div></div>
-    <p>One file per action state in <span class="mono">.hoodie/timeline/</span>: requested, inflight, then a completed instant that makes the write visible.</p>
-    <p class="like"><b>Like</b> a parcel tracker: ordered, packed, delivered.</p>
+    <p>Files in <span class="mono">.hoodie/timeline/</span>: requested, inflight, completed. Completed makes the write visible.</p>
    </li>
    <li class="pc" style="--b:var(--et);--f:var(--et-l);--t:var(--et-d)">
     <div class="hd"><span class="gi"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="5" width="16" height="22" rx="2" fill="#fcd34d" stroke="#b45309" stroke-width="2"/><g fill="#fff" stroke="#b45309" stroke-width="1.5"><rect x="21" y="5" width="8" height="5" rx="1"/><rect x="21" y="12" width="8" height="5" rx="1"/><rect x="21" y="19" width="8" height="5" rx="1"/></g></svg></span><div><span class="no">06 · HUDI</span><h3>File group, base and log files</h3></div></div>
-    <p>Each key lives in exactly one file group. A slice is a columnar base file plus the log files of changes written after it.</p>
-    <p class="like"><b>Like</b> a printed contract with sticky-note amendments.</p>
+    <p>One file group per key: a base file plus log files.</p>
    </li>
    <li class="pc" style="--b:var(--hy);--f:var(--hy-l);--t:var(--hy-d)">
     <div class="hd"><span class="gi"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="#fef08a" stroke="#a16207" stroke-width="2.2"/><path d="M17 17l9 9" stroke="#a16207" stroke-width="3" stroke-linecap="round"/><path d="M9 12h6M12 9v6" stroke="#a16207" stroke-width="1.8"/></svg></span><div><span class="no">07 · HUDI</span><h3>Metadata table and record index</h3></div></div>
-    <p><span class="mono">.hoodie/metadata/</span> is itself a Hudi table (<button type="button" class="term" data-t="mdt">metadata table</button>) holding file lists, column stats, bloom filters and a <button type="button" class="term" data-t="rli">key-to-file-group index</button>.</p>
-    <p class="like"><b>Like</b> a library's card index next to the shelves.</p>
+    <p>A Hudi table of its own (<button type="button" class="term" data-t="mdt">metadata table</button>): file lists, stats, a <button type="button" class="term" data-t="rli">key index</button>.</p>
    </li>
    <li class="pc" style="--b:var(--pa);--f:var(--pa-l);--t:var(--pa-d)">
     <div class="hd"><span class="gi"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="4" width="18" height="22" rx="2" fill="#fff" stroke="#a21caf" stroke-width="2"/><rect x="8" y="7" width="18" height="22" rx="2" fill="#f5d0fe" stroke="#a21caf" stroke-width="2"/><text x="17" y="23" text-anchor="middle" font-size="11" font-weight="800" fill="#701a75" font-family="sans-serif">N</text></svg></span><div><span class="no">08 · PAIMON</span><h3>Snapshot and manifests</h3></div></div>
-    <p><span class="mono">snapshot/snapshot-N</span> points to base and delta manifest lists, then manifests, then data files. Close to Iceberg's tree.</p>
-    <p class="like"><b>Like</b> a numbered photo of the whole table.</p>
+    <p><span class="mono">snapshot/snapshot-N</span> → base and delta manifest lists → manifests → data files. Close to Iceberg's tree.</p>
    </li>
    <li class="pc" style="--b:var(--ix);--f:var(--ix-l);--t:var(--ix-d)">
     <div class="hd"><span class="gi"><svg viewBox="0 0 32 32" aria-hidden="true"><g stroke="#6d28d9" stroke-width="1.5"><rect x="4" y="4" width="6" height="5" rx="1" fill="#ede9fe"/><rect x="12" y="4" width="6" height="5" rx="1" fill="#ede9fe"/><rect x="20" y="4" width="6" height="5" rx="1" fill="#ede9fe"/><rect x="4" y="12" width="14" height="6" rx="1" fill="#c4b5fd"/><rect x="4" y="21" width="24" height="7" rx="1.5" fill="#6d28d9"/></g></svg></span><div><span class="no">09 · PAIMON</span><h3>Bucket and LSM tree</h3></div></div>
-    <p>A partition is split into <button type="button" class="term" data-t="bucket">buckets</button>, and each bucket is a small LSM tree: fresh files on top (<button type="button" class="term" data-t="l0">L0</button>), merged runs below.</p>
-    <p class="like"><b>Like</b> an in-tray that gets filed into drawers later.</p>
+    <p>Each <button type="button" class="term" data-t="bucket">bucket</button> is an LSM tree: fresh <button type="button" class="term" data-t="l0">L0</button> files on top, merged runs below.</p>
    </li>
    <li class="pc" style="--b:var(--ky);--f:var(--ky-l);--t:var(--ky-d)">
     <div class="hd"><span class="gi"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 8h9l5 8-5 8H4" fill="none" stroke="#4d7c0f" stroke-width="2.2" stroke-linejoin="round"/><path d="M18 16h10" stroke="#4d7c0f" stroke-width="2.6"/><circle cx="28" cy="16" r="2.5" fill="#4d7c0f"/></svg></span><div><span class="no">10 · PAIMON</span><h3>Merge engine and changelog producer</h3></div></div>
-    <p>The merge engine decides how rows with the same key combine (keep latest, fill columns, aggregate). The <button type="button" class="term" data-t="changelog">changelog producer</button> decides what change stream readers get.</p>
-    <p class="like"><b>Like</b> house rules for merging two edits of one form.</p>
+    <p>The merge engine combines rows with one key. The <button type="button" class="term" data-t="changelog">changelog producer</button> shapes the change stream.</p>
    </li>
    <li class="pc" style="--b:var(--ti);--f:var(--ti-l);--t:var(--ti-d)">
     <div class="hd"><span class="gi"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="#fbcfe8" stroke="#be185d" stroke-width="1.2"><rect x="3" y="6" width="5" height="5"/><rect x="9" y="6" width="5" height="5"/><rect x="21" y="6" width="5" height="5"/><rect x="3" y="13" width="5" height="5"/><rect x="15" y="13" width="5" height="5"/><rect x="21" y="13" width="5" height="5"/></g><rect x="15" y="6" width="5" height="5" fill="#be185d"/><rect x="9" y="13" width="5" height="5" fill="#be185d"/><path d="M3 24h23" stroke="#be185d" stroke-width="2"/></svg></span><div><span class="no">11 · ALL FOUR</span><h3>Deletion vector</h3></div></div>
-    <p>A tiny bitmap that says "rows 2 and 7 of this file are gone", so an update doesn't have to rewrite the whole file.</p>
-    <p class="like"><b>Like</b> crossing lines out instead of retyping the page.</p>
+    <p>A small bitmap saying "rows 2 and 7 of this file are gone", so an update need not rewrite the file.</p>
    </li>
    <li class="pc" style="--b:var(--fe);--f:var(--fe-l);--t:var(--fe-d)">
     <div class="hd"><span class="gi"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="9" width="10" height="14" rx="2" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8"/><rect x="19" y="9" width="10" height="14" rx="2" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.8"/><path d="M13 13h6M17 11l2 2-2 2M19 19h-6M15 17l-2 2 2 2" stroke="#334155" stroke-width="1.6" fill="none"/></svg></span><div><span class="no">12 · ACROSS FORMATS</span><h3>Interop layer</h3></div></div>
-    <p>Writes a second format's metadata over the same Parquet files: Delta UniForm, Paimon's Iceberg publication, Apache XTable, OneLake.</p>
-    <p class="like"><b>Like</b> subtitles in a second language over one film.</p>
+    <p>Second-format metadata over the same Parquet: UniForm, Paimon publication, XTable, OneLake.</p>
    </li>
   </ol>
  </div>
@@ -661,10 +654,11 @@ html{scroll-padding-top:64px}
    <div>
     <p class="kick" style="--c:var(--ic)"><span class="dot"></span>1 · Two writers race</p>
     <h2 id="h-b1">Where does the commit actually happen?</h2>
-    <p class="sent">Every format writes data files first, under unique names nobody else uses. Then one tiny <button type="button" class="term" data-t="commitpoint">commit point</button> decides who's visible. Watch two writers race in each format: one wins, and the other re-checks and retries or aborts.</p>
+    <p class="sent">Brightcart's live and backfill jobs both commit to <span class="mono">orders</span>. Data files go first, under unique names. One tiny <button type="button" class="term" data-t="commitpoint">commit point</button> decides who is visible. The loser retries or aborts.</p>
    </div>
    <button class="replay" type="button" data-replay="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Replay<span class="sr"> scene 1</span></button>
   </div>
+  <div class="lbv lbv-predict" data-lbv="predict" data-answer="b"><p class="lbv-q">Both Brightcart jobs try to create <span class="mono">00000000000000000007.json</span> in a Delta table at once. What happens?</p><fieldset><legend class="lbv-sr">Your guess</legend><label><input type="radio" value="a"> Both succeed; the later file overwrites the earlier.</label><label><input type="radio" value="b"> One create wins. The other sees version 7 exists, re-checks and retries as 8, or aborts.</label><label><input type="radio" value="c"> The table locks and both jobs fail.</label></fieldset><div class="lbv-answer"><p>Put-if-absent lets one writer in. The loser retries or aborts.</p></div></div>
   <div class="scene" id="sc1">
    <svg class="stage" id="sv1" viewBox="0 0 1200 556" role="img" aria-labelledby="sv1t"><title id="sv1t">Four lanes. Iceberg: both writers write a new metadata.json, A's catalog swap wins, B's is rejected, B re-validates and swaps to 00003. Delta: A creates 00000000000000000007.json with 200, B gets 412, reads version 7 and commits version 8. Hudi: A takes the lock and publishes a completed deltacommit instant; B takes the lock, finds A touched the same file group, and aborts. Paimon: A publishes snapshot-8, B finds it taken, re-checks and publishes snapshot-9.</title></svg>
   </div>
@@ -680,10 +674,11 @@ html{scroll-padding-top:64px}
    <div>
     <p class="kick" style="--c:var(--hu)"><span class="dot"></span>2 · One row changes</p>
     <h2 id="h-b2">One <span class="mono">UPDATE</span>, four amounts of work</h2>
-    <p class="sent">Same statement, <span class="mono">SET status = 'closed' WHERE id = 3</span>, on a 128 MiB file of 1,000,000 rows. <button type="button" class="term" data-t="cow">Copy-on-write</button> rewrites the file. A <button type="button" class="term" data-t="dv">deletion vector</button>, a Hudi log block or a Paimon L0 file writes only the change, and readers pay later with <button type="button" class="term" data-t="mor">merge-on-read</button>.</p>
+    <p class="sent">One Brightcart order, <span class="mono">SET status = 'closed' WHERE id = 3</span>, in a 128 MiB file of 1,000,000 rows. <button type="button" class="term" data-t="cow">Copy-on-write</button> rewrites the file. A <button type="button" class="term" data-t="dv">deletion vector</button>, Hudi log block or Paimon L0 file writes only the change; readers pay later (<button type="button" class="term" data-t="mor">merge-on-read</button>).</p>
    </div>
    <button class="replay" type="button" data-replay="2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Replay<span class="sr"> scene 2</span></button>
   </div>
+  <div class="lbv lbv-predict" data-lbv="predict" data-answer="a"><p class="lbv-q">One order changes inside a 128 MiB, 1,000,000-row file. Which approach writes the most data?</p><fieldset><legend class="lbv-sr">Your guess</legend><label><input type="radio" value="a"> Copy-on-write: the whole file is rewritten.</label><label><input type="radio" value="b"> Deletion vector plus a 1-row file.</label><label><input type="radio" value="c"> A Hudi log block or Paimon L0 file.</label></fieldset><div class="lbv-answer"><p>Copy-on-write rewrites about 128 MiB. The others write kilobytes; readers merge until compaction.</p></div></div>
   <div class="scene" id="sc2">
    <svg class="stage" id="sv2" viewBox="0 0 1200 534" role="img" aria-labelledby="sv2t"><title id="sv2t">Four lanes updating row id 3. Iceberg copy-on-write writes a new 128 MiB file and marks the old one deleted in the manifest. Delta with deletion vectors writes a 1-row file and a bitmap marking position 2 of the old file. Hudi merge-on-read appends a log file next to an untouched base file. Paimon writes a small level-0 file on top of the bucket's LSM tree.</title></svg>
   </div>
@@ -699,7 +694,7 @@ html{scroll-padding-top:64px}
    <div>
     <p class="kick" style="--c:var(--pa)"><span class="dot"></span>3 · The bill comes due</p>
     <h2 id="h-b3">Compaction folds the changes back</h2>
-    <p class="sent">Merge-on-read moves cost from write time to a background job. <button type="button" class="term" data-t="compaction">Compaction</button> merges base and log files in Hudi, merges <button type="button" class="term" data-t="sortedrun">sorted runs</button> in Paimon, and rewrites files to drop deletion vectors in Delta and Iceberg. Until it runs, readers merge more files.</p>
+    <p class="sent"><button type="button" class="term" data-t="compaction">Compaction</button> merges base and log files (Hudi), <button type="button" class="term" data-t="sortedrun">sorted runs</button> (Paimon), or rewrites files to drop deletion vectors (Delta, Iceberg). Until then readers merge more files.</p>
    </div>
    <button class="replay" type="button" data-replay="3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Replay<span class="sr"> scene 3</span></button>
   </div>
@@ -716,7 +711,7 @@ html{scroll-padding-top:64px}
  <div class="wrapc">
   <p class="kick" style="--c:var(--up)"><span class="dot"></span>Drive it</p>
   <h2 id="h-sim" style="margin:4px 0 4px;font-size:clamp(26px,3.2vw,40px);letter-spacing:-.03em;font-weight:850">Pick a format, change rows, watch the files</h2>
-  <p class="sent">Insert, update, delete and compact one small table, then let a second writer collide with you. The file tree uses each format's real naming pattern; IDs are shortened with "…". Crossed-out files are no longer in the current snapshot but still sit on storage until cleanup.</p>
+  <p class="sent">Insert, update, delete and compact one small table. "2nd writer" is Brightcart's backfill job. Crossed-out files left the snapshot but stay on storage until cleanup.</p>
   <div class="simg">
    <div class="ctlbox">
     <fieldset><legend>Format</legend><div class="seg fmt" id="sFmt" role="group" aria-label="Format"></div></fieldset>
@@ -731,7 +726,7 @@ html{scroll-padding-top:64px}
       <button type="button" id="aRst" class="rs">Reset table</button>
      </div>
     </fieldset>
-    <p class="fine">Bytes assume about 1 KiB per row, so the numbers show the shape, not real sizes. With a real 128 MiB file the copy-on-write column grows by the whole file on every change.</p>
+    <p class="fine">About 1 KiB per row: the numbers show shape, not real sizes.</p>
    </div>
    <div>
     <div class="outg">
@@ -757,7 +752,7 @@ html{scroll-padding-top:64px}
  <div class="wrapc">
   <p class="kick" style="--c:var(--ix)"><span class="dot"></span>Knobs that matter</p>
   <h2 id="h-opt">Seven knobs, one live table</h2>
-  <p class="sent">Everything above comes down to a few choices you make once per table. Try a <b>mission</b> first, or pick a workload and flip knobs. The picture shows the real moving parts: who owns the commit, which files a query opens, and how change files pile up between compactions. Each meter keeps a dashed ghost of where it was a moment ago.</p>
+  <p class="sent">Seven table-level choices. Try a <b>mission</b>, or pick a workload and flip knobs.</p>
   <div class="ko-mis" id="koMis">
    <div class="ko-mh"><span class="ko-lab" id="koMisH">Missions · start here</span><span class="ko-mprog" id="koMisProg">0 of 3 solved</span></div>
    <div class="ko-ml" id="koMisList" role="group" aria-labelledby="koMisH"></div>
@@ -780,9 +775,9 @@ html{scroll-padding-top:64px}
   <p class="ko-pn" id="koPn" aria-live="polite"></p>
   <div class="ko-wrap">
    <div class="ko-vbox">
-    <svg class="stage ko-svg" id="koSv" viewBox="0 0 680 600" role="img" aria-labelledby="koSvT"><title id="koSvT">Live view of one table. Top: one or two writers reach the commit point, an optional Iceberg metadata copy, and an Iceberg-only warehouse that reads it. Middle: 90 days of data files grouped by partition, with the files a query for yesterday opens highlighted. Bottom left: one hot file with the change files waiting on it. Bottom right: change files waiting over the last 24 commits, dropping at each compaction.</title><g id="koG"></g></svg>
+    <svg class="stage ko-svg" id="koSv" viewBox="0 0 680 600" role="img" aria-labelledby="koSvT"><title id="koSvT">Live view of one table: writers, commit point, optional Iceberg copy and Iceberg-only warehouse; 90 days of files by partition; one hot file with waiting change files; change files over 24 commits.</title><g id="koG"></g></svg>
     <div class="ko-gs" id="koGs"></div>
-    <p class="ko-illu"><b>Illustrative relative values.</b> A toy table of 90 days with 8 files a day (720 files). 100 on the write meter means rewriting one 128 MiB file for one update. Config keys, defaults and the rules behind each lamp come from the official docs listed below; the numbers don't. Read the direction of change, not the values.</p>
+    <p class="ko-illu"><b>Illustrative relative values.</b> Toy table: 90 days × 8 files (720 files); 100 on the write meter = rewriting one 128 MiB file. Config keys and rules come from the docs below; the meter values do not.</p>
     <ul class="ko-bites" id="koBites" aria-live="polite"></ul>
    </div>
    <div class="ko-cards" id="koCards"></div>
@@ -813,12 +808,12 @@ html{scroll-padding-top:64px}
      <tr class="cl"><th scope="col" style="background:#f8fafc"><span class="sr">Format</span></th><th class="aws" scope="col">AWS</th><th class="gcp" scope="col">Google Cloud</th><th class="az" scope="col">Azure</th></tr>
     </thead>
     <tbody>
-     <tr><th scope="row" style="color:var(--ic-d)">Iceberg</th><td class="g"><b>S3 Tables</b>: managed Iceberg table buckets with compaction, snapshot and unreferenced-file cleanup on by default, REST endpoint <span class="mono">s3tables.&lt;region&gt;.amazonaws.com/iceberg</span>, v3 incl. DVs. Glue Data Catalog REST endpoint<button type="button" class="term unv" data-t="u-glue" aria-label="Unconfirmed">?</button>. Athena reads and writes. EMR 7.14 ships 1.10.1.</td><td class="g"><b>Lakehouse runtime catalog</b> (ex-BigLake metastore; API host still <span class="mono">biglake.googleapis.com</span>)<button type="button" class="term unv" data-t="u-gname" aria-label="Unconfirmed">?</button>. BigQuery-managed Iceberg tables. Managed Service for Apache Spark image 4.0 has Iceberg 1.12.0 as an optional component. REST v3 in Preview.</td><td class="g"><b>OneLake</b>: Iceberg REST endpoint <span class="mono">onelake.table.fabric.microsoft.com/iceberg</span>, Iceberg shortcuts virtualized as Delta. <b>Azure Databricks</b>: managed Iceberg tables in Unity Catalog (DBR 16.4 LTS+)<button type="button" class="term unv" data-t="u-dbx" aria-label="Unconfirmed">?</button>.</td></tr>
-     <tr><th scope="row" style="color:var(--de-d)">Delta</th><td class="m">EMR 7.14 ships Delta 3.3.2. Athena reads Delta natively (read-only). Databricks on AWS is native.</td><td class="m">BigQuery BigLake Delta tables: <span class="mono">format = 'DELTA_LAKE'</span>, read-only, no v2 checkpoints. Spark image 4.0: Delta 4.4.0 optional component. Databricks on GCP.</td><td class="g"><b>Native</b>: Fabric (all engines, V-Order, Runtime 2.0 turns DVs on by default) and Azure Databricks. Delta tables in OneLake also get virtual Iceberg V2 metadata.</td></tr>
-     <tr><th scope="row" style="color:var(--hu-d)">Hudi</th><td class="m">EMR 7.14 ships Hudi 1.0.2. Athena is read-only: snapshot and read-optimized queries, no incremental, connector 0.14 (default) or 0.15.</td><td class="m">Spark optional component <span class="mono">HUDI</span> (1.2.0 in 3.0 images). BigQuery reads through <span class="mono">BigQuerySyncTool</span> manifests, only hive-style partitioned CoW tables.</td><td class="b">No first-party Hudi service found<button type="button" class="term unv" data-t="u-azhudi" aria-label="Unconfirmed">?</button>. Run the bundle jars on Databricks or Fabric Spark yourself, or translate to Delta with XTable.</td></tr>
-     <tr><th scope="row" style="color:var(--pa-d)">Paimon</th><td class="m">Not bundled in EMR 7.14. Self-install jars on EMR Flink 1.20 or Spark. Athena via Paimon's Iceberg publication (listed in Paimon's ecosystem docs).</td><td class="m">Not bundled. Self-install on Managed Service for Apache Spark or Flink. BigQuery via Iceberg publication<button type="button" class="term unv" data-t="u-pbq" aria-label="Unconfirmed">?</button>.</td><td class="m">Not bundled. Self-managed Flink (for example on AKS). Iceberg publication plus a OneLake shortcut<button type="button" class="term unv" data-t="u-pbq" aria-label="Unconfirmed">?</button>.</td></tr>
-     <tr><th scope="row">Managed upkeep</th><td class="g">S3 Tables maintenance (Iceberg). Glue table optimizers (Iceberg).</td><td class="g">Lakehouse automatic table management (Iceberg): GA for BigQuery-managed tables, Preview for REST tables.</td><td class="g">Databricks predictive optimization (Delta and managed Iceberg). Fabric table maintenance (Delta).</td></tr>
-     <tr><th scope="row">Cross-format reads</th><td class="m">Athena reads Iceberg, Delta and Hudi in place. Delta UniForm or XTable to reach Iceberg-only engines.</td><td class="m">BigQuery reads Iceberg natively, Delta and Hudi read-only. UniForm or Paimon publication for Iceberg readers.</td><td class="g">OneLake metadata virtualization flips Delta and Iceberg both ways (under 5,000 commits, Parquet only).</td></tr>
+     <tr><th scope="row" style="color:var(--ic-d)">Iceberg</th><td class="g"><b>S3 Tables</b>: managed Iceberg with compaction and cleanup on by default, REST endpoint, v3 incl. DVs. Glue Data Catalog REST<button type="button" class="term unv" data-t="u-glue" aria-label="Unconfirmed">?</button>. Athena reads and writes. EMR 7.14 ships 1.10.1.</td><td class="g"><b>Lakehouse runtime catalog</b> (ex-BigLake metastore)<button type="button" class="term unv" data-t="u-gname" aria-label="Unconfirmed">?</button>. BigQuery-managed Iceberg tables. Spark image 4.0: Iceberg 1.12.0 optional component.</td><td class="g"><b>OneLake</b>: Iceberg REST endpoint; Iceberg shortcuts virtualized as Delta. <b>Azure Databricks</b>: managed Iceberg in Unity Catalog (DBR 16.4 LTS+)<button type="button" class="term unv" data-t="u-dbx" aria-label="Unconfirmed">?</button>.</td></tr>
+     <tr><th scope="row" style="color:var(--de-d)">Delta</th><td class="m">EMR 7.14 ships Delta 3.3.2. Athena reads Delta (read-only). Databricks on AWS is native.</td><td class="m">BigLake Delta tables: <span class="mono">format = 'DELTA_LAKE'</span>, read-only, no v2 checkpoints. Spark image 4.0: Delta 4.4.0 optional.</td><td class="g"><b>Native</b>: Fabric (Runtime 2.0 turns DVs on) and Azure Databricks. OneLake adds virtual Iceberg V2 metadata.</td></tr>
+     <tr><th scope="row" style="color:var(--hu-d)">Hudi</th><td class="m">EMR 7.14 ships Hudi 1.0.2. Athena is read-only (snapshot and read-optimized), connector 0.14 (default) or 0.15.</td><td class="m">Spark optional component <span class="mono">HUDI</span>. BigQuery reads <span class="mono">BigQuerySyncTool</span> manifests, hive-style partitioned CoW only.</td><td class="b">No first-party Hudi service found<button type="button" class="term unv" data-t="u-azhudi" aria-label="Unconfirmed">?</button>. Run the jars yourself or translate with XTable.</td></tr>
+     <tr><th scope="row" style="color:var(--pa-d)">Paimon</th><td class="m">Not bundled in EMR 7.14. Self-install jars. Athena via Paimon's Iceberg publication.</td><td class="m">Not bundled. Self-install on Spark or Flink. BigQuery via Iceberg publication<button type="button" class="term unv" data-t="u-pbq" aria-label="Unconfirmed">?</button>.</td><td class="m">Not bundled. Self-managed Flink. Iceberg publication plus a OneLake shortcut<button type="button" class="term unv" data-t="u-pbq" aria-label="Unconfirmed">?</button>.</td></tr>
+     <tr><th scope="row">Managed upkeep</th><td class="g">S3 Tables maintenance, Glue optimizers (Iceberg).</td><td class="g">Automatic table management (Iceberg): GA for BigQuery-managed, Preview for REST.</td><td class="g">Databricks predictive optimization, Fabric table maintenance.</td></tr>
+     <tr><th scope="row">Cross-format reads</th><td class="m">Athena reads Iceberg, Delta and Hudi in place.</td><td class="m">BigQuery reads Iceberg natively; Delta and Hudi read-only.</td><td class="g">OneLake virtualization flips Delta and Iceberg both ways (under 5,000 commits, Parquet only).</td></tr>
     </tbody>
    </table>
   </div>
@@ -830,7 +825,7 @@ html{scroll-padding-top:64px}
  <div class="wrapc">
   <p class="kick" style="--c:var(--ok)"><span class="dot"></span>Hands-on · about 30 minutes · free</p>
   <h2 id="h-xlab">Try it yourself</h2>
-  <p class="sent">Run all four formats on your laptop with local PySpark and a folder under <span class="mono">/tmp/tf-lab</span>. Same table, same three statements, then look at the files each format left behind. Needs Java 17 and Python 3.9 or later. Spark downloads each format's jar from Maven Central on first run (one format per Spark session, because Delta and Hudi both take over <span class="mono">spark_catalog</span>). Outputs are trimmed; UUIDs, timestamps and file counts per bucket will differ on your machine.</p>
+  <p class="sent">Brightcart's engineers replay orders locally: same three statements, four formats, then inspect the files. Needs Java 17 and Python 3.9+. One format per Spark session.</p>
   <ol class="steps">
    <li class="step">
     <h3>Install PySpark and write the lab script</h3>
@@ -933,11 +928,11 @@ elif F == "paimon":
     q(files).show()
 tree()
 EOF</pre></div>
-    <p class="plain"><strong>In plain words:</strong> the same three-row table in each format, with merge-on-read switched on where it's optional. The Iceberg runtime is pinned to 1.10.1, the version EMR 7.14 ships; 1.12.0 exists for Spark 3.5 too<button type="button" class="term unv" data-t="u-ice112" aria-label="Unconfirmed">?</button>. Hudi's <span class="mono">preCombineField</span> is the older name for the ordering field<button type="button" class="term unv" data-t="u-pcf" aria-label="Unconfirmed">?</button>.</p>
+    <p class="plain">Iceberg runtime pinned to 1.10.1 (EMR 7.14); 1.12.0 exists too<button type="button" class="term unv" data-t="u-ice112" aria-label="Unconfirmed">?</button>. Hudi's <span class="mono">preCombineField</span> is the older name for the ordering field<button type="button" class="term unv" data-t="u-pcf" aria-label="Unconfirmed">?</button>.</p>
    </li>
    <li class="step">
     <h3>Iceberg v3: deletion vectors in Puffin files</h3>
-    <p>The <span class="mono">UPDATE</span> writes a 1-row data file plus a DV; the <span class="mono">DELETE</span> writes only a DV. The <button type="button" class="term" data-t="hadoopcat">Hadoop catalog</button> keeps its pointer in <span class="mono">version-hint.text</span>, fine for one laptop, unsafe for concurrent writers on object storage.</p>
+    <p>UPDATE: 1-row file plus a DV. DELETE: only a DV. The <button type="button" class="term" data-t="hadoopcat">Hadoop catalog</button> pointer (<span class="mono">version-hint.text</span>) is unsafe for concurrent writers on object storage.</p>
     <div class="snip"><button class="cp" type="button" data-copy="lb2">Copy</button><pre id="lb2">python tf_lab.py iceberg</pre></div>
     <div class="out"><pre>+---+------+
 | id|status|
@@ -952,7 +947,7 @@ content=1  file_format=PUFFIN  record_count=2  (one DV now covers ids 2 and 3)
    db/orders/data/dt=2026-12-07/00000-…-00001-deletes.puffin    (×2: the second replaces the first)
    db/orders/metadata/v1.metadata.json … v4.metadata.json, version-hint.text
    db/orders/metadata/snap-…avro, …-m0.avro                    (manifest lists and manifests)</pre></div>
-    <p class="plain"><strong>In plain words:</strong> v3 allows at most one DV per data file, so the DELETE wrote a new Puffin file holding both positions and the old one dropped out of the snapshot. Both files stay on disk until snapshot expiry.</p>
+    <p class="plain">v3 allows one DV per data file, so the DELETE wrote a new Puffin file; the old one left the snapshot but stays until expiry.</p>
    </li>
    <li class="step">
     <h3>Delta: read the actions inside one commit</h3>
@@ -973,11 +968,11 @@ add dt=2026-12-07/part-…c000.snappy.parquet       (new file: id 3 closed)
    orders/_delta_log/00000000000000000000.json … 00000000000000000003.json
    orders/deletion_vector_….bin                         (×2)
    orders/dt=2026-12-07/part-…c000.snappy.parquet       (×2)</pre></div>
-    <p class="plain"><strong>In plain words:</strong> one JSON file per version, each a list of actions. The order of actions inside a commit can differ. No checkpoint yet: the first one appears at version 10.</p>
+    <p class="plain">One JSON file per version, no checkpoint until version 10.</p>
    </li>
    <li class="step">
     <h3>Hudi MOR: the timeline, log files and a stale read-optimized view</h3>
-    <p>The insert lands in a base Parquet file; the update and delete append log files to the same <button type="button" class="term" data-t="filegroup">file group</button>. Then compaction folds them into a new base file.</p>
+    <p>Insert makes a base file; update and delete append log files to the same <button type="button" class="term" data-t="filegroup">file group</button>; compaction folds them into a new base.</p>
     <div class="snip"><button class="cp" type="button" data-copy="lb4">Copy</button><pre id="lb4">python tf_lab.py hudi</pre></div>
     <div class="out"><pre>snapshot:       [(1, 'open'), (3, 'closed')]
 read_optimized: [(1, 'open'), (2, 'open'), (3, 'open')]
@@ -988,7 +983,7 @@ read_optimized: [(1, 'open'), (2, 'open'), (3, 'open')]
    orders/dt=2026-12-07/&lt;fileId&gt;_&lt;writeToken&gt;_&lt;instant&gt;.parquet
    orders/dt=2026-12-07/.&lt;fileId&gt;_&lt;instant&gt;.log.1_&lt;writeToken&gt;   (×2)
 read_optimized after compaction: [(1, 'open'), (3, 'closed')]</pre></div>
-    <p class="plain"><strong>In plain words:</strong> the snapshot query merges base and logs; the <button type="button" class="term" data-t="ro">read-optimized</button> query reads base files only, so it still shows row 2 and the old status. After compaction a <span class="mono">.commit</span> instant and a second base file appear in the same file group. The <span class="mono">SET</span> line lowers the scheduling threshold from the default 5 delta commits so this small table qualifies.</p>
+    <p class="plain">Snapshot query merges base and logs; <button type="button" class="term" data-t="ro">read-optimized</button> reads base only, so it still shows the old status. The <span class="mono">SET</span> lowers the default 5-commit compaction threshold.</p>
    </li>
    <li class="step">
     <h3>Paimon: sorted runs per bucket, then full compaction</h3>
@@ -1006,7 +1001,7 @@ after compact:  one file per non-empty bucket, level 5 (the top level with defau
    default.db/orders/dt=2026-12-07/bucket-0/data-…-0.parquet, default.db/orders/dt=2026-12-07/bucket-1/data-…-0.parquet
    default.db/orders/manifest/manifest-list-…, default.db/orders/manifest/manifest-…, default.db/orders/schema/schema-0
    default.db/orders/snapshot/EARLIEST, default.db/orders/snapshot/LATEST, default.db/orders/snapshot/snapshot-1 … snapshot-4</pre></div>
-    <p class="plain"><strong>In plain words:</strong> each write adds level-0 files, and reads merge them by key. Compaction merges every run in a bucket into one file at the top level and publishes a COMPACT snapshot. Delete the lab with <span class="mono">rm -rf /tmp/tf-lab .venv tf_lab.py</span>.</p>
+    <p class="plain">Each write adds L0 files; compaction merges a bucket into one top-level file and publishes a COMPACT snapshot. Clean up: <span class="mono">rm -rf /tmp/tf-lab .venv tf_lab.py</span>.</p>
    </li>
   </ol>
 
@@ -1028,7 +1023,7 @@ CREATE TABLE lab.orders_ice (id int, status string, dt string) PARTITIONED BY (d
   LOCATION 's3://lab-bucket/orders_ice/' TBLPROPERTIES ('table_type' = 'ICEBERG');
 UPDATE lab.orders_ice SET status = 'closed' WHERE id = 3;
 SELECT * FROM "lab"."orders_ice$snapshots";</pre></div>
-    <p class="plain"><strong>In plain words:</strong> replace the account ID and bucket names with yours. S3 Tables owns the files and runs maintenance; Athena writes merge-on-read deletes into Iceberg. It can only read Hudi and Delta, and it sees Paimon only through its Iceberg copy.</p>
+    <p class="plain">Use your own account ID and buckets. Athena writes Iceberg merge-on-read deletes; reads Hudi and Delta only; sees Paimon via its Iceberg copy.</p>
    </div>
    <div class="tp" role="tabpanel" id="xp-gcp" aria-labelledby="xt-gcp" hidden>
     <div class="snip"><button class="cp" type="button" data-copy="xc-gcp">Copy</button><pre id="xc-gcp">-- BigQuery-managed Iceberg table (needs a Cloud resource connection)
@@ -1043,7 +1038,7 @@ OPTIONS (format = 'DELTA_LAKE', uris = ['gs://lab-bucket/delta/orders']);
 
 # A Spark cluster with the Hudi optional component
 gcloud dataproc clusters create tf-lab --region=us-central1 --image-version=3.0 --optional-components=HUDI</pre></div>
-    <p class="plain"><strong>In plain words:</strong> BigQuery writes Iceberg natively and reads Delta without copying it. Hudi runs on the managed Spark service, and BigQuery sees Hudi only through sync-tool manifests for CoW tables. The <span class="mono">gcloud dataproc</span> command name stays even though the product was renamed<button type="button" class="term unv" data-t="u-gname" aria-label="Unconfirmed">?</button>.</p>
+    <p class="plain">BigQuery writes Iceberg and reads Delta. Hudi CoW reaches BigQuery via sync-tool manifests. The <span class="mono">gcloud dataproc</span> command name survived the rename<button type="button" class="term unv" data-t="u-gname" aria-label="Unconfirmed">?</button>.</p>
    </div>
    <div class="tp" role="tabpanel" id="xp-az" aria-labelledby="xt-az" hidden>
     <div class="snip"><button class="cp" type="button" data-copy="xc-az">Copy</button><pre id="xc-az">-- Azure Databricks (Unity Catalog): Delta with deletion vectors
@@ -1058,7 +1053,7 @@ CREATE TABLE main.lab.orders_ice (id INT, status STRING, dt STRING) USING ICEBER
 -- Expose a Delta table to Iceberg readers with UniForm (IcebergCompatV2 needs DVs off)
 CREATE TABLE main.lab.orders_uni (id INT, status STRING)
   TBLPROPERTIES ('delta.enableIcebergCompatV2' = 'true', 'delta.universalFormat.enabledFormats' = 'iceberg');</pre></div>
-    <p class="plain"><strong>In plain words:</strong> Delta is native on Azure through Databricks and Fabric. External Iceberg engines reach these tables through Unity Catalog's Iceberg REST endpoint, and UniForm's Iceberg side is read-only.</p>
+    <p class="plain">Delta is native on Azure. Iceberg engines use Unity Catalog's REST endpoint; UniForm's Iceberg side is read-only.</p>
    </div>
   </div>
  </div>
@@ -1069,7 +1064,18 @@ CREATE TABLE main.lab.orders_uni (id INT, status STRING)
  <div class="wrapc">
   <p class="kick" style="--c:var(--bk)"><span class="dot"></span>Reference · checked 7 Dec 2026</p>
   <h2 id="h-xnum">Numbers that matter</h2>
-  <p class="sent">The defaults and limits people tune or trip over, each with the page it came from. Anything that couldn't be confirmed today is left out.</p>
+  <p class="sent">Defaults and limits people trip over, with sources.</p>
+  <figure class="lbv lbv-scale" data-lbv="scale" aria-label="Commits or runs before each format's housekeeping acts">
+   <ul>
+    <li data-v="5" data-tone="ok"><span class="lbv-k">Hudi: delta commits before compaction is scheduled</span><span class="lbv-v">5</span></li>
+    <li data-v="5" data-tone="ok"><span class="lbv-k">Paimon: sorted runs per bucket that trigger compaction</span><span class="lbv-v">5</span></li>
+    <li data-v="8" data-tone="bad"><span class="lbv-k">Paimon: sorted runs where writers stall</span><span class="lbv-v">8</span></li>
+    <li data-v="10" data-tone="warn"><span class="lbv-k">Delta: commits between checkpoints</span><span class="lbv-v">10</span></li>
+    <li data-v="10" data-tone="warn"><span class="lbv-k">Hudi: commits the cleaner keeps (older pulls lose files)</span><span class="lbv-v">10</span></li>
+    <li data-v="30" data-tone="warn"><span class="lbv-k">Hudi: commits kept before timeline archival (max; min 20)</span><span class="lbv-v">30</span></li>
+   </ul>
+   <figcaption>Defaults, linear scale.</figcaption>
+  </figure>
   <div class="numwrap">
    <table class="nt">
     <colgroup><col style="width:34%"><col style="width:22%"><col style="width:30%"><col style="width:14%"></colgroup>
@@ -1078,36 +1084,16 @@ CREATE TABLE main.lab.orders_uni (id INT, status STRING)
      <tr class="grp" style="--b:var(--ic);--f:var(--ic-l);--t:var(--ic-d)"><th colspan="4" scope="colgroup">Commits and concurrency</th></tr>
      <tr><td><span class="cl oss">Iceberg</span>commit.retry.num-retries · min / max wait · total timeout</td><td class="v">4 · 100 ms / 60 s · 30 min</td><td>How long a losing writer keeps re-validating and retrying</td><td class="s"><a href="https://iceberg.apache.org/docs/latest/configuration/">Iceberg</a></td></tr>
      <tr><td><span class="cl oss">Iceberg</span>Default format-version for new tables</td><td class="v">2</td><td>Deletion vectors need v3, which you opt into</td><td class="s"><a href="https://iceberg.apache.org/docs/latest/configuration/">Iceberg</a></td></tr>
-     <tr><td><span class="cl oss">Delta</span>Commit file name</td><td class="v">20-digit N.json</td><td><span class="mono">00000000000000000007.json</span>: the name is the version</td><td class="s"><a href="https://github.com/delta-io/delta/blob/master/PROTOCOL.md">Delta</a></td></tr>
      <tr><td><span class="cl oss">Hudi</span>hoodie.write.concurrency.mode</td><td class="v">SINGLE_WRITER</td><td>A second writer needs OCC plus a lock provider, or NBCC</td><td class="s"><a href="https://hudi.apache.org/docs/concurrency_control">Hudi</a></td></tr>
-     <tr><td><span class="cl oss">Hudi</span>Default table type · write operation</td><td class="v">COPY_ON_WRITE · upsert</td><td>MOR is opt-in; plain inserts still look up keys unless you change the operation</td><td class="s"><a href="https://hudi.apache.org/docs/configurations">Hudi</a></td></tr>
      <tr class="grp" style="--b:var(--de);--f:var(--de-l);--t:var(--de-d)"><th colspan="4" scope="colgroup">Housekeeping and compaction</th></tr>
-     <tr><td><span class="cl oss">Delta</span>Checkpoint interval (OSS)</td><td class="v">10 commits</td><td>Readers replay at most a handful of JSON files after the last checkpoint</td><td class="s"><a href="https://docs.delta.io/latest/table-properties.html">Delta</a></td></tr>
      <tr><td><span class="cl oss">Delta</span>Log retention · deleted-file retention</td><td class="v">30 days · 7 days</td><td>Time travel window, and how long VACUUM waits</td><td class="s"><a href="https://docs.delta.io/latest/table-properties.html">Delta</a></td></tr>
-     <tr><td><span class="cl oss">Hudi</span>Cleaner policy · commits retained</td><td class="v">KEEP_LATEST_COMMITS · 10</td><td>Queries and incremental pulls older than this lose their files</td><td class="s"><a href="https://hudi.apache.org/docs/configurations">Hudi</a></td></tr>
-     <tr><td><span class="cl oss">Hudi</span>Timeline archival (Spark) · keep max / min</td><td class="v">30 / 20 commits</td><td>Older instants move to the LSM history under <span class="mono">timeline/history/</span></td><td class="s"><a href="https://hudi.apache.org/docs/timeline">Hudi</a></td></tr>
-     <tr><td><span class="cl oss">Hudi</span>hoodie.compact.inline.max.delta.commits</td><td class="v">5 (inline off)</td><td>How stale a read-optimized query can get between compactions</td><td class="s"><a href="https://hudi.apache.org/docs/configurations">Hudi</a></td></tr>
-     <tr><td><span class="cl oss">Paimon</span>num-sorted-run.compaction-trigger · stop-trigger</td><td class="v">5 · 8 (trigger + 3)</td><td>At 8 sorted runs in a bucket, writers stall until compaction catches up</td><td class="s"><a href="https://github.com/apache/paimon/tree/master/docs/docs/primary-key-table">Paimon</a></td></tr>
      <tr class="grp" style="--b:var(--hu);--f:var(--hu-l);--t:var(--hu-d)"><th colspan="4" scope="colgroup">Sizes, indexes and buckets</th></tr>
-     <tr><td><span class="cl oss">Hudi</span>Parquet max file size · small-file limit</td><td class="v">120 MiB · 100 MiB</td><td>Inserts top up base files under 100 MiB instead of making new ones</td><td class="s"><a href="https://hudi.apache.org/docs/configurations">Hudi</a></td></tr>
-     <tr><td><span class="cl oss">Hudi</span>Default index: Spark · Flink</td><td class="v">SIMPLE · FLINK_STATE</td><td>SIMPLE joins incoming keys against keys read from candidate files</td><td class="s"><a href="https://hudi.apache.org/docs/indexes">Hudi</a></td></tr>
-     <tr><td><span class="cl oss">Hudi</span>Global record index file groups</td><td class="v">10 – 10,000 · ≤ 1 GiB each</td><td>Sizing the key → file-group map in the metadata table</td><td class="s"><a href="https://hudi.apache.org/docs/indexes">Hudi</a></td></tr>
-     <tr><td><span class="cl oss">Hudi</span>Metadata table</td><td class="v">on by default</td><td>File listings come from <span class="mono">.hoodie/metadata/</span>, not LIST calls</td><td class="s"><a href="https://hudi.apache.org/docs/configurations">Hudi</a></td></tr>
      <tr><td><span class="cl oss">Hudi</span>Table version written</td><td class="v">9 (1.1+) · 8 (1.0.x) · 6 (0.14/0.15)</td><td>Old readers can't be assumed to read newer versions</td><td class="s"><a href="https://hudi.apache.org/learn/tech-specs">Hudi</a></td></tr>
      <tr><td><span class="cl oss">Paimon</span>Primary-key table bucket default</td><td class="v">-1 (dynamic)</td><td>Only one job may write a given partition</td><td class="s"><a href="https://github.com/apache/paimon/tree/master/docs/docs/primary-key-table">Paimon</a></td></tr>
-     <tr><td><span class="cl oss">Paimon</span>Dynamic-bucket index memory</td><td class="v">~1 GB per 100 M keys</td><td>Per active partition; size the writer's heap for it</td><td class="s"><a href="https://github.com/apache/paimon/tree/master/docs/docs/primary-key-table">Paimon</a></td></tr>
-     <tr><td><span class="cl oss">Paimon</span>Lookup changelog cache</td><td class="v">256 MB · 1 h file retention</td><td>Memory and disk the <span class="mono">lookup</span> changelog producer keeps</td><td class="s"><a href="https://github.com/apache/paimon/tree/master/docs/docs/primary-key-table">Paimon</a></td></tr>
      <tr class="grp" style="--b:var(--fe);--f:var(--fe-l);--t:var(--fe-d)"><th colspan="4" scope="colgroup">Cloud limits</th></tr>
      <tr><td><span class="cl az">Azure</span>OneLake Delta ↔ Iceberg virtualization</td><td class="v">&lt; 5,000 commits · 5 s – 2 min lag</td><td>Produces Iceberg V2 only; equality deletes make conversion fail</td><td class="s"><a href="https://learn.microsoft.com/en-us/fabric/onelake/onelake-iceberg-tables">Microsoft</a></td></tr>
      <tr><td><span class="cl aws">AWS</span>Athena Hudi connector</td><td class="v">0.14.0 default · 0.15.0 opt-in</td><td>Read-only, no incremental; later table versions not guaranteed</td><td class="s"><a href="https://docs.aws.amazon.com/athena/latest/ug/querying-hudi-in-athena-considerations-and-limitations.html">AWS</a></td></tr>
-     <tr><td><span class="cl aws">AWS</span>EMR 7.14.0 bundled versions</td><td class="v">Hudi 1.0.2 · Iceberg 1.10.1 · Delta 3.3.2</td><td>Spark 3.5.8, Flink 1.20, Trino 479. Paimon is not bundled</td><td class="s"><a href="https://docs.aws.amazon.com/emr/latest/ReleaseGuide/emr-7140-release.html">AWS</a></td></tr>
-     <tr><td><span class="cl aws">AWS</span>S3 Tables metadata.json size</td><td class="v">50 MB max</td><td>Huge schemas or snapshot logs hit it; expire snapshots</td><td class="s"><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-tables-regions-quotas.html">AWS</a></td></tr>
-     <tr class="grp" style="--b:var(--eg);--f:var(--eg-l);--t:var(--eg-d)"><th colspan="4" scope="colgroup">Prices (S3 Tables, US region)<button type="button" class="term unv" data-t="u-price" aria-label="Unconfirmed region">?</button></th></tr>
-     <tr><td><span class="cl aws">AWS</span>S3 Tables storage</td><td class="v">$0.0265 per GB-month</td><td>First 50 TB; a little above plain S3 Standard</td><td class="s"><a href="https://aws.amazon.com/s3/pricing/">AWS</a></td></tr>
-     <tr><td><span class="cl aws">AWS</span>S3 Tables requests</td><td class="v">PUT $0.005 · GET $0.0004 per 1,000</td><td>Small commits multiply PUTs</td><td class="s"><a href="https://aws.amazon.com/s3/pricing/">AWS</a></td></tr>
-     <tr><td><span class="cl aws">AWS</span>Object monitoring</td><td class="v">$0.025 per 1,000 objects per month</td><td>Many small files cost money even at rest</td><td class="s"><a href="https://aws.amazon.com/s3/pricing/">AWS</a></td></tr>
-     <tr><td><span class="cl aws">AWS</span>Managed compaction</td><td class="v">$0.002 per 1,000 objects + $0.005 per GB</td><td>The bill for folding merge-on-read leftovers</td><td class="s"><a href="https://aws.amazon.com/s3/pricing/">AWS</a></td></tr>
-    </tbody>
+     </tbody>
    </table>
   </div>
  </div>
@@ -1118,44 +1104,34 @@ CREATE TABLE main.lab.orders_uni (id INT, status STRING)
  <div class="wrapc">
   <p class="kick" style="--c:var(--bad)"><span class="dot"></span>Production stories · composite scenarios</p>
   <h2 id="h-xinc">From the field</h2>
-  <p class="sent">Three scenarios built from failure modes the official docs warn about. They're composites, not named postmortems. Each traces back to a piece on this page.</p>
-  <ol class="inc">
-   <li class="ic" style="--b:var(--pa);--t:var(--pa-d)">
-    <span class="tag">scenario · ties to card 09 and the 2nd-writer button</span>
-    <h3>Duplicate orders after scaling out (Paimon)</h3>
-    <dl>
-     <dt class="sy">Symptom</dt><dd>A second Flink job backfills yesterday's partition of an orders table while the live job keeps writing there. The next morning <span class="mono">COUNT(*)</span> and <span class="mono">COUNT(DISTINCT order_id)</span> disagree.</dd>
-     <dt class="rc">Root cause</dt><dd>The primary-key table uses the default <button type="button" class="term" data-t="dynbucket">dynamic bucket</button> mode. Each job keeps its own key-to-bucket index, so both put the same <span class="mono">order_id</span> in different buckets. The merge engine only merges within a bucket, so both rows survive. A dedicated compaction job with <span class="mono">write-only</span> writers doesn't fix it.</dd>
-     <dt class="fx">Fix</dt><dd>Stop the second writer. Rewrite the affected partition with one job (dedup by key), then full-compact.</dd>
-    </dl>
-    <div class="snip"><button class="cp" type="button" data-copy="ic1">Copy</button><pre id="ic1">-- find the damage
+  <p class="sent">Illustrative scenario, built from public docs and issue reports, not a named postmortem. Brightcart's <span class="mono">orders</span> table (ties to card 09 and the 2nd-writer button), from normal day to repair.</p>
+  <ol class="lbv lbv-timeline" aria-label="Brightcart: duplicate orders after a backfill job joins">
+   <li data-phase="normal"><time>Day 1</time><span class="lbv-phase">Normal</span><p>One Flink job upserts MySQL changes into Paimon, up to 10,000 rows a second. <span class="mono">COUNT(*)</span> equals <span class="mono">COUNT(DISTINCT order_id)</span>.</p></li>
+   <li data-phase="broke"><time>Day 2, 14:00</time><span class="lbv-phase">Broke</span><p>A second Flink job backfills yesterday's partition while the live job keeps writing there. Nothing errors.</p></li>
+   <li data-phase="broke"><time>Day 3, 08:00</time><span class="lbv-phase">Broke</span><p>Revenue looks high. The two counts disagree for that partition.</p></li>
+   <li data-phase="broke"><time>Root cause</time><span class="lbv-phase">Broke</span><p>The table uses the default <button type="button" class="term" data-t="dynbucket">dynamic bucket</button> mode. Each job keeps its own key-to-bucket index, so one <span class="mono">order_id</span> lands in two buckets. Merges stay within a bucket.</p></li>
+   <li data-phase="fix"><time>Fix</time><span class="lbv-phase">Fix</span><p>Stop the second writer. Rewrite the partition with one job (dedup by key), then full-compact.</p></li>
+   <li data-phase="fix"><time>Prevention</time><span class="lbv-phase">Fix</span><p>One writer per partition in dynamic-bucket mode. Use fixed buckets (<span class="mono">'bucket' = 'N'</span>) when several jobs must write.</p></li>
+  </ol>
+  <div class="snip"><button class="cp" type="button" data-copy="ic1">Copy</button><pre id="ic1">-- find the damage
 SELECT dt, COUNT(*) AS n, COUNT(DISTINCT order_id) AS keys FROM orders GROUP BY dt HAVING COUNT(*) &gt; COUNT(DISTINCT order_id);</pre></div>
-    <p class="plain"><strong>In plain words:</strong> any partition where row count beats key count holds duplicates.</p>
-    <dl><dt class="pv">Prevention</dt><dd>One writer per partition in dynamic-bucket mode. Use fixed buckets (<span class="mono">'bucket' = 'N'</span>) when several jobs must write, or route backfills to partitions the live job never touches.</dd></dl>
-   </li>
+  <p class="sent">Two more Brightcart composites:</p>
+  <ol class="inc">
    <li class="ic" style="--b:var(--hu);--t:var(--hu-d)">
-    <span class="tag">scenario · ties to card 05 and the clouds grid</span>
-    <h3>Athena breaks after the Hudi upgrade (AWS)</h3>
+    <h3>Athena breaks after the Hudi upgrade</h3>
     <dl>
-     <dt class="sy">Symptom</dt><dd>A Spark ingestion job moves from Hudi 0.14 to 1.x. The next run succeeds, but Athena dashboards on the table start failing or returning odd results.</dd>
-     <dt class="rc">Root cause</dt><dd>The new writer upgraded the table from version 6 to a 1.x table version (new <button type="button" class="term" data-t="timeline">timeline</button> layout, new file naming). Athena's Hudi connector is 0.14.0 or 0.15.0 and AWS says it can't guarantee reading later versions.</dd>
-     <dt class="fx">Fix</dt><dd>Roll the readers forward (for example EMR Trino with Hudi 1.0.2), or pin the writer's table version with <span class="mono">hoodie.write.table.version</span> if your build accepts the old value<button type="button" class="term unv" data-t="u-hv6" aria-label="Unconfirmed">?</button>.</dd>
-     <dt class="pv">Prevention</dt><dd>Treat a writer upgrade as a format migration. Check <span class="mono">hoodie.table.version</span> in <span class="mono">.hoodie/hoodie.properties</span> before and after, and run every reader against a copy first.</dd>
+     <dt class="sy">Symptom</dt><dd>A Spark job moves a Hudi table from 0.14 to 1.x. Athena dashboards fail.</dd>
+     <dt class="rc">Cause</dt><dd>The writer upgraded the table from version 6 to a 1.x version (new <button type="button" class="term" data-t="timeline">timeline</button> layout). Athena's connector is 0.14.0 or 0.15.0 and AWS says it can't guarantee later versions.</dd>
+     <dt class="fx">Fix</dt><dd>Move readers forward (for example EMR Trino with Hudi 1.0.2), or pin <span class="mono">hoodie.write.table.version</span> if your build accepts the old value<button type="button" class="term unv" data-t="u-hv6" aria-label="Unconfirmed">?</button>. Check <span class="mono">hoodie.table.version</span> before and after any writer upgrade.</dd>
     </dl>
    </li>
    <li class="ic" style="--b:var(--ic);--t:var(--ic-d)">
-    <span class="tag">scenario · ties to beat 3</span>
     <h3>Iceberg CDC table slows from 3 s to 3 min</h3>
     <dl>
-     <dt class="sy">Symptom</dt><dd>A Flink job upserts change data into an Iceberg v2 table. Queries that took seconds in week one take minutes by week six. Nothing errors.</dd>
-     <dt class="rc">Root cause</dt><dd>The Flink sink writes <button type="button" class="term" data-t="eqdel">equality deletes</button>: cheap to write, but every scan must join data against them. Nobody scheduled compaction, so millions of delete rows piled up.</dd>
-     <dt class="fx">Fix</dt><dd>Compact, then expire old snapshots so the delete files can go:</dd>
+     <dt class="sy">Symptom</dt><dd>Flink upserts into an Iceberg v2 table. Queries take minutes by week six.</dd>
+     <dt class="rc">Cause</dt><dd><button type="button" class="term" data-t="eqdel">Equality deletes</button> are cheap to write but every scan joins against them, and nobody scheduled compaction.</dd>
+     <dt class="fx">Fix</dt><dd>Compact, then expire snapshots. Schedule compaction from day one and alert on delete-file count.</dd>
     </dl>
-    <div class="snip"><button class="cp" type="button" data-copy="ic3">Copy</button><pre id="ic3">SELECT COUNT(*) AS delete_files, SUM(record_count) AS deleted_rows FROM cat.db.orders.delete_files;
-CALL cat.system.rewrite_data_files(table =&gt; 'db.orders', options =&gt; map('delete-file-threshold', '1'));
-CALL cat.system.expire_snapshots(table =&gt; 'db.orders', older_than =&gt; TIMESTAMP '2026-12-01 00:00:00');</pre></div>
-    <p class="plain"><strong>In plain words:</strong> count the delete debt, rewrite every file that has any delete attached, then drop the old snapshots that still reference the delete files.</p>
-    <dl><dt class="pv">Prevention</dt><dd>Schedule compaction from day one, or use managed maintenance (S3 Tables, Lakehouse runtime catalog). Alert on the delete-file count. Plan a move to v3 DV-based writers: the v4 draft forbids writing new equality deletes.</dd></dl>
    </li>
   </ol>
  </div>
@@ -1166,7 +1142,7 @@ CALL cat.system.expire_snapshots(table =&gt; 'db.orders', older_than =&gt; TIMES
  <div class="wrapc">
   <p class="kick" style="--c:var(--up)"><span class="dot"></span>Six questions</p>
   <h2 id="h-xquiz">Check yourself</h2>
-  <p class="sent">Each tests a mechanism, not a number. Pick an answer to see why it's right or wrong.</p>
+  <p class="sent">Pick an answer to see why.</p>
   <div class="qz" id="xqz"></div>
   <div class="qbar">
    <p class="qscore" id="xqs" role="status" aria-live="polite">Score 0 / 6</p>
@@ -1179,67 +1155,60 @@ CALL cat.system.expire_snapshots(table =&gt; 'db.orders', older_than =&gt; TIMES
 <section class="xs w" id="interview" aria-labelledby="h-xiv">
  <div class="wrapc">
   <p class="kick" style="--c:var(--tb)"><span class="dot"></span>Design reviews and interviews</p>
-  <h2 id="h-xiv">Architect and interview questions</h2>
-  <p class="sent">Questions where the answer is a trade-off. Try yours first, then open the model answer.</p>
+  <h2 id="h-xiv">Brightcart design reviews</h2>
+  <p class="sent">Five Brightcart trade-offs. Answer first, then open the model answer.</p>
   <div class="iv">
    <details>
-    <summary>All four formats need "one atomic metadata write". Compare what each relies on, and which assumptions break on plain S3.</summary>
+    <summary>Brightcart lands tables on plain S3. Which atomic-commit assumption breaks for each format?</summary>
     <div class="ans">
-     <p><b>They all need a compare-and-swap somewhere; they differ in whether the object store or a separate service provides it.</b></p>
+     <p><b>Each needs a compare-and-swap; they differ in who provides it.</b></p>
      <ul>
-      <li><b>Iceberg:</b> the catalog swaps the metadata pointer (REST, Glue, Hive lock, JDBC). The store only needs to hold immutable files. The Hadoop catalog relies on atomic rename and is unsafe on S3 and GCS.</li>
-      <li><b>Delta:</b> put-if-absent on <span class="mono">_delta_log/N.json</span>. S3 has it since <span class="mono">If-None-Match: *</span> (Aug 2024); older setups need the DynamoDB LogStore. Without either, two writers both "win" and one commit vanishes.</li>
-      <li><b>Hudi:</b> a lock provider plus publishing the completed instant inside the lock. Single-writer needs no lock. The filesystem-based lock provider isn't supported on S3 or GCS; use DynamoDB, ZooKeeper, HMS or the storage-based provider.</li>
-      <li><b>Paimon:</b> publishing <span class="mono">snapshot-N+1</span> by atomic rename (HDFS), conditional create, a REST catalog commit API, or a Hive/JDBC lock. Its docs warn not to assume object-store rename has HDFS semantics.</li>
-      <li>On plain S3 the safe defaults are: Iceberg with a real catalog, Delta on a version that uses conditional writes, Hudi with a proper lock provider and <span class="mono">failed.writes=LAZY</span>, Paimon with a catalog lock or REST catalog.</li>
+      <li><b>Iceberg:</b> the catalog swaps the pointer (REST, Glue, JDBC). The Hadoop catalog relies on atomic rename: unsafe on S3.</li>
+      <li><b>Delta:</b> put-if-absent on <span class="mono">N.json</span>. S3 supports <span class="mono">If-None-Match: *</span>; older setups need the DynamoDB LogStore.</li>
+      <li><b>Hudi:</b> a lock provider (DynamoDB, ZooKeeper, HMS), not the filesystem one. <b>Paimon:</b> a catalog lock or REST catalog; don't assume rename is atomic.</li>
      </ul>
     </div>
    </details>
    <details>
-    <summary>You ingest 50k upserts per second of MySQL CDC and need sub-minute freshness for Trino and BigQuery. Pick a format and catalog.</summary>
+    <summary>MySQL CDC at 50k upserts a second, sub-minute freshness, read by Trino and BigQuery. Pick a format.</summary>
     <div class="ans">
-     <p><b>A Flink-first merge-on-read writer for ingestion, with Iceberg as the read interface, and an honest freshness budget for the BigQuery side.</b></p>
+     <p><b>Paimon ingests, Iceberg is the read interface.</b></p>
      <ul>
-      <li><b>Paimon</b> fits the write side: an LSM per bucket absorbs upserts as small L0 files each checkpoint, fixed buckets let several jobs write, and the <span class="mono">lookup</span> changelog producer gives downstream Flink full before/after rows.</li>
-      <li>Trino can read Paimon directly. BigQuery would read Paimon's Iceberg publication, and that's the catch: for primary-key tables without DVs, Iceberg readers see only fully compacted files; with v3 DVs they see files above L0. Freshness there equals compaction cadence, not checkpoint cadence. Verify the BigQuery path end to end before you promise it.</li>
-      <li>Alternative: <b>Iceberg</b> directly with Flink upserts. Simpler for BigQuery, but equality deletes pile up, so you need aggressive compaction or managed maintenance, and a move to DVs.</li>
-      <li>Whichever you pick: one catalog, compaction as a first-class job with alerts on sorted runs or delete files, and snapshot expiry tuned so long queries don't lose files.</li>
+      <li>Paimon: an LSM per bucket absorbs upserts as small L0 files each checkpoint; fixed buckets let several jobs write.</li>
+      <li>BigQuery reads Paimon's Iceberg publication: primary-key tables show only compacted files (or files above L0 with v3 DVs). Freshness equals compaction cadence. Verify end to end.</li>
+      <li>Alternative: Iceberg with Flink upserts; compact aggressively.</li>
      </ul>
     </div>
    </details>
    <details>
     <summary>When would you choose Hudi's record-level index over a bucket index?</summary>
     <div class="ans">
-     <p><b>Record index when keys are unpredictable or move between partitions; bucket index when you want zero lookup cost and lock-free concurrency.</b></p>
+     <p><b>Record index when keys move; bucket index for zero lookup cost.</b></p>
      <ul>
-      <li><b>Write cost:</b> the bucket index is <span class="mono">hash(key) mod N</span>, no lookup at all. The record index is a lookup in the metadata table's <span class="mono">record_index</span> partition, cheap per key but it must be maintained on every commit.</li>
-      <li><b>Moving keys:</b> if a record's partition value can change (an order moves from <span class="mono">dt=12-06</span> to <span class="mono">dt=12-07</span>), you need a global index to keep the key unique table-wide: <span class="mono">GLOBAL_RECORD_LEVEL_INDEX</span>. A partition-level bucket index can't see the old copy.</li>
-      <li><b>Skew and sizing:</b> a fixed bucket count can leave hot or tiny file groups as data grows; consistent hashing (MOR only) can resize. The record index adapts to whatever file groups exist.</li>
-      <li><b>Concurrency:</b> non-blocking concurrency control (NBCC) needs MOR plus a simple or partition-level bucket index. If several writers must hit the same file groups, that alone can decide it.</li>
+      <li>Bucket index is <span class="mono">hash(key) mod N</span>, no lookup. Record index is a metadata-table lookup maintained on every commit.</li>
+      <li>If an order moves from <span class="mono">dt=12-06</span> to <span class="mono">dt=12-07</span>, you need <span class="mono">GLOBAL_RECORD_LEVEL_INDEX</span>.</li>
      </ul>
     </div>
    </details>
    <details>
-    <summary>Databricks on Azure and BigQuery on GCP must share the same tables. Design the format and catalog strategy.</summary>
+    <summary>Finance runs Databricks on Azure; BigQuery on GCP must read the same tables. Design the strategy.</summary>
     <div class="ans">
-     <p><b>Pick one writer per table and one authoritative catalog; expose everything else read-only.</b></p>
+     <p><b>One writer per table, one authoritative catalog, everything else read-only.</b></p>
      <ul>
-      <li><b>Option A, Delta + UniForm:</b> Databricks writes Delta natively; BigQuery reads the Iceberg view through Unity Catalog's Iceberg REST endpoint. Cost: UniForm's IcebergCompatV2 needs DVs off, so updates are copy-on-write, and the Iceberg side is read-only.</li>
-      <li><b>Option B, managed Iceberg in Unity Catalog:</b> native Iceberg (DBR 16.4 LTS+), external engines can read and write via UC's REST endpoint. External writers must use CoW or v3 DVs. Check GA status for your region first.</li>
-      <li><b>Option C, GCP as the home:</b> BigQuery-managed Iceberg tables in the Lakehouse runtime catalog, with Databricks reading through federation. Pick this if most writes happen in BigQuery.</li>
-      <li>Rule to enforce: each table has exactly one writing platform, and nobody writes through secondary metadata (UniForm's Iceberg, Paimon's publication). Plan for cross-cloud egress on every read, and keep data in the writer's region.</li>
+      <li><b>Delta + UniForm:</b> BigQuery reads the Iceberg view via Unity Catalog's REST endpoint; IcebergCompatV2 needs DVs off, so updates are copy-on-write.</li>
+      <li><b>Managed Iceberg in Unity Catalog</b> (DBR 16.4 LTS+): external writers use CoW or v3 DVs.</li>
+      <li>Nobody writes through secondary metadata. Budget cross-cloud egress.</li>
      </ul>
     </div>
    </details>
    <details>
-    <summary>CoW vs MoR vs deletion vectors for a table with 2% daily row churn and heavy dashboard reads. Estimate the trade and set a compaction plan.</summary>
+    <summary>2% daily row churn spread across files, heavy dashboards. CoW, MoR or deletion vectors?</summary>
     <div class="ans">
-     <p><b>Churn spread evenly across files is the worst case for copy-on-write; deletion vectors plus scheduled compaction usually win.</b></p>
+     <p><b>Even churn is the worst case for copy-on-write; deletion vectors plus scheduled compaction usually win.</b></p>
      <ul>
-      <li><b>Copy-on-write:</b> if 2% of rows touch most files, you rewrite most of the table every day: write amplification near 50×, but reads stay clean. Fine only when changes cluster in a few files or partitions.</li>
-      <li><b>Deletion vectors:</b> you write about 2% of rows plus tiny bitmaps; each read applies one bitmap per file. Read overhead is small until bitmaps are dense or many small 1-row files pile up.</li>
-      <li><b>Log-based MoR (Hudi logs, Paimon L0, Iceberg equality deletes):</b> cheapest writes, but reads merge by key. Dashboards feel it first.</li>
-      <li><b>Plan:</b> DVs on, compaction daily (or when DV'd rows pass a few percent of a file), clustering or sort order on dashboard filter columns, snapshot expiry after compaction so old files actually go. Measure files read per query before and after.</li>
+      <li><b>CoW:</b> most files rewritten daily; reads stay clean.</li>
+      <li><b>DVs:</b> about 2% of rows plus tiny bitmaps. <b>Log-based MoR:</b> cheapest writes, but dashboards pay in merges.</li>
+      <li><b>Plan:</b> DVs on, compact daily, expire snapshots.</li>
      </ul>
     </div>
    </details>
@@ -1272,41 +1241,15 @@ orders/dt=2026-12-07/.&lt;fileId&gt;_&lt;requestedTime&gt;.log.&lt;version&gt;_&
 orders/dt=2026-12-07/bucket-0/data-&lt;uuid&gt;-0.parquet
 orders/manifest/manifest-list-&lt;uuid&gt;-0
 orders/snapshot/snapshot-1   (+ EARLIEST and LATEST hints)</pre></div>
-     <p class="plain"><strong>In plain words:</strong> data files look alike everywhere; the metadata folder is what makes each format. Hudi instant times are 17 digits, <span class="mono">yyyyMMddHHmmssSSS</span>. A Paimon primary-key file also stores <span class="mono">_KEY_</span>, <span class="mono">_SEQUENCE_NUMBER</span> and <span class="mono">_VALUE_KIND</span> columns.</p>
+     <p class="plain">Data files look alike; the metadata folder makes each format. Hudi instant times are 17 digits.</p>
     </section>
     <section>
      <h3>Commit protocols and what the loser does</h3>
      <ul>
-      <li><b>Iceberg:</b> catalog CAS from <span class="mono">metadata-N</span> to <span class="mono">N+1</span>. The loser re-reads, re-validates its filter against new files (serializable by default, or snapshot isolation), and retries up to 4 times.</li>
-      <li><b>Delta:</b> create <span class="mono">N.json</span> only if absent. The loser reads the commits it missed, runs conflict checks on files it read and wrote, and tries <span class="mono">N+1</span>.</li>
-      <li><b>Hudi:</b> take the lock, collect the concurrent set (actions completed after this writer's snapshot), abort if any touched the same file groups or a compaction/clustering was planned on them, update the metadata table, publish the completed instant, release.</li>
-      <li><b>Paimon:</b> publish <span class="mono">snapshot-N+1</span>. The loser reloads the latest snapshot, re-validates file changes and tries again. Two compactors replacing the same file is a file conflict, rejected rather than retried.</li>
-     </ul>
-    </section>
-    <section>
-     <h3>How a writer finds the row to update</h3>
-     <ul>
-      <li><b>Iceberg and Delta:</b> no record index. Writers prune with partition values and min/max stats, then scan candidate files with a join. Sort orders and liquid clustering tighten pruning.</li>
-      <li><b>Hudi:</b> <span class="mono">hoodie.index.type</span>. BLOOM (bloom filters + key ranges), SIMPLE (join with keys from candidate files), RECORD_LEVEL_INDEX and GLOBAL_RECORD_LEVEL_INDEX (1.1.0+, in the metadata table), BUCKET (hash mod N, no lookup), HBASE. Global variants keep keys unique across partitions.</li>
-      <li><b>Paimon:</b> the bucket is the index. Fixed: <span class="mono">hash(bucket-key) % N</span>. Dynamic (<span class="mono">bucket = -1</span>): a key-to-bucket hash index, one writer per partition. Postpone (<span class="mono">-2</span>) assigns buckets later. Cross-partition upsert keeps a global key index with a TTL.</li>
-     </ul>
-    </section>
-    <section>
-     <h3>Concurrency side by side</h3>
-     <ul>
-      <li>Default model: Iceberg <button type="button" class="term" data-t="occ">OCC</button> with validation · Delta OCC · Hudi single writer · Paimon OCC.</li>
-      <li>Conflict granularity: Iceberg files matching the operation's filter · Delta files read and written (row-level on Databricks with DVs, DBR 14.2+) · Hudi file groups · Paimon snapshot ID plus file-level checks.</li>
-      <li>Table services: Iceberg and Delta compaction are ordinary commits that can conflict with writers. Hudi uses MVCC so async compaction, clustering and cleaning don't block writers. Paimon's recommended pattern is <span class="mono">write-only=true</span> writers plus one dedicated compaction job.</li>
-      <li>Lock-free multi-writer exists only in Hudi: <button type="button" class="term" data-t="nbcc">NBCC</button> (1.0+), MOR with a simple or partition-level bucket index.</li>
-     </ul>
-    </section>
-    <section>
-     <h3>Streaming and change feeds</h3>
-     <ul>
-      <li><b>Paimon:</b> Flink-first. Changelog producer <span class="mono">none</span> (default), <span class="mono">input</span>, <span class="mono">lookup</span> (full -U/+U pairs at lookup compaction), <span class="mono">full-compaction</span>. DV tables allow none, input or lookup. <span class="mono">partial-update</span> lets several streams fill different columns of one row.</li>
-      <li><b>Hudi:</b> Spark and Flink writers, MOR plus async compaction for streaming, ordering field picks the winner, incremental and CDC queries with before/after images.</li>
-      <li><b>Iceberg:</b> Flink upserts write equality deletes; Spark MERGE is CoW by default or MoR with DVs on v3.</li>
-      <li><b>Delta:</b> Structured Streaming source and sink, exactly-once via the <span class="mono">txn</span> action, Change Data Feed writes <span class="mono">_change_data/</span>.</li>
+      <li><b>Iceberg:</b> catalog CAS from <span class="mono">metadata-N</span> to <span class="mono">N+1</span>. The loser re-validates against new files and retries up to 4 times.</li>
+      <li><b>Delta:</b> create <span class="mono">N.json</span> only if absent. The loser checks the commits it missed, then tries <span class="mono">N+1</span>.</li>
+      <li><b>Hudi:</b> take the lock, abort if a concurrent action touched the same file groups, update the metadata table, publish the completed instant, release.</li>
+      <li><b>Paimon:</b> publish <span class="mono">snapshot-N+1</span>. The loser reloads, re-validates and retries. Two compactors replacing one file are rejected.</li>
      </ul>
     </section>
     <section>
@@ -1315,42 +1258,9 @@ orders/snapshot/snapshot-1   (+ EARLIEST and LATEST hints)</pre></div>
       <li><b>Delta UniForm:</b> async Iceberg metadata after each commit. Read-only on the Iceberg side; writing through it corrupts the table. IcebergCompatV2 needs DVs off.</li>
       <li><b>Paimon publication</b> (<span class="mono">metadata.iceberg.storage</span>, default <span class="mono">disabled</span>): primary-key tables without DVs expose only top-level files; with v3 DVs and 64-bit bitmaps, files above L0.</li>
       <li><b>Apache XTable 0.5.0:</b> Hudi, Delta and Iceberg in any direction, but only CoW or read-optimized state syncs. Hudi logs and Delta/Iceberg DVs aren't carried. Hudi target writes table version 6 by default. Its docs don't list Paimon as a source<button type="button" class="term unv" data-t="u-xtp" aria-label="Unconfirmed">?</button>.</li>
-      <li><b>OneLake:</b> Delta ↔ Iceberg inside Fabric, Iceberg V2 output, DVs become position deletes, equality deletes fail, one partition spec, identity/temporal transforms only.</li>
+      <li><b>OneLake:</b> Delta ↔ Iceberg inside Fabric, Iceberg V2 output, DVs become position deletes, equality deletes fail.</li>
      </ul>
-     <div class="snip"><button class="cp" type="button" data-copy="sn2">Copy</button><pre id="sn2">sourceFormat: HUDI
-targetFormats:
-  - ICEBERG
-  - DELTA
-datasets:
-  - tableBasePath: file:///tmp/tf-lab/hudi/orders
-    tableName: orders
-    partitionSpec: dt:VALUE</pre></div>
-     <p class="plain"><strong>In plain words:</strong> an XTable dataset config. Run it with the bundled utilities jar (<span class="mono">--datasetConfig cfg.yaml</span>) on a CoW Hudi table, then try the MOR one from the lab and confirm the log-file changes don't appear.</p>
-    </section>
-    <section>
-     <h3>What breaks</h3>
-     <ol>
-      <li>Iceberg Hadoop catalog on S3 or GCS: non-atomic rename lets writers clobber the pointer.</li>
-      <li>Delta, two writers on S3 with the old LogStore: both PUT <span class="mono">N.json</span>, one commit silently lost.</li>
-      <li>Hudi multi-writer without a lock, or with the filesystem lock on S3/GCS; also needs <span class="mono">failed.writes=LAZY</span> or one writer's rollback deletes another's files.</li>
-      <li>Hudi read-optimized queries look stale until compaction (default every 5 delta commits).</li>
-      <li>Paimon dynamic bucket with two jobs on one partition: duplicate keys.</li>
-      <li>Paimon rename-based commit on an object store can overwrite a snapshot.</li>
-      <li>Paimon compaction falls behind: writers stall at 8 sorted runs.</li>
-      <li>Iceberg Flink upserts never compacted: equality deletes slow every read.</li>
-      <li>Writing through UniForm's or Paimon's Iceberg metadata corrupts or forks the table.</li>
-      <li>Cleaner, expiry, VACUUM or snapshot expiry deletes files a long query still needs.</li>
-     </ol>
-    </section>
-    <section>
-     <h3>Which one, when</h3>
-     <ul>
-      <li><b>Iceberg</b> when many engines must read and write one table; the <button type="button" class="term" data-t="rest">REST catalog</button> is the common protocol (S3 Tables, Glue, Lakehouse runtime catalog, Polaris, Unity Catalog, OneLake).</li>
-      <li><b>Delta</b> when you live in Databricks or Fabric; UniForm or OneLake cover outside Iceberg readers, read-only.</li>
-      <li><b>Hudi</b> for heavy record-level upserts and deletes from Spark batch or CDC: record and bucket indexes, MOR with async services, NBCC, incremental pulls.</li>
-      <li><b>Paimon</b> for Flink-centric minute-level freshness, partial-update wide tables and changelog streams to downstream jobs.</li>
-      <li>Need Paimon or Hudi data in an Iceberg-only warehouse: keep the native writer and publish Iceberg metadata, accepting read-only access and compaction-bound freshness.</li>
-     </ul>
+     <p class="plain">XTable takes a dataset config (<span class="mono">sourceFormat</span>, <span class="mono">targetFormats</span>, <span class="mono">tableBasePath</span>). Sync a CoW Hudi table, then the lab's MOR one: log-file changes won't appear.</p>
     </section>
    </div>
   </details>
@@ -1648,7 +1558,7 @@ function slideIn(B, sel, dx, dy, t, ms) {
     ${wr('A', y + 12)}${wr('B', y + 64)}${sl(0, y + 12)}${sl(1, y + 46)}${sl(2, y + 80)}
     <g id="b1st${i}"><rect x="772" y="${y + 12}" width="408" height="98" rx="11" fill="${f}" fill-opacity=".5" stroke="${c}" stroke-width="2.5"/>
     <text x="788" y="${y + 32}" class="bh" style="fill:${d}">${l.store}</text>
-    <text id="b1p${i}_0" x="788" y="${y + 56}" class="mt" style="font-size:13px"></text><text id="b1p${i}_1" x="788" y="${y + 78}" class="mt" style="font-size:13px"></text><text id="b1p${i}_2" x="788" y="${y + 100}" class="mt" style="font-size:13px"></text></g>`;
+    <text id="b1p${i}_0" x="788" y="${y + 56}" class="mt" style="font-size:15px"></text><text id="b1p${i}_1" x="788" y="${y + 78}" class="mt" style="font-size:12.5px"></text><text id="b1p${i}_2" x="788" y="${y + 100}" class="mt" style="font-size:15px"></text></g>`;
   });
   svg.insertAdjacentHTML('beforeend', s);
   const fx = S('g', {}, svg); B.fx = fx;
@@ -1726,20 +1636,20 @@ function slideIn(B, sel, dx, dy, t, ms) {
     <text x="34" y="${y + 40}" style="font:850 17px var(--sans);fill:${d}">${l.n}</text><text x="34" y="${y + 64}" style="font:800 13px var(--sans);fill:${d}">${l.m}</text><text x="34" y="${y + 86}" class="lbl">${l.s}</text></g>
     <g id="b2o${i}" class="fade"><rect x="214" y="${y + 8}" width="300" height="104" rx="10" fill="${f}" fill-opacity=".55" stroke="${c}" stroke-width="2"/>
     <text x="224" y="${y + 24}" class="tn" style="font-size:11.5px">${l.file}</text>${rows(214, y, i, `b2o${i}r`, false)}
-    <text id="b2oc${i}" x="224" y="${y + 106}" class="ts">+ 999,997 more rows · 128 MiB</text></g>
+    <text id="b2oc${i}" x="224" y="${y + 106}" class="ts" style="font-size:10.5px">+ 999,997 more rows · 128 MiB</text></g>
     <text id="b2x${i}" x="934" y="${y + 106}" class="ts"></text>
     <text x="934" y="${y + 28}" class="lbl">written by this UPDATE</text><text id="b2v${i}" x="934" y="${y + 58}" style="font:850 24px var(--sans);font-variant-numeric:tabular-nums"></text>
     <text id="b2c${i}a" x="934" y="${y + 80}" style="font:700 12.5px var(--sans);fill:#334155"></text><text id="b2c${i}b" x="934" y="${y + 97}" class="ts"></text>`;
   });
   /* new pieces */
   const y0 = Y(0), y1 = Y(1), y2 = Y(2), y3 = Y(3);
-  s += `<g id="b2n0" class="sh fade"><rect x="560" y="${y0 + 8}" width="300" height="104" rx="10" fill="#ffe4e6" stroke="#e11d48" stroke-width="2.4"/><text x="570" y="${y0 + 24}" class="tn" style="font-size:11.5px">00000-1-8d2e…-00001.parquet</text>${rows(560, y0, 0, 'b2n0r', true)}<text x="570" y="${y0 + 106}" style="font:700 12px var(--sans);fill:#9f1239">all 1,000,000 rows written again</text></g>
-  <g id="b2n1a" class="sh fade"><rect x="560" y="${y1 + 12}" width="340" height="40" rx="9" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/><text x="572" y="${y1 + 29}" class="tn" style="font-size:11.5px">part-00000-61b0….c000.snappy.parquet</text><text x="572" y="${y1 + 45}" class="ts">1 row: id 3 · closed</text></g>
-  <g id="b2n1b" class="sh fade"><rect x="560" y="${y1 + 62}" width="340" height="40" rx="9" fill="#fce7f3" stroke="#be185d" stroke-width="2"/><text x="572" y="${y1 + 79}" class="tn" style="font-size:11.5px;fill:#831843">deletion_vector_d2c6….bin</text><text x="572" y="${y1 + 95}" class="ts" style="fill:#831843">Roaring bitmap {2} on part-00000-4e1c…</text></g>
-  <g id="b2n2" class="sh fade"><rect x="560" y="${y2 + 12}" width="340" height="46" rx="9" fill="#fff7ed" stroke="#c2410c" stroke-width="2" stroke-dasharray="6 3"/><text x="572" y="${y2 + 30}" class="tn" style="font-size:11.5px">.3f2a…-0_20261207102000999.log.1_0-20-55</text><text x="572" y="${y2 + 48}" class="ts">data block: id 3 → closed</text></g>
+  s += `<g id="b2n0" class="sh fade"><rect x="560" y="${y0 + 8}" width="300" height="104" rx="10" fill="#ffe4e6" stroke="#e11d48" stroke-width="2.4"/><text x="570" y="${y0 + 24}" class="tn" style="font-size:15px">00000-1-8d2e…-00001.parquet</text>${rows(560, y0, 0, 'b2n0r', true)}<text x="570" y="${y0 + 106}" style="font:700 12px var(--sans);fill:#9f1239">all 1,000,000 rows written again</text></g>
+  <g id="b2n1a" class="sh fade"><rect x="560" y="${y1 + 12}" width="340" height="40" rx="9" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/><text x="572" y="${y1 + 29}" class="tn" style="font-size:15px">part-00000-61b0….c000.snappy.parquet</text><text x="572" y="${y1 + 45}" class="ts">1 row: id 3 · closed</text></g>
+  <g id="b2n1b" class="sh fade"><rect x="560" y="${y1 + 62}" width="340" height="40" rx="9" fill="#fce7f3" stroke="#be185d" stroke-width="2"/><text x="572" y="${y1 + 79}" class="tn" style="font-size:15px;fill:#831843">deletion_vector_d2c6….bin</text><text x="572" y="${y1 + 95}" class="ts" style="fill:#831843">Roaring bitmap {2} on part-00000-4e1c…</text></g>
+  <g id="b2n2" class="sh fade"><rect x="560" y="${y2 + 12}" width="340" height="46" rx="9" fill="#fff7ed" stroke="#c2410c" stroke-width="2" stroke-dasharray="6 3"/><text x="572" y="${y2 + 30}" class="tn" style="font-size:13.5px">.3f2a…-0_20261207102000999.log.1_0-20-55</text><text x="572" y="${y2 + 48}" class="ts">data block: id 3 → closed</text></g>
   <path id="b2n2l" class="sh fade" d="M514 ${y2 + 40} L560 ${y2 + 35}" stroke="#c2410c" stroke-width="2" stroke-dasharray="4 3"/>
   <text id="b2n2t" class="sh fade" x="572" y="${y2 + 84}" style="font:700 12px var(--sans);fill:#065f46">same file group 3f2a…-0 · base untouched</text>
-  <g id="b2n3" class="sh fade"><rect x="560" y="${y3 + 12}" width="340" height="46" rx="9" fill="#ede9fe" stroke="#6d28d9" stroke-width="2"/><text x="572" y="${y3 + 30}" class="tn" style="font-size:11.5px">L0 · bucket-0/data-77fa…-0.parquet</text><text x="572" y="${y3 + 48}" class="ts">_SEQUENCE_NUMBER 4 · +I · id 3 → closed</text></g>
+  <g id="b2n3" class="sh fade"><rect x="560" y="${y3 + 12}" width="340" height="46" rx="9" fill="#ede9fe" stroke="#6d28d9" stroke-width="2"/><text x="572" y="${y3 + 30}" class="tn" style="font-size:15px">L0 · bucket-0/data-77fa…-0.parquet</text><text x="572" y="${y3 + 48}" class="ts">_SEQUENCE_NUMBER 4 · +I · id 3 → closed</text></g>
   <text id="b2n3t" class="sh fade" x="572" y="${y3 + 84}" style="font:700 12px var(--sans);fill:#3b0764">bucket-0 now has 2 sorted runs: L0 + L5</text>`;
   svg.insertAdjacentHTML('beforeend', s);
   B.fx = S('g', {}, svg);
@@ -1781,7 +1691,7 @@ function slideIn(B, sel, dx, dy, t, ms) {
   ]);
   const B = { scene: sc, R: runner(), code };
   const X = [12, 408, 804];
-  const chip = (id, x, y, w, h, fill, stroke, t1, extra) => `<g id="${id}" class="fade"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="${fill}" stroke="${stroke}" stroke-width="2"${extra || ''}/><text x="${x + 10}" y="${y + h / 2 + 4}" class="tn" style="font-size:11.5px">${t1}</text></g>`;
+  const chip = (id, x, y, w, h, fill, stroke, t1, extra) => `<g id="${id}" class="fade"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="${fill}" stroke="${stroke}" stroke-width="2"${extra || ''}/><text x="${x + 10}" y="${y + h / 2 + 4}" class="tn" style="font-size:13.5px">${t1}</text></g>`;
   let s = '';
   X.forEach(x => { s += `<rect x="${x}" y="10" width="384" height="450" rx="14" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>`; });
   /* Hudi panel */
@@ -1792,7 +1702,7 @@ function slideIn(B, sel, dx, dy, t, ms) {
   ${chip('b3h2', x + 46, 142, 322, 24, '#fff7ed', '#c2410c', '.log.2 · delete id 2', ' stroke-dasharray="5 3"')}
   ${chip('b3h3', x + 46, 172, 322, 24, '#fff7ed', '#c2410c', '.log.3 · id 7 → paid', ' stroke-dasharray="5 3"')}
   <path id="b3ha" class="sh fade" d="M${x + 192} 204 L${x + 192} 236 M${x + 184} 228 L${x + 192} 238 L${x + 200} 228" fill="none" stroke="#047857" stroke-width="2.6"/>
-  <g id="b3h4" class="sh fade"><rect x="${x + 16}" y="242" width="352" height="34" rx="8" fill="#d1fae5" stroke="#047857" stroke-width="2.4"/><text x="${x + 26}" y="264" class="tn" style="font-size:11.5px">3f2a…-0_0-31-77_20261207110000500.parquet</text></g>
+  <g id="b3h4" class="sh fade"><rect x="${x + 16}" y="242" width="352" height="34" rx="8" fill="#d1fae5" stroke="#047857" stroke-width="2.4"/><text x="${x + 26}" y="264" class="tn" style="font-size:13.5px">3f2a…-0_0-31-77_20261207110000500.parquet</text></g>
   <text id="b3ht1" class="sh fade" x="${x + 16}" y="304" style="font:600 11.5px var(--mono);fill:#7c2d12">20261207110000500.compaction.requested</text>
   <text id="b3ht2" class="sh fade" x="${x + 16}" y="326" style="font:700 11.5px var(--mono);fill:#047857">20261207110000500_20261207110004321.commit</text>
   <text x="${x + 16}" y="364" class="lbl">files a snapshot read opens</text><text id="b3hc" x="${x + 16}" y="400" class="big">4</text>
@@ -1803,7 +1713,7 @@ function slideIn(B, sel, dx, dy, t, ms) {
   for (let j = 0; j < 6; j++) { const y = 56 + j * 34; s += `<text x="${x + 16}" y="${y + 20}" class="lbl">L${j}</text><rect x="${x + 44}" y="${y}" width="326" height="28" rx="6" fill="#faf5ff" stroke="#e9d5ff"/>`; }
   for (let k = 0; k < 5; k++) s += chip('b3p' + k, x + 50 + k * 63, 59, 56, 22, '#fae8ff', '#a21caf', 'L0 #' + (k + 1));
   s += chip('b3p5', x + 50, 229, 314, 22, '#f5d0fe', '#a21caf', 'data-ca1c…-0.parquet · L5');
-  s += `<g id="b3p6" class="sh fade"><rect x="${x + 50}" y="229" width="314" height="22" rx="7" fill="#d1fae5" stroke="#047857" stroke-width="2.4"/><text x="${x + 60}" y="244" class="tn" style="font-size:11.5px">data-e04b…-0.parquet · L5</text></g>
+  s += `<g id="b3p6" class="sh fade"><rect x="${x + 50}" y="229" width="314" height="22" rx="7" fill="#d1fae5" stroke="#047857" stroke-width="2.4"/><text x="${x + 60}" y="244" class="tn" style="font-size:15px">data-e04b…-0.parquet · L5</text></g>
   <text x="${x + 16}" y="286" class="lbl">sorted runs in bucket-0</text><text id="b3pc" x="${x + 16}" y="322" class="big">6</text>
   <g id="b3pi"><rect id="b3pir" x="${x + 16}" y="340" width="352" height="64" rx="10" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4"/><text x="${x + 30}" y="362" style="font:800 12.5px var(--sans);fill:#334155">Iceberg readers (metadata.iceberg.storage)</text><text id="b3pit" x="${x + 30}" y="384" class="ts">see only top-level files: change not visible yet</text><text id="b3pit2" x="${x + 30}" y="398" class="ts"></text></g>
   <text x="${x + 16}" y="432" class="ts">primary-key table without deletion vectors;</text><text x="${x + 16}" y="448" class="ts">writers stall at 8 sorted runs (stop trigger)</text>`;
@@ -1814,7 +1724,7 @@ function slideIn(B, sel, dx, dy, t, ms) {
   ${chip('b3d2', x + 16, 108, 168, 26, '#ccfbf1', '#0f766e', 'part-C · 1 row')}
   ${chip('b3d1', x + 196, 108, 172, 26, '#fce7f3', '#be185d', 'DV bitmap {2} on A')}
   <path id="b3da" class="sh fade" d="M${x + 192} 144 L${x + 192} 176 M${x + 184} 168 L${x + 192} 178 L${x + 200} 168" fill="none" stroke="#047857" stroke-width="2.6"/>
-  <g id="b3d3" class="sh fade"><rect x="${x + 16}" y="184" width="352" height="40" rx="8" fill="#d1fae5" stroke="#047857" stroke-width="2.4"/><text x="${x + 26}" y="209" class="tn" style="font-size:11.5px">part-D · 1,000,000 rows · no DV</text></g>
+  <g id="b3d3" class="sh fade"><rect x="${x + 16}" y="184" width="352" height="40" rx="8" fill="#d1fae5" stroke="#047857" stroke-width="2.4"/><text x="${x + 26}" y="209" class="tn" style="font-size:15px">part-D · 1,000,000 rows · no DV</text></g>
   <text x="${x + 16}" y="262" class="lbl">files + DVs a read opens</text><text id="b3dc" x="${x + 16}" y="298" class="big">3</text>
   <text id="b3dn1" class="sh fade" x="${x + 16}" y="330" style="font:700 12.5px var(--sans);fill:#334155">Delta commit: dataChange = false,</text>
   <text id="b3dn2" class="sh fade" x="${x + 16}" y="348" style="font:700 12.5px var(--sans);fill:#334155">so streaming readers skip it</text>
@@ -2273,7 +2183,7 @@ $$('[data-copy]').forEach(b => b.addEventListener('click', () => {
   const WL = {
     bi: { n: 'BI dashboards', d: 'One nightly job appends. Dashboards filter on yesterday. Updates are rare.', writers: 1, upd: false },
     cdc: { n: 'CDC upserts', d: 'One stream applies database changes every few minutes, mostly updates to recent rows.', writers: 1, upd: true },
-    multi: { n: 'Two pipelines', d: 'A live job and a backfill job write the same table at the same time.', writers: 2, upd: true },
+    multi: { n: 'Two pipelines', d: 'Brightcart: a live job and a backfill job write the same table at the same time.', writers: 2, upd: true },
     share: { n: 'Shared with a warehouse', d: 'Your engine writes and updates. An engine that only reads Iceberg must see the same rows.', writers: 1, upd: true, share: true }
   };
   const DEF = { w: 'bi', f: 'iceberg', m: 'cow', c: 7, p: 'none', e: false, cat: 'file', iop: 'off' };
@@ -2282,19 +2192,19 @@ $$('[data-copy]').forEach(b => b.addEventListener('click', () => {
   /* ---- knob cards ---- */
   const KN = [
     { id: 'f', pal: IX, focus: 'commit', name: 'Table format',
-      means: () => 'Which metadata machine sits on top of the same Parquet files.',
+      means: () => 'The metadata machine over the same Parquet files.',
       key: () => 'CREATE TABLE … USING iceberg | delta | hudi | paimon',
-      def: () => 'No neutral default. Platforms pick for you: Databricks and Fabric create Delta; S3 Tables and BigQuery-managed Iceberg tables (BigQuery tables for Apache Iceberg) are Iceberg; native BigQuery tables are neither.',
+      def: () => 'No neutral default. Databricks and Fabric create Delta; S3 Tables and BigQuery-managed Iceberg tables are Iceberg.',
       turn: 'Many engines write → Iceberg. One platform → Delta. Spark upserts with indexes → Hudi. Flink streaming → Paimon.',
       bite: 'Switching later means a migration. An interop layer gives other engines a read-only view, never a second writer.' },
     { id: 'm', pal: TI, focus: 'zoom', name: 'Row-level change strategy',
-      means: () => `Does an UPDATE rewrite the whole file (${T('cow', 'copy-on-write')}), or write a small change file that readers merge (${T('mor', 'merge-on-read')}, ${T('dv', 'deletion vectors')})?`,
+      means: () => `Rewrite the file (${T('cow', 'copy-on-write')}) or write a change file readers merge (${T('mor', 'merge-on-read')}, ${T('dv', 'deletion vectors')})?`,
       key: f => ({ iceberg: "write.update.mode, write.delete.mode, write.merge.mode = 'merge-on-read'. DVs need 'format-version' = '3'", delta: "delta.enableDeletionVectors = true", hudi: "hoodie.table.type = MERGE_ON_READ (SQL: type = 'mor'). Can't change between writes", paimon: "deletion-vectors.enabled = true for merge-on-write. full-compaction.delta-commits = 1 for copy-on-write style" })[f],
       def: f => ({ iceberg: 'copy-on-write for all three. format-version = 2', delta: 'Off in open source unless you set it. Databricks (new tables, by default) and Fabric Runtime 2.0 turn it on', hudi: 'COPY_ON_WRITE', paimon: 'Merge-on-read. deletion-vectors.enabled = false' })[f],
       turn: 'Frequent small updates or deletes on big files. Stay copy-on-write for append-mostly tables read by many engines.',
       bite: 'Merge-on-read with no compaction: every read merges more change files. Some interop layers can\'t see change files at all.' },
     { id: 'c', pal: OK, focus: 'saw', name: 'Compaction cadence',
-      means: () => `How many commits of change files may pile up before ${T('compaction', 'compaction')} folds them back into clean files.`,
+      means: () => `Commits of change files allowed to pile up before ${T('compaction', 'compaction')}.`,
       key: f => ({ iceberg: 'CALL system.rewrite_data_files(…) and rewrite_position_delete_files(…): you schedule them', delta: 'OPTIMIZE, REORG TABLE … APPLY (PURGE): you schedule them', hudi: 'hoodie.compact.inline.max.delta.commits (with hoodie.compact.inline = true, or async)', paimon: 'num-sorted-run.compaction-trigger. Writers stall at num-sorted-run.stop-trigger' })[f],
       def: f => ({ iceberg: 'Never in open source. S3 Tables and Glue optimizers can run it for you', delta: 'Never in open source. Databricks predictive optimization and Fabric maintenance can run it', hudi: '5 delta commits. hoodie.compact.inline = false; streaming writers compact async by default', paimon: '5 sorted runs. stop-trigger = compaction-trigger + 3' })[f],
       turn: 'Lower it when reads slow down. Raise it when compaction eats your write budget.',
@@ -2306,23 +2216,23 @@ $$('[data-copy]').forEach(b => b.addEventListener('click', () => {
       turn: 'Match the column your filters use, at a grain where each partition still holds large files.',
       bite: () => `Too coarse: queries open everything. Too fine: ${T('smallfiles', 'small files')} and slower planning.` },
     { id: 'e', pal: IC, focus: 'grid', name: 'Partition evolution',
-      means: () => 'The table started with month partitions. At day 60 you switch to the grain above. What does that cost?',
-      key: f => ({ iceberg: 'ALTER TABLE t REPLACE PARTITION FIELD … WITH day(ts) (needs the Iceberg SQL extensions)', delta: "Rewrite with mode overwrite + overwriteSchema = true, or recreate as liquid-clustered (CREATE OR REPLACE TABLE t CLUSTER BY (cols) AS SELECT …). After that, ALTER TABLE t CLUSTER BY changes keys without a rewrite", hudi: 'No in-place change: rewrite into a table with the new partition path field', paimon: 'No in-place change: rewrite into a table with the new PARTITIONED BY' })[f],
+      means: () => 'Month partitions at first; at day 60 you switch grain. Cost?',
+      key: f => ({ iceberg: 'ALTER TABLE t REPLACE PARTITION FIELD … WITH day(ts) (needs the Iceberg SQL extensions)', delta: "Rewrite with overwriteSchema = true, or recreate as liquid-clustered; then ALTER TABLE t CLUSTER BY changes keys without a rewrite", hudi: 'No in-place change: rewrite into a table with the new partition path field', paimon: 'No in-place change: rewrite into a table with the new PARTITIONED BY' })[f],
       def: () => 'Layout fixed at create time',
       turn: 'The data outgrew the old grain, or the main filter changed.',
       bite: () => `Outside Iceberg it's a full rewrite. With Iceberg ${T('partevo', 'partition evolution')}, old files keep the old grain, so queries on old days still open a month.` },
     { id: 'cat', pal: UP, focus: 'commit', name: 'Commit coordinator',
-      means: () => `What keeps the ${T('commitpoint', 'commit point')} atomic when two writers race: the storage alone, or a ${T('catalog', 'catalog')} or lock service.`,
+      means: () => `What keeps the ${T('commitpoint', 'commit point')} atomic: storage alone, or a ${T('catalog', 'catalog')} or lock service.`,
       key: f => ({ iceberg: 'spark.sql.catalog.<name>.type = hadoop, or rest | glue | hive | jdbc | nessie', delta: 'spark.delta.logStore.s3.impl = io.delta.storage.S3DynamoDBLogStore (S3, more than one cluster)', hudi: 'hoodie.write.concurrency.mode = OPTIMISTIC_CONCURRENCY_CONTROL, hoodie.write.lock.provider, hoodie.cleaner.policy.failed.writes = LAZY', paimon: 'Hive or JDBC catalog with lock.enabled, or a REST catalog' })[f],
       def: f => ({ iceberg: 'Unset falls back to hive (HiveCatalog with a metastore lock). Hadoop catalog only if you set type = hadoop', delta: 'Default S3 LogStore: concurrent writes must come from one Spark driver', hudi: 'SINGLE_WRITER. Failed-write cleaning EAGER', paimon: 'lock.enabled unset: on for object stores in Hive and JDBC catalogs' })[f],
       turn: 'Before a second job, cluster or engine writes the same table.',
-      bite: () => `Storage alone with two writers can lose a commit, and Hudi's EAGER rollback can delete the other writer's files. Hudi needs a ${T('lock', 'lock provider')}.` },
+      bite: () => `Storage alone with two writers can lose a commit; Hudi's EAGER rollback can delete the other writer's files. Hudi needs a ${T('lock', 'lock provider')}.` },
     { id: 'iop', pal: FE, focus: 'mirror', name: 'Interop layer',
-      means: () => `Publish Iceberg metadata over the same files so an Iceberg-only engine can read: ${T('uniform', 'UniForm')}, ${T('xtable', 'XTable')} or ${T('publish', 'Paimon publication')}.`,
+      means: () => `Iceberg metadata over the same files: ${T('uniform', 'UniForm')}, ${T('xtable', 'XTable')} or ${T('publish', 'Paimon publication')}.`,
       key: f => ({ iceberg: 'Not needed: the table is already Iceberg', delta: "delta.universalFormat.enabledFormats = 'iceberg' plus delta.enableIcebergCompatV2 = true, or delta.enableIcebergCompatV3 = true (keeps DVs). Or XTable", hudi: 'XTable dataset config: sourceFormat: HUDI, targetFormats: [ICEBERG]', paimon: 'metadata.iceberg.storage = hadoop-catalog | hive-catalog | rest-catalog | table-location' })[f],
       def: f => f === 'paimon' ? 'metadata.iceberg.storage = disabled' : 'Off',
       turn: 'An engine that only reads Iceberg needs a table another format writes.',
-      bite: 'The copy is read-only. XTable skips Hudi logs and DVs. UniForm with IcebergCompatV2 needs DVs off; IcebergCompatV3 (Iceberg v3, GA on Databricks, experimental in Delta 4.3) keeps them, but every Iceberg reader must support v3 DVs. Paimon primary-key tables show only compacted files.' }
+      bite: 'The copy is read-only. XTable skips Hudi logs and DVs. IcebergCompatV2 needs DVs off; V3 keeps them but readers must support v3 DVs. Paimon primary-key tables show only compacted files.' }
   ];
   const optsFor = (id, f) => {
     if (id === 'f') return Object.keys(FM).map(k => [k, FM[k].n, '']);
@@ -2339,7 +2249,7 @@ $$('[data-copy]').forEach(b => b.addEventListener('click', () => {
     if (k.id === 'c') ctl = `<div class="rrow"><input type="range" class="rng" min="0" max="7" step="1" data-k="c" aria-label="Compaction cadence"><span class="rv" id="koCv"></span></div>`;
     else if (k.id === 'e') ctl = `<label class="tog"><input type="checkbox" data-k="e"> Change the grain at day 60</label>`;
     else ctl = `<div class="seg" role="group" aria-label="${esc(k.name)}" data-seg="${k.id}"></div>`;
-    return `<div class="ko-c" id="ko-${k.id}" style="--b:${k.pal.b};--f:${k.pal.f};--t:${k.pal.t}"><span class="ko-lamp" aria-hidden="true"></span><h3>${esc(k.name)}</h3><p class="means">${k.means()}</p>${ctl}<p class="ko-now" aria-live="polite"></p><dl><dt>Config key</dt><dd class="key"></dd><dt>Default</dt><dd class="def"></dd><dt>Turn it when</dt><dd>${esc(k.turn)}</dd><dt>When it bites</dt><dd class="bt">${typeof k.bite === 'function' ? k.bite() : esc(k.bite)}</dd></dl></div>`;
+    return `<div class="ko-c" id="ko-${k.id}" style="--b:${k.pal.b};--f:${k.pal.f};--t:${k.pal.t}"><span class="ko-lamp" aria-hidden="true"></span><h3>${esc(k.name)}</h3>${ctl}<p class="ko-now" aria-live="polite"></p><dl><dt>Config key</dt><dd class="key"></dd><dt>Default</dt><dd class="def"></dd><dt>When it bites</dt><dd class="bt">${typeof k.bite === 'function' ? k.bite() : esc(k.bite)}</dd></dl></div>`;
   }).join('');
 
   /* ---- the mechanism picture ---- */
@@ -2374,7 +2284,7 @@ $$('[data-copy]').forEach(b => b.addEventListener('click', () => {
   // hot file zoom
   tx(12, 374, 'ONE HOT FILE, CHANGES WAITING ON IT', 'ko-vl', G);
   A.base = S('rect', { x: 12, y: 384, width: 108, height: 150, rx: 8, class: 'ko-base' }, G);
-  A.bt1 = tx(20, 452, '', 'ko-mn', G, { style: 'font-size:12px' }); A.bt2 = tx(22, 470, '128 MiB', 'ko-sb', G); A.bt3 = tx(22, 488, '', 'ko-st', G);
+  A.bt1 = tx(20, 452, '', 'ko-mn', G); A.bt2 = tx(22, 470, '128 MiB', 'ko-sb', G); A.bt3 = tx(22, 488, '', 'ko-st', G);
   A.chips = S('g', {}, G);
   A.zs = tx(12, 554, '', 'ko-sb', G); A.zs2 = tx(12, 570, '', 'ko-sb', G);
   // sawtooth
@@ -2755,42 +2665,42 @@ tabs.forEach((b, i) => {
   });
 });
 const Q = [
-  { q: 'Hudi writer A has finished writing its log files. Which single file write makes its changes visible to readers?',
-    o: ['The new log file itself, as soon as it is closed.',
-        'The completed instant <begin>_<completion>.deltacommit in .hoodie/timeline/, written while holding the lock in multi-writer mode.',
-        'An update to hoodie.properties with the new version.',
+  { q: 'Brightcart runs a Hudi table in multi-writer mode. Writer A has closed its log files. Which single file write makes its changes visible?',
+    o: ['The closed log file.',
+        'The completed instant <begin>_<completion>.deltacommit in .hoodie/timeline/, written under the lock.',
+        'An update to hoodie.properties.',
         'The .inflight file for the instant.'],
-    a: 1, x: 'Readers drop files from actions that have no completed instant. Requested and inflight only announce work in progress; the completed instant is the commit point.' },
-  { q: 'A Hudi MOR table received three updates since its last compaction. What does a read-optimized query return for those rows?',
-    o: ['The new values, because Hudi merges logs on every read.',
-        'An error until compaction runs.',
-        'The old values: read-optimized reads base files only, and the updates are still in log files.',
-        'Only the rows that were not updated.'],
-    a: 2, x: 'That is the trade of read-optimized: fast columnar scans of base files, stale until compaction folds the logs in. A snapshot query merges base and logs and sees the new values.' },
-  { q: 'Which Paimon setting turns a primary-key table into merge-on-write, and what changes for readers?',
-    o: ["'deletion-vectors.enabled' = 'true': lookup compaction marks old rows in deletion vectors, so readers read files independently instead of merging by key.",
-        "'bucket' = '-1': dynamic buckets remove the need to merge.",
-        "'changelog-producer' = 'lookup': it rewrites files on every write.",
-        "'merge-engine' = 'first-row': later rows are ignored, so nothing merges."],
-    a: 0, x: 'With deletion vectors, Paimon finds the old row during lookup compaction and marks its position. Reads skip marked rows and can push filters down; batch reads skip L0 until compaction moves data up.' },
-  { q: 'Delta UniForm exposes a table to Snowflake as Iceberg. Can Snowflake run DELETE on it through the Iceberg metadata?',
-    o: ['Yes, UniForm syncs Iceberg commits back into the Delta log.',
-        'Yes, but only with copy-on-write.',
-        'Only if deletion vectors are enabled.',
-        "No. UniForm's Iceberg side is read-only; writing through it corrupts the table. All writes go through Delta."],
-    a: 3, x: 'UniForm generates Iceberg metadata asynchronously after each Delta commit. It is a one-way translation. The same rule holds for Paimon-published Iceberg metadata.' },
-  { q: 'Apache XTable syncs a Hudi MOR table to Iceberg. Do Iceberg readers see updates that are still sitting in Hudi log files?',
-    o: ['Yes, XTable converts log blocks into Iceberg equality deletes.',
-        'No. Only the copy-on-write or read-optimized state syncs, so log-file changes appear only after compaction.',
-        'Yes, but with up to 2 minutes of lag.',
-        'Only if the Hudi record index is enabled.'],
-    a: 1, x: 'XTable translates metadata over existing data files. Hudi logs and Delta or Iceberg deletion vectors are not carried, so the target shows the base-file view.' },
-  { q: 'What is the default bucket mode for a Paimon primary-key table, and what is its main concurrency limit?',
-    o: ['Fixed buckets of 1; any number of jobs can write.',
-        'Postpone bucket (-2); only compaction jobs may write.',
-        'Dynamic bucket (-1); only one job may write a given partition, or the same key can land in two buckets.',
-        'Hash bucket by partition; writers must share a lock.'],
-    a: 2, x: 'Each writer keeps its own key-to-bucket index. Two jobs writing one partition can assign the same key to different buckets, and merges never cross buckets, so you get duplicates.' }
+    a: 1, x: 'Requested and inflight only announce work.' },
+  { q: 'A Brightcart Hudi MOR table had three updates since its last compaction. What does a read-optimized query return for those rows?',
+    o: ['The new values.',
+        'An error.',
+        'The old values: it reads base files only.',
+        'Only untouched rows.'],
+    a: 2, x: 'Read-optimized is stale until compaction.' },
+  { q: 'Brightcart wants the Paimon orders table to behave as merge-on-write so readers need not merge by key. Which setting?',
+    o: ["'deletion-vectors.enabled' = 'true': lookup compaction marks old rows in deletion vectors.",
+        "'bucket' = '-1'.",
+        "'changelog-producer' = 'lookup'.",
+        "'merge-engine' = 'first-row'."],
+    a: 0, x: 'Compaction marks old rows in deletion vectors; reads skip them.' },
+  { q: 'Brightcart\'s BI team uses Snowflake, and the table is Delta with UniForm. An analyst runs DELETE on the Iceberg view. What happens?',
+    o: ['UniForm syncs Iceberg commits back into the Delta log.',
+        'It works, but only with copy-on-write.',
+        'It works if deletion vectors are enabled.',
+        "It must not be done: UniForm's Iceberg side is read-only. All writes go through Delta."],
+    a: 3, x: 'UniForm translates one way, asynchronously.' },
+  { q: 'Brightcart uses XTable to sync a Hudi MOR table to Iceberg. Do Iceberg readers see updates still in Hudi log files?',
+    o: ['Yes, as equality deletes.',
+        'No. Only the copy-on-write or read-optimized state syncs, so log changes appear after compaction.',
+        'Yes, with 2 minutes of lag.',
+        'Only with the record index.'],
+    a: 1, x: 'XTable skips Hudi logs and deletion vectors.' },
+  { q: 'Two Brightcart Flink jobs write one partition of a default Paimon primary-key table. Why do duplicates appear?',
+    o: ['Fixed buckets of 1.',
+        'Postpone bucket (-2).',
+        'Dynamic bucket (-1): each job keeps its own key-to-bucket index, so one key can land in two buckets.',
+        'Hash buckets need a lock.'],
+    a: 2, x: 'Merges never cross buckets.' }
 ];
 const box = document.getElementById('xqz'), score = document.getElementById('xqs'), again = document.getElementById('xqr');
 if (!box || !score || !again) return;
