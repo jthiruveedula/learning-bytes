@@ -404,13 +404,13 @@ All lessons except the three pilots, weakest first. Scores of 24 and above are a
 
 ## Claims flagged by reviewers
 
-The reviewers could not confirm these claims from the lesson text alone. Check each against its source before the next rework of that lesson.
+The reviewers could not confirm these claims from the lesson text alone. Checked against primary sources on 19 Dec 2026:
 
-- **query-04-trino:** Trino 484 release date, Java 25 requirement, DuckDB 2.0.1 version.
-- **query-05-duckdb:** DuckDB version numbers 2.0.1 and 1.5.6.
-- **stream-01-kafka-log:** the Kafka 4.4 version and the `linger.ms` default change in 4.0.
-- **cloud-05-secure-delivery:** the March 2026 Trivy incident.
-- **genai-04-agents:** the hero's \$40-to-\$900 cost figure has no source; the MCP spec version `2026-07-28`.
-- **genai-06-transformer:** the Air Canada chatbot case is cited from legal commentary, not from the tribunal ruling.
-- **fde-02-agent-app:** Foundry idle-timeout range and release dates.
-- **fde-10-system-of-record:** Santander figures (£130m, about 2,000 customers) are cited from CNN; check the wording against the source.
+- **query-04-trino:** verified. Trino 484 dated 15 Oct 2026 in `docs/src/main/sphinx/release/release-484.md`; the deployment docs require Java 25.
+- **query-05-duckdb:** verified. GitHub releases list v2.0.1 on 20 Nov 2026 and v1.5.6 on 28 Sep 2026.
+- **stream-01-kafka-log:** not re-checked in this pass (reworked lesson).
+- **cloud-05-secure-delivery:** verified. Advisory GHSA-69fq-xp46-6x23: malicious v0.69.4 public 18:22 to about 21:42 UTC on 19 Mar 2026 (3 h 20 min); trivy-action exposed about 12 hours.
+- **genai-04-agents:** MCP `2026-07-28` verified (spec folder in modelcontextprotocol/modelcontextprotocol). The \$40-to-\$900 story has no public source, so the lesson now labels it a composite case.
+- **genai-06-transformer:** fixed. The lesson now cites the ruling itself, Moffatt v. Air Canada, 2024 BCCRT 149 (CanLII), with the commentary kept as a second source.
+- **fde-02-agent-app:** verified. Foundry hosted-agents docs: idle timeout 2 to 240 minutes, default 15.
+- **fde-10-system-of-record:** verified. CNN: £130 million over 75,000 transactions for about 2,000 corporate and commercial customers, blamed on a scheduling issue.
