@@ -953,7 +953,7 @@ ALTER TABLE events SET TBLPROPERTIES ('delta.autoOptimize.autoCompact' = 'true')
     <tr><td>Delta OPTIMIZE <span class="mono">minFileSize</span> / <span class="mono">maxFileSize</span></td><td class="v">1 GB / 1 GB</td><td>Files under 1 GB are candidates, even ones already compacted to 256 MB.</td><td class="s"><a href="https://learn.microsoft.com/en-us/fabric/data-engineering/table-compaction">Fabric compaction</a></td></tr>
     <tr><td>Delta auto compaction target / <span class="mono">minNumFiles</span></td><td class="v">128 MB / 50</td><td>Runs right after a write, only on files not yet compacted.</td><td class="s"><a href="https://docs.delta.io/latest/optimizations-oss.html">Delta optimizations</a></td></tr>
     <tr><td>Delta <span class="mono">deletedFileRetentionDuration</span></td><td class="v">7 days</td><td>How long compacted-away files stay before VACUUM can delete them.</td><td class="s"><a href="https://docs.delta.io/latest/optimizations-oss.html">Delta optimizations</a></td></tr>
-    <tr><td>delta-rs <span class="mono">optimize.compact()</span> default target</td><td class="v">100 MB</td><td>Used when <span class="mono">delta.targetFileSize</span> isn't set (the lab above).</td><td class="s"><a href="https://delta-io.github.io/delta-rs/api/delta_table/delta_table_optimizer/">delta-rs optimizer</a></td></tr>
+    <tr><td>delta-rs <span class="mono">optimize.compact()</span> default target</td><td class="v">100 MB</td><td>Used when <span class="mono">delta.targetFileSize</span> isn't set (the lab above).</td><td class="s"><a href="https://delta-io.github.io/delta-rs/latest/api/delta_table/delta_table_optimizer/">delta-rs optimizer</a></td></tr>
     <tr><td>Liquid clustering keys</td><td class="v">max 4</td><td>Not combinable with partitioning or ZORDER.</td><td class="s"><a href="https://docs.delta.io/latest/delta-clustering.html">Delta clustering</a></td></tr>
     <tr><td>Hudi clustering small file / target / group / groups</td><td class="v">300 MB / 1 GB / 2 GB / 30</td><td>Default plan strategy limits.</td><td class="s"><a href="https://hudi.apache.org/docs/configurations">Hudi configurations</a></td></tr>
     <tr class="xg" style="--b:#0f766e;--f:#ccfbf1;--t:#134e4a"><td colspan="4">Managed services</td></tr>
@@ -1211,7 +1211,7 @@ hoodie.clustering.plan.strategy.sort.columns=user_id,ts</pre><p class="plain"><s
    <li><a href="https://docs.delta.io/latest/optimizations-oss.html">Delta optimizations</a></li>
    <li><a href="https://docs.delta.io/latest/delta-clustering.html">Delta liquid clustering</a></li>
    <li><a href="https://docs.delta.io/latest/concurrency-control.html">Delta concurrency control</a></li>
-   <li><a href="https://delta-io.github.io/delta-rs/api/delta_table/delta_table_optimizer/">delta-rs optimizer API</a></li>
+   <li><a href="https://delta-io.github.io/delta-rs/latest/api/delta_table/delta_table_optimizer/">delta-rs optimizer API</a></li>
    <li><a href="https://hudi.apache.org/docs/clustering">Hudi clustering</a></li>
    <li><a href="https://hudi.apache.org/docs/file_sizing">Hudi file sizing</a></li>
    <li><a href="https://hudi.apache.org/docs/configurations">Hudi configurations</a></li>
