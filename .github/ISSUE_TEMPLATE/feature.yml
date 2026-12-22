@@ -1,0 +1,11 @@
+name: Feature
+description: Suggest a lesson, feature or improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes: {label: What learners need}
+    validations: {required: true}
+  - type: textarea
+    id: idea
+    attributes: {label: Proposed change}
