@@ -20,6 +20,8 @@ jobs:
       - uses: actions/checkout@v7
       - name: Build flat site and check links
         run: ./scripts/build.sh _site
+      - name: Learner model tests
+        run: node scripts/test_learner.mjs
       - name: Quiz lint (report only)
         run: python3 scripts/lint_quiz.py
         continue-on-error: true
