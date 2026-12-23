@@ -4,6 +4,7 @@ All notable changes to Learning Bytes. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-22
 ### Added
 - "True about what?" story pilots: order 4217 at Kestrel Lifts followed through three lessons (Delta Lake log, managed Spark, vector indexes), each with a SAYS/IS table, a guess and reveal, and a guard with code; a story strip merged into "Before this"; the course chat knows the new sections (#31, #41)
 
@@ -62,7 +63,8 @@ All notable changes to Learning Bytes. The format follows [Keep a Changelog](htt
 ### Added
 - First release: 73 lessons across 12 tracks plus the Iceberg 101 primer
 
-[Unreleased]: https://github.com/jthiruveedula/learning-bytes/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/jthiruveedula/learning-bytes/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/jthiruveedula/learning-bytes/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/jthiruveedula/learning-bytes/compare/v1.4.1...v1.5.0
 [1.4.1]: https://github.com/jthiruveedula/learning-bytes/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/jthiruveedula/learning-bytes/compare/v1.3.0...v1.4.0
