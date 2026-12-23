@@ -1,0 +1,14 @@
+[
+  {"stop": 1, "verb": "paid", "slug": "be-01-http-api", "line": "paid for at checkout", "live": false},
+  {"stop": 2, "verb": "saved", "slug": "oltp-04-cosmosdb", "line": "saved in the order database", "live": false},
+  {"stop": 3, "verb": "sent", "slug": "stream-04-exactly-once", "line": "sent as an event", "live": false},
+  {"stop": 4, "verb": "filed", "slug": "storage-04-delta-lake-log", "line": "filed in the table", "team": "data platform", "live": true},
+  {"stop": 5, "verb": "read", "slug": "engines-06-managed-spark", "line": "read by the revenue job", "team": "data platform; waiting: finance", "live": true},
+  {"stop": 6, "verb": "summed", "slug": "query-03-warehouses-compared", "line": "summed in the warehouse", "live": false},
+  {"stop": 7, "verb": "passed on", "slug": "orch-01-airflow", "line": "passed on by a scheduled task", "live": false},
+  {"stop": 8, "verb": "traced", "slug": "gov-02-lineage", "line": "traced in the lineage graph", "live": false},
+  {"stop": 9, "verb": "shared", "slug": "cloud-01-iam", "line": "shared through an access grant", "live": false},
+  {"stop": 10, "verb": "learned from", "slug": "ml-03-feature-stores", "line": "learned from by a model", "live": false},
+  {"stop": 11, "verb": "answered", "slug": "genai-01-vector-indexes", "line": "answered by the help assistant", "team": "service desk", "live": true},
+  {"stop": 12, "verb": "acted on", "slug": "fde-03-connect-data", "line": "acted on at the service desk", "live": false}
+]

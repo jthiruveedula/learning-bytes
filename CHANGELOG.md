@@ -4,6 +4,9 @@ All notable changes to Learning Bytes. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Added
+- "True about what?" story pilots: order 4217 at Kestrel Lifts followed through three lessons (Delta Lake log, managed Spark, vector indexes), each with a SAYS/IS table, a guess and reveal, and a guard with code; a story strip merged into "Before this"; the course chat knows the new sections (#31, #41)
+
 ## [1.5.0] - 2026-12-22
 ### Added
 - Roadmap with analysis of the course and 15 accepted decisions, in `docs/roadmap.md` (#26)

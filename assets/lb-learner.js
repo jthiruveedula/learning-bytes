@@ -589,6 +589,20 @@
   LB.skillLabel = skillLabel;
   LB.create = create;
 
+  // Where order 4217 is on this lesson, from map.story (scripts/lb_story.json). Null unless the
+  // lesson is a live stop. Only live stops are linked; with none earlier, "previous" is the home trip.
+  LB.storyAt = function (map, slug) {
+    var stops = map && Array.isArray(map.story) ? map.story : [], i, k, prev = null, next = null;
+    for (i = 0; i < stops.length && stops[i].slug !== slug; i++);
+    if (i === stops.length || stops[i].live !== true) return null;
+    function to(s) { return { slug: s.slug, href: s.slug + '.html', text: s.line }; }
+    for (k = i - 1; k >= 0 && !prev; k--) if (stops[k].live === true) prev = to(stops[k]);
+    for (k = i + 1; k < stops.length && !next; k++) if (stops[k].live === true) next = to(stops[k]);
+    return { stop: stops[i].stop, of: stops.length, verb: stops[i].verb, team: stops[i].team || null,
+      prev: prev || { slug: null, href: 'index.html#trip', text: i ? stops[i - 1].line : 'the trip on the home page' },
+      next: next };
+  };
+
   // ---------- DOM layer: which answer was clicked ----------
   var PREFIX = /^Q?\s?\d{1,2}[.):]?\s*$/i;
 
@@ -928,7 +942,7 @@
     '.lrn-c p:empty{margin:0}',
     '.lrn-c h2,.lrn-c h3{margin:0 0 8px;color:var(--ink)}',
     '.lrn-c h3{font-size:18px;line-height:1.35}',
-    '.lrn-c a,.lrn-why a,.lrn-mydata a,.lrn-before a{color:var(--av,#4338ca);font-weight:700;text-decoration:underline;text-underline-offset:3px}',
+    '.lrn-c a,.lrn-why a,.lrn-mydata a,.lrn-before a,.lrn-strip a{color:var(--av,#4338ca);font-weight:700;text-decoration:underline;text-underline-offset:3px}',
     '.lrn-c .lrn-row a,.lrn-mydata a{display:inline-flex;align-items:center;min-height:44px}',
     '.lrn-c ul{margin:4px 0;padding:0;list-style:none}',
     '.lrn-c .lrn-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:10px}',
@@ -942,7 +956,7 @@
     'button.lrn-btn:not(#_)[data-state="wrong"]{border-color:#e11d48;background:#fff1f2}',
     '.lrn-c .lrn-opts{display:grid;gap:8px;margin-top:10px}',
     '.lrn-opts button.lrn-btn:not(#_){justify-content:flex-start}',
-    '.lrn-c :focus-visible,.lrn-c:focus-visible,button.lrn-btn:not(#_):focus-visible,.lrn-why a:focus-visible,.lrn-before a:focus-visible,.lrn-mydata a:focus-visible,.lrn-target:focus-visible{outline:3px solid #4338ca;outline-offset:2px;transition:none}',
+    '.lrn-c :focus-visible,.lrn-c:focus-visible,button.lrn-btn:not(#_):focus-visible,.lrn-why a:focus-visible,.lrn-before a:focus-visible,.lrn-strip a:focus-visible,.lrn-mydata a:focus-visible,.lrn-target:focus-visible{outline:3px solid #4338ca;outline-offset:2px;transition:none}',
     '.lrn-hint{display:block;margin:10px 0;text-align:left;grid-column:1/-1;flex-basis:100%}',
     '.lrn-hint .lrn-c{margin:8px 0 0;padding:10px 14px}',
     '.lrn-hint .lrn-c:empty,.lrn-hint .lrn-note:empty{display:none}',
@@ -952,8 +966,12 @@
     '.lrn-lab{display:block;margin-top:auto;font:700 12.5px/1.4 var(--sans,system-ui,sans-serif);color:#475569}',
     '.lrn-follow{margin:0 0 12px}',
     'button.lrn-btn.lrn-follow:not(#_){margin:4px 0 12px}',
-    '.lrn-before p{margin:12px 0 0;padding:4px 14px;background:#fff;color:#334155;border:2px solid #e2e8f0;border-radius:12px;font:400 14.5px/1.5 var(--sans,system-ui,sans-serif);overflow-wrap:anywhere}',
-    '.lrn-before a{display:inline-block;padding:10px 0}',
+    '.lrn-before>p,.lrn-strip{box-sizing:border-box;margin:12px 0 0;padding:4px 14px;background:#fff;color:#334155;border:2px solid #e2e8f0;border-radius:12px;font:400 14.5px/1.5 var(--sans,system-ui,sans-serif);text-align:left;overflow-wrap:anywhere}',
+    '.lrn-strip p{margin:0;padding:0;max-width:none;color:inherit;font:inherit}',
+    '.lrn-strip strong{color:#0b1020;font-weight:800}',
+    '.lrn-before a,.lrn-strip a{box-sizing:border-box;display:inline-block;min-height:44px;padding:10px 0}',
+    '.lrn-strip .lrn-pre{border-top:1px solid #e2e8f0}',
+    '@media (max-width:560px){.lrn-strip{padding:2px 10px;font-size:14px}}',
     '.lrn-mydata{max-width:1240px;margin:0 auto 24px;padding:0 16px;font:400 14px/1.5 var(--sans,system-ui,sans-serif)}',
     '.lrn-c summary{min-height:44px;display:flex;align-items:center;gap:8px;font-weight:800;cursor:pointer}',
     '.lrn-c summary::before{content:"+";width:1ch}',
@@ -1180,20 +1198,47 @@
     }), 60);
   }
 
+  // One strip at the top of a lesson. Every page: "Before this:" prerequisites. A live story stop
+  // adds where order 4217 is, in the same box and landmark. A page may hold its own .thread box
+  // (the SAYS / IS table); the strip then goes at its top, replacing a static .thread-where line.
+  var THREAD = 'Order 4217 at this stop';
+  LB.strip = function (slug) {
+    var map = root.LB_MAP, pre = (map.pre || {})[slug] || [], story = LB.storyAt(map, slug);
+    if (!story && !pre.length) return null;
+    var p = null, visited = {};
+    if (pre.length) {
+      try { visited = JSON.parse(root.localStorage.getItem('edu-seen')) || {}; } catch (e) { /* blocked */ }
+      p = el('p', story ? 'lrn-pre' : '');
+      p.appendChild(document.createTextNode('Before this: '));
+      pre.forEach(function (s, i) {
+        if (i) p.appendChild(document.createTextNode(' · '));
+        var read = (LB.app && LB.app.lesson(s)) || own(visited, s + '.html');
+        add(p, link(s + '.html', titleOf(s) + (read ? ' (read)' : '')));
+      });
+    }
+    if (!story) return add(el('div', 'wrapc lrn-before'), p);
+    function text(t) { return document.createTextNode(t); }
+    var where = add(el('p', 'lrn-where'), text('Order 4217 · now: '), el('strong', '', story.verb),
+      story.team && text(' · team: ' + story.team),
+      text(' · previous stop: '), link(story.prev.href, story.prev.text),
+      story.next && text(' · next stop: '), story.next && link(story.next.href, story.next.text));
+    return add(el('div', 'lrn-strip'), where, p);
+  };
+
   function beforeThis() {
-    var pre = (root.LB_MAP.pre || {})[view.slug], main = document.querySelector('main');
-    if (!pre || !pre.length || !main) return;
-    var visited = {};
-    try { visited = JSON.parse(root.localStorage.getItem('edu-seen')) || {}; } catch (e) { /* blocked */ }
-    var p = el('p');
-    p.appendChild(document.createTextNode('Before this: '));
-    pre.forEach(function (slug, i) {
-      if (i) p.appendChild(document.createTextNode(' · '));
-      var read = LB.app.lesson(slug) || own(visited, slug + '.html');
-      add(p, link(slug + '.html', titleOf(slug) + (read ? ' (read)' : '')));
-    });
-    main.prepend(add(el('div', 'wrapc lrn-before'), p));
+    var main = document.querySelector('main'), node = main && LB.strip(view.slug);
+    if (!node) return;
+    if (node.className !== 'lrn-strip') return main.prepend(node);
+    var host = document.querySelector('main .thread');
+    if (!host) {
+      host = el('section', 'wrapc lrn-before lrn-thread');
+      main.prepend(host);
+    }
+    if (!host.hasAttribute('aria-label') && !host.hasAttribute('aria-labelledby')) host.setAttribute('aria-label', THREAD);
+    var old = host.querySelector('.thread-where');
+    if (old) old.replaceWith(node); else host.prepend(node);
   }
+  LB.placeStrip = beforeThis;
 
   // "Reread" from a home review: #lb-see=CARDID opens the section that teaches that question.
   function seeFromHash() {
