@@ -10,6 +10,7 @@ if [[ -e "$out" ]]; then
   exit 1
 fi
 python3 scripts/sync_ask_course.py --check
+python3 scripts/stamp_shared.py --check
 mkdir -p "$out"
 cp index.html .nojekyll "$out/"
 cp assets/* "$out/"
@@ -21,4 +22,5 @@ for f in tracks/*/*; do
   fi
   cp "$f" "$out/"
 done
+python3 scripts/build_bank.py "$out"
 python3 scripts/check_links.py "$out"
