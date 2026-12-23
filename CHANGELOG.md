@@ -4,12 +4,12 @@ All notable changes to Learning Bytes. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
-Planned for v1.5.0 (milestone: https://github.com/jthiruveedula/learning-bytes/milestone/1).
-
+## [1.5.0] - 2026-12-22
 ### Added
 - Roadmap with analysis of the course and 15 accepted decisions, in `docs/roadmap.md` (#26)
 - On-device learner model: review scheduling (FSRS-6), skill estimates (BKT), a recommended next lesson with its reason, a review block on the home page, an end-of-lesson card, hints, a "Your data" panel with export, import and clear, and a "Before this" prerequisite strip. Nothing leaves the browser. (#28, #30)
 - Learner model unit tests run in CI before deploy (#28)
+- Changelog, release process (docs/RELEASING.md), issue and pull request templates (#40)
 
 ### Fixed
 - Content, accessibility and quiz fixes found by the roadmap analysis (#27, #29)
@@ -59,7 +59,8 @@ Planned for v1.5.0 (milestone: https://github.com/jthiruveedula/learning-bytes/m
 ### Added
 - First release: 73 lessons across 12 tracks plus the Iceberg 101 primer
 
-[Unreleased]: https://github.com/jthiruveedula/learning-bytes/compare/v1.4.1...HEAD
+[Unreleased]: https://github.com/jthiruveedula/learning-bytes/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/jthiruveedula/learning-bytes/compare/v1.4.1...v1.5.0
 [1.4.1]: https://github.com/jthiruveedula/learning-bytes/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/jthiruveedula/learning-bytes/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/jthiruveedula/learning-bytes/compare/v1.2.2...v1.3.0
