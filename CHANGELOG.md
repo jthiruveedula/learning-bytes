@@ -24,6 +24,7 @@ All notable changes to Learning Bytes. The format follows [Keep a Changelog](htt
 ### Fixed
 - Keyboard focus is no longer lost when a quiz disables the answered button or a step button is disabled.
 - Printed timelines show every step.
+- query-03: the Fabric "throttled at noon" incident used a load far too small to throttle an F64; its numbers now add up.
 
 ## [1.6.0] - 2026-12-22
 ### Added
