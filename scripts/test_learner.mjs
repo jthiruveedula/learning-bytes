@@ -476,3 +476,161 @@ test('damaged or hand-edited records read as absent, never as a crash', () => {
     assert.equal(t.app.importData(JSON.stringify(t.app.exportData())).ok, true);
   }
 });
+
+// ----- the strip: order 4217's stop merged with "Before this" -----
+// A tiny DOM: enough for LB.strip and LB.placeStrip.
+function fakeDocument() {
+  const make = (tag, text = '') => {
+    const n = {
+      tagName: tag.toUpperCase(), className: '', attrs: {}, kids: [], parent: null, href: '', own: text,
+      get textContent() { return n.tagName === '#TEXT' ? n.own : n.kids.map((k) => k.textContent).join(''); },
+      set textContent(v) { n.kids = v ? [make('#text', v)] : []; },
+      appendChild(k) { k.parent = n; n.kids.push(k); return k; },
+      prepend(k) { k.parent = n; n.kids.unshift(k); },
+      replaceWith(k) { const sib = n.parent.kids; k.parent = n.parent; sib[sib.indexOf(n)] = k; },
+      setAttribute(a, v) { n.attrs[a] = String(v); },
+      getAttribute: (a) => n.attrs[a] ?? null,
+      hasAttribute: (a) => a in n.attrs,
+      all() { return n.kids.flatMap((k) => [k, ...k.all()]); },
+      querySelectorAll(sel) {
+        return n.all().filter((k) => sel.split(' ').at(-1).startsWith('.')
+          ? k.className.split(' ').includes(sel.split(' ').at(-1).slice(1))
+          : k.tagName === sel.toUpperCase());
+      },
+      querySelector: (sel) => n.querySelectorAll(sel)[0] ?? null,
+    };
+    return n;
+  };
+  const body = make('body'), main = body.appendChild(make('main'));
+  return {
+    body, main, make,
+    createElement: (t) => make(t),
+    createTextNode: (t) => make('#text', t),
+    querySelector: (sel) => body.querySelector(sel),
+  };
+}
+
+function withDocument(fn) {
+  const doc = fakeDocument();
+  const own = (k) => Object.getOwnPropertyDescriptor(globalThis, k);
+  const saved = { document: own('document'), localStorage: own('localStorage'), app: LB.app, slug: LB.view.slug };
+  Object.defineProperty(globalThis, 'document', { value: doc, configurable: true, writable: true });
+  Object.defineProperty(globalThis, 'localStorage', { value: fakeStorage(), configurable: true, writable: true });
+  LB.app = make({ map: MAP }).app;
+  try { return fn(doc); } finally {
+    for (const k of ['document', 'localStorage']) {
+      if (saved[k]) Object.defineProperty(globalThis, k, saved[k]); else delete globalThis[k];
+    }
+    LB.app = saved.app;
+    LB.view.slug = saved.slug;
+  }
+}
+const links = (node) => node.querySelectorAll('a').map((a) => [a.href, a.textContent]);
+const STORY = JSON.parse(file('scripts/lb_story.json'));
+const LIVE = STORY.filter((s) => s.live).map((s) => s.slug);
+
+test('lb_story.json is folded into LB_MAP: 12 stops, 3 live pilots', () => {
+  assert.deepEqual(MAP.story, STORY);
+  assert.deepEqual(STORY.map((s) => s.stop), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+  assert.deepEqual(LIVE, ['storage-04-delta-lake-log', 'engines-06-managed-spark', 'genai-01-vector-indexes']);
+  for (const s of STORY) assert.ok(MAP.title[s.slug], s.slug);
+});
+
+test('storyAt links only live stops, in order, and falls back to the home trip', () => {
+  const at = (s) => LB.storyAt(MAP, s);
+  assert.deepEqual(at('storage-04-delta-lake-log'), {
+    stop: 4, of: 12, verb: 'filed', team: 'data platform',
+    prev: { slug: null, href: 'index.html#trip', text: 'sent as an event' },
+    next: { slug: 'engines-06-managed-spark', href: 'engines-06-managed-spark.html', text: 'read by the revenue job' },
+  });
+  assert.deepEqual([at('engines-06-managed-spark').prev.slug, at('engines-06-managed-spark').next.slug],
+    ['storage-04-delta-lake-log', 'genai-01-vector-indexes']);
+  assert.deepEqual([at('genai-01-vector-indexes').prev.slug, at('genai-01-vector-indexes').next], ['engines-06-managed-spark', null]);
+  for (const s of STORY.filter((x) => !x.live)) assert.equal(at(s.slug), null, s.slug);
+  assert.equal(at('storage-01-object-storage'), null);
+  assert.equal(LB.storyAt({}, 'storage-04-delta-lake-log'), null);
+  // Flip every stop live in turn: a link only ever points at a live stop.
+  for (const s of STORY) {
+    const story = STORY.map((x) => ({ ...x, live: x.live || x.slug === s.slug }));
+    const r = LB.storyAt({ story }, s.slug);
+    for (const end of [r.prev, r.next].filter((e) => e && e.slug)) {
+      assert.ok(story.find((x) => x.slug === end.slug).live, s.slug + ' links ' + end.slug);
+    }
+  }
+});
+
+test('a pilot page shows the stop and its prerequisites in one strip', () => withDocument((doc) => {
+  LB.view.slug = 'storage-04-delta-lake-log';
+  LB.placeStrip();
+  assert.equal(doc.main.kids.length, 1);
+  const host = doc.main.kids[0];
+  assert.deepEqual([host.tagName, host.className, host.getAttribute('aria-label')],
+    ['SECTION', 'wrapc lrn-before lrn-thread', 'Order 4217 at this stop']);
+  assert.equal(host.kids.length, 1);
+  const strip = host.kids[0];
+  assert.equal(strip.className, 'lrn-strip');
+  assert.deepEqual(strip.kids.map((k) => k.className), ['lrn-where', 'lrn-pre']);
+  assert.equal(strip.kids[0].textContent,
+    'Order 4217 · now: filed · team: data platform · previous stop: sent as an event · next stop: read by the revenue job');
+  assert.equal(strip.kids[1].textContent, 'Before this: ' +
+    MAP.pre['storage-04-delta-lake-log'].map((x) => MAP.title[x]).join(' · '));
+  assert.deepEqual(links(strip), [
+    ['index.html#trip', 'sent as an event'],
+    ['engines-06-managed-spark.html', 'read by the revenue job'],
+    ['storage-01-object-storage.html', MAP.title['storage-01-object-storage']],
+    ['storage-02-parquet-internals.html', MAP.title['storage-02-parquet-internals']],
+  ]);
+  assert.ok(!/stop \d+ of 12/i.test(strip.textContent));
+  for (const [href] of links(strip)) assert.ok(!href.includes('/'), 'bare filename: ' + href);
+}));
+
+test('a pilot page with its own .thread box gets the strip inside it, not a second strip', () => withDocument((doc) => {
+  LB.view.slug = 'engines-06-managed-spark';
+  const sec = doc.main.appendChild(doc.make('section'));
+  const host = sec.appendChild(doc.make('aside'));
+  host.className = 'thread';
+  host.setAttribute('aria-label', 'Order 4217 now');
+  const old = host.appendChild(doc.make('p'));
+  old.className = 'thread-where';
+  old.textContent = 'Order 4217, now: read.';
+  host.appendChild(doc.make('table')).className = 'thread-says';
+  LB.placeStrip();
+  assert.equal(doc.main.kids.length, 1);
+  assert.equal(host.getAttribute('aria-label'), 'Order 4217 now');
+  assert.deepEqual(host.kids.map((k) => k.className), ['lrn-strip', 'thread-says']);
+  assert.equal(doc.body.querySelectorAll('.lrn-strip').length, 1);
+  assert.equal(doc.body.querySelectorAll('.thread-where').length, 0);
+  assert.deepEqual(links(host).slice(0, 2), [
+    ['storage-04-delta-lake-log.html', 'filed in the table'],
+    ['genai-01-vector-indexes.html', 'answered by the help assistant'],
+  ]);
+}));
+
+test('a pilot with no prerequisites shows the stop alone; the last live stop has no next link', () => withDocument((doc) => {
+  LB.view.slug = 'genai-01-vector-indexes';
+  LB.placeStrip();
+  const strip = doc.body.querySelector('.lrn-strip');
+  assert.deepEqual(strip.kids.map((k) => k.className), ['lrn-where']);
+  assert.equal(strip.textContent,
+    'Order 4217 · now: answered · team: service desk · previous stop: read by the revenue job');
+}));
+
+test('other pages keep the plain "Before this" strip, and non-live stops link no story', () => withDocument((doc) => {
+  LB.view.slug = 'storage-03-iceberg-deep-dive';
+  LB.placeStrip();
+  assert.equal(doc.main.kids.length, 1);
+  const node = doc.main.kids[0];
+  assert.deepEqual([node.tagName, node.className, node.hasAttribute('aria-label')], ['DIV', 'wrapc lrn-before', false]);
+  assert.deepEqual(node.kids.map((k) => [k.tagName, k.className]), [['P', '']]);
+  assert.ok(node.textContent.startsWith('Before this: '));
+  assert.equal(doc.body.querySelector('.lrn-strip'), null);
+
+  for (const s of STORY.filter((x) => !x.live)) {
+    const n = LB.strip(s.slug), pre = MAP.pre[s.slug];
+    if (!pre.length) { assert.equal(n, null, s.slug); continue; }
+    assert.equal(n.className, 'wrapc lrn-before', s.slug);
+    assert.ok(!/4217/.test(n.textContent), s.slug);
+    assert.deepEqual(links(n).map(([href]) => href), pre.map((x) => x + '.html'), s.slug); // prerequisites only
+  }
+  assert.equal(LB.strip('storage-01-object-storage'), null); // no prerequisites, not a stop: nothing
+}));
