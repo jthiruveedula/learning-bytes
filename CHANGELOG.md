@@ -3,6 +3,27 @@
 All notable changes to Learning Bytes. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/) as described in [docs/RELEASING.md](docs/RELEASING.md).
 
 ## [Unreleased]
+### Added
+- "True about what?" stories on nine more lessons, so order 4217 now runs through all twelve floors: HTTP APIs, Cosmos DB, exactly-once, warehouses compared, Airflow, lineage, IAM, feature stores and connecting customer data. Each has a SAYS/IS table, one guess before the explanation, a repair with its price, and links to the floor before and after. Scenes, times and figures are labelled as an illustrative composite.
+- Home page: a lift with twelve floors, one per system, each with what that system can and cannot say. It is a plain list without JavaScript. A line says when review questions are due.
+- Reference sections on lesson pages (clouds, numbers, incidents, interview) fold to their heading. They open from a link, on scroll or focus, and in print. Sections with form controls or a simulator stay open.
+
+### Changed
+- Home page rebuilt around the lift; the six stages and five paths are now under "Choose a route".
+- Hero text on the lessons with new stories is shorter and leads with the symptom.
+- Hints used on a question are remembered across a reload in the same tab.
+- The end-of-lesson card also offers the next lesson when it recommends going back.
+- Simulator verdicts can be marked with `data-verdict`.
+- The three earlier story lessons were tightened to match the new ones.
+- Front end of the agent app (FDE 11): the engineer is now Anika Rao, because Priya is a different person in the order 4217 story.
+- Chat data on the edited pages and the home page points at the new positions of moved text. The new story sections are not indexed for chat yet.
+
+### Removed
+- Home page: the learning map and the seven-stop order row.
+
+### Fixed
+- Keyboard focus is no longer lost when a quiz disables the answered button or a step button is disabled.
+- Printed timelines show every step.
 
 ## [1.6.0] - 2026-12-22
 ### Added

@@ -40,8 +40,14 @@
         p.classList.toggle("lbv-on", s <= cur);
         p.classList.toggle("lbv-now", s === cur);
       });
-      prev.disabled = cur === 0;
-      next.disabled = cur === n - 1;
+      var at = document.activeElement, first = cur === 0, last = cur === n - 1;
+      // Move focus before disabling a control, or the keyboard user is dropped to the page.
+      if (!first) prev.disabled = false;
+      if (!last) next.disabled = false;
+      if (at === prev && first) next.focus();
+      if (at === next && last) prev.focus();
+      prev.disabled = first;
+      next.disabled = last;
       count.textContent = "Step " + (cur + 1) + " of " + n;
     }
     prev.addEventListener("click", function () { show(cur - 1); });
@@ -72,6 +78,11 @@
     radios.forEach(function (r) { r.addEventListener("change", function () { btn.disabled = false; }); });
     function reveal() {
       var picked = root.querySelector("input[type=radio]:checked");
+      // Move focus first: the controls below are disabled or removed.
+      root.classList.add("lbv-done");
+      var to = answer || root;
+      if (to === root) root.setAttribute("tabindex", "-1");
+      to.focus({ preventScroll: true });
       radios.forEach(function (r) {
         var lab = r.closest("label");
         if (!lab) return;
@@ -84,9 +95,7 @@
         }
         r.disabled = true;
       });
-      root.classList.add("lbv-done");
       c.remove();
-      if (answer) answer.focus({ preventScroll: true });
     }
     btn.addEventListener("click", reveal);
     skip.addEventListener("click", reveal);

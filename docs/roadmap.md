@@ -325,6 +325,8 @@ Events allowed: quiz completed (per lesson), review started, next-step recommend
 
 ## 5. Phase 3 spec: storytelling
 
+Status: the three pilots shipped in 1.6.0. The other nine stops and the home page lift are done and unreleased, so order 4217 now has all twelve. The spec below is the pilot spec, kept as written. Still open: chat indexing of the story sections, and checks at phone widths, in print, without JavaScript and with a screen reader on the new pages. Lighthouse has not been run.
+
 ### Narrative frame
 
 - Company: Kestrel Lifts (invented, already used in the FDE track). Thread: order 4217, 129.00, already the example on the home page ([index.html:507](../index.html?plain=1#L507), [index.html:994](../index.html?plain=1#L994)).

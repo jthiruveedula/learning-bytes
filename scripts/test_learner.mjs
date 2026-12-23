@@ -527,39 +527,46 @@ function withDocument(fn) {
 }
 const links = (node) => node.querySelectorAll('a').map((a) => [a.href, a.textContent]);
 const STORY = JSON.parse(file('scripts/lb_story.json'));
-const LIVE = STORY.filter((s) => s.live).map((s) => s.slug);
+// The source file, not the generated copy, so these tests do not depend on lb-map.js being rebuilt.
+const withStory = (fn) => () => {
+  const saved = MAP.story;
+  MAP.story = STORY;
+  try { withDocument(fn); } finally { MAP.story = saved; }
+};
 
-test('lb_story.json is folded into LB_MAP: 12 stops, 3 live pilots', () => {
-  assert.deepEqual(MAP.story, STORY);
+test('lb_story.json is folded into LB_MAP: 12 stops, all live, each with a team', () => {
   assert.deepEqual(STORY.map((s) => s.stop), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
-  assert.deepEqual(LIVE, ['storage-04-delta-lake-log', 'engines-06-managed-spark', 'genai-01-vector-indexes']);
-  for (const s of STORY) assert.ok(MAP.title[s.slug], s.slug);
+  for (const s of STORY) assert.ok(s.live === true && s.team && MAP.title[s.slug], s.slug);
+  assert.deepEqual(MAP.story, STORY); // fails until lb-map.js is rebuilt
 });
 
-test('storyAt links only live stops, in order, and falls back to the home trip', () => {
-  const at = (s) => LB.storyAt(MAP, s);
-  assert.deepEqual(at('storage-04-delta-lake-log'), {
-    stop: 4, of: 12, verb: 'filed', team: 'data platform',
-    prev: { slug: null, href: 'index.html#trip', text: 'sent as an event' },
-    next: { slug: 'engines-06-managed-spark', href: 'engines-06-managed-spark.html', text: 'read by the revenue job' },
+test('the home page lists the same 12 floors as lb_story.json', () => {
+  const floors = [...file('index.html').matchAll(/<li\b[^>]*\bdata-stop="(\d+)"[^>]*>/g)]
+    .map((m) => [Number(m[1]), /\bdata-slug="([^"]+)"/.exec(m[0])?.[1]]).sort((a, b) => a[0] - b[0]);
+  assert.deepEqual(floors, STORY.map((s) => [s.stop, s.slug]));
+});
+
+test('storyAt links both neighbours of every stop; floor 1 starts at the home lift', () => {
+  STORY.forEach((s, i) => {
+    const r = LB.storyAt({ story: STORY }, s.slug);
+    assert.deepEqual([r.stop, r.of, r.verb, r.team], [i + 1, 12, s.verb, s.team]);
+    assert.equal(r.prev.href, i ? STORY[i - 1].slug + '.html' : 'index.html#trip', s.slug);
+    assert.equal(r.next && r.next.href, i < 11 ? STORY[i + 1].slug + '.html' : null, s.slug);
   });
-  assert.deepEqual([at('engines-06-managed-spark').prev.slug, at('engines-06-managed-spark').next.slug],
-    ['storage-04-delta-lake-log', 'genai-01-vector-indexes']);
-  assert.deepEqual([at('genai-01-vector-indexes').prev.slug, at('genai-01-vector-indexes').next], ['engines-06-managed-spark', null]);
-  for (const s of STORY.filter((x) => !x.live)) assert.equal(at(s.slug), null, s.slug);
-  assert.equal(at('storage-01-object-storage'), null);
-  assert.equal(LB.storyAt({}, 'storage-04-delta-lake-log'), null);
-  // Flip every stop live in turn: a link only ever points at a live stop.
-  for (const s of STORY) {
-    const story = STORY.map((x) => ({ ...x, live: x.live || x.slug === s.slug }));
-    const r = LB.storyAt({ story }, s.slug);
-    for (const end of [r.prev, r.next].filter((e) => e && e.slug)) {
-      assert.ok(story.find((x) => x.slug === end.slug).live, s.slug + ' links ' + end.slug);
-    }
-  }
+  assert.equal(LB.storyAt({ story: STORY }, STORY[0].slug).prev.text, 'the lift on the home page');
+  assert.equal(LB.storyAt({ story: STORY }, 'storage-01-object-storage'), null);
+  assert.equal(LB.storyAt({}, STORY[0].slug), null);
 });
 
-test('a pilot page shows the stop and its prerequisites in one strip', () => withDocument((doc) => {
+test('storyAt skips a stop that is not live', () => {
+  const story = ['a', 'b', 'c', 'd'].map((slug, i) => ({ stop: i + 1, verb: 'v', slug, line: slug + ' line', live: i % 2 === 1 }));
+  assert.equal(LB.storyAt({ story }, 'a'), null);
+  assert.deepEqual(LB.storyAt({ story }, 'b').prev, { slug: null, href: 'index.html#trip', text: 'a line' });
+  assert.equal(LB.storyAt({ story }, 'b').next.slug, 'd');
+  assert.equal(LB.storyAt({ story }, 'd').prev.slug, 'b');
+});
+
+test('a story page shows the stop and its prerequisites in one strip', withStory((doc) => {
   LB.view.slug = 'storage-04-delta-lake-log';
   LB.placeStrip();
   assert.equal(doc.main.kids.length, 1);
@@ -571,20 +578,19 @@ test('a pilot page shows the stop and its prerequisites in one strip', () => wit
   assert.equal(strip.className, 'lrn-strip');
   assert.deepEqual(strip.kids.map((k) => k.className), ['lrn-where', 'lrn-pre']);
   assert.equal(strip.kids[0].textContent,
-    'Order 4217 · now: filed · team: data platform · previous stop: sent as an event · next stop: read by the revenue job');
+    'Order 4217 · floor 4 of 12 · now: filed · team: data platform · previous stop: sent as an event · next stop: read by the revenue job');
   assert.equal(strip.kids[1].textContent, 'Before this: ' +
     MAP.pre['storage-04-delta-lake-log'].map((x) => MAP.title[x]).join(' · '));
   assert.deepEqual(links(strip), [
-    ['index.html#trip', 'sent as an event'],
+    ['stream-04-exactly-once.html', 'sent as an event'],
     ['engines-06-managed-spark.html', 'read by the revenue job'],
     ['storage-01-object-storage.html', MAP.title['storage-01-object-storage']],
     ['storage-02-parquet-internals.html', MAP.title['storage-02-parquet-internals']],
   ]);
-  assert.ok(!/stop \d+ of 12/i.test(strip.textContent));
   for (const [href] of links(strip)) assert.ok(!href.includes('/'), 'bare filename: ' + href);
 }));
 
-test('a pilot page with its own .thread box gets the strip inside it, not a second strip', () => withDocument((doc) => {
+test('a story page with its own .thread box gets the strip inside it, not a second strip', withStory((doc) => {
   LB.view.slug = 'engines-06-managed-spark';
   const sec = doc.main.appendChild(doc.make('section'));
   const host = sec.appendChild(doc.make('aside'));
@@ -602,20 +608,20 @@ test('a pilot page with its own .thread box gets the strip inside it, not a seco
   assert.equal(doc.body.querySelectorAll('.thread-where').length, 0);
   assert.deepEqual(links(host).slice(0, 2), [
     ['storage-04-delta-lake-log.html', 'filed in the table'],
-    ['genai-01-vector-indexes.html', 'answered by the help assistant'],
+    ['query-03-warehouses-compared.html', 'summed in the warehouse'],
   ]);
 }));
 
-test('a pilot with no prerequisites shows the stop alone; the last live stop has no next link', () => withDocument((doc) => {
+test('a stop with no prerequisites shows the stop alone', withStory((doc) => {
   LB.view.slug = 'genai-01-vector-indexes';
   LB.placeStrip();
   const strip = doc.body.querySelector('.lrn-strip');
   assert.deepEqual(strip.kids.map((k) => k.className), ['lrn-where']);
   assert.equal(strip.textContent,
-    'Order 4217 · now: answered · team: service desk · previous stop: read by the revenue job');
+    'Order 4217 · floor 11 of 12 · now: answered · team: service desk · previous stop: learned from by a model · next stop: acted on at the service desk');
 }));
 
-test('other pages keep the plain "Before this" strip, and non-live stops link no story', () => withDocument((doc) => {
+test('other pages keep the plain "Before this" strip, and pages off the trip link no story', withStory((doc) => {
   LB.view.slug = 'storage-03-iceberg-deep-dive';
   LB.placeStrip();
   assert.equal(doc.main.kids.length, 1);
@@ -624,13 +630,197 @@ test('other pages keep the plain "Before this" strip, and non-live stops link no
   assert.deepEqual(node.kids.map((k) => [k.tagName, k.className]), [['P', '']]);
   assert.ok(node.textContent.startsWith('Before this: '));
   assert.equal(doc.body.querySelector('.lrn-strip'), null);
-
-  for (const s of STORY.filter((x) => !x.live)) {
-    const n = LB.strip(s.slug), pre = MAP.pre[s.slug];
-    if (!pre.length) { assert.equal(n, null, s.slug); continue; }
-    assert.equal(n.className, 'wrapc lrn-before', s.slug);
-    assert.ok(!/4217/.test(n.textContent), s.slug);
-    assert.deepEqual(links(n).map(([href]) => href), pre.map((x) => x + '.html'), s.slug); // prerequisites only
-  }
   assert.equal(LB.strip('storage-01-object-storage'), null); // no prerequisites, not a stop: nothing
 }));
+
+// ----- focus, hints, folding, end card -----
+// An element with just enough of the DOM for folding and focus.
+function node(tag, attrs = {}, ...kids) {
+  const n = {
+    tagName: tag.toUpperCase(), attrs: {}, kids: [], parentElement: null, classes: new Set(), id: '', own: '',
+    isConnected: true, focused: false, scrolled: 0,
+    set className(v) { n.classes = new Set(v.split(' ').filter(Boolean)); },
+    classList: {
+      add: (c) => n.classes.add(c), contains: (c) => n.classes.has(c),
+      toggle: (c, on) => (on ? n.classes.add(c) : n.classes.delete(c)),
+    },
+    get textContent() { return n.own + n.kids.map((k) => k.textContent).join(''); },
+    set textContent(v) { n.own = v; n.kids = []; },
+    setAttribute(a, v) { n.attrs[a] = String(v); },
+    getAttribute: (a) => n.attrs[a] ?? null,
+    addEventListener(type, fn) { n['on' + type] = fn; },
+    appendChild(k) { k.parentElement = n; n.kids.push(k); return k; },
+    after(k) { const sib = n.parentElement.kids; k.parentElement = n.parentElement; sib.splice(sib.indexOf(n) + 1, 0, k); },
+    get previousElementSibling() { return n.parentElement.kids[n.parentElement.kids.indexOf(n) - 1] ?? null; },
+    matches: (sel) => sel.split(',').some((one) => {
+      const [, t, cls, att] = /^([a-z0-9]*)((?:\.[\w-]+)*)(\[.*\])?/.exec(one.trim());
+      return (!t || t === tag) && cls.split('.').filter(Boolean).every((c) => n.classes.has(c)) &&
+        (!att || att.slice(1, -1).split(/[\^=]/)[0] in n.attrs);
+    }),
+    closest: (sel) => { for (let x = n; x; x = x.parentElement) if (x.matches(sel)) return x; return null; },
+    querySelectorAll: (sel) => n.kids.flatMap((k) => [...(k.matches(sel) ? [k] : []), ...k.querySelectorAll(sel)]),
+    querySelector: (sel) => n.querySelectorAll(sel)[0] ?? null,
+    getClientRects: () => [1],
+    focus() { n.focused = true; },
+    click() { n.onclick.call(n); },
+    scrollIntoView() { n.scrolled++; },
+  };
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'class') n.className = v; else if (k === 'id') n.id = v; else if (k === 'text') n.own = v; else n.attrs[k] = v;
+  }
+  kids.forEach((k) => n.appendChild(k));
+  return n;
+}
+
+function withGlobals(values, fn) {
+  const saved = Object.keys(values).map((k) => [k, Object.getOwnPropertyDescriptor(globalThis, k)]);
+  for (const [k, value] of Object.entries(values)) Object.defineProperty(globalThis, k, { value, configurable: true, writable: true });
+  try { return fn(); } finally {
+    for (const [k, d] of saved) if (d) Object.defineProperty(globalThis, k, d); else delete globalThis[k];
+  }
+}
+
+test('reference sections fold, and a hash, the learner or printing opens them', () => {
+  const kick = node('p'), h2 = node('h2'), table = node('div', { id: 'inside' });
+  const sec = node('section', { id: 'numbers' }, node('div', { class: 'wrapc' }, kick, h2, table));
+  const form = node('section', { id: 'incidents' }, node('h2'), node('input'));
+  const lab = node('section', { id: 'lab' }, node('h2'));
+  const body = node('body', {}, sec, form, lab), on = {};
+  const listen = (type, fn) => { const prior = on[type]; on[type] = prior ? (e) => { prior(e); fn(e); } : fn; };
+  const document = {
+    body, createElement: (t) => node(t), addEventListener: listen,
+    querySelectorAll: () => body.querySelectorAll('button.lb-foldbtn').filter((b) => b.attrs['aria-expanded'] === 'false'),
+    getElementById: (id) => body.querySelectorAll('section,div').find((x) => x.id === id) ?? null,
+  };
+  const location = { hash: '' };
+  withGlobals({ document, location, addEventListener: listen, matchMedia: undefined }, () => {
+    LB.fold();
+    const button = sec.querySelector('button.lb-foldbtn');
+    const folded = () => sec.classes.has('lb-folded');
+    assert.ok(folded());
+    assert.deepEqual([button.attrs['aria-expanded'], button.type], ['false', 'button']);
+    assert.ok(button.textContent.startsWith('Show: '));
+    for (const kept of [kick, h2, button]) assert.ok(kept.classes.has('lb-keep'));
+    assert.ok(!table.classes.has('lb-keep'));
+    assert.equal(h2.parentElement.kids.length, 4, 'nothing is wrapped');
+    for (const open of [form, lab]) assert.ok(!open.classes.has('lb-fold'), open.id);
+    button.onclick.call(button);
+    assert.deepEqual([folded(), button.attrs['aria-expanded']], [false, 'true']);
+    button.onclick.call(button);
+    location.hash = '#inside';
+    on.hashchange();
+    assert.deepEqual([folded(), table.scrolled], [false, 1]);
+    button.onclick.call(button);
+    LB.openFold(table);
+    assert.ok(!folded());
+    button.onclick.call(button);
+    on.beforeprint();
+    assert.ok(!folded());
+    button.onclick.call(button);
+    const chat = node('div', { id: 'lbq-host' }), source = node('button', { class: 'src' });
+    on.click({ target: chat, composedPath: () => [source] });
+    assert.ok(folded(), 'a .src button outside the chat opens nothing');
+    on.click({ target: chat, composedPath: () => [source, chat] });
+    assert.ok(!folded(), 'the chat can show a folded passage');
+    button.onclick.call(button);
+    location.hash = '#ask=numbers';
+    on.hashchange();
+    assert.ok(!folded(), 'so can an #ask= link');
+  });
+});
+
+test('focus goes to the explanation, else the question block, only when it was dropped', () => {
+  const why = node('p', { class: 'why', text: 'Because.' }), block = node('div', {}, why);
+  const bare = node('div'), body = node('body'), elsewhere = node('button');
+  const at = (activeElement, target) => withGlobals({ document: { body, activeElement, querySelector: () => null } },
+    () => LB.keepFocus(target));
+  at(elsewhere, block);
+  assert.ok(!why.focused);
+  at(body, block);
+  assert.deepEqual([why.focused, why.attrs.tabindex], [true, '-1']);
+  at(body, bare);
+  assert.ok(bare.focused);
+});
+
+// The whole script against a one-question page, to drive clicks through start().
+function lessonRun(session) {
+  const quiz = [{ q: 'Which one?', o: ['Left', 'Right'], a: 1, s: 0 }];
+  const right = node('button', { text: 'Right' }), reset = node('button', { id: 'xs-retry', class: 'rst' });
+  reset.id = 'xs-retry';
+  const section = node('section', { id: 'quiz' }, node('div', {}, node('h3', { text: 'Which one?' }), right), reset);
+  right.hasAttribute = reset.hasAttribute = () => false;
+  const on = {};
+  const context = vm.createContext({
+    LB_MAP: MAP, TextEncoder, localStorage: fakeStorage(), sessionStorage: session, console, setTimeout: () => 0,
+    addEventListener() {}, location: { hash: '' },
+    MutationObserver: class { observe() {} },
+    document: {
+      readyState: 'complete', body: section, addEventListener: (type, fn) => { on[type] = fn; },
+      querySelector: () => null, querySelectorAll: () => [],
+      getElementById: (id) => (id === 'lbq-kb'
+        ? { textContent: JSON.stringify({ slug: 'storage-01-object-storage', quiz, secs: [] }) } : null),
+    },
+  });
+  vm.runInContext(file('assets/lb-learner.js'), context);
+  const click = (button) => on.click({ isTrusted: true, composedPath: () => [button] });
+  return { L: context.LBLearner, answer: () => click(right), reset: () => click(reset) };
+}
+
+test('a hint survives a reload until it is answered or reset', () => {
+  const session = fakeStorage(), key = 'lb-hinted:storage-01-object-storage';
+  lessonRun(session).L.markHinted('Which one?');
+  assert.equal(JSON.parse(session.getItem(key)).length, 1);
+  const again = lessonRun(session);
+  assert.equal(Object.keys(again.L.view.hinted).length, 1, 'loaded on start');
+  again.answer();
+  assert.equal(session.getItem(key), null, 'gone once recorded');
+  again.L.markHinted('Which one?');
+  again.reset();
+  assert.equal(session.getItem(key), null, 'gone on reset');
+  again.L.markHinted('Which one?');
+  again.L.app.clearAll();
+  assert.equal(session.getItem(key), null, 'gone with all data');
+});
+
+test('[data-verdict] counts as a simulator verdict', () => {
+  const verdict = lessonRun(fakeStorage()).L.VERDICT;
+  for (const n of [node('p', { class: 'verd' }), node('p', { 'data-verdict': '' })]) assert.ok(n.matches(verdict));
+  assert.ok(!node('p', { class: 'verdict' }).matches(verdict));
+});
+
+test('the end card adds the next lesson when it recommends going back', () => {
+  const next = node('a', { class: 'ef-next', href: 'b.html', text: 'Next: B' });
+  const links = (rec) => withGlobals({ document: { createElement: (t) => node(t), querySelector: () => next } },
+    () => LB.onward(rec)[0].kids.map((a) => [a.href, a.textContent]));
+  assert.deepEqual(links({ kind: 'review', href: 'index.html#lb-review', count: 2 }),
+    [['index.html#lb-review', 'Review 2 due questions'], ['b.html', 'Next: B']]);
+  assert.equal(links({ kind: 'prereq', href: 'a.html', slug: 'a' }).length, 2);
+  assert.equal(links({ kind: 'prereq', href: 'b.html', slug: 'b' }).length, 1);
+  assert.equal(links({ kind: 'lesson', href: 'a.html', slug: 'a' }).length, 1);
+});
+
+test('the step buttons hand focus on before they are disabled', () => {
+  const li = () => node('li'), ctrl = node('div', { class: 'lbv-ctrl' }), made = [];
+  const root = node('figure', { 'data-lbv': 'steps' }, node('ol', { class: 'lbv-steplist' }, li(), li()), ctrl);
+  ctrl.append = (...kids) => kids.forEach((k) => ctrl.appendChild(k));
+  const caps = root.querySelectorAll('li');
+  const find = root.querySelectorAll;
+  root.querySelectorAll = (sel) => (sel.includes('>') ? caps : sel === '[data-step]' ? [] : find(sel));
+  const document = {
+    documentElement: node('html'), readyState: 'complete', activeElement: null, querySelectorAll: () => [root],
+    createElement(t) {
+      const n = node(t);
+      n.addEventListener = (type, fn) => { n['on' + type] = fn; };
+      n.focus = () => { assert.ok(!n.disabled, 'focused a disabled control'); document.activeElement = n; };
+      made.push(n);
+      return n;
+    },
+  };
+  vm.runInNewContext(file('assets/lb-visuals.js'), { document, window: {} });
+  const [prev, next] = made;
+  document.activeElement = next;
+  next.onclick();
+  assert.deepEqual([document.activeElement === prev, next.disabled, prev.disabled], [true, true, false]);
+  prev.onclick();
+  assert.deepEqual([document.activeElement === next, prev.disabled, next.disabled], [true, true, false]);
+});
