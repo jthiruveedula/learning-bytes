@@ -1,0 +1,70 @@
+# Changelog
+
+All notable changes to Learning Bytes. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/) as described in [docs/RELEASING.md](docs/RELEASING.md).
+
+## [Unreleased]
+
+Planned for v1.5.0 (milestone: https://github.com/jthiruveedula/learning-bytes/milestone/1).
+
+### Added
+- Roadmap with analysis of the course and 15 accepted decisions, in `docs/roadmap.md` (#26)
+- On-device learner model: review scheduling (FSRS-6), skill estimates (BKT), a recommended next lesson with its reason, a review block on the home page, an end-of-lesson card, hints, a "Your data" panel with export, import and clear, and a "Before this" prerequisite strip. Nothing leaves the browser. (#28, #30)
+- Learner model unit tests run in CI before deploy (#28)
+
+### Fixed
+- Content, accessibility and quiz fixes found by the roadmap analysis (#27, #29)
+
+## [1.4.1] - 2026-12-19
+### Fixed
+- stream-01: Kafka dates and defaults checked against the 4.4 docs; unconfirmed `leader.imbalance` default removed
+- engines-05: moved Fabric native execution engine link updated
+- Iceberg primer: read-path diagram in the wrap-up
+- Learning audit: remaining flagged claims and bot-blocked links checked (#25)
+
+## [1.4.0] - 2026-12-19
+### Added
+- Iceberg primer: six-question check-yourself quiz, also in the Ask widget's quiz mode (#24)
+### Fixed
+- Course-wide Ask chat data synced with the reworked lessons; the build now fails when it drifts (#22)
+- Databricks Runtime and Spark versions stated the same way across three engine lessons (#22)
+- Five dead links repointed; agents lesson cost story labelled as a composite (#23)
+
+## [1.3.0] - 2026-12-19
+### Added
+- Shared lesson visual components and a course learning audit (#9)
+### Changed
+- Ten lessons reworked around diagrams, interactive visuals and real incidents, with every number checked against its source (#10 to #21)
+
+## [1.2.2] - 2026-12-17
+### Fixed
+- fde-12 hero caption no longer runs past the figure edge (#8)
+
+## [1.2.1] - 2026-12-17
+### Added
+- Chat bot answers "which lessons cover X" and track questions with lesson links
+### Fixed
+- Card names no longer show a glued number prefix
+
+## [1.2.0] - 2026-12-17
+### Changed
+- Smarter in-browser chat bot: better ranking, multi-part questions, follow-ups, typo correction, honest "not covered" answers
+
+## [1.1.0] - 2026-12-17
+### Added
+- FDE lessons: Run the engagement (fde-12) and The front end of the agent app (fde-11)
+### Changed
+- Storytelling and fact-checking pass across 60 lessons
+
+## [1.0.0] - 2026-12-17
+### Added
+- First release: 73 lessons across 12 tracks plus the Iceberg 101 primer
+
+[Unreleased]: https://github.com/jthiruveedula/learning-bytes/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/jthiruveedula/learning-bytes/compare/v1.4.0...v1.4.1
+[1.4.0]: https://github.com/jthiruveedula/learning-bytes/compare/v1.3.0...v1.4.0
+[1.3.0]: https://github.com/jthiruveedula/learning-bytes/compare/v1.2.2...v1.3.0
+[1.2.2]: https://github.com/jthiruveedula/learning-bytes/compare/v1.2.1...v1.2.2
+[1.2.1]: https://github.com/jthiruveedula/learning-bytes/compare/v1.2.0...v1.2.1
+[1.2.0]: https://github.com/jthiruveedula/learning-bytes/compare/v1.1.0...v1.2.0
+[1.1.0]: https://github.com/jthiruveedula/learning-bytes/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/jthiruveedula/learning-bytes/releases/tag/v1.0.0

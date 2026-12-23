@@ -1,0 +1,15 @@
+name: Content error
+description: A fact, number, link or quiz answer in a lesson is wrong
+labels: [content, bug]
+body:
+  - type: input
+    id: page
+    attributes: {label: Page, description: "Lesson file name or URL"}
+    validations: {required: true}
+  - type: textarea
+    id: wrong
+    attributes: {label: What is wrong, description: "Quote the sentence or quiz question"}
+    validations: {required: true}
+  - type: textarea
+    id: source
+    attributes: {label: Source, description: "Official docs or release notes that show the correct fact"}

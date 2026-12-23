@@ -1,0 +1,17 @@
+# Categories for GitHub's generated release notes (gh release create --generate-notes).
+changelog:
+  exclude:
+    labels: [duplicate, invalid, wontfix]
+  categories:
+    - title: New
+      labels: [enhancement, epic]
+    - title: Content
+      labels: [content]
+    - title: Fixed
+      labels: [bug]
+    - title: Accessibility and performance
+      labels: [accessibility, performance]
+    - title: Docs and process
+      labels: [documentation, release]
+    - title: Other
+      labels: ["*"]
