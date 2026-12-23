@@ -3,6 +3,8 @@
 All notable changes to Learning Bytes. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/) as described in [docs/RELEASING.md](docs/RELEASING.md).
 
 ## [Unreleased]
+
+## [1.7.0] - 2026-12-23
 ### Added
 - "True about what?" stories on nine more lessons, so order 4217 now runs through all twelve floors: HTTP APIs, Cosmos DB, exactly-once, warehouses compared, Airflow, lineage, IAM, feature stores and connecting customer data. Each has a SAYS/IS table, one guess before the explanation, a repair with its price, and links to the floor before and after. Scenes, times and figures are labelled as an illustrative composite.
 - Home page: a lift with twelve floors, one per system, each with what that system can and cannot say. It is a plain list without JavaScript. A line says when review questions are due.
@@ -85,7 +87,8 @@ All notable changes to Learning Bytes. The format follows [Keep a Changelog](htt
 ### Added
 - First release: 73 lessons across 12 tracks plus the Iceberg 101 primer
 
-[Unreleased]: https://github.com/jthiruveedula/learning-bytes/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/jthiruveedula/learning-bytes/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/jthiruveedula/learning-bytes/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/jthiruveedula/learning-bytes/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/jthiruveedula/learning-bytes/compare/v1.4.1...v1.5.0
 [1.4.1]: https://github.com/jthiruveedula/learning-bytes/compare/v1.4.0...v1.4.1
