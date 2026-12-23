@@ -9,7 +9,9 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="description" content="An interactive course from data engineering to backend, cloud security, machine learning, GenAI and forward deployed engineering.">
 <style>
-:root{--ink:#0b1020;--ink2:#334155;--ink3:#475569;--line:#e2e8f0;--bg:#f7f8fc;
+/* Hallmark · macrostructure: cutaway building, one lift, twelve floors · pre-emit critique: P4 H4 E4 S5 R4 V5 */
+:root{--wall:#fbf7ef;--brass:#fde68a;--brass-d:#854d0e;--steel:#dbe2ea;--steel-d:#64748b;
+--ink:#0b1020;--ink2:#334155;--ink3:#475569;--line:#e2e8f0;--bg:#f7f8fc;
 --pq:#0f766e;--pq-m:#14b8a6;--pq-l:#ccfbf1;--pq-d:#134e4a;
 --md:#6d28d9;--md-m:#8b5cf6;--md-l:#ede9fe;--md-d:#3b0764;
 --av:#4338ca;--av-m:#6366f1;--av-l:#e0e7ff;--av-d:#1e1b4b;
@@ -20,8 +22,8 @@
 --ease:cubic-bezier(.22,1,.36,1)}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+html{-webkit-text-size-adjust:100%;overflow-x:clip}
+body{overflow-x:clip;margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
 :focus-visible{outline:3px solid var(--ptr-d);outline-offset:3px;border-radius:8px}
 .mono{font-family:var(--mono)}
 .wrapc{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,40px)}
@@ -39,91 +41,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);-w
 .pbar{flex:0 1 320px;height:10px;border-radius:999px;background:var(--mute-l);border:1.5px solid #cbd5e1;overflow:hidden}
 .pbar span{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--pq) 0 6px,var(--pq-m) 6px 10px);transition:width 1.4s var(--ease)}
 
-/* map beat */
-.beat{position:relative;padding:clamp(24px,2.8vw,36px) 0}
-.beat.map{background:linear-gradient(180deg,#f5f3ff 0,#eef2ff 100%)}
-.beat h2{margin:4px 0 6px;font-size:clamp(26px,3.4vw,40px);line-height:1.04;letter-spacing:-.03em;font-weight:850}
 .sent{margin:0;max-width:70ch;color:var(--ink2);font-size:clamp(15px,1.3vw,17.5px)}
-.bhead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end}
 .replay{font:700 14px/1 var(--sans);display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border-radius:999px;border:2px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
 .replay:hover{background:var(--av-l)}
 .replay svg{width:16px;height:16px}
 
-.mapwrap{position:relative;margin-top:clamp(16px,2vw,24px);background:#fff;border:2.5px solid var(--av);border-radius:16px;box-shadow:6px 7px 0 var(--av);padding:clamp(14px,2vw,22px)}
-.mapgrid{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:auto auto auto;gap:clamp(26px,4vw,52px) clamp(14px,2.4vw,30px);z-index:1}
-.node{display:flex;align-items:center;gap:10px;min-width:0;background:#fff;border:2px solid var(--b,#cbd5e1);border-radius:12px;padding:10px 12px;box-shadow:3px 4px 0 var(--b,#cbd5e1);text-decoration:none;color:var(--ink);transition:transform .2s var(--ease),box-shadow .2s,opacity .5s var(--ease),filter .5s}
-a.node:hover{transform:translate(-1px,-1px);box-shadow:5px 6px 0 var(--b)}
-.node b{display:block;font-size:14.5px;line-height:1.2}
-.node small{display:block;font-size:12px;color:var(--ink3);line-height:1.3}
-.badge{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:#fff;font:800 14px/1 var(--sans);background:var(--c);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
-.node.soon{--b:#cbd5e1;--c:var(--mute);background:var(--mute-l)}
-.node.soon b{color:var(--ink3)}
-.node.live{--b:var(--pq);--c:var(--pq);background:var(--pq-l)}
-.node.pre{opacity:.35}
-.node.cur{outline:3px solid var(--ptr-d);outline-offset:2px}
-.n1{grid-column:1;grid-row:2}
-.n2{grid-column:2;grid-row:1}
-.n3{grid-column:2;grid-row:2}
-.n5{grid-column:2;grid-row:3}
-.n4{grid-column:3;grid-row:1}
-.n6{grid-column:3;grid-row:2}
-.n7{grid-column:4;grid-row:1}
-.n8{grid-column:3;grid-row:3}
-.n9{grid-column:4;grid-row:3}
-.n10{grid-column:4;grid-row:2}
-.n11{grid-column:5;grid-row:2}
-.n12{grid-column:1/-1;grid-row:4;justify-content:center}
-.colhd{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 clamp(14px,2.4vw,30px);margin:0 0 10px;font:700 11px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--av)}
-.colhd span{border-bottom:1.5px dashed #c7d2fe;padding-bottom:6px}
-.prelist{margin:14px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:6px 18px;font-size:13.5px;color:var(--ink3)}
-.prelist b{color:var(--ink)}
-.wires{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:visible}
-.wires path{fill:none;stroke:#c7d2fe;stroke-width:2.5;stroke-linecap:round}
-.wires path.go{stroke:var(--ptr);stroke-width:3}
-.wires .tok{fill:var(--ptr);stroke:#fff;stroke-width:2}
-
-/* tracks */
-.track{border-top:1px solid var(--line)}
-.track:nth-of-type(even){background:#fff}
-.track>summary{display:block;list-style:none;cursor:pointer;padding:clamp(14px,1.8vw,20px) 0;outline-offset:-4px}
-.track>summary::-webkit-details-marker{display:none}
-.track>summary:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
-.thead{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
-.thead::after{content:"";flex:none;width:11px;height:11px;margin:0 6px 4px 4px;border-right:2.5px solid var(--ink2);border-bottom:2.5px solid var(--ink2);transform:rotate(45deg);transition:transform .2s var(--ease)}
-.track[open]>summary .thead::after{transform:rotate(225deg);margin-bottom:-4px}
-.tmeta{margin-left:auto;display:flex;align-items:center;gap:10px;font:700 12.5px/1.2 var(--mono);color:var(--ink2)}
-.tmeta .bar{width:72px}
-.tmeta .ttime{color:var(--ink3)}
-.tin{padding-bottom:clamp(20px,2.6vw,32px)}
-.thead .badge{width:44px;height:44px;font-size:18px;border-radius:12px}
-.thead h3{margin:0;font-size:clamp(22px,2.4vw,30px);letter-spacing:-.02em;font-weight:850;line-height:1.1}
-.status{font:800 10.5px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;padding:6px 8px;border-radius:6px;color:#fff;background:var(--ok)}
-.status.soon{background:var(--mute)}
-.pre-req{margin:0;font-size:14px;color:var(--ink3)}
-.pre-req b{color:var(--ink2)}
-.cards{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
-.card{position:relative;display:flex;flex-direction:column;gap:8px;height:100%;padding:14px 16px 14px;border-radius:12px;border:2px solid var(--b);background:#fff;box-shadow:4px 5px 0 var(--b);color:var(--ink);text-decoration:none;transition:transform .18s var(--ease),box-shadow .18s}
-a.card{--b:var(--pq)}
-a.card:hover{transform:translate(-2px,-2px);box-shadow:6px 7px 0 var(--b)}
-a.card:active{transform:translate(2px,2px);box-shadow:2px 3px 0 var(--b)}
-.card .step{display:flex;align-items:center;gap:8px;font:700 12px/1 var(--mono);color:var(--pq-d)}
-.card .step .tm{font-style:normal;font-weight:600;font-size:12.5px;color:var(--ink3)}
-.card .step em{margin-left:auto}
-.card .step em+em{margin-left:0}
-.card .step span{background:var(--pq-l);border:1.5px solid var(--pq);padding:4px 7px;border-radius:6px}
-.card .step em{font-style:normal;color:#fff;background:var(--ptr-d);padding:4px 7px;border-radius:6px;font-family:var(--sans);font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:10.5px}
-.card b{font-size:16.5px;line-height:1.25}
-.card p{margin:0;font-size:14px;color:var(--ink2)}
-.card::after{content:"\2192";margin-top:auto;align-self:flex-end;font:800 16px/1 var(--sans);color:var(--pq);transition:transform .18s var(--ease)}
-a.card:hover::after{transform:translateX(4px)}
-.card.soon::after{content:none}
-.card.soon{--b:#cbd5e1;background:var(--mute-l);box-shadow:3px 4px 0 #cbd5e1;border-style:dashed}
-.card.soon b{color:var(--ink3)}
-.card.soon p{color:var(--ink3)}
-.card.soon .step{color:var(--ink3)}
-.card.soon .step span{background:#fff;border-color:#cbd5e1}
-.card.soon .step em{background:var(--mute)}
-.card .step em.opened{background:#fff;color:var(--pq-d);border:1.5px solid var(--pq);padding:3px 6px}
 .allhd{padding:clamp(28px,4vw,56px) 0 clamp(16px,2vw,24px)}
 .allhd h2,.sec h2{margin:0;font-size:clamp(26px,3.4vw,40px);line-height:1.04;letter-spacing:-.03em;font-weight:850}
 
@@ -139,31 +61,18 @@ html{scroll-padding-top:64px}
 .btn.main:hover{transform:translate(-2px,-2px);box-shadow:6px 7px 0 var(--ink)}
 .btn.main:active{transform:translate(2px,2px);box-shadow:2px 3px 0 var(--ink)}
 kbd{font:700 13px/1 var(--mono);padding:4px 7px;border:1.5px solid #94a3b8;border-bottom-width:3px;border-radius:6px;background:#fff;color:var(--ink)}
-.replay{min-height:40px}
+.replay{min-height:44px}
 
 /* hero */
-.hero{background:#fff;border-bottom:1px solid var(--line);padding:clamp(24px,3vw,40px) 0 clamp(28px,4vw,48px)}
-.hgrid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px 36px;align-items:start}
-.hero h1{margin:12px 0;font-weight:800;font-size:clamp(30px,4.4vw,56px);line-height:1.02;letter-spacing:-.03em;max-width:18ch;text-wrap:balance}
-.hero .lede{font-size:18px;max-width:58ch;text-wrap:pretty}
-.acts{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin-top:24px}
+.hero{background:#fff;border-bottom:1px solid var(--line);padding:clamp(14px,3vw,36px) 0 clamp(24px,4vw,48px)}
+.hero h1{margin:8px 0;font-weight:800;font-size:clamp(28px,4.2vw,52px);line-height:1.04;letter-spacing:-.03em;max-width:22ch;text-wrap:balance;overflow-wrap:anywhere}
+.hero .story{margin:0;max-width:60ch;font-size:clamp(16px,1.5vw,19px);line-height:1.45;color:var(--ink2);text-wrap:pretty}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:14px}
 .tlink{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;color:var(--av);font-weight:700;text-underline-offset:4px}
-.note{margin:16px 0 0;font-size:15px;font-weight:650;color:var(--ink2)}
+.note{margin:10px 0 0;font-size:15px;font-weight:650;color:var(--ink2)}
 .btn small{font:650 13px/1 var(--mono);white-space:nowrap}
-.facts{margin:22px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 22px;border-top:2.5px solid var(--ink)}
-.facts div{padding-top:10px}
-.facts dt{font:700 12.5px/1.2 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--av)}
-.facts dd{margin:5px 0 0;font-size:15px;line-height:1.4;color:var(--ink2)}
-.est{margin:10px 0 0;font-size:13.5px;line-height:1.45;color:var(--ink3);max-width:70ch}
-.has{border-top:2.5px solid var(--ink);padding-top:12px}
-.has h2,.thd h2{margin:0;font-size:18px;line-height:1.25;font-weight:800;letter-spacing:-.01em}
-.has dl{margin:8px 0 0}
-.has dl div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;padding:6px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.4}
-.has dl div:first-child{border-top:0}
-.has dt{font-weight:750}
-.has dd{margin:0;color:var(--ink2)}
-.has p{margin:8px 0 0;font-size:13.5px;color:var(--ink3)}
-.back{border-top:2.5px solid var(--ink);padding-top:12px}
+.facts{margin:10px 0 0;font-size:13.5px;line-height:1.45;color:var(--ink3)}
+.back{margin-top:16px;max-width:760px;border-top:2.5px solid var(--ink);padding-top:12px}
 .backn{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:16px;font-size:18px}
 .back .sbox{margin-top:14px}
 .back .tries{display:none}
@@ -173,27 +82,7 @@ kbd{font:700 13px/1 var(--mono);padding:4px 7px;border:1.5px solid #94a3b8;borde
 .skip{margin:8px 0 0;font-size:15px;color:var(--ink2)}
 .skip+.skip{margin-top:0}
 #left{margin-top:10px;font-weight:650}
-.skip a{display:inline-flex;align-items:center;min-height:40px;color:var(--av);font-weight:650;text-underline-offset:4px}
-
-/* signature: one row's trip. The default rules are the finished picture; .run hides what has not happened yet */
-.trip{--gap:12px;margin-top:clamp(20px,2.4vw,28px);background:#fff;border:2.5px solid var(--av);border-radius:16px;box-shadow:6px 7px 0 var(--av);padding:clamp(12px,1.6vw,20px)}
-.thd{display:flex;align-items:flex-start;justify-content:space-between;gap:8px 16px}
-.stops{position:relative;list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:minmax(0,1.4fr) repeat(6,minmax(0,1fr));gap:var(--gap)}
-.stop{position:relative;min-width:0;padding-top:50px;--dx:26px;--c:var(--k)}
-.stop::before{content:"";position:absolute;left:calc(var(--dx) - 1px);top:30px;width:2px;height:20px;background:var(--c)}
-.stop::after{content:"";position:absolute;left:calc(var(--dx) - 8px);top:14px;width:16px;height:16px;border-radius:50%;background:var(--c);border:3px solid #fff;box-shadow:0 0 0 2px var(--c);transition:background-color .3s,box-shadow .3s}
-.seg{position:absolute;left:var(--dx);top:20px;width:calc(100% + var(--gap));height:4px;background:#c7d2fe}
-.seg i{position:absolute;inset:0;background:var(--av);transform-origin:0 0;transition:transform .4s cubic-bezier(.45,.05,.35,1),background-color .4s}
-.stop a{display:flex;flex-direction:column;gap:10px;height:100%;padding:10px;border:2px solid var(--c);border-radius:12px;background:#fff;color:var(--ink);text-decoration:none;box-shadow:3px 4px 0 var(--c);transition:transform .18s var(--ease),box-shadow .18s,border-color .3s}
-.stop a:hover{transform:translate(-2px,-2px);box-shadow:5px 6px 0 var(--c)}
-.stop a:active{transform:translate(2px,2px);box-shadow:1px 2px 0 var(--c)}
-.trip:not(.run) .stop.end a,.stop.end.on a{background:var(--md-l)}
-.stop.cur a{outline:3px solid var(--ptr-d);outline-offset:2px}
-.sname{display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px;font-size:14.5px;font-weight:800;line-height:1.1}
-.sname i{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--c);color:#fff;font:800 13px/1 var(--sans)}
-.sname em{font:700 12.5px/1 var(--sans);color:var(--ink3)}
-.chip{flex:1;display:flex;align-items:center;min-width:0;padding:6px 7px;border:1.5px solid #94a3b8;border-radius:8px;background:#f8fafc;font:650 13px/1.4 var(--mono);color:var(--ink)}
-.chip>span{transition:opacity .3s}
+.skip a{display:inline-flex;align-items:center;min-height:44px;color:var(--av);font-weight:650;text-underline-offset:4px}
 .cells{display:flex;padding:0;border:0;background:none}
 .cells>span{display:flex;width:100%;border:1.5px solid var(--ptr-d);border-radius:8px;overflow:hidden;background:var(--ptr-l)}
 .cells b{flex:1 1 auto;padding:6px 4px;font-weight:700;font-size:13px;text-align:center;white-space:nowrap}
@@ -201,35 +90,102 @@ kbd{font:700 13px/1 var(--mono);padding:4px 7px;border:1.5px solid #94a3b8;borde
 .cells.col>span{flex-direction:column}
 .cells.col b{padding:2px 8px;text-align:left}
 .cells.col b+b{border-left:0;border-top:1.5px solid var(--ptr-d)}
-.tokn{position:absolute;left:0;top:0;z-index:2;width:52px;height:44px;border:2px solid var(--ptr-d);border-radius:10px;background:#fff;opacity:0;pointer-events:none;transition:transform .4s cubic-bezier(.45,.05,.35,1),opacity .4s}
-.tokn svg{display:block;width:48px;height:40px}
-.tokn rect.q{transform-origin:0 0;transition:transform .3s var(--ease),opacity .3s}
-.q1{fill:#b45309}.q2{fill:#f59e0b}.q3{fill:#fbbf24}
-.tokn g{fill:none;stroke:#475569;stroke-width:1.8;stroke-linejoin:round;opacity:0;transition:opacity .3s}
-.tokn[data-s="3"] rect.q{transition-duration:.8s}
-.tokn[data-s="1"] .q1{transform:translate(4px,14px)}.tokn[data-s="1"] .q2{transform:translate(18px,14px)}.tokn[data-s="1"] .q3{transform:translate(32px,14px)}
-.tokn[data-s="2"] .q1{transform:translate(11px,20px) scale(.6)}.tokn[data-s="2"] .q2{transform:translate(20.4px,20px) scale(.6)}.tokn[data-s="2"] .q3{transform:translate(29.8px,20px) scale(.6)}
-.tokn[data-s="3"] .q1{transform:translate(9px,3px) scale(2.5,.8)}.tokn[data-s="3"] .q2{transform:translate(9px,15.2px) scale(2.5,.8)}.tokn[data-s="3"] .q3{transform:translate(9px,27.4px) scale(2.5,.8)}
-.tokn[data-s="4"] .q1{transform:translate(26px,7px) scale(.58,.25)}.tokn[data-s="4"] .q2{transform:translate(26px,10.5px) scale(.58,.25)}.tokn[data-s="4"] .q3{transform:translate(26px,14px) scale(.58,.25)}
-.tokn[data-s="5"] .q1{transform:translate(6.5px,27px) scale(.92,.6)}.tokn[data-s="5"] .q2{transform:translate(18.5px,27px) scale(.92,.6)}.tokn[data-s="5"] .q3{transform:translate(30.5px,27px) scale(.92,.6)}
-.tokn[data-s="6"] .q1{transform:translate(18px,14px);opacity:0}.tokn[data-s="6"] .q2{transform:translate(17px,13px) scale(1.8,1.17)}.tokn[data-s="6"] .q3{transform:translate(18px,14px);opacity:0}
-.tokn[data-s="7"] .q1{transform:translate(9px,11.5px) scale(.8,.7)}.tokn[data-s="7"] .q2{transform:translate(21px,11.5px) scale(1.5,.7)}.tokn[data-s="7"] .q3{transform:translate(21px,14px) scale(.5);opacity:0}
-.tokn[data-s="2"] .g2,.tokn[data-s="4"] .g4,.tokn[data-s="5"] .g5,.tokn[data-s="6"] .g6,.tokn[data-s="7"] .g7{opacity:1}
-.under{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;margin-top:10px}
-.under a{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;min-height:40px;color:var(--ink2);font:650 14px/1.3 var(--sans);text-underline-offset:4px}
-.under i{height:12px;transition:clip-path .8s var(--ease);clip-path:inset(0)}
-.under .tick{background:repeating-linear-gradient(90deg,#475569 0 2px,transparent 2px 22px) 0 0/100% 8px no-repeat,linear-gradient(#475569,#475569) 0 100%/100% 2px no-repeat}
-.under .dash{background:repeating-linear-gradient(90deg,var(--pq) 0 10px,transparent 10px 17px) 0 50%/100% 3px no-repeat}
-.cap{margin:2px 0 0;min-height:24px;font-size:16px;line-height:24px;color:var(--ink2)}
-.trip.run .stop:not(.on){--c:#94a3b8}
-.trip.run .stop:not(.on) .sname i{background:#5b6b82}
-.trip.run .stop:not(.on) .chip{border-style:dashed}
-.trip.run .stop:not(.on) .chip>span{opacity:0}
-.trip.run .stop:not(.on) .cells{border:1.5px dashed #94a3b8;border-radius:8px}
-.trip.run .seg i{background:var(--ptr);transform:scale(0,1)}
-.trip.run .stop.out .seg i{transform:none}
-.trip.run:not(.fin) .under i{clip-path:inset(0 100% 0 0)}
-.trip.still,.trip.still *,.trip.still *::after{transition:none!important}
+
+/* the lift. Without script: a plain list of twelve floors. With script (.live): a building, a car and a panel */
+.trip{margin-top:clamp(16px,2.4vw,32px);min-width:0}
+.thd h2{margin:0;font-size:clamp(20px,2.4vw,28px);line-height:1.15;font-weight:850;letter-spacing:-.02em}
+.illus{margin:4px 0 0;font-size:13.5px;line-height:1.4;color:var(--ink3);max-width:75ch}
+.floors{list-style:none;margin:12px 0 0;padding:0;min-width:0}
+.floor{min-width:0;padding:12px 0;border-top:1.5px solid var(--steel);overflow-wrap:anywhere}
+.fno{margin:0;font:700 12.5px/1.2 var(--mono);color:var(--ink3)}
+.verb{margin:2px 0 6px;font-size:clamp(24px,3vw,34px);line-height:1.05;font-weight:850;letter-spacing:-.02em}
+.verb::first-letter{text-transform:uppercase}
+.say{margin:0}
+.say div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;padding:5px 0 5px 10px;border-left:5px solid var(--ok)}
+.say .cant{margin-top:4px;border-left:5px dashed var(--bad)}
+.say dt{font-weight:800;font-size:14px}
+.say dd{margin:0;font-size:15px;line-height:1.35;color:var(--ink2)}
+.lesson{display:inline-flex;align-items:center;min-height:44px;color:var(--av);font-weight:750;text-underline-offset:4px}
+.shaft,.dial,.door,.keys{display:none}
+
+.live .lift{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr) auto;gap:18px;align-items:start;margin-top:14px}
+.live .shaft{display:block;position:relative;--row:46px;border:3px solid var(--ink);border-top:0;background:var(--wall);margin-top:34px}
+.roof{position:absolute;left:-10px;right:-10px;bottom:100%;height:34px;background:var(--ink);clip-path:polygon(0 100%,4% 45%,9% 45%,9% 0,23% 0,23% 45%,96% 45%,100% 100%)}
+.rooms{margin:0;padding:0;list-style:none}
+.room{display:grid;grid-template-columns:58px 26px 24px minmax(0,1fr);align-items:center;gap:8px;height:var(--row);border-bottom:2px solid var(--ink);cursor:pointer;font-size:14.5px;line-height:1.15}
+.room:last-child{border-bottom:6px solid var(--ink)}
+.room i{grid-column:2;font:800 13px/1 var(--mono);font-style:normal;color:var(--ink3)}
+.room svg{width:22px;height:22px;fill:none;stroke:var(--ink2);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.room b{display:block;font-weight:800}
+.room b::first-letter{text-transform:uppercase}
+.room small{display:block;font-size:12px;color:var(--ink3)}
+.room.cur{background:var(--ptr-l);box-shadow:inset -6px 0 0 var(--ptr-d)}
+.room:hover{background:#fff}
+.room.cur:hover{background:var(--ptr-l)}
+.well{position:absolute;left:0;top:0;bottom:4px;width:58px;border-right:2px solid var(--ink);background:repeating-linear-gradient(0deg,transparent 0 10px,rgba(11,16,32,.07) 10px 12px);pointer-events:none}
+.cable{position:absolute;left:28px;top:0;width:2px;height:100%;background:var(--ink);transform-origin:top;transform:scaleY(calc(var(--up) / 12));transition:transform .7s var(--ease)}
+.box{position:absolute;left:6px;top:0;width:46px;height:calc(100% / 12);transform:translateY(calc(var(--up) * 100%));transition:transform .7s var(--ease)}
+.box::after{content:"4217";position:absolute;inset:5px 0;display:grid;place-items:center;border:2px solid var(--ink);border-radius:5px 7px 4px 6px;background:var(--brass);font:800 12.5px/1 var(--mono)}
+
+.live .car{min-width:0;border:3px solid var(--ink);border-radius:18px 22px 14px 16px;background:var(--ink);padding:6px;box-shadow:6px 7px 0 var(--steel-d)}
+.live .dial{display:flex;align-items:center;justify-content:center;gap:12px;min-height:38px;color:#fff;font:700 13px/1 var(--mono)}
+.dial b{min-width:42px;padding:5px 8px;border-radius:999px 999px 6px 6px;background:var(--brass);color:var(--ink);font-size:17px;text-align:center}
+.live .cabin{position:relative;overflow:hidden;border-radius:10px 12px 8px 9px;background:var(--wall)}
+.live .floors{display:grid;margin:0}
+.live .floor{grid-area:1/1;visibility:hidden;border:0;padding:12px clamp(10px,1.8vw,20px) 6px}
+.live .floor.cur{visibility:visible}
+.live .door{display:block;position:absolute;top:0;bottom:0;width:50.5%;z-index:2;background:repeating-linear-gradient(90deg,var(--steel) 0 14px,#eef2f6 14px 17px,var(--steel) 17px 30px);border:2px solid var(--steel-d);transition:transform .24s var(--ease);pointer-events:none}
+.door::after{content:"";position:absolute;top:22%;width:14px;height:64px;border:2px solid var(--ink);border-radius:8px;background:#94a3b8}
+.door.l{left:0;transform:translateX(-101%)}
+.door.r{right:0;transform:translateX(101%)}
+.door.l::after{right:14px}.door.r::after{left:14px}
+.live .shut .door{transform:none;pointer-events:auto}
+
+.live .keys{display:grid;grid-template-columns:repeat(2,52px);gap:10px;padding:12px;border:2.5px solid var(--brass-d);border-radius:14px 12px 16px 12px;background:var(--brass)}
+.keys button{width:100%;min-width:44px;height:52px;border:2.5px solid var(--brass-d);border-radius:50%;background:#fff;color:var(--ink);font:800 16px/1 var(--mono);cursor:pointer;box-shadow:0 3px 0 var(--brass-d);touch-action:manipulation}
+.keys button:hover{background:var(--ptr-l)}
+.keys button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--brass-d)}
+.keys button[aria-current]{background:var(--ink);color:#fff;text-decoration:underline;text-underline-offset:4px}
+
+.guess{margin:0 0 10px;padding-bottom:10px;border-bottom:2px dotted var(--steel-d)}
+.live .floor:not(.told) .say{display:none}
+.guess p{margin:0;font-size:14px;line-height:1.35}
+.guess .q{font-weight:800}
+.guess button{display:block;width:100%;min-height:44px;margin-top:6px;padding:6px 12px;border:2px solid var(--ink);border-radius:10px 12px 9px 11px;background:#fff;color:var(--ink);font:600 14.5px/1.3 var(--sans);text-align:left;cursor:pointer}
+.guess button:hover{background:var(--av-l)}
+.guess button[aria-pressed=true].yes{background:var(--pq-l);border-color:var(--ok)}
+.guess button[aria-pressed=true].no{background:var(--bad-l);border-style:dashed;border-color:var(--bad)}
+.guess .fb:not(:empty){margin-top:8px}
+
+@media (min-width:761px){
+ .keys button:nth-child(1),.keys button:nth-child(2){grid-row:6}
+ .keys button:nth-child(3),.keys button:nth-child(4){grid-row:5}
+ .keys button:nth-child(5),.keys button:nth-child(6){grid-row:4}
+ .keys button:nth-child(7),.keys button:nth-child(8){grid-row:3}
+ .keys button:nth-child(9),.keys button:nth-child(10){grid-row:2}
+ .keys button:nth-child(11),.keys button:nth-child(12){grid-row:1}
+}
+@media (max-width:980px) and (min-width:761px){
+ .live .lift{grid-template-columns:minmax(0,4fr) minmax(0,6fr)}
+ .live .keys{grid-column:2;justify-self:start}
+ .live .shaft{grid-row:span 2}
+ .room{grid-template-columns:58px 22px minmax(0,1fr)}
+ .room svg{display:none}
+}
+@media (max-width:760px){
+ .live .lift{grid-template-columns:minmax(0,1fr);gap:10px}
+ .live .shaft{display:none}
+ .live .keys{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px 4px;padding:8px 6px}
+ .keys button{height:44px;border-radius:12px}
+ .say div{grid-template-columns:102px minmax(0,1fr)}
+}
+@media print{
+ .shaft,.keys,.dial,.door,.guess{display:none!important}
+ .live .lift,.live .floors{display:block}
+ .live .car{border:0;box-shadow:none;background:none;padding:0}
+ .live .floor{visibility:visible;break-inside:avoid}
+ .live .floor:not(.told) .say{display:block}
+}
 
 /* progress by track */
 .rows{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 44px}
@@ -280,9 +236,9 @@ details.rt .btn{width:100%}
 .sbox button{position:absolute;right:8px;top:8px;height:40px;padding:0 12px;border:0;border-radius:8px;background:var(--mute-l);color:var(--ink);font:700 14.5px/1 var(--sans);cursor:pointer}
 .sbox button:hover{background:var(--line)}
 .nohit{display:flex;flex-wrap:wrap;gap:4px 20px;margin:4px 0 0}
-.nohit button,.nohit a{display:inline-flex;align-items:center;min-height:40px;padding:0;border:0;background:none;color:var(--av);font:700 15px/1.2 var(--sans);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.nohit button,.nohit a{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:var(--av);font:700 15px/1.2 var(--sans);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .tries{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-.tries button{min-height:40px;padding:6px 14px;border:1.5px solid #94a3b8;border-radius:999px;background:#fff;color:var(--ink2);font:650 14.5px/1.2 var(--sans);cursor:pointer}
+.tries button{min-height:44px;padding:6px 14px;border:1.5px solid #94a3b8;border-radius:999px;background:#fff;color:var(--ink2);font:650 14.5px/1.2 var(--sans);cursor:pointer}
 .tries button:hover{border-color:var(--ink);color:var(--ink)}
 .smsg{margin:16px 0 0;min-height:24px;color:var(--ink2);font-size:15px}
 .hits{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:0 36px}
@@ -298,20 +254,6 @@ details.rt .btn{width:100%}
 
 footer{padding:22px 0 34px;color:var(--ink3);font-size:13px;border-top:1px solid var(--line)}
 
-@media (max-width:1219px){
- .trip{--gap:8px}
- .stops{grid-template-columns:minmax(0,1fr)}
- .stop{padding:0 0 0 64px}
- .stop::before{left:26px;top:27px;width:38px;height:2px}
- .stop::after{top:20px}
- .seg{left:24px;top:28px;width:4px;height:calc(100% + var(--gap))}
- .stop a{flex-direction:row;align-items:center;justify-content:space-between;gap:8px;min-height:56px;padding:8px}
- .sname{flex-wrap:nowrap;flex:none}
- .chip{flex:0 1 auto}
- .cells{flex:0 1 auto}
- .trip.run .seg i{transform:scale(1,0)}
- .tokn{top:6px}
-}
 @media (max-width:1080px){
  .rows li{grid-template-columns:minmax(0,1fr) 72px 40px;padding:4px 0}
  .rows .nx,.rows .st{grid-column:1/-1}
@@ -363,16 +305,9 @@ footer{padding:22px 0 34px;color:var(--ink3);font-size:13px;border-top:1px solid
 .bcore .route a,.bcore .route .off{min-height:52px}
 #tall{margin-top:14px}
 @media (max-width:820px){
- /* the map needs room for its wires. Below this width each track's header already states its prerequisites */
- .beat.map{display:none}
- .hgrid,.build{grid-template-columns:minmax(0,1fr)}
+ .build{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:640px){
- .facts{grid-template-columns:minmax(0,1fr)}
- .facts div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;padding:8px 0}
- .facts div+div{border-top:1px solid var(--line)}
- .facts dt{padding-top:3px}
- .facts dd{margin:0}
  .thead h3{flex:1 1 0;min-width:0}
  .thead::after{order:4}
  .tmeta{order:5;flex-basis:100%;margin-left:58px}
@@ -380,25 +315,11 @@ footer{padding:22px 0 34px;color:var(--ink3);font-size:13px;border-top:1px solid
  .bacts .btn{width:100%}
 }
 @media (max-width:560px){
- .hero .lede{font-size:17px}
- /* phone: the six parts of a page as a row of labels, and one line per track */
- .has dl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
- .has dl div,.has dl div:first-child{display:block;padding:6px 10px;border:1.5px solid #94a3b8;border-radius:999px;font-size:14px}
- .has dd{display:none}
+ .hero .kick{display:none}
+ .hero h1{margin:0 0 6px;font-size:27px}
+ .acts{margin-top:10px}
  .rows .nx{display:none}
- .acts{flex-direction:column;align-items:stretch}
- .tlink{justify-content:center}
- .thd{flex-direction:column}
- .rows,.under{grid-template-columns:minmax(0,1fr)}
- .sname{font-size:14.5px;gap:6px}
- .cells b{padding:6px 4px}
- .under a{gap:8px}
-}
-@media (max-width:359px){
- .stop{padding-left:58px}
- .stop::before{width:32px}
- .stop a{flex-wrap:wrap}
- .chip{max-width:100%}
+ .rows{grid-template-columns:minmax(0,1fr)}
 }
 @media (hover:none){
  .tlink kbd,.sbox kbd{display:none}
@@ -475,72 +396,51 @@ html{scroll-padding-top:64px}
 
 <header class="hero" id="content">
  <div class="wrapc">
-  <div class="hgrid">
-   <div>
-    <p class="kick"><span class="dot"></span>Learning Bytes</p>
-    <h1>How data and AI platforms work inside</h1>
-    <p class="lede">An interactive course in six stages: data engineering, backend, cloud security, machine learning, GenAI and forward deployed engineering. <span id="ledecount"></span></p>
-    <div class="acts">
-     <a class="btn main" id="go" href="iceberg-lakehouse-explainer-final.html">Start with Iceberg 101</a>
-     <a class="btn" id="go2" href="#stages">See the six stages</a>
-     <a class="tlink" id="tofind" href="#find">Find a topic <kbd aria-hidden="true">/</kbd></a>
-    </div>
-    <p class="note" id="note" hidden></p>
-    <dl class="facts" id="facts">
-     <div><dt>Where to start</dt><dd id="f1">Iceberg 101.</dd></div>
-     <div><dt>How long</dt><dd id="f2"></dd></div>
-     <div><dt>Where it ends</dt><dd>You can scope, build, secure and ship a GenAI app on a customer's own data, and explain every layer under it.</dd></div>
-    </dl>
-    <p class="est" id="est" hidden>Times are estimates: the words on a page, read at 200 a minute. Labs and interactives take longer.</p>
-   </div>
-   <div class="has" id="has">
-    <h2>What each page has</h2>
-    <dl>
-     <div><dt>Animation</dt><dd>the real mechanism, one step at a time</dd></div>
-     <div><dt>Interactive</dt><dd>change an input and watch the result</dd></div>
-     <div><dt>Knobs</dt><dd>the settings that matter and what they do</dd></div>
-     <div><dt>Lab</dt><dd>something to run yourself</dd></div>
-     <div><dt>Quiz</dt><dd>questions on the internals</dd></div>
-     <div><dt>Interview</dt><dd>questions you could be asked</dd></div>
-    </dl>
-    <p>Iceberg 101 is the short opener, so it has no lab, quiz or interview questions.</p>
-   </div>
-   <div class="back" id="back" hidden>
-    <p class="backn"><b id="numseen"></b><span class="bar" aria-hidden="true"><i id="seenbar"></i></span></p>
-    <p class="skip" id="left" hidden></p>
-    <p class="skip" id="lastp" hidden></p>
-    <p class="skip" id="skip" hidden></p>
-   </div>
+  <p class="kick"><span class="dot"></span>Learning Bytes</p>
+  <h1>How data and AI platforms work inside</h1>
+  <p class="story">Order 4217, for 129.00, passes through twelve systems, and each one is true about something.</p>
+  <div class="acts">
+   <a class="btn main" id="go" href="iceberg-lakehouse-explainer-final.html">Start with Iceberg 101</a>
+   <a class="tlink" id="go2" href="#stages">Choose a route</a>
   </div>
+  <p class="note" id="note" hidden></p>
+  <div class="back" id="back" hidden>
+   <p class="backn"><b id="numseen"></b><span class="bar" aria-hidden="true"><i id="seenbar"></i></span></p>
+   <p class="skip" id="duep" hidden><a></a></p>
+   <p class="skip" id="storyp" hidden></p>
+   <p class="skip" id="left" hidden></p>
+   <p class="skip" id="lastp" hidden></p>
+   <p class="skip" id="skip" hidden></p>
+  </div>
+  <p class="facts" id="facts"><span id="has">Lessons have animations, settings, labs and quizzes.</span> <span id="f2"></span></p>
 
-  <div class="trip" id="trip" role="group" aria-labelledby="triph">
-   <div class="thd">
-    <div><h2 id="triph">Follow one order row through the tracks</h2><p class="cap" id="cap">One row, seven stops. Each stop is a track.</p></div>
-    <button class="replay" id="tripgo" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Replay the trip</button>
+  <section class="trip" id="trip" aria-labelledby="triph">
+   <div class="thd"><h2 id="triph">Ride the lift with order 4217</h2>
+    <p class="illus">Illustrative composite. Sipho at Dunmere Dairy paid Kestrel Lifts, a company that sells and services lifts. Press a floor and guess what that system can promise. The answer follows your guess.</p></div>
+   <div class="lift">
+    <div class="shaft" id="shaft" aria-hidden="true"></div>
+    <div class="car">
+     <p class="dial" aria-hidden="true" style="margin:0"><b id="dialn">1</b><span id="dialt">Floor 1 of 12</span></p>
+     <div class="cabin" id="cabin"><ol class="floors" id="floors">
+<li class="floor" data-stop="1" data-slug="be-01-http-api"><p class="fno">Floor 1 &middot; checkout API</p><h3 class="verb">paid</h3><dl class="say"><div><dt>It can say</dt><dd>this key made one order.</dd></div><div class="cant"><dt>It cannot say</dt><dd>that the app heard the reply.</dd></div></dl><a class="lesson" href="be-01-http-api.html#story">Open the floor 1 lesson</a></li>
+<li class="floor" data-stop="2" data-slug="oltp-04-cosmosdb"><p class="fno">Floor 2 &middot; order database</p><h3 class="verb">saved</h3><dl class="say"><div><dt>It can say</dt><dd>enough replicas hold the write.</dd></div><div class="cant"><dt>It cannot say</dt><dd>that the next read sees it, without the session token.</dd></div></dl><a class="lesson" href="oltp-04-cosmosdb.html#story">Open the floor 2 lesson</a></li>
+<li class="floor" data-stop="3" data-slug="stream-04-exactly-once"><p class="fno">Floor 3 &middot; event stream</p><h3 class="verb">sent</h3><dl class="say"><div><dt>It can say</dt><dd>the record is committed once inside this boundary.</dd></div><div class="cant"><dt>It cannot say</dt><dd>that one email was sent.</dd></div></dl><a class="lesson" href="stream-04-exactly-once.html#story">Open the floor 3 lesson</a></li>
+<li class="floor" data-stop="4" data-slug="storage-04-delta-lake-log"><p class="fno">Floor 4 &middot; sales table</p><h3 class="verb">filed</h3><dl class="say"><div><dt>It can say</dt><dd>which files make up this table version.</dd></div><div class="cant"><dt>It cannot say</dt><dd>that a job which reported success put 4217 in it.</dd></div></dl><a class="lesson" href="storage-04-delta-lake-log.html#story">Open the floor 4 lesson</a></li>
+<li class="floor" data-stop="5" data-slug="engines-06-managed-spark"><p class="fno">Floor 5 &middot; revenue job</p><h3 class="verb">read</h3><dl class="say"><div><dt>It can say</dt><dd>the job is running or finished.</dd></div><div class="cant"><dt>It cannot say</dt><dd>that 4217 will be in the 06:00 number.</dd></div></dl><a class="lesson" href="engines-06-managed-spark.html#story">Open the floor 5 lesson</a></li>
+<li class="floor" data-stop="6" data-slug="query-03-warehouses-compared"><p class="fno">Floor 6 &middot; warehouse</p><h3 class="verb">summed</h3><dl class="say"><div><dt>It can say</dt><dd>the query finished and this is its sum.</dd></div><div class="cant"><dt>It cannot say</dt><dd>what the sum cost, or whether a join doubled rows.</dd></div></dl><a class="lesson" href="query-03-warehouses-compared.html#story">Open the floor 6 lesson</a></li>
+<li class="floor" data-stop="7" data-slug="orch-01-airflow"><p class="fno">Floor 7 &middot; scheduler</p><h3 class="verb">passed on</h3><dl class="say"><div><dt>It can say</dt><dd>the task is waiting, or done.</dd></div><div class="cant"><dt>It cannot say</dt><dd>that the file it waits for has not arrived already.</dd></div></dl><a class="lesson" href="orch-01-airflow.html#story">Open the floor 7 lesson</a></li>
+<li class="floor" data-stop="8" data-slug="gov-02-lineage"><p class="fno">Floor 8 &middot; lineage graph</p><h3 class="verb">traced</h3><dl class="say"><div><dt>It can say</dt><dd>which jobs reported reading this dataset name.</dd></div><div class="cant"><dt>It cannot say</dt><dd>that nobody else reads it.</dd></div></dl><a class="lesson" href="gov-02-lineage.html#story">Open the floor 8 lesson</a></li>
+<li class="floor" data-stop="9" data-slug="cloud-01-iam"><p class="fno">Floor 9 &middot; access grants</p><h3 class="verb">shared</h3><dl class="say"><div><dt>It can say</dt><dd>who holds which role on which folder.</dd></div><div class="cant"><dt>It cannot say</dt><dd>what will be created under that folder later.</dd></div></dl><a class="lesson" href="cloud-01-iam.html#story">Open the floor 9 lesson</a></li>
+<li class="floor" data-stop="10" data-slug="ml-03-feature-stores"><p class="fno">Floor 10 &middot; feature store</p><h3 class="verb">learned from</h3><dl class="say"><div><dt>It can say</dt><dd>the value of the feature.</dd></div><div class="cant"><dt>It cannot say</dt><dd>that the value was known at the time of the event.</dd></div></dl><a class="lesson" href="ml-03-feature-stores.html#story">Open the floor 10 lesson</a></li>
+<li class="floor" data-stop="11" data-slug="genai-01-vector-indexes"><p class="fno">Floor 11 &middot; help assistant</p><h3 class="verb">answered</h3><dl class="say"><div><dt>It can say</dt><dd>these are the nearest passages it found.</dd></div><div class="cant"><dt>It cannot say</dt><dd>that the help article Sipho needs is among them.</dd></div></dl><a class="lesson" href="genai-01-vector-indexes.html#story">Open the floor 11 lesson</a></li>
+<li class="floor" data-stop="12" data-slug="fde-03-connect-data"><p class="fno">Floor 12 &middot; service desk</p><h3 class="verb">acted on</h3><dl class="say"><div><dt>It can say</dt><dd>what the copy said when it was copied.</dd></div><div class="cant"><dt>It cannot say</dt><dd>what the source says now.</dd></div></dl><a class="lesson" href="fde-03-connect-data.html#story">Open the floor 12 lesson</a></li>
+</ol><span class="door l" aria-hidden="true"></span><span class="door r" aria-hidden="true"></span></div>
+    </div>
+    <div class="keys" id="keys" role="toolbar" aria-label="Floors. Arrow keys move the lift."></div>
    </div>
-   <ol class="stops" id="stops">
-    <li class="stop" style="--k:#0369a1"><span class="seg" aria-hidden="true"><i></i></span><a href="#t5" data-cap="A database writes one row."><span class="sname"><i aria-hidden="true">5</i>Row<span class="vh">, track 5. A database writes one row.</span></span><span class="chip cells"><span><b>4217</b><b>129.00</b><b>09:14:07</b></span></span></a></li>
-    <li class="stop" style="--k:#6d28d9"><span class="seg" aria-hidden="true"><i></i></span><a href="#t4" data-cap="CDC turns it into an event."><span class="sname"><i aria-hidden="true">4</i>Event<span class="vh">, track 4. CDC turns it into an event.</span></span><span class="chip"><span>offset 88 &middot; op:c</span></span></a></li>
-    <li class="stop" style="--k:#0f766e"><span class="seg" aria-hidden="true"><i></i></span><a href="#t1" data-cap="A file stores it by column."><span class="sname"><i aria-hidden="true">1</i>File<span class="vh">, track 1. A file stores it by column.</span></span><span class="chip cells col"><span><b>4217</b><b>129.00</b><b>09:14:07</b></span></span></a></li>
-    <li class="stop" style="--k:#4338ca"><span class="seg" aria-hidden="true"><i></i></span><a href="#t2" data-cap="An engine reads it as one partition."><span class="sname"><i aria-hidden="true">2</i>Engine<span class="vh">, track 2. An engine reads it as one partition.</span></span><span class="chip"><span>partition 3 of 8</span></span></a></li>
-    <li class="stop" style="--k:#134e4a"><span class="seg" aria-hidden="true"><i></i></span><a href="#t3" data-cap="A warehouse folds it into a table."><span class="sname"><i aria-hidden="true">3</i>Warehouse<span class="vh">, track 3. A warehouse folds it into a table.</span></span><span class="chip"><span>orders_daily +1</span></span></a></li>
-    <li class="stop" style="--k:#b45309"><span class="seg" aria-hidden="true"><i></i></span><a href="#t10" data-cap="It becomes a feature."><span class="sname"><i aria-hidden="true">10</i>Feature<span class="vh">, track 10. It becomes a feature.</span></span><span class="chip"><span>spend_7d = 129.00</span></span></a></li>
-    <li class="stop end" style="--k:#3b0764"><a href="#t11" data-cap="A model uses it to answer."><span class="sname"><i aria-hidden="true">11</i>Answer<span class="vh">, track 11. A model uses it to answer.</span></span><span class="chip"><span>&ldquo;Order 4217 was 129.00.&rdquo;</span></span></a></li>
-    <li class="tokn" id="tokn" data-s="7" role="presentation" aria-hidden="true"><svg viewBox="0 0 48 40">
-     <g class="g2"><rect x="4" y="7" width="40" height="27" rx="3"/><path d="M5 9l19 9 19-9"/></g>
-     <g class="g4"><rect x="3" y="6" width="9" height="12" rx="1.5"/><rect x="14" y="6" width="9" height="12" rx="1.5"/><rect x="25" y="6" width="9" height="12" rx="1.5"/><rect x="36" y="6" width="9" height="12" rx="1.5"/><rect x="3" y="22" width="9" height="12" rx="1.5"/><rect x="14" y="22" width="9" height="12" rx="1.5"/><rect x="25" y="22" width="9" height="12" rx="1.5"/><rect x="36" y="22" width="9" height="12" rx="1.5"/></g>
-     <g class="g5"><rect x="4" y="4" width="40" height="32" rx="3"/><path d="M4 12h40M4 19h40M4 26h40M17.5 4v22M30.5 4v22"/></g>
-     <g class="g6"><path d="M15 6h27a3 3 0 0 1 3 3v22a3 3 0 0 1-3 3H15L4 20z"/><circle cx="11.5" cy="20" r="1.6"/></g>
-     <g class="g7"><path d="M7 4h34a3 3 0 0 1 3 3v17a3 3 0 0 1-3 3H21l-8 8v-8H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"/></g>
-     <rect class="q q1" width="12" height="12" rx="2"/><rect class="q q2" width="12" height="12" rx="2"/><rect class="q q3" width="12" height="12" rx="2"/>
-    </svg></li>
-   </ol>
-   <div class="under">
-    <a href="#t6"><i class="tick" aria-hidden="true"></i>scheduled by Track 6</a>
-    <a href="#t7"><i class="dash" aria-hidden="true"></i>lineage recorded by Track 7</a>
-   </div>
-  </div>
-  <noscript><p class="lede">This page needs JavaScript to list the tracks. You can still open <a href="iceberg-lakehouse-explainer-final.html">Iceberg 101</a>, the first page.</p></noscript>
+   <p class="vh" id="floorsay" aria-live="polite"></p>
+  </section>
+  <noscript><p class="lede">The list of tracks needs JavaScript. You can still open <a href="iceberg-lakehouse-explainer-final.html">Iceberg 101</a>, the first page.</p></noscript>
  </div>
 </header>
 
@@ -552,35 +452,12 @@ html{scroll-padding-top:64px}
  </div>
 </section>
 
-<section class="sec" id="stages" aria-labelledby="stageh">
- <div class="wrapc">
-  <h2 id="stageh">From data engineer to forward deployed engineer</h2>
-  <p class="sent">Six stages, and each one adds a layer to the same small system. The order row from the trip above sits at the bottom. By the top, a customer is using an app built on it. Start at the stage that fits you.</p>
-  <div class="build" id="build">
-   <div class="bfig">
-    <div class="bhd"><p class="bk" id="stackh">The system, layer by layer</p><button class="replay" id="buildgo" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg><span id="buildlbl">Play the build-up</span></button></div>
-    <div class="stack" id="stack" role="tablist" aria-orientation="vertical" aria-labelledby="stackh"></div>
-    <p class="est">Read it from the bottom up. One made-up order row, the same one as in the trip above. Solid layers are built by the chosen stage; dashed ones come later.</p>
-   </div>
-   <div class="bpanel" id="bpanel" role="tabpanel"></div>
-  </div>
- </div>
-</section>
-
-<section class="sec white" id="paths" aria-labelledby="pathh">
- <div class="wrapc">
-  <h2 id="pathh">Pick a path</h2>
-  <p class="sent">Prefer a goal? Five shorter reading orders through the same pages.</p>
-  <div id="pathhost"></div>
- </div>
-</section>
-
 <section class="sec" id="find" aria-labelledby="findh">
  <div class="wrapc">
   <h2 id="findh">Find a topic</h2>
   <div class="fbox" id="fbox">
    <form role="search" id="sform">
-    <div class="sbox"><label class="vh" for="q">Search titles, descriptions and page words</label><input id="q" type="search" placeholder="Search titles, descriptions and page words" autocomplete="off" autocapitalize="off" spellcheck="false" aria-keyshortcuts="/"><kbd id="qkey" aria-hidden="true">/</kbd><button type="button" id="qclear" hidden>Clear</button></div>
+    <div class="sbox"><label class="vh" for="q">Search titles, descriptions and page words</label><input id="q" type="search" placeholder="Search the lessons" autocomplete="off" autocapitalize="off" spellcheck="false" aria-keyshortcuts="/"><kbd id="qkey" aria-hidden="true">/</kbd><button type="button" id="qclear" hidden>Clear</button></div>
    </form>
    <div class="tries" id="tries" role="group" aria-label="Example searches"><button type="button">Parquet</button><button type="button">shuffle</button><button type="button">exactly-once</button><button type="button">vector</button><button type="button">compared</button></div>
    <p class="smsg" id="smsg" aria-live="polite"></p>
@@ -590,60 +467,38 @@ html{scroll-padding-top:64px}
  </div>
 </section>
 
-<section class="beat map" id="map" aria-labelledby="maph">
+<section class="sec white" id="stages" aria-labelledby="stageh">
  <div class="wrapc">
-  <div class="bhead">
-   <div>
-    <p class="kick"><span class="dot"></span>Learning map</p>
-    <h2 id="maph">Read left to right</h2>
-    <p class="sent">Storage comes first; every other track builds on it. Solid wires are what to read before, dashed wires help.</p>
+  <h2 id="stageh">Choose a route</h2>
+  <div class="tabs" id="vtabs" role="tablist" aria-label="Kind of route" hidden><button type="button" role="tab" id="vt0" aria-controls="vstages" aria-selected="true">Six stages</button><button type="button" role="tab" id="vt1" aria-controls="paths" aria-selected="false" tabindex="-1">Five paths</button></div>
+  <div id="vstages">
+  <p class="sent">From data engineer to forward deployed engineer: six stages, and each one adds a layer to the same small system. Order 4217 from the lift sits at the bottom. By the end you can scope, build, secure and ship a GenAI app on a customer's own data.</p>
+  <div class="build" id="build">
+   <div class="bfig">
+    <div class="bhd"><p class="bk" id="stackh">The system, layer by layer</p><button class="replay" id="buildgo" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg><span id="buildlbl">Play the build-up</span></button></div>
+    <div class="stack" id="stack" role="tablist" aria-orientation="vertical" aria-labelledby="stackh"></div>
+    <p class="est">Read it from the bottom up. One made-up order row, the same one as in the lift above. Solid layers are built by the chosen stage; dashed ones come later.</p>
    </div>
-   <button class="replay" id="replay" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Trace the path</button>
+   <div class="bpanel" id="bpanel" role="tabpanel"></div>
   </div>
-  <div class="mapwrap">
-   <div class="colhd" aria-hidden="true"><span>Foundation</span><span>Engines and stores</span><span>Moving and serving</span><span>Trust and models</span><span>GenAI</span></div>
-   <div class="mapgrid" id="mapgrid">
-    <svg class="wires" id="wires" aria-hidden="true"></svg>
-    <a class="node live n1" id="n1" href="#t1"><span class="badge">1</span><span><b>Storage &amp; file formats</b><small>Objects, Parquet, Iceberg, Delta</small></span></a>
-    <a class="node live n2" id="n2" href="#t2"><span class="badge">2</span><span><b>Data processing engines</b><small>Spark, Beam/Dataflow, Flink</small></span></a>
-    <a class="node live n3" id="n3" href="#t3"><span class="badge">3</span><span><b>Query engines &amp; warehouses</b><small>BigQuery, Snowflake, Trino</small></span></a>
-    <a class="node live n4" id="n4" href="#t4"><span class="badge">4</span><span><b>Streaming &amp; CDC</b><small>Kafka, Pub/Sub, Debezium</small></span></a>
-    <a class="node live n5" id="n5" href="#t5"><span class="badge">5</span><span><b>Operational databases</b><small>Spanner, Bigtable, DynamoDB</small></span></a>
-    <a class="node live n6" id="n6" href="#t6"><span class="badge">6</span><span><b>Ingestion &amp; orchestration</b><small>Airflow, ADF, Glue, dbt</small></span></a>
-    <a class="node live n7" id="n7" href="#t7"><span class="badge">7</span><span><b>Governance &amp; quality</b><small>Catalogs, lineage, contracts</small></span></a>
-    <a class="node live n8" id="n8" href="#t8"><span class="badge">8</span><span><b>Backend engineering</b><small>APIs, async, queues, sign-in</small></span></a>
-    <a class="node live n9" id="n9" href="#t9"><span class="badge">9</span><span><b>Cloud security &amp; networking</b><small>IAM, VPC, private access</small></span></a>
-    <a class="node live n10" id="n10" href="#t10"><span class="badge">10</span><span><b>Machine learning</b><small>Training, trees, features, MLOps</small></span></a>
-    <a class="node live n11" id="n11" href="#t11"><span class="badge">11</span><span><b>GenAI</b><small>Transformers, RAG, agents, evals</small></span></a>
-    <a class="node live n12" id="n12" href="#t12"><span class="badge">12</span><span><b>Forward deployed engineer</b><small>Every track, used on one customer: scope it, build it, secure it, ship it, hand it over</small></span></a>
-   </div>
-   <ul class="prelist" aria-label="Prerequisites by track">
-    <li><b>1</b> None. Start with Iceberg 101.</li>
-    <li><b>2</b> Track 1.</li>
-    <li><b>3</b> Track 1. Track 2 helps for shuffle and slots.</li>
-    <li><b>4</b> Tracks 1 and 2. Track 5 helps for CDC (dashed wire).</li>
-    <li><b>5</b> Track 1. Can be read any time after it.</li>
-    <li><b>6</b> Tracks 2 and 3.</li>
-    <li><b>7</b> Tracks 3 and 6.</li>
-    <li><b>8</b> Basic Python. Track 5 helps for 8.3.</li>
-    <li><b>9</b> Track 8, or some experience running a service.</li>
-    <li><b>10</b> Track 3.</li>
-    <li><b>11</b> 10.1 for the basics of training. Tracks 3 and 8 help.</li>
-    <li><b>12</b> Tracks 8, 9 and 11.</li>
-   </ul>
+  </div>
+  <div id="paths">
+  <p class="sent">Prefer a goal? Five shorter reading orders through the same pages.</p>
+  <div id="pathhost"></div>
   </div>
  </div>
 </section>
 
 <section class="allhd" aria-labelledby="allh">
  <div class="wrapc">
+  <span id="map"></span>
   <h2 id="allh">All tracks</h2>
   <ul class="legend" aria-label="Legend">
    <li><i style="--b:var(--pq);--f:var(--pq-l)"></i>Built, open it</li>
    <li id="lgsoon"><i style="--b:#94a3b8;--f:var(--mute-l)"></i>Coming</li>
    <li><i style="--b:var(--ptr-d);--f:var(--ptr-l)"></i>Start here</li>
   </ul>
-  <button class="replay" id="tall" type="button" aria-expanded="true">Close all tracks</button>
+  <button class="replay" id="tall" type="button" aria-expanded="false">Open all tracks</button>
   <div class="progress" id="buildbar"><div class="pbar" aria-hidden="true"><span id="pfill"></span></div><span id="ptext"></span></div>
  </div>
 </section>
@@ -792,24 +647,11 @@ TRACKS.forEach(function(tr){
   }
  });
  html+='</ul></div></details>';
- var node=$("n"+tr.id);
- if(node){node.classList.toggle("live",live);node.classList.toggle("soon",!live);}
 });
 $("tracks").innerHTML=html;
 $("ptext").textContent=built+" of "+total+" pages built";
 $("pfill").style.width=(total?built/total*100:0)+"%";
 $("buildbar").hidden=$("lgsoon").hidden=built===total;
-$("ledecount").textContent=(built<total?built+" of "+pl(total,"page")+" are ready":pl(total,"page"))+", in "+pl(TRACKS.length,"track")+".";
-
-/* a stop whose track has no pages yet opens that track's first prerequisite instead */
-[].forEach.call(document.querySelectorAll("#stops a"),function(a){
- var tr=TRACKS.filter(function(x){return "#t"+x.id===a.getAttribute("href");})[0],to=tr&&/\d/.exec(tr.pre);
- if(!to||tr.items.some(isBuilt))return;
- a.href="#t"+to[0];
- a.setAttribute("data-cap",a.getAttribute("data-cap")+" Track "+tr.id+" is coming, so this opens Track "+to[0]+".");
- a.querySelector(".vh").textContent=", track "+tr.id+". "+a.getAttribute("data-cap");
- a.querySelector(".sname").insertAdjacentHTML("beforeend",'<em aria-hidden="true">soon</em>');
-});
 
 /* ---------- progress, read from the key the course pages write ---------- */
 var seen={},saves=true;
@@ -844,28 +686,27 @@ function count(list,fn){return list.filter(fn).length;}
 function renderContinue(){
  var first=READY[0],next=nextPage(),n=count(READY,isSeen),go=$("go"),go2=$("go2"),soon=total-built;
  go2.hidden=!first;$("note").hidden=saves&&(!!first&&!!(next||!n));
- if(!first){go.textContent="See the tracks";go.href="#allh";$("note").textContent="No pages are built yet.";return;}
+ if(!first){go2.hidden=true;go.textContent="See the tracks";go.href="#allh";$("note").textContent="No pages are built yet.";return;}
  if(n&&!next){
   go.textContent="Pick a path to review";go.href="#paths";
   go2.textContent="Start again from "+first.t;go2.href=first.f;
  }else{
   go.textContent=(n?"Continue: ":"Start with ")+next.t;go.href=next.f;
   if(mins(next))go.insertAdjacentHTML("beforeend",' <small>'+mins(next)+' min</small>');
-  go2.textContent="See the six stages";go2.href="#stages";
+  go2.textContent="Choose a route";go2.href="#stages";
  }
  $("note").textContent=!saves?"Progress can't be saved in this browser, so pages always show as unread.":
   "You have opened "+(soon?"all "+built+" built pages. "+soon+" more "+(soon===1?"is":"are")+" on the way.":"all "+built+" pages.");
 
- /* first visit: what a page has. After that: progress and the search box, level with the Continue button */
- $("has").hidden=$("facts").hidden=n>0;$("back").hidden=$("continue").hidden=!n;
- var all=sumMins(READY),ms=READY.map(mins).filter(Boolean),left=sumMins(READY.filter(unread));
- $("est").hidden=!all;
- $("f1").textContent=first.t+(mins(first)?", about "+mins(first)+" minutes":"")+". Or begin at the stage that fits you, below.";
- $("f2").textContent=pl(built,"page")+(all?", "+dur(all)+" of reading. One page takes "+Math.min.apply(null,ms)+" to "+Math.max.apply(null,ms)+" minutes.":".");
+ /* first visit: one line of facts. After that: one resume block with progress, story floor and search */
+ $("facts").hidden=n>0;$("back").hidden=$("continue").hidden=!n;
+ var all=sumMins(READY),left=sumMins(READY.filter(unread));
+ $("f2").textContent=(built<total?built+" of "+pl(total,"page")+" ready":pl(total,"page"))+" in "+pl(TRACKS.length,"track")+(all?", "+dur(all)+" of reading (estimate).":".");
+ storyLine(n);
  $("left").hidden=!all||!left;$("left").textContent=dur(left).replace(/^a/,"A")+" of reading left.";
  $("lastp").hidden=!last;
  $("lastp").innerHTML=last?'Last opened: <a href="'+esc(last.f)+'">'+last.step+" "+esc(last.t)+'</a>':"";
- $("find").hidden=$("tofind").hidden=n>0;
+ $("find").hidden=n>0;
  var home=n?$("back"):$("find").querySelector(".wrapc"),fb=$("fbox");
  if(fb.parentNode!==home)home.insertBefore(fb,n?$("skip"):null);
  $("numseen").textContent=n+" of "+pl(built,"page")+" opened";
@@ -985,7 +826,7 @@ q.addEventListener("input",search);
 $("qclear").addEventListener("click",clearFind);$("nhclear").addEventListener("click",clearFind);
 $("sform").addEventListener("submit",function(e){e.preventDefault();var a=hits.querySelector("a");if(a)location.href=a.href;});
 $("tries").addEventListener("click",function(e){var b=e.target.closest("button");if(b){q.value=b.textContent;search();q.focus();}});
-$("tofind").addEventListener("click",function(e){if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();openFind();});
+
 $("fbox").addEventListener("keydown",function(e){
  if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing)return;
  var links=[].slice.call(hits.querySelectorAll("a")),at=links.indexOf(e.target);
@@ -1048,6 +889,126 @@ function renderStages(){
    '<span class="lv'+(i?"":" bare")+'" aria-hidden="true">'+s.chip+'</span>'+LOCK+'</button>';}).join("");
  paintStage(false);
 }
+/* ---------- the lift: order 4217 rides from floor 1 (paid) to floor 12 (acted on) ---------- */
+var floors=[].slice.call(document.querySelectorAll("#floors>li")),TOP=floors.length,keys=[],rooms=[],floor=1,moved=false,liftT=[];
+var still=window.matchMedia("(prefers-reduced-motion: reduce)");
+/* per floor: two or three statements [text, true or false], then why */
+var GUESS=[
+ [["The app has shown Sipho \u201cPaid\u201d.",0],["Sending the same key again will not make a second order.",1],"The API remembers the key. The reply can still be lost on the way back to the app."],
+ [["Enough copies hold 4217 for the save to count.",1],["Mira can read it next from anywhere, with no session token.",0],"The write was confirmed. A read without the session token may reach a copy that is behind."],
+ [["Sipho got exactly one confirmation email.",0],["Inside this boundary, the record for 4217 is committed once.",1],"Exactly once covers what the boundary writes. Sending an email happens outside it."],
+ [["These files are this version of the table.",1],["The job said it succeeded, so 4217 is in the table.",0],"The table log lists the files in each version. A success message is not that list."],
+ [["4217 will be in the 06:00 number.",0],["The job is running right now.",1],"Running is a state of the job. It does not say when the job will finish."],
+ [["The query finished, and this is the sum it returned.",1],["4217 was counted only once.",0],["This sum was cheap to run.",0],"A join can repeat a row, and a finished query still returns a sum. The sum says nothing about cost."],
+ [["The file the task waits for has not arrived.",0],["The task is still waiting.",1],"The state describes the task. The file may already be there, not yet seen."],
+ [["These jobs reported reading this dataset name.",1],["Only these jobs read the orders data.",0],"Lineage holds what was reported to it. A reader that reports nothing does not show."],
+ [["The south desk can view the sales folder today.",1],["Every file added there next month is one they should see.",0],"A grant says who has which role. It cannot know what will be put in the folder later."],
+ [["This is the value stored for the feature.",1],["The model could have known this value when the order was placed.",0],"A value can be computed or updated after the event. Training on it then uses the future."],
+ [["One of these passages answers Sipho\u2019s question.",0],["These passages came out nearest in the search.",1],"Nearest means closest to the question by the index\u2019s measure. Close is not the same as right."],
+ [["The copy held this when it was copied.",1],["The order looks like this at the source now.",0],"Jonas sees a copy. The source may have changed since."]
+];
+var ICON=["M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6","M5 6c0-4 14-4 14 0s-14 4-14 0v12c0 4 14 4 14 0V6M5 12c0 4 14 4 14 0","M3 6h18v12H3zM3 7l9 7 9-7","M3 6h7l2 3h9v10H3z","M13 2 4 14h7l-1 8 10-13h-7z","M17 6V4H6l7 8-7 8h11v-2","M12 3a9 9 0 1 0 .1 0M12 7v5l4 2","M6 4v16M6 12h9M6 6h12M6 18h12","M9 12a4 4 0 1 1 0-.1M13 12h8v4M17 12v3","M4 20V4M4 20h16M8 16l4-5 3 2 5-7","M10 4a6 6 0 1 0 .1 0M15 15l6 6","M4 14v-2a8 8 0 0 1 16 0v2M4 13h3v6H4zM17 13h3v6h-3z"];
+function verbOf(i){return floors[i].querySelector(".verb").textContent;}
+function showFloor(){
+ var i=floor-1;
+ floors.forEach(function(f,k){f.classList.toggle("cur",k===i);});
+ rooms.forEach(function(r,k){r.classList.toggle("cur",k===i);});
+ $("dialn").textContent=floor;$("dialt").textContent="Floor "+floor+" of "+TOP;
+}
+function goFloor(n,focus,quietly){
+ n=Math.max(1,Math.min(TOP,n));
+ keys.forEach(function(b,k){var on=k===n-1;b.tabIndex=on?0:-1;if(on)b.setAttribute("aria-current","true");else b.removeAttribute("aria-current");});
+ if(focus)keys[n-1].focus();
+ if(n===floor&&!quietly)return;
+ floor=n;$("shaft").style.setProperty("--up",TOP-n);
+ liftT.forEach(clearTimeout);liftT=[];
+ if(quietly||still.matches){$("cabin").classList.remove("shut");showFloor();}
+ else{ /* doors close, the car travels, doors open */
+  $("cabin").classList.add("shut");
+  liftT=[setTimeout(showFloor,250),setTimeout(function(){$("cabin").classList.remove("shut");},600)];
+ }
+ if(!quietly)$("floorsay").textContent="Floor "+n+" of "+TOP+": "+verbOf(n-1)+".";
+}
+function guessFor(li,i){
+ var g=GUESS[i],opts=g.slice(0,-1),why=g[g.length-1],box=document.createElement("div");
+ box.className="guess";box.setAttribute("role","group");box.setAttribute("aria-labelledby","gq"+i);
+ box.innerHTML='<p class="q" id="gq'+i+'">True about what? Which can this system really promise?</p>'+
+  opts.map(function(o){return '<button type="button" aria-pressed="false">'+esc(o[0])+'</button>';}).join("")+'<p class="fb" aria-live="polite"></p>';
+ var bs=[].slice.call(box.querySelectorAll("button"));
+ bs.forEach(function(b,k){b.addEventListener("click",function(){
+  bs.forEach(function(x){x.setAttribute("aria-pressed","false");x.className="";x.textContent=opts[bs.indexOf(x)][0];});
+  var ok=opts[k][1]===1;
+  b.setAttribute("aria-pressed","true");b.className=ok?"yes":"no";b.textContent=(ok?"\u2713 Yes: ":"\u2717 Not this: ")+opts[k][0];
+  box.querySelector(".fb").textContent=(ok?"Right. ":"It cannot promise that. ")+why;
+  li.classList.add("told"); /* the can and cannot say lines would give the answer away before a pick */
+ });});
+ li.insertBefore(box,li.querySelector(".say"));
+}
+(function(){
+ var shaft=$("shaft"),pad=$("keys"),list="";
+ floors.forEach(guessFor);
+ for(var i=TOP-1;i>=0;i--){
+  var name=floors[i].querySelector(".fno").textContent.split("\u00b7")[1].trim();
+  list+='<li class="room" data-n="'+(i+1)+'"><i>'+(i+1)+'</i><svg viewBox="0 0 24 24"><path d="'+ICON[i]+'"/></svg><span><b>'+esc(verbOf(i))+'</b><small>'+esc(name)+'</small></span></li>';
+ }
+ shaft.innerHTML='<span class="roof"></span><ol class="rooms">'+list+'</ol><span class="well"><span class="cable"></span><span class="box"></span></span>';
+ rooms=[].slice.call(shaft.querySelectorAll(".room")).reverse();
+ pad.innerHTML=floors.map(function(f,k){return '<button type="button" data-n="'+(k+1)+'" aria-label="Floor '+(k+1)+', '+esc(verbOf(k))+'">'+(k+1)+'</button>';}).join("");
+ keys=[].slice.call(pad.querySelectorAll("button"));
+ $("trip").classList.add("live");
+ goFloor(1,false,true);
+ function pick(e){var b=e.target.closest("[data-n]");if(b){moved=true;goFloor(+b.getAttribute("data-n"));}}
+ pad.addEventListener("click",pick);shaft.addEventListener("click",pick);
+ pad.addEventListener("keydown",function(e){
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  var to={ArrowUp:floor+1,ArrowRight:floor+1,ArrowDown:floor-1,ArrowLeft:floor-1,Home:1,End:TOP}[e.key];
+  if(to===undefined)return;
+  e.preventDefault();e.stopPropagation(); /* the course nav turns pages on left/right at document level */
+  moved=true;goFloor(to,true);
+ });
+})();
+/* returning readers: where the story stands. The lift waits on that floor, unless the reader has moved it */
+function storyLine(n){
+ var at=0;
+ floors.forEach(function(f,i){if(seen[f.getAttribute("data-slug")+".html"])at=i+1;});
+ if(last)floors.forEach(function(f,i){if(f.getAttribute("data-slug")+".html"===last.f)at=i+1;});
+ $("storyp").hidden=!n;
+ $("storyp").innerHTML=!n?"":(at?"Story: floor "+at+" of "+TOP+", "+esc(verbOf(at-1))+". ":"Story: not started. ")+
+  '<a href="'+esc(floors[at<TOP?at:TOP-1].getAttribute("data-slug"))+'.html#story">'+(at<TOP?"Go to floor "+(at+1):"Read floor "+TOP+" again")+'</a>';
+ if(at&&!moved)goFloor(at,false,true);
+}
+/* the learner adds its review block to main; say in the resume block that questions are due */
+function dueLine(){
+ var p=document.querySelector("#lb-review .lrn-body p"),s=p&&/^\d+ questions? (is|are) due\./.test(p.textContent)?p.textContent:"",d=$("duep");
+ d.hidden=!s;if(s&&d.firstElementChild.textContent!==s){d.firstElementChild.href="#lb-review";d.firstElementChild.textContent=s;}
+}
+if("MutationObserver" in window)new MutationObserver(dueLine).observe(document.querySelector("main"),{childList:true,subtree:true});
+
+/* ---------- choose a route: stages or paths ---------- */
+var VIEWS=["vstages","paths"],vtabs=[$("vt0"),$("vt1")];
+function showView(k,focus){
+ vtabs.forEach(function(b,i){b.setAttribute("aria-selected",String(i===k));b.tabIndex=i===k?0:-1;$(VIEWS[i]).hidden=i!==k;});
+ if(focus)vtabs[k].focus();
+}
+function routeHash(h){
+ if(h!=="#stages"&&h!=="#paths")return;
+ showView(h==="#paths"?1:0);
+ $("stages").scrollIntoView({block:"start"});
+}
+$("vtabs").hidden=false;
+VIEWS.forEach(function(v,i){$(v).setAttribute("role","tabpanel");$(v).setAttribute("aria-labelledby","vt"+i);});
+showView(location.hash==="#paths"?1:0);
+vtabs.forEach(function(b,i){b.addEventListener("click",function(){showView(i);});});
+$("vtabs").addEventListener("keydown",function(e){
+ if(e.metaKey||e.ctrlKey||e.altKey)return;
+ var at=vtabs[0].tabIndex===0?0:1,to={ArrowRight:1-at,ArrowLeft:1-at,Home:0,End:1}[e.key];
+ if(to===undefined)return;
+ e.preventDefault();e.stopPropagation();showView(to,true);
+});
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href="#stages"],a[href="#paths"]');if(a)showView(a.getAttribute("href")==="#paths"?1:0);});
+window.addEventListener("hashchange",function(){routeHash(location.hash);});
+if(location.hash==="#paths")routeHash(location.hash);
+
 function refresh(){readSeen();readLast();renderContinue();renderStages();renderPaths();search();if(window.LBLearner)LBLearner.home();}
 refresh();
 
@@ -1091,7 +1052,7 @@ function syncAll(){var open=tracksEl.every(function(d){return d.open;});$("tall"
 function openTrack(h){var m=/^#t(\d+)$/.exec(h||""),d=m&&$("t"+m[1]);if(d&&!d.open){d.open=true;}return d;}
 (function(){
  var np=nextPage(),mine=np?np.track.id:1;
- tracksEl.forEach(function(d){d.open=!narrow.matches||d.id==="t"+mine;});
+ tracksEl.forEach(function(d){d.open=d.id==="t"+mine;});
  openTrack(location.hash);syncAll();
 })();
 $("tall").addEventListener("click",function(){var open=!tracksEl.every(function(d){return d.open;});tracksEl.forEach(function(d){d.open=open;});syncAll();});
@@ -1099,124 +1060,8 @@ $("tracks").addEventListener("toggle",syncAll,true);
 document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href^="#t"]');if(a)openTrack(a.getAttribute("href"));});
 window.addEventListener("hashchange",function(){openTrack(location.hash);});
 
-/* ---------- signature: one row's trip ---------- */
-var trip=$("trip"),stops=[].slice.call(document.querySelectorAll("#stops .stop")),tok=$("tokn"),cap=$("cap");
-var STATIC="One row, seven stops. Each stop is a track.",said=STATIC,LAST=stops.length-1,tripS=Scene(),tripOn=false;
-function say(s){said=s;cap.textContent=s;}
-function capOf(i){return stops[i].querySelector("a").getAttribute("data-cap");}
-function put(i){tok.style.transform="translate("+stops[i].offsetLeft+"px,"+stops[i].offsetTop+"px)";}
-function quiet(fn){trip.classList.add("still");fn();void trip.offsetWidth;trip.classList.remove("still");}
-function finish(){trip.classList.remove("run","fin");stops.forEach(function(s){s.classList.remove("on","out","cur");});
- tok.style.opacity="0";tripOn=false;say(STATIC);}
-function settle(){tripS.stop();quiet(finish);}
-function arrive(i){stops[i].classList.add("on");tok.setAttribute("data-s",i+1);say(capOf(i));}
-/* reduced motion: the same story as captions, with the current stop outlined */
-function stepTrip(){
- settle();var r=tripS.start();tripOn=true;
- stops.forEach(function(s,i){tripS.later(r,i*1800,function(){if(i)stops[i-1].classList.remove("cur");s.classList.add("cur");say(capOf(i));});});
- tripS.later(r,stops.length*1800,finish);
-}
-function playTrip(){
- if(mq.matches){stepTrip();return;}
- var r=tripS.start(),t=350;tripOn=true;
- quiet(function(){trip.classList.remove("fin");trip.classList.add("run");
-  stops.forEach(function(s){s.classList.remove("on","out","cur");});
-  tok.style.opacity="0";tok.setAttribute("data-s",1);put(0);});
- tripS.later(r,50,function(){tok.style.opacity="1";arrive(0);});
- for(var i=1;i<=LAST;i++)(function(i){
-  tripS.later(r,t,function(){stops[i-1].classList.add("out");put(i);});
-  tripS.later(r,t+400,function(){arrive(i);});
-  t+=i===2?1200:600; /* stop 3 holds longer: the row splitting into columns is the lesson */
- })(i);
- tripS.later(r,t,function(){trip.classList.add("fin");});
- tripS.later(r,t+700,finish);
-}
-$("tripgo").addEventListener("click",playTrip);
-$("stops").addEventListener("pointerover",function(e){var a=e.target.closest("a");if(a&&!tripOn)cap.textContent=a.getAttribute("data-cap");});
-$("stops").addEventListener("pointerleave",function(){cap.textContent=said;});
-$("stops").addEventListener("focusin",function(e){var a=e.target.closest("a");if(a&&!tripOn)cap.textContent=a.getAttribute("data-cap");});
-$("stops").addEventListener("focusout",function(){cap.textContent=said;});
-
-/* ---------- learning map wires + trace ---------- */
-var EDGES=[[1,2],[1,3],[1,5],[2,4],[5,4,1],[2,6],[3,6],[5,8],[6,7],[6,10],[8,9],[10,11],[9,11]];
-var ORDER=[1,2,3,5,4,6,8,7,10,9,11,12];
-var COL={1:0,2:1,3:1,5:1,4:2,6:2,8:2,7:3,10:3,9:3,11:4,12:5};
-var ROW={1:1,2:0,3:1,5:2,4:0,6:1,8:2,7:0,10:1,9:2,11:1,12:1};
-var svg=$("wires"),grid=$("mapgrid"),NS="http://www.w3.org/2000/svg",paths=[],mapS=Scene(),mapOn=false;
-function box(n){var g=grid.getBoundingClientRect(),r=$("n"+n).getBoundingClientRect();
- return {l:r.left-g.left,r:r.right-g.left,cy:r.top-g.top+r.height/2};}
-function draw(){
- while(svg.firstChild)svg.removeChild(svg.firstChild);
- paths=[];
- if(getComputedStyle(svg).display==="none")return;
- EDGES.forEach(function(e){
-  var a=box(e[0]),b=box(e[1]),x1=a.r,y1=a.cy,x2=b.l,y2=b.cy,mx=(x1+x2)/2;
-  var p=document.createElementNS(NS,"path");
-  p.setAttribute("d","M"+x1+" "+y1+" C"+mx+" "+y1+" "+mx+" "+y2+" "+x2+" "+y2);
-  if(e[2])p.setAttribute("stroke-dasharray","6 6");
-  svg.appendChild(p);paths.push({el:p,from:e[0],soft:!!e[2]});
- });
-}
-function stopMap(){mapS.stop();mapOn=false;ORDER.forEach(function(n){$("n"+n).classList.remove("pre","cur");});
- [].forEach.call(svg.querySelectorAll(".tok"),function(c){svg.removeChild(c);});}
-function settleMap(){stopMap();draw();}
-function at(n){return 200+COL[n]*650+ROW[n]*90;}
-function trace(){
- settleMap();
- var r=mapS.start();mapOn=true;
- if(mq.matches){
-  ORDER.forEach(function(n,i){mapS.later(r,i*900,function(){if(i)$("n"+ORDER[i-1]).classList.remove("cur");$("n"+n).classList.add("cur");});});
-  mapS.later(r,ORDER.length*900,stopMap);
-  return;
- }
- ORDER.forEach(function(n){
-  $("n"+n).classList.add("pre");
-  mapS.later(r,at(n),function(){$("n"+n).classList.remove("pre");});
- });
- paths.forEach(function(o){
-  if(o.soft)return;
-  var L=o.el.getTotalLength();
-  o.el.style.strokeDasharray=L;o.el.style.strokeDashoffset=L;
-  mapS.later(r,at(o.from)+260,function(){
-   o.el.classList.add("go");
-   o.el.style.transition="stroke-dashoffset .55s cubic-bezier(.22,1,.36,1)";
-   o.el.style.strokeDashoffset="0";
-   var dot=document.createElementNS(NS,"circle");dot.setAttribute("r","6");dot.setAttribute("class","tok");svg.appendChild(dot);
-   var t0=performance.now();
-   (function step(now){
-    if(!mapS.live(r))return;
-    var k=Math.max(0,Math.min(1,(now-t0)/550)),e=1-Math.pow(1-k,3),pt=o.el.getPointAtLength(L*e);
-    dot.setAttribute("cx",pt.x);dot.setAttribute("cy",pt.y);
-    if(k<1)requestAnimationFrame(step);
-    else{if(dot.parentNode)svg.removeChild(dot);mapS.later(r,700,function(){o.el.classList.remove("go");});}
-   })(t0);
-  });
- });
- mapS.later(r,3900,function(){mapOn=false;});
-}
-$("replay").addEventListener("click",trace);
-
-/* ---------- start, stop off screen, resize ---------- */
-var tripSeen=mq.matches,mapSeen=mq.matches,wait;
-try{tripSeen=tripSeen||window.sessionStorage.getItem("edu-trip")==="1";}catch(e){}
-function boot(){
- settle();draw();
- watch(trip,.4,function(){
-  if(tripSeen||tripOn)return;
-  clearTimeout(wait);wait=setTimeout(function(){tripSeen=true;try{window.sessionStorage.setItem("edu-trip","1");}catch(e){}if(!tripOn)playTrip();},600);
- },function(){clearTimeout(wait);if(tripOn)settle();});
- watch(grid,.4,function(){if(!mapSeen){mapSeen=true;trace();}},function(){if(mapOn)settleMap();});
-}
-var rt=0,lastW=window.innerWidth;
-window.addEventListener("resize",function(){
- if(window.innerWidth===lastW)return; /* phone toolbars change the height only */
- lastW=window.innerWidth;
- if(rt)clearTimeout(rt);else{if(tripOn)settle();if(mapOn)stopMap();}
- rt=setTimeout(function(){rt=0;draw();},120);
-});
-document.addEventListener("visibilitychange",function(){if(document.hidden){if(tripOn)settle();if(mapOn)settleMap();stopBuild();}});
-mq.addEventListener("change",function(){settle();settleMap();});
-if(document.readyState==="complete")boot();else window.addEventListener("load",boot);
+/* ---------- stop the build-up when the page is hidden ---------- */
+document.addEventListener("visibilitychange",function(){if(document.hidden)stopBuild();});
 })();
 </script>
 
@@ -1521,7 +1366,7 @@ ol.li>li::before{content:counter(n);left:0;top:.12em;width:21px;height:21px;bord
 @media (forced-colors:active){.launch,.back,.panel,.send,.op,.def{border:1.5px solid}.mk{background:Highlight}}
 .nav{display:grid;gap:6px;margin-top:4px}.nav li{padding:9px 12px;border:1px solid var(--line,#e7e5e4);border-radius:11px;background:#fff}.nav a{display:inline-flex;align-items:center;gap:6px;min-height:28px;color:var(--ink);text-decoration:none}.nav a b{font-weight:650}.nav a:hover b{text-decoration:underline}.nav a svg{color:#b45309;flex:none}.nav li p{margin-top:2px;color:var(--ink3);font-size:13.5px;line-height:1.4}
 </style>
-</template><script type="application/json" id="lbq-kb">{"slug":"index","title":"Course home","h1":"How data and AI platforms work inside","desc":"An interactive course from data engineering to backend, cloud security, machine learning, GenAI and forward deployed engineering.","track":null,"prev":null,"next":"iceberg-lakehouse-explainer-final","nav":{"next":{"slug":"iceberg-lakehouse-explainer-final","title":"Iceberg 101: the open lakehouse"}},"secs":[{"id":"","h":"How data and AI platforms work inside","kind":"intro","k":"Learning Bytes","a":"body>header"},{"id":"stages","h":"From data engineer to forward deployed engineer","kind":"beat","a":"#stages"},{"id":"paths","h":"Pick a path","kind":"beat","a":"#paths"},{"id":"find","h":"Find a topic","kind":"beat","a":"#find"},{"id":"map","h":"Read left to right","kind":"beat","k":"Learning map","a":"#map"},{"id":"","h":"All tracks","kind":"beat","a":"body>main>section:nth-of-type(6)"},{"id":"tracks","h":"","kind":"beat","a":"#tracks"},{"id":"","h":"","kind":"next","a":"body>footer"}],"p":[{"i":"p2tas3","s":0,"k":"text","h":"How data and AI platforms work inside","t":"An interactive course in six stages: data engineering, backend, cloud security, machine learning, GenAI and forward deployed engineering. 76 pages, in 12 tracks.","a":"body>header>div>div:nth-of-type(1)>div:nth-of-type(1)>p:nth-of-type(2)"},{"i":"p51hv5","s":0,"k":"text","h":"How data and AI platforms work inside","t":"Start with Iceberg 101 5 min See the six stages Find a topic","a":"body>header>div>div:nth-of-type(1)>div:nth-of-type(1)>div"},{"i":"p56zsv","s":0,"k":"def","h":"Where to start","t":"Iceberg 101, about 5 minutes. Or begin at the stage that fits you, below.","a":"#facts>div:nth-of-type(1)>dt"},{"i":"p6v3md","s":0,"k":"def","h":"How long","t":"76 pages, about 33 h of reading. One page takes 5 to 50 minutes.","a":"#facts>div:nth-of-type(2)>dt"},{"i":"pifdyd","s":0,"k":"def","h":"Where it ends","t":"You can scope, build, secure and ship a GenAI app on a customer's own data, and explain every layer under it.","a":"#facts>div:nth-of-type(3)>dt"},{"i":"pw878u","s":0,"k":"text","h":"How data and AI platforms work inside","t":"Times are estimates: the words on a page, read at 200 a minute. Labs and interactives take longer.","a":"#est"},{"i":"pbeodj","s":0,"k":"def","h":"Animation","t":"the real mechanism, one step at a time","a":"#has>dl>div:nth-of-type(1)>dt"},{"i":"pmbwk8","s":0,"k":"def","h":"Interactive","t":"change an input and watch the result","a":"#has>dl>div:nth-of-type(2)>dt"},{"i":"pfzn2t","s":0,"k":"def","h":"Knobs","t":"the settings that matter and what they do","a":"#has>dl>div:nth-of-type(3)>dt"},{"i":"pwcsig","s":0,"k":"def","h":"Lab","t":"something to run yourself","a":"#has>dl>div:nth-of-type(4)>dt"},{"i":"plzktu","s":0,"k":"def","h":"Quiz","t":"questions on the internals","a":"#has>dl>div:nth-of-type(5)>dt"},{"i":"puer66","s":0,"k":"def","h":"Interview","t":"questions you could be asked","a":"#has>dl>div:nth-of-type(6)>dt"},{"i":"p9n8pk","s":0,"k":"text","h":"How data and AI platforms work inside","t":"Iceberg 101 is the short opener, so it has no lab, quiz or interview questions.","a":"#has>p"},{"i":"pj0kd8","s":0,"k":"caption","h":"How data and AI platforms work inside","t":"One row, seven stops. Each stop is a track.","a":"#cap"},{"i":"pn7nfy","s":0,"k":"list","h":"How data and AI platforms work inside","items":["Row, track 5. A database writes one row. 4217 129.00 09:14:07","Event, track 4. CDC turns it into an event. offset 88 · op:c","File, track 1. A file stores it by column. 4217 129.00 09:14:07","Engine, track 2. An engine reads it as one partition. partition 3 of 8","Warehouse, track 3. A warehouse folds it into a table. orders_daily +1","Feature, track 10. It becomes a feature. spend_7d = 129.00","Answer, track 11. A model uses it to answer. “Order 4217 was 129.00.”"],"a":"#stops"},{"i":"p0cyc9","s":0,"k":"text","h":"How data and AI platforms work inside","t":"scheduled by Track 6 lineage recorded by Track 7","a":"#trip>div:nth-of-type(2)"},{"i":"pjophx","s":1,"k":"text","h":"From data engineer to forward deployed engineer","t":"Six stages, and each one adds a layer to the same small system. The order row from the trip above sits at the bottom. By the top, a customer is using an app built on it. Start at the stage that fits you.","a":"#stages>div>p"},{"i":"pnd1pz","s":1,"k":"text","h":"From data engineer to forward deployed engineer","t":"The system, layer by layer","a":"#stackh"},{"i":"p5m5t2","s":1,"k":"text","h":"From data engineer to forward deployed engineer","t":"Read it from the bottom up. One made-up order row, the same one as in the trip above. Solid layers are built by the chosen stage; dashed ones come later.","a":"#build>div:nth-of-type(1)>p"},{"i":"pozsjy","s":1,"k":"def","h":"Adds","t":"A trusted table that holds the row.","a":"#bpanel>dl>div:nth-of-type(1)>dt"},{"i":"pxuayd","s":1,"k":"def","h":"After it you can","t":"Move data from a source to a trusted table, and explain every step.","a":"#bpanel>dl>div:nth-of-type(2)>dt"},{"i":"ptu4s8","s":1,"k":"def","h":"Start here if","t":"Data platforms are new to you, or you use them without knowing what's inside.","a":"#bpanel>dl>div:nth-of-type(3)>dt"},{"i":"pmpt5n","s":1,"k":"def","h":"How long","t":"9 core pages, about 4.1 h. All 35 pages, about 19 h. 0 of 9 opened.","a":"#bpanel>dl>div:nth-of-type(4)>dt"},{"i":"p7jtk6","s":1,"k":"list","h":"The 9 core pages","items":["1 Iceberg 101 1.1 · 5 min","2 Parquet internals 1.3 · 25 min","3 Spark internals: Catalyst, Tungsten and AQE 2.1 · 35 min","4 BigQuery internals: Dremel, Capacitor and slots 3.1 · 35 min","5 Kafka log internals: segments, replication and ISR 4.1 · 50 min","6 Airflow scheduler internals 6.1 · 30 min","7 dbt internals 6.3 · 30 min","8 Data modelling: grain, facts and history 6.4","9 Data quality and contracts 7.3 · 35 min"],"a":"#bpanel>details>ol"},{"i":"pw0wc0","s":1,"k":"def","h":"Adds","t":"An API in front of the table.","a":"#bpanel>dl>div:nth-of-type(1)>dt"},{"i":"pj5c0e","s":1,"k":"def","h":"After it you can","t":"Put that data behind an API that stays up.","a":"#bpanel>dl>div:nth-of-type(2)>dt"},{"i":"p9rgq7","s":1,"k":"def","h":"Start here if","t":"You run pipelines and have never owned a service.","a":"#bpanel>dl>div:nth-of-type(3)>dt"},{"i":"pumha3","s":1,"k":"def","h":"How long","t":"7 core pages, about 2 h. 0 of 7 opened.","a":"#bpanel>dl>div:nth-of-type(4)>dt"},{"i":"prq2g6","s":1,"k":"list","h":"The 7 core pages","items":["1 HTTP APIs with FastAPI 8.1 · 20 min","2 Concurrency: async, threads and pools 8.2 · 20 min","3 Transactions, indexes and caching 8.3 · 20 min","4 Background jobs and live streaming 8.4 · 20 min","5 App sign-in and permissions 8.5 · 20 min","6 Testing a service 8.6","7 Ship a service: containers to production 8.7 · 20 min"],"a":"#bpanel>details>ol"},{"i":"pdzuhe","s":1,"k":"def","h":"Adds","t":"A private path and the least access.","a":"#bpanel>dl>div:nth-of-type(1)>dt"},{"i":"pcr1m7","s":1,"k":"def","h":"After it you can","t":"Run it privately, with the least access it needs.","a":"#bpanel>dl>div:nth-of-type(2)>dt"},{"i":"pj95re","s":1,"k":"def","h":"Start here if","t":"Your service works and the security review is next.","a":"#bpanel>dl>div:nth-of-type(3)>dt"},{"i":"p0uatp","s":1,"k":"def","h":"How long","t":"6 core pages, about 1.6 h. 0 of 6 opened.","a":"#bpanel>dl>div:nth-of-type(4)>dt"},{"i":"pufg4v","s":1,"k":"list","h":"The 6 core pages","items":["1 IAM: who can do what 9.1 · 15 min","2 Workload identity, secrets and keys 9.2 · 20 min","3 Cloud networking: VPC to load balancer 9.3 · 20 min","4 Private access and perimeters 9.4 · 20 min","5 Infrastructure as code: plan, state and drift 9.5","6 Threat models, audit and secure delivery 9.6 · 20 min"],"a":"#bpanel>details>ol"},{"i":"pm982b","s":1,"k":"def","h":"Adds","t":"A model trained on the table.","a":"#bpanel>dl>div:nth-of-type(1)>dt"},{"i":"pbz6q5","s":1,"k":"def","h":"After it you can","t":"Train a model, judge it honestly and watch it drift.","a":"#bpanel>dl>div:nth-of-type(2)>dt"},{"i":"px9o8a","s":1,"k":"def","h":"Start here if","t":"You can query data and have never trained on it.","a":"#bpanel>dl>div:nth-of-type(3)>dt"},{"i":"pvr3un","s":1,"k":"def","h":"How long","t":"5 core pages, about 2.3 h. 0 of 5 opened.","a":"#bpanel>dl>div:nth-of-type(4)>dt"},{"i":"plpknz","s":1,"k":"list","h":"The 5 core pages","items":["1 How a model learns: loss, gradients and overfitting 10.1 · 35 min","2 Gradient boosted trees: XGBoost and LightGBM 10.2 · 35 min","3 Neural networks and embeddings: from one neuron to a vector 10.3","4 Feature stores and point-in-time joins 10.4 · 35 min","5 MLOps: registry, rollout and drift 10.5 · 35 min"],"a":"#bpanel>details>ol"},{"i":"pgn7ai","s":1,"k":"def","h":"Adds","t":"An agent that answers with it.","a":"#bpanel>dl>div:nth-of-type(1)>dt"},{"i":"peun36","s":1,"k":"def","h":"After it you can","t":"Build retrieval and agents, and prove they work.","a":"#bpanel>dl>div:nth-of-type(2)>dt"},{"i":"p9h6s2","s":1,"k":"def","h":"Start here if","t":"You know how a model learns and want to build with LLMs.","a":"#bpanel>dl>div:nth-of-type(3)>dt"},{"i":"pc9865","s":1,"k":"def","h":"How long","t":"8 core pages, about 3.1 h. All 11 pages, about 4.9 h. 0 of 8 opened.","a":"#bpanel>dl>div:nth-of-type(4)>dt"},{"i":"pi043k","s":1,"k":"list","h":"The 8 core pages","items":["1 Inside the transformer: tokens, attention and sampling 11.1 · 35 min","2 Prompts and context: what goes into one model call 11.2","3 Embeddings and vector indexes 11.3 · 35 min","4 Document ingestion: from PDF to text you can trust 11.4","5 RAG end to end 11.5 · 15 min","6 Agents and tool calling 11.7 · 35 min","7 LLM evals and tracing 11.10 · 30 min","8 Vertex AI vs Bedrock vs Azure AI Foundry 11.8 · 35 min"],"a":"#bpanel>details>ol"},{"i":"pk5j6r","s":1,"k":"def","h":"Adds","t":"A customer who uses it.","a":"#bpanel>dl>div:nth-of-type(1)>dt"},{"i":"p3wuvc","s":1,"k":"def","h":"After it you can","t":"Take one customer problem to a working, secured app.","a":"#bpanel>dl>div:nth-of-type(2)>dt"},{"i":"p7cop3","s":1,"k":"def","h":"Start here if","t":"You can build the app and now have to land it with a customer.","a":"#bpanel>dl>div:nth-of-type(3)>dt"},{"i":"psymhn","s":1,"k":"def","h":"How long","t":"10 core pages, about 2.3 h. 0 of 10 opened.","a":"#bpanel>dl>div:nth-of-type(4)>dt"},{"i":"pslobv","s":1,"k":"list","h":"The 10 core pages","items":["1 Discovery: from vague ask to scoped use case 12.1 · 15 min","2 The agent app, end to end 12.2 · 20 min","3 Connect the customer's data 12.3 · 15 min","4 Secure the agent 12.4 · 15 min","5 Pass the review: privacy and deletion 12.5","6 Evaluate and optimize 12.6 · 20 min","7 Ship and operate 12.7 · 20 min","8 Write back to the system of record 12.8","9 Land it: pilot, readout and handover 12.9 · 20 min","10 Capstone: build the whole app 12.10 · 15 min"],"a":"#bpanel>details>ol"},{"i":"pcmk4x","s":2,"k":"text","h":"Pick a path","t":"Prefer a goal? Five shorter reading orders through the same pages.","a":"#paths>div>p"},{"i":"pnfetc","s":2,"k":"text","h":"New to data platforms","t":"The shortest way from a file in a bucket to a scheduled, checked table.","a":"#rpanel>div>p"},{"i":"p81tgi","s":2,"k":"list","h":"New to data platforms","items":["1 Iceberg 101 1.1 Storage & file formats","2 Object storage internals 1.2 Storage & file formats","3 Parquet internals 1.3 Storage & file formats","4 Spark internals: Catalyst, Tungsten and AQE 2.1 Data processing engines","5 BigQuery internals: Dremel, Capacitor and slots 3.1 Query engines & warehouses","6 Kafka log internals: segments, replication and ISR 4.1 Streaming & CDC","7 Airflow scheduler internals 6.1 Ingestion & orchestration","8 Data quality and contracts 7.3 Governance & quality"],"a":"#rpanel>ol"},{"i":"p03asv","s":2,"k":"text","h":"Pick a path","t":"The Google Cloud services, with the other clouds alongside for comparison.","a":"#rpanel>div>p"},{"i":"p4d5sg","s":2,"k":"list","h":"Pick a path","items":["1 Object storage internals 1.2 Storage & file formats","2 BigQuery internals: Dremel, Capacitor and slots 3.1 Query engines & warehouses","3 The Beam model and the Dataflow runner 2.3 Data processing engines","4 Pub/Sub vs Kinesis vs Event Hubs 4.2 Streaming & CDC","5 Spanner and TrueTime 5.1 Operational databases","6 Bigtable and LSM trees 5.2 Operational databases","7 Airflow scheduler internals 6.1 Ingestion & orchestration","8 Unity Catalog vs Knowledge Catalog vs Lake Formation vs Purview 7.1 Governance & quality","9 Vertex AI vs Bedrock vs Azure AI Foundry 11.8 GenAI"],"a":"#rpanel>ol"},{"i":"pp1prk","s":2,"k":"text","h":"Streaming","t":"From the log itself to event time, state, exactly-once and CDC.","a":"#rpanel>div>p"},{"i":"pcslwk","s":2,"k":"list","h":"Streaming","items":["1 Kafka log internals: segments, replication and ISR 4.1 Streaming & CDC","2 Pub/Sub vs Kinesis vs Event Hubs 4.2 Streaming & CDC","3 Watermarks, windows and triggers 4.3 Streaming & CDC","4 Flink state and checkpoints 2.4 Data processing engines","5 The Beam model and the Dataflow runner 2.3 Data processing engines","6 Exactly-once, end to end 4.4 Streaming & CDC","7 Change data capture: Debezium, Datastream and DMS 4.5 Streaming & CDC"],"a":"#rpanel>ol"},{"i":"plbegq","s":2,"k":"text","h":"GenAI builder","t":"What the model does, then retrieval, serving, agents, evals and tuning.","a":"#rpanel>div>p"},{"i":"p0xxey","s":2,"k":"list","h":"GenAI builder","items":["1 Inside the transformer: tokens, attention and sampling 11.1 GenAI","2 Prompts and context: what goes into one model call 11.2 GenAI","3 Embeddings and vector indexes 11.3 GenAI","4 Document ingestion: from PDF to text you can trust 11.4 GenAI","5 RAG end to end 11.5 GenAI","6 LLM serving: KV cache and batching 11.6 GenAI","7 Agents and tool calling 11.7 GenAI","8 LLM evals and tracing 11.10 GenAI","9 Text-to-SQL and semantic layers 11.11 GenAI","10 Fine-tuning: LoRA, QLoRA and DPO 11.9 GenAI","11 Vertex AI vs Bedrock vs Azure AI Foundry 11.8 GenAI"],"a":"#rpanel>ol"},{"i":"p23kgh","s":2,"k":"text","h":"ML for data engineers","t":"From a warehouse table to a trained model, its features and its drift.","a":"#rpanel>div>p"},{"i":"ph7t4d","s":2,"k":"list","h":"ML for data engineers","items":["1 BigQuery internals: Dremel, Capacitor and slots 3.1 Query engines & warehouses","2 How a model learns: loss, gradients and overfitting 10.1 Machine learning","3 Gradient boosted trees: XGBoost and LightGBM 10.2 Machine learning","4 Neural networks and embeddings: from one neuron to a vector 10.3 Machine learning","5 Feature stores and point-in-time joins 10.4 Machine learning","6 MLOps: registry, rollout and drift 10.5 Machine learning","7 Fine-tuning: LoRA, QLoRA and DPO 11.9 GenAI"],"a":"#rpanel>ol"},{"i":"pr847l","s":4,"k":"text","h":"Read left to right","t":"Storage comes first; every other track builds on it. Solid wires are what to read before, dashed wires help.","a":"#map>div>div:nth-of-type(1)>div>p:nth-of-type(2)"},{"i":"pwctoo","s":4,"k":"text","h":"Read left to right","t":"Storage & file formats Objects, Parquet, Iceberg, Delta Data processing engines Spark, Beam/Dataflow, Flink Query engines & warehouses BigQuery, Snowflake, Trino Streaming & CDC Kafka, Pub/Sub, Debezium Operational databases Spanner, Bigtable, DynamoDB Ingestion & orchestration Airflow, ADF, Glue, dbt Governance & quality Catalogs, lineage, contracts Backend engineering APIs, async, queues, sign-in Cloud security & networking IAM, VPC, private access Machine learning Training, trees, features, MLOps GenAI Transformers, RAG, agents, evals Forward deployed engineer Every track, used on one customer: scope it, build it, secure it, ship it, hand it over","a":"#mapgrid"},{"i":"pip4j7","s":4,"k":"list","h":"Read left to right","items":["1 None. Start with Iceberg 101.","2 Track 1.","3 Track 1. Track 2 helps for shuffle and slots.","4 Tracks 1 and 2. Track 5 helps for CDC (dashed wire).","5 Track 1. Can be read any time after it.","6 Tracks 2 and 3.","7 Tracks 3 and 6.","8 Basic Python. Track 5 helps for 8.3.","9 Track 8, or some experience running a service.","10 Track 3.","11 10.1 for the basics of training. Tracks 3 and 8 help.","12 Tracks 8, 9 and 11."],"a":"#map>div>div:nth-of-type(2)>ul"},{"i":"peo3rz","s":6,"k":"text","h":"Storage & file formats","t":"Prerequisites: None. Start here.","a":"#t1>div>p"},{"i":"pqrw59","s":6,"k":"def","h":"Iceberg 101","t":"Why a plain Parquet lake breaks, and how one atomic catalog pointer swap fixes it.","go":"iceberg-lakehouse-explainer-final","a":"#t1>div>ul>li:nth-of-type(1)>a"},{"i":"pnso0o","s":6,"k":"def","h":"Object storage internals","t":"S3 vs GCS vs ADLS Gen2: consistency, listing, rename and the hierarchical namespace.","go":"storage-01-object-storage","a":"#t1>div>ul>li:nth-of-type(2)>a"},{"i":"p00lnl","s":6,"k":"def","h":"Parquet internals","t":"Inside the file: row groups, column chunks, pages, encodings and the footer.","go":"storage-02-parquet-internals","a":"#t1>div>ul>li:nth-of-type(3)>a"},{"i":"prwzlu","s":6,"k":"def","h":"Iceberg deep dive","t":"Writes, deletes and maintenance: delete files, compaction and snapshot expiry.","go":"storage-03-iceberg-deep-dive","a":"#t1>div>ul>li:nth-of-type(4)>a"},{"i":"pgfu2h","s":6,"k":"def","h":"Delta Lake internals","t":"The transaction log: JSON commits, checkpoints and optimistic concurrency.","go":"storage-04-delta-lake-log","a":"#t1>div>ul>li:nth-of-type(5)>a"},{"i":"pst447","s":6,"k":"def","h":"Table formats compared","t":"Iceberg vs Delta vs Hudi vs Paimon: commit protocols, deletes, merge-on-read and cost.","go":"storage-05-table-formats-compared","a":"#t1>div>ul>li:nth-of-type(6)>a"},{"i":"pdrdr7","s":6,"k":"def","h":"Small files and compaction","t":"Why small files slow scans, how to pick target file sizes, and how Iceberg, Delta and Hudi compact.","go":"storage-06-small-files-compaction","a":"#t1>div>ul>li:nth-of-type(7)>a"},{"i":"pzwx99","s":6,"k":"text","h":"Data processing engines","t":"Prerequisites: Track 1.","a":"#t2>div>p"},{"i":"pt6sph","s":6,"k":"def","h":"Spark internals: Catalyst, Tungsten and AQE","t":"Driver and executors, the DAG, stages and tasks, Catalyst, Tungsten and AQE.","go":"engines-01-spark-internals","a":"#t2>div>ul>li:nth-of-type(1)>a"},{"i":"phn23m","s":6,"k":"def","h":"Spark shuffle, memory and spill","t":"Shuffle files, unified memory and what happens when it spills to disk.","go":"engines-02-spark-shuffle-memory","a":"#t2>div>ul>li:nth-of-type(2)>a"},{"i":"plxnah","s":6,"k":"def","h":"The Beam model and the Dataflow runner","t":"PCollections and transforms, the shuffle service, Streaming Engine and autoscaling.","go":"engines-03-beam-dataflow","a":"#t2>div>ul>li:nth-of-type(3)>a"},{"i":"p0qjht","s":6,"k":"def","h":"Flink state and checkpoints","t":"Keyed state, state backends, checkpoint barriers and alignment.","go":"engines-04-flink-state","a":"#t2>div>ul>li:nth-of-type(4)>a"},{"i":"passr4","s":6,"k":"def","h":"Vectorized engines: Photon, Velox and DataFusion","t":"Columnar batches, SIMD execution and why native engines beat the JVM row loop.","go":"engines-05-vectorized-engines","a":"#t2>div>ul>li:nth-of-type(5)>a"},{"i":"p90rci","s":6,"k":"def","h":"Managed Spark compared","t":"EMR vs Dataproc vs Databricks vs Fabric: startup, autoscaling, shuffle and what you pay for.","go":"engines-06-managed-spark","a":"#t2>div>ul>li:nth-of-type(6)>a"},{"i":"pw1v55","s":6,"k":"text","h":"Query engines & warehouses","t":"Prerequisites: Track 1. Track 2 helps for shuffle and slots.","a":"#t3>div>p"},{"i":"pjyrkx","s":6,"k":"def","h":"BigQuery internals: Dremel, Capacitor and slots","t":"Columnar Capacitor files, the Dremel execution tree, slots and the in-memory shuffle tier.","go":"query-01-bigquery","a":"#t3>div>ul>li:nth-of-type(1)>a"},{"i":"pwwxc5","s":6,"k":"def","h":"Snowflake: micro-partitions, virtual warehouses and caching","t":"Micro-partition pruning metadata, compute that scales apart from storage, and the three cache layers.","go":"query-02-snowflake","a":"#t3>div>ul>li:nth-of-type(2)>a"},{"i":"pqg3lb","s":6,"k":"def","h":"Redshift vs Fabric Warehouse vs BigQuery","t":"Three warehouses compared mechanism by mechanism: storage, compute, concurrency and what you pay for.","go":"query-03-warehouses-compared","a":"#t3>div>ul>li:nth-of-type(3)>a"},{"i":"p2798t","s":6,"k":"def","h":"Trino: federated query execution","t":"Connectors, splits and pipelined stages that query many sources in one SQL statement.","go":"query-04-trino","a":"#t3>div>ul>li:nth-of-type(4)>a"},{"i":"p6gdxf","s":6,"k":"def","h":"DuckDB: an analytics database inside your process","t":"An analytical engine with no server: morsel-driven parallelism and vectorized pipelines.","go":"query-05-duckdb","a":"#t3>div>ul>li:nth-of-type(5)>a"},{"i":"pw9afc","s":6,"k":"text","h":"Streaming & CDC","t":"Prerequisites: Tracks 1 and 2. Track 5 helps for CDC.","a":"#t4>div>p"},{"i":"pamat3","s":6,"k":"def","h":"Kafka log internals: segments, replication and ISR","t":"Partitions as append-only segment files, offset and time indexes, leader replication and the in-sync replica set.","go":"stream-01-kafka-log","a":"#t4>div>ul>li:nth-of-type(1)>a"},{"i":"p7g34k","s":6,"k":"def","h":"Pub/Sub vs Kinesis vs Event Hubs","t":"Three managed streams compared: partitions and shards, ordering, retention, replay and what you pay for.","go":"stream-02-pubsub-kinesis-eventhubs","a":"#t4>div>ul>li:nth-of-type(2)>a"},{"i":"pnq75l","s":6,"k":"def","h":"Watermarks, windows and triggers","t":"Event time vs processing time, how watermarks advance, late data and allowed lateness.","go":"stream-03-watermarks","a":"#t4>div>ul>li:nth-of-type(3)>a"},{"i":"pdze6x","s":6,"k":"def","h":"Exactly-once, end to end","t":"Idempotent producers, transactions and two-phase sink commits that hold across a failure.","go":"stream-04-exactly-once","a":"#t4>div>ul>li:nth-of-type(4)>a"},{"i":"pujkve","s":6,"k":"def","h":"Change data capture: Debezium, Datastream and DMS","t":"Reading the database log: snapshots, binlog and WAL positions, schema changes and delivery to the lake.","go":"stream-05-cdc","a":"#t4>div>ul>li:nth-of-type(5)>a"},{"i":"p1f8r5","s":6,"k":"text","h":"Operational databases","t":"Prerequisites: Track 1.","a":"#t5>div>p"},{"i":"ptxvhd","s":6,"k":"def","h":"Spanner and TrueTime","t":"Commit wait, Paxos groups and external consistency.","go":"oltp-01-spanner","a":"#t5>div>ul>li:nth-of-type(1)>a"},{"i":"pypq6r","s":6,"k":"def","h":"Bigtable and LSM trees","t":"LSM trees, tablets and row-key design.","go":"oltp-02-bigtable","a":"#t5>div>ul>li:nth-of-type(2)>a"},{"i":"p6vbu8","s":6,"k":"def","h":"DynamoDB partitions","t":"Partition keys, adaptive capacity and hot spots.","go":"oltp-03-dynamodb","a":"#t5>div>ul>li:nth-of-type(3)>a"},{"i":"p1wn19","s":6,"k":"def","h":"Cosmos DB consistency","t":"Five consistency levels and what each one costs.","go":"oltp-04-cosmosdb","a":"#t5>div>ul>li:nth-of-type(4)>a"},{"i":"pn5hk9","s":6,"k":"def","h":"AlloyDB vs Aurora","t":"Disaggregated storage, log-shipping and the columnar engine.","go":"oltp-05-alloydb-aurora","a":"#t5>div>ul>li:nth-of-type(5)>a"},{"i":"pbb1aq","s":6,"k":"text","h":"Ingestion & orchestration","t":"Prerequisites: Tracks 2 and 3.","a":"#t6>div>p"},{"i":"psr4yj","s":6,"k":"def","h":"Airflow scheduler internals","t":"The scheduler loop, executors and DAG parsing, on Composer and MWAA.","go":"orch-01-airflow","a":"#t6>div>ul>li:nth-of-type(1)>a"},{"i":"p6j4i2","s":6,"k":"def","h":"ADF vs Glue vs Data Fusion","t":"Managed ingestion compared: runtimes, connectors and what you pay for.","go":"orch-02-adf-glue-datafusion","a":"#t6>div>ul>li:nth-of-type(2)>a"},{"i":"p4t6ne","s":6,"k":"def","h":"dbt internals","t":"The DAG, incremental models and state-based selection.","go":"orch-03-dbt","a":"#t6>div>ul>li:nth-of-type(3)>a"},{"i":"p3o8qc","s":6,"k":"def","h":"Data modelling: grain, facts and history","t":"One member moves, and last quarter's report changes. Facts, dimensions, dated rows and grain.","go":"orch-04-data-modelling","a":"#t6>div>ul>li:nth-of-type(4)>a"},{"i":"poh4a9","s":6,"k":"text","h":"Governance & quality","t":"Prerequisites: Tracks 3 and 6.","a":"#t7>div>p"},{"i":"pq52rl","s":6,"k":"def","h":"Unity Catalog vs Knowledge Catalog vs Lake Formation vs Purview","t":"Unity Catalog vs Knowledge Catalog vs Lake Formation vs Purview.","go":"gov-01-catalogs","a":"#t7>div>ul>li:nth-of-type(1)>a"},{"i":"pm59mj","s":6,"k":"def","h":"Lineage with OpenLineage","t":"Run events, facets and how lineage graphs get stitched.","go":"gov-02-lineage","a":"#t7>div>ul>li:nth-of-type(2)>a"},{"i":"pmpaq9","s":6,"k":"def","h":"Data quality and contracts","t":"Checks, expectations and contracts enforced at the boundary.","go":"gov-03-quality-contracts","a":"#t7>div>ul>li:nth-of-type(3)>a"},{"i":"pyky4o","s":6,"k":"text","h":"Backend engineering","t":"Prerequisites: Basic Python. Track 5 helps for 8.3.","a":"#t8>div>p"},{"i":"p1gp8c","s":6,"k":"def","h":"HTTP APIs with FastAPI","t":"What one request goes through: routing, validation, status codes, timeouts and safe retries.","go":"be-01-http-api","a":"#t8>div>ul>li:nth-of-type(1)>a"},{"i":"pic1sz","s":6,"k":"def","h":"Concurrency: async, threads and pools","t":"The event loop, blocking calls, connection pools and why a service stalls under load.","go":"be-02-concurrency","a":"#t8>div>ul>li:nth-of-type(2)>a"},{"i":"pop10p","s":6,"k":"def","h":"Transactions, indexes and caching","t":"Isolation, locks, query plans, N+1 queries, migrations and cache invalidation.","go":"be-03-data-access","a":"#t8>div>ul>li:nth-of-type(3)>a"},{"i":"p7p5wc","s":6,"k":"def","h":"Background jobs and live streaming","t":"Queues, retries, dead letters and the outbox, plus token streaming with SSE.","go":"be-04-queues-streaming","a":"#t8>div>ul>li:nth-of-type(4)>a"},{"i":"pd98p6","s":6,"k":"def","h":"App sign-in and permissions","t":"Sessions, JWT, OAuth 2.0 and OIDC, role and row checks, and tenant isolation.","go":"be-05-app-auth","a":"#t8>div>ul>li:nth-of-type(5)>a"},{"i":"pulhhe","s":6,"k":"def","h":"Testing a service","t":"Unit, integration, contract and end-to-end tests, and why a stand-in database stays green while production fails.","go":"be-07-testing","a":"#t8>div>ul>li:nth-of-type(6)>a"},{"i":"pbc7n0","s":6,"k":"def","h":"Ship a service: containers to production","t":"Images, CI/CD, Cloud Run and Kubernetes, health checks, rollbacks and telemetry.","go":"be-06-ship-service","a":"#t8>div>ul>li:nth-of-type(7)>a"},{"i":"po97uw","s":6,"k":"text","h":"Cloud security & networking","t":"Prerequisites: Track 8, or some experience running a service.","a":"#t9>div>p"},{"i":"p308co","s":6,"k":"def","h":"IAM: who can do what","t":"Principals, roles and policies, and how each cloud decides allow or deny.","go":"cloud-01-iam","a":"#t9>div>ul>li:nth-of-type(1)>a"},{"i":"pukf3z","s":6,"k":"def","h":"Workload identity, secrets and keys","t":"Service accounts, short-lived tokens, federation without keys, secret stores and KMS.","go":"cloud-02-workload-identity","a":"#t9>div>ul>li:nth-of-type(2)>a"},{"i":"pff8ku","s":6,"k":"def","h":"Cloud networking: VPC to load balancer","t":"Subnets, routes, firewalls, NAT, DNS and load balancers, following one packet.","go":"cloud-03-networking","a":"#t9>div>ul>li:nth-of-type(3)>a"},{"i":"p2yl4r","s":6,"k":"def","h":"Private access and perimeters","t":"Private endpoints, hybrid links, egress control and data-exfiltration perimeters.","go":"cloud-04-private-access","a":"#t9>div>ul>li:nth-of-type(4)>a"},{"i":"p2dk1z","s":6,"k":"def","h":"Infrastructure as code: plan, state and drift","t":"Plan, apply, state, locks and drift, with Terraform, OpenTofu, CloudFormation, CDK and Bicep.","go":"cloud-06-infrastructure-as-code","a":"#t9>div>ul>li:nth-of-type(5)>a"},{"i":"pkufww","s":6,"k":"def","h":"Threat models, audit and secure delivery","t":"Threat modelling, encryption, audit logs, supply chain, policy as code and review packs.","go":"cloud-05-secure-delivery","a":"#t9>div>ul>li:nth-of-type(6)>a"},{"i":"ph4pul","s":6,"k":"text","h":"Machine learning","t":"Prerequisites: Track 3.","a":"#t10>div>p"},{"i":"py3mtd","s":6,"k":"def","h":"How a model learns: loss, gradients and overfitting","t":"Loss, gradient descent, train and test splits, overfitting, leakage and picking a threshold.","go":"ml-01-how-models-learn","a":"#t10>div>ul>li:nth-of-type(1)>a"},{"i":"pp3gp1","s":6,"k":"def","h":"Gradient boosted trees: XGBoost and LightGBM","t":"Split finding, histograms, residuals and shrinkage: why trees still win on tables.","go":"ml-02-boosted-trees","a":"#t10>div>ul>li:nth-of-type(2)>a"},{"i":"pbb815","s":6,"k":"def","h":"Neural networks and embeddings: from one neuron to a vector","t":"A bend, a middle layer, vanishing corrections, and how matched pairs turn text into places on a map.","go":"ml-05-neural-networks-embeddings","a":"#t10>div>ul>li:nth-of-type(3)>a"},{"i":"ps6muy","s":6,"k":"def","h":"Feature stores and point-in-time joins","t":"As-of joins, offline and online stores, materialization and training-serving skew.","go":"ml-03-feature-stores","a":"#t10>div>ul>li:nth-of-type(4)>a"},{"i":"p2l5i2","s":6,"k":"def","h":"MLOps: registry, rollout and drift","t":"Pipelines, model registry, shadow and canary rollout, drift detection and retraining.","go":"ml-04-mlops-drift","a":"#t10>div>ul>li:nth-of-type(5)>a"},{"i":"ppyoic","s":6,"k":"text","h":"GenAI","t":"Prerequisites: Track 10.1 for the basics of training. Tracks 3 and 8 help for vector search and serving.","a":"#t11>div>p"},{"i":"p545pg","s":6,"k":"def","h":"Inside the transformer: tokens, attention and sampling","t":"Tokens, embeddings, attention heads, the next-token distribution and what temperature really does.","go":"genai-06-transformer","a":"#t11>div>ul>li:nth-of-type(1)>a"},{"i":"psyxyl","s":6,"k":"def","h":"Prompts and context: what goes into one model call","t":"What goes into one model call, why a rule in a long prompt gets ignored, and how to cut, order and test a prompt.","go":"genai-10-prompts-context","a":"#t11>div>ul>li:nth-of-type(2)>a"},{"i":"p8ydmy","s":6,"k":"def","h":"Embeddings and vector indexes","t":"Embeddings, HNSW, IVF and product quantization.","go":"genai-01-vector-indexes","a":"#t11>div>ul>li:nth-of-type(3)>a"},{"i":"p6dzty","s":6,"k":"def","h":"Document ingestion: from PDF to text you can trust","t":"Why tables, columns and scans break on the way in, and how layout reading, OCR and fixed ids fix it.","go":"genai-11-document-ingestion","a":"#t11>div>ul>li:nth-of-type(4)>a"},{"i":"pe9y2u","s":6,"k":"def","h":"RAG end to end","t":"Chunking, retrieval, reranking and grounding.","go":"genai-02-rag","a":"#t11>div>ul>li:nth-of-type(5)>a"},{"i":"png4t9","s":6,"k":"def","h":"LLM serving: KV cache and batching","t":"KV cache, continuous batching and quantization.","go":"genai-03-llm-serving","a":"#t11>div>ul>li:nth-of-type(6)>a"},{"i":"pue4sk","s":6,"k":"def","h":"Agents and tool calling","t":"The loop, tool schemas, state and where it goes wrong.","go":"genai-04-agents","a":"#t11>div>ul>li:nth-of-type(7)>a"},{"i":"pk8zx0","s":6,"k":"def","h":"Vertex AI vs Bedrock vs Azure AI Foundry","t":"Vertex AI vs Bedrock vs Azure AI Foundry.","go":"genai-05-platforms","a":"#t11>div>ul>li:nth-of-type(8)>a"},{"i":"pk2ca2","s":6,"k":"def","h":"Fine-tuning: LoRA, QLoRA and DPO","t":"What training changes in the weights, low-rank adapters, preference tuning and when to use RAG instead.","go":"genai-07-fine-tuning","a":"#t11>div>ul>li:nth-of-type(9)>a"},{"i":"pklkok","s":6,"k":"def","h":"LLM evals and tracing","t":"Golden sets, graders, LLM judges and their bias, confidence intervals, release gates and traces.","go":"genai-08-llm-evals","a":"#t11>div>ul>li:nth-of-type(10)>a"},{"i":"ph1q51","s":6,"k":"def","h":"Text-to-SQL and semantic layers","t":"Schema linking, semantic models, validation with dry runs, and why valid SQL can still be wrong.","go":"genai-09-text-to-sql","a":"#t11>div>ul>li:nth-of-type(11)>a"},{"i":"ph6prk","s":6,"k":"text","h":"Forward deployed engineer","t":"Prerequisites: Tracks 8, 9 and 11. This is where everything comes together.","a":"#t12>div>p"},{"i":"pqgp6r","s":6,"k":"def","h":"Discovery: from vague ask to scoped use case","t":"Stakeholders, baseline, success measure, constraints and an eval set agreed first.","go":"fde-01-discovery","a":"#t12>div>ul>li:nth-of-type(1)>a"},{"i":"pr7eg2","s":6,"k":"def","h":"Run the engagement: plan, RAID, cadence","t":"A ten-week plan with ranged estimates, a RAID log, a weekly cadence and change control.","go":"fde-12-run-the-engagement","a":"#t12>div>ul>li:nth-of-type(2)>a"},{"i":"pm6ui7","s":6,"k":"def","h":"The agent app, end to end","t":"UI, streaming API, agent runtime, tools, state, skills and multi-agent calls.","go":"fde-02-agent-app","a":"#t12>div>ul>li:nth-of-type(3)>a"},{"i":"pf1fe4","s":6,"k":"def","h":"The front end of the agent app","t":"Streaming, loading and error states, a Pay button that cannot charge twice, auth and hosting.","go":"fde-11-front-end","a":"#t12>div>ul>li:nth-of-type(4)>a"},{"i":"pnso9s","s":6,"k":"def","h":"Connect the customer's data","t":"Connectors, MCP, permission-aware retrieval and acting on behalf of a user.","go":"fde-03-connect-data","a":"#t12>div>ul>li:nth-of-type(5)>a"},{"i":"pimcfn","s":6,"k":"def","h":"Secure the agent","t":"Agent identity, gateways, injection defence, perimeters and human approval.","go":"fde-04-secure-agents","a":"#t12>div>ul>li:nth-of-type(6)>a"},{"i":"pbs0g8","s":6,"k":"def","h":"Pass the review: privacy and deletion","t":"Find every copy of one customer's data, delete it for real, and bring the board six papers.","go":"fde-09-pass-the-review","a":"#t12>div>ul>li:nth-of-type(7)>a"},{"i":"p5l6xe","s":6,"k":"def","h":"Evaluate and optimize","t":"Autoraters, hill climbing, coding agents and cost per answer.","go":"fde-05-evaluate-optimize","a":"#t12>div>ul>li:nth-of-type(8)>a"},{"i":"p12v1j","s":6,"k":"def","h":"Ship and operate","t":"Infrastructure as code, release gates, rollout, tracing, SLOs and incidents.","go":"fde-06-ship-operate","a":"#t12>div>ul>li:nth-of-type(9)>a"},{"i":"prviqb","s":6,"k":"def","h":"Write back to the system of record","t":"Post approved credits to the ERP, survive its limits and silences, and prove every night that both books agree.","go":"fde-10-system-of-record","a":"#t12>div>ul>li:nth-of-type(10)>a"},{"i":"pa8vwa","s":6,"k":"def","h":"Land it: pilot, readout and handover","t":"Demo, pilot, adoption, executive readout, runbook and handover.","go":"fde-07-land-it","a":"#t12>div>ul>li:nth-of-type(11)>a"},{"i":"pcjq18","s":6,"k":"def","h":"Capstone: build the whole app","t":"One customer, one working GenAI app, six checkpoints and a rubric.","go":"fde-08-capstone","a":"#t12>div>ul>li:nth-of-type(12)>a"},{"i":"p3jokz","s":7,"k":"text","t":"Free static site. No tracking, no sound. The pages you open and your quiz answers are saved in this browser only.","a":"body>footer>div"}],"terms":{},"quiz":[]}</script><script type="application/json" id="lbq-cfg">{"course":"ask-course.js?v=ae41b403fb"}</script><script>/* LBAsk: answers questions from the course pages. No model, no network.
+</template><script type="application/json" id="lbq-kb">{"slug":"index","title":"Course home","h1":"How data and AI platforms work inside","desc":"An interactive course from data engineering to backend, cloud security, machine learning, GenAI and forward deployed engineering.","track":null,"prev":null,"next":"iceberg-lakehouse-explainer-final","nav":{"next":{"slug":"iceberg-lakehouse-explainer-final","title":"Iceberg 101: the open lakehouse"}},"secs":[{"id":"","h":"How data and AI platforms work inside","kind":"intro","k":"Learning Bytes","a":"body>header"},{"id":"trip","h":"Ride the lift with order 4217","kind":"beat","a":"#trip"},{"id":"find","h":"Find a topic","kind":"beat","a":"#find"},{"id":"stages","h":"Choose a route","kind":"beat","a":"#stages"},{"id":"","h":"All tracks","kind":"beat","a":"body>main>section:nth-of-type(6)"},{"id":"tracks","h":"","kind":"beat","a":"#tracks"},{"id":"","h":"","kind":"next","a":"body>footer"}],"p":[{"i":"p002f1","s":0,"k":"text","h":"How data and AI platforms work inside","t":"Order 4217, for 129.00, passes through twelve systems, and each one is true about something.","a":"#content>div>p:nth-of-type(2)"},{"i":"p73fc6","s":1,"k":"text","h":"Ride the lift with order 4217","t":"Illustrative composite. Sipho at Dunmere Dairy paid Kestrel Lifts, a company that sells and services lifts. Press a floor and guess what that system can promise. The answer follows your guess.","a":"#trip>div:nth-of-type(1)>p"},{"i":"p15d68","s":1,"k":"def","h":"Floor 1 of 12: paid","t":"It can say this key made one order. It cannot say that the app heard the reply.","go":"be-01-http-api","a":"#floors>li:nth-of-type(1)"},{"i":"p73b8b","s":1,"k":"def","h":"Floor 2 of 12: saved","t":"It can say enough replicas hold the write. It cannot say that the next read sees it, without the session token.","go":"oltp-04-cosmosdb","a":"#floors>li:nth-of-type(2)"},{"i":"p975ba","s":1,"k":"def","h":"Floor 3 of 12: sent","t":"It can say the record is committed once inside this boundary. It cannot say that one email was sent.","go":"stream-04-exactly-once","a":"#floors>li:nth-of-type(3)"},{"i":"peaa64","s":1,"k":"def","h":"Floor 4 of 12: filed","t":"It can say which files make up this table version. It cannot say that a job which reported success put 4217 in it.","go":"storage-04-delta-lake-log","a":"#floors>li:nth-of-type(4)"},{"i":"pc760c","s":1,"k":"def","h":"Floor 5 of 12: read","t":"It can say the job is running or finished. It cannot say that 4217 will be in the 06:00 number.","go":"engines-06-managed-spark","a":"#floors>li:nth-of-type(5)"},{"i":"p716d5","s":1,"k":"def","h":"Floor 6 of 12: summed","t":"It can say the query finished and this is its sum. It cannot say what the sum cost, or whether a join doubled rows.","go":"query-03-warehouses-compared","a":"#floors>li:nth-of-type(6)"},{"i":"pe1be5","s":1,"k":"def","h":"Floor 7 of 12: passed on","t":"It can say the task is waiting, or done. It cannot say that the file it waits for has not arrived already.","go":"orch-01-airflow","a":"#floors>li:nth-of-type(7)"},{"i":"p85aad","s":1,"k":"def","h":"Floor 8 of 12: traced","t":"It can say which jobs reported reading this dataset name. It cannot say that nobody else reads it.","go":"gov-02-lineage","a":"#floors>li:nth-of-type(8)"},{"i":"p745fa","s":1,"k":"def","h":"Floor 9 of 12: shared","t":"It can say who holds which role on which folder. It cannot say what will be created under that folder later.","go":"cloud-01-iam","a":"#floors>li:nth-of-type(9)"},{"i":"p08ffe","s":1,"k":"def","h":"Floor 10 of 12: learned from","t":"It can say the value of the feature. It cannot say that the value was known at the time of the event.","go":"ml-03-feature-stores","a":"#floors>li:nth-of-type(10)"},{"i":"p0c6c8","s":1,"k":"def","h":"Floor 11 of 12: answered","t":"It can say these are the nearest passages it found. It cannot say that the help article Sipho needs is among them.","go":"genai-01-vector-indexes","a":"#floors>li:nth-of-type(11)"},{"i":"pcf1aa","s":1,"k":"def","h":"Floor 12 of 12: acted on","t":"It can say what the copy said when it was copied. It cannot say what the source says now.","go":"fde-03-connect-data","a":"#floors>li:nth-of-type(12)"},{"i":"p54b17","s":3,"k":"text","h":"Choose a route","t":"From data engineer to forward deployed engineer: six stages, and each one adds a layer to the same small system. Order 4217 from the lift sits at the bottom. By the end you can scope, build, secure and ship a GenAI app on a customer's own data.","a":"#vstages>p"},{"i":"pnd1pz","s":3,"k":"text","h":"From data engineer to forward deployed engineer","t":"The system, layer by layer","a":"#stackh"},{"i":"p5m5t2","s":3,"k":"text","h":"From data engineer to forward deployed engineer","t":"Read it from the bottom up. One made-up order row, the same one as in the trip above. Solid layers are built by the chosen stage; dashed ones come later.","a":"#build>div:nth-of-type(1)>p"},{"i":"pozsjy","s":3,"k":"def","h":"Adds","t":"A trusted table that holds the row.","a":"#bpanel>dl>div:nth-of-type(1)>dt"},{"i":"pxuayd","s":3,"k":"def","h":"After it you can","t":"Move data from a source to a trusted table, and explain every step.","a":"#bpanel>dl>div:nth-of-type(2)>dt"},{"i":"ptu4s8","s":3,"k":"def","h":"Start here if","t":"Data platforms are new to you, or you use them without knowing what's inside.","a":"#bpanel>dl>div:nth-of-type(3)>dt"},{"i":"pmpt5n","s":3,"k":"def","h":"How long","t":"9 core pages, about 4.1 h. All 35 pages, about 19 h. 0 of 9 opened.","a":"#bpanel>dl>div:nth-of-type(4)>dt"},{"i":"p7jtk6","s":3,"k":"list","h":"The 9 core pages","items":["1 Iceberg 101 1.1 · 5 min","2 Parquet internals 1.3 · 25 min","3 Spark internals: Catalyst, Tungsten and AQE 2.1 · 35 min","4 BigQuery internals: Dremel, Capacitor and slots 3.1 · 35 min","5 Kafka log internals: segments, replication and ISR 4.1 · 50 min","6 Airflow scheduler internals 6.1 · 30 min","7 dbt internals 6.3 · 30 min","8 Data modelling: grain, facts and history 6.4","9 Data quality and contracts 7.3 · 35 min"],"a":"#bpanel>details>ol"},{"i":"pw0wc0","s":3,"k":"def","h":"Adds","t":"An API in front of the table.","a":"#bpanel>dl>div:nth-of-type(1)>dt"},{"i":"pj5c0e","s":3,"k":"def","h":"After it you can","t":"Put that data behind an API that stays up.","a":"#bpanel>dl>div:nth-of-type(2)>dt"},{"i":"p9rgq7","s":3,"k":"def","h":"Start here if","t":"You run pipelines and have never owned a service.","a":"#bpanel>dl>div:nth-of-type(3)>dt"},{"i":"pumha3","s":3,"k":"def","h":"How long","t":"7 core pages, about 2 h. 0 of 7 opened.","a":"#bpanel>dl>div:nth-of-type(4)>dt"},{"i":"prq2g6","s":3,"k":"list","h":"The 7 core pages","items":["1 HTTP APIs with FastAPI 8.1 · 20 min","2 Concurrency: async, threads and pools 8.2 · 20 min","3 Transactions, indexes and caching 8.3 · 20 min","4 Background jobs and live streaming 8.4 · 20 min","5 App sign-in and permissions 8.5 · 20 min","6 Testing a service 8.6","7 Ship a service: containers to production 8.7 · 20 min"],"a":"#bpanel>details>ol"},{"i":"pdzuhe","s":3,"k":"def","h":"Adds","t":"A private path and the least access.","a":"#bpanel>dl>div:nth-of-type(1)>dt"},{"i":"pcr1m7","s":3,"k":"def","h":"After it you can","t":"Run it privately, with the least access it needs.","a":"#bpanel>dl>div:nth-of-type(2)>dt"},{"i":"pj95re","s":3,"k":"def","h":"Start here if","t":"Your service works and the security review is next.","a":"#bpanel>dl>div:nth-of-type(3)>dt"},{"i":"p0uatp","s":3,"k":"def","h":"How long","t":"6 core pages, about 1.6 h. 0 of 6 opened.","a":"#bpanel>dl>div:nth-of-type(4)>dt"},{"i":"pufg4v","s":3,"k":"list","h":"The 6 core pages","items":["1 IAM: who can do what 9.1 · 15 min","2 Workload identity, secrets and keys 9.2 · 20 min","3 Cloud networking: VPC to load balancer 9.3 · 20 min","4 Private access and perimeters 9.4 · 20 min","5 Infrastructure as code: plan, state and drift 9.5","6 Threat models, audit and secure delivery 9.6 · 20 min"],"a":"#bpanel>details>ol"},{"i":"pm982b","s":3,"k":"def","h":"Adds","t":"A model trained on the table.","a":"#bpanel>dl>div:nth-of-type(1)>dt"},{"i":"pbz6q5","s":3,"k":"def","h":"After it you can","t":"Train a model, judge it honestly and watch it drift.","a":"#bpanel>dl>div:nth-of-type(2)>dt"},{"i":"px9o8a","s":3,"k":"def","h":"Start here if","t":"You can query data and have never trained on it.","a":"#bpanel>dl>div:nth-of-type(3)>dt"},{"i":"pvr3un","s":3,"k":"def","h":"How long","t":"5 core pages, about 2.3 h. 0 of 5 opened.","a":"#bpanel>dl>div:nth-of-type(4)>dt"},{"i":"plpknz","s":3,"k":"list","h":"The 5 core pages","items":["1 How a model learns: loss, gradients and overfitting 10.1 · 35 min","2 Gradient boosted trees: XGBoost and LightGBM 10.2 · 35 min","3 Neural networks and embeddings: from one neuron to a vector 10.3","4 Feature stores and point-in-time joins 10.4 · 35 min","5 MLOps: registry, rollout and drift 10.5 · 35 min"],"a":"#bpanel>details>ol"},{"i":"pgn7ai","s":3,"k":"def","h":"Adds","t":"An agent that answers with it.","a":"#bpanel>dl>div:nth-of-type(1)>dt"},{"i":"peun36","s":3,"k":"def","h":"After it you can","t":"Build retrieval and agents, and prove they work.","a":"#bpanel>dl>div:nth-of-type(2)>dt"},{"i":"p9h6s2","s":3,"k":"def","h":"Start here if","t":"You know how a model learns and want to build with LLMs.","a":"#bpanel>dl>div:nth-of-type(3)>dt"},{"i":"pc9865","s":3,"k":"def","h":"How long","t":"8 core pages, about 3.1 h. All 11 pages, about 4.9 h. 0 of 8 opened.","a":"#bpanel>dl>div:nth-of-type(4)>dt"},{"i":"pi043k","s":3,"k":"list","h":"The 8 core pages","items":["1 Inside the transformer: tokens, attention and sampling 11.1 · 35 min","2 Prompts and context: what goes into one model call 11.2","3 Embeddings and vector indexes 11.3 · 35 min","4 Document ingestion: from PDF to text you can trust 11.4","5 RAG end to end 11.5 · 15 min","6 Agents and tool calling 11.7 · 35 min","7 LLM evals and tracing 11.10 · 30 min","8 Vertex AI vs Bedrock vs Azure AI Foundry 11.8 · 35 min"],"a":"#bpanel>details>ol"},{"i":"pk5j6r","s":3,"k":"def","h":"Adds","t":"A customer who uses it.","a":"#bpanel>dl>div:nth-of-type(1)>dt"},{"i":"p3wuvc","s":3,"k":"def","h":"After it you can","t":"Take one customer problem to a working, secured app.","a":"#bpanel>dl>div:nth-of-type(2)>dt"},{"i":"p7cop3","s":3,"k":"def","h":"Start here if","t":"You can build the app and now have to land it with a customer.","a":"#bpanel>dl>div:nth-of-type(3)>dt"},{"i":"psymhn","s":3,"k":"def","h":"How long","t":"10 core pages, about 2.3 h. 0 of 10 opened.","a":"#bpanel>dl>div:nth-of-type(4)>dt"},{"i":"pslobv","s":3,"k":"list","h":"The 10 core pages","items":["1 Discovery: from vague ask to scoped use case 12.1 · 15 min","2 The agent app, end to end 12.2 · 20 min","3 Connect the customer's data 12.3 · 15 min","4 Secure the agent 12.4 · 15 min","5 Pass the review: privacy and deletion 12.5","6 Evaluate and optimize 12.6 · 20 min","7 Ship and operate 12.7 · 20 min","8 Write back to the system of record 12.8","9 Land it: pilot, readout and handover 12.9 · 20 min","10 Capstone: build the whole app 12.10 · 15 min"],"a":"#bpanel>details>ol"},{"i":"pnfetc","s":3,"k":"text","h":"New to data platforms","t":"The shortest way from a file in a bucket to a scheduled, checked table.","a":"#rpanel>div>p"},{"i":"p81tgi","s":3,"k":"list","h":"New to data platforms","items":["1 Iceberg 101 1.1 Storage & file formats","2 Object storage internals 1.2 Storage & file formats","3 Parquet internals 1.3 Storage & file formats","4 Spark internals: Catalyst, Tungsten and AQE 2.1 Data processing engines","5 BigQuery internals: Dremel, Capacitor and slots 3.1 Query engines & warehouses","6 Kafka log internals: segments, replication and ISR 4.1 Streaming & CDC","7 Airflow scheduler internals 6.1 Ingestion & orchestration","8 Data quality and contracts 7.3 Governance & quality"],"a":"#rpanel>ol"},{"i":"p03asv","s":3,"k":"text","h":"Pick a path","t":"The Google Cloud services, with the other clouds alongside for comparison.","a":"#rpanel>div>p"},{"i":"p4d5sg","s":3,"k":"list","h":"Pick a path","items":["1 Object storage internals 1.2 Storage & file formats","2 BigQuery internals: Dremel, Capacitor and slots 3.1 Query engines & warehouses","3 The Beam model and the Dataflow runner 2.3 Data processing engines","4 Pub/Sub vs Kinesis vs Event Hubs 4.2 Streaming & CDC","5 Spanner and TrueTime 5.1 Operational databases","6 Bigtable and LSM trees 5.2 Operational databases","7 Airflow scheduler internals 6.1 Ingestion & orchestration","8 Unity Catalog vs Knowledge Catalog vs Lake Formation vs Purview 7.1 Governance & quality","9 Vertex AI vs Bedrock vs Azure AI Foundry 11.8 GenAI"],"a":"#rpanel>ol"},{"i":"pp1prk","s":3,"k":"text","h":"Streaming","t":"From the log itself to event time, state, exactly-once and CDC.","a":"#rpanel>div>p"},{"i":"pcslwk","s":3,"k":"list","h":"Streaming","items":["1 Kafka log internals: segments, replication and ISR 4.1 Streaming & CDC","2 Pub/Sub vs Kinesis vs Event Hubs 4.2 Streaming & CDC","3 Watermarks, windows and triggers 4.3 Streaming & CDC","4 Flink state and checkpoints 2.4 Data processing engines","5 The Beam model and the Dataflow runner 2.3 Data processing engines","6 Exactly-once, end to end 4.4 Streaming & CDC","7 Change data capture: Debezium, Datastream and DMS 4.5 Streaming & CDC"],"a":"#rpanel>ol"},{"i":"plbegq","s":3,"k":"text","h":"GenAI builder","t":"What the model does, then retrieval, serving, agents, evals and tuning.","a":"#rpanel>div>p"},{"i":"p0xxey","s":3,"k":"list","h":"GenAI builder","items":["1 Inside the transformer: tokens, attention and sampling 11.1 GenAI","2 Prompts and context: what goes into one model call 11.2 GenAI","3 Embeddings and vector indexes 11.3 GenAI","4 Document ingestion: from PDF to text you can trust 11.4 GenAI","5 RAG end to end 11.5 GenAI","6 LLM serving: KV cache and batching 11.6 GenAI","7 Agents and tool calling 11.7 GenAI","8 LLM evals and tracing 11.10 GenAI","9 Text-to-SQL and semantic layers 11.11 GenAI","10 Fine-tuning: LoRA, QLoRA and DPO 11.9 GenAI","11 Vertex AI vs Bedrock vs Azure AI Foundry 11.8 GenAI"],"a":"#rpanel>ol"},{"i":"p23kgh","s":3,"k":"text","h":"ML for data engineers","t":"From a warehouse table to a trained model, its features and its drift.","a":"#rpanel>div>p"},{"i":"ph7t4d","s":3,"k":"list","h":"ML for data engineers","items":["1 BigQuery internals: Dremel, Capacitor and slots 3.1 Query engines & warehouses","2 How a model learns: loss, gradients and overfitting 10.1 Machine learning","3 Gradient boosted trees: XGBoost and LightGBM 10.2 Machine learning","4 Neural networks and embeddings: from one neuron to a vector 10.3 Machine learning","5 Feature stores and point-in-time joins 10.4 Machine learning","6 MLOps: registry, rollout and drift 10.5 Machine learning","7 Fine-tuning: LoRA, QLoRA and DPO 11.9 GenAI"],"a":"#rpanel>ol"},{"i":"peo3rz","s":5,"k":"text","h":"Storage & file formats","t":"Prerequisites: None. Start here.","a":"#t1>div>p"},{"i":"pqrw59","s":5,"k":"def","h":"Iceberg 101","t":"Why a plain Parquet lake breaks, and how one atomic catalog pointer swap fixes it.","go":"iceberg-lakehouse-explainer-final","a":"#t1>div>ul>li:nth-of-type(1)>a"},{"i":"pnso0o","s":5,"k":"def","h":"Object storage internals","t":"S3 vs GCS vs ADLS Gen2: consistency, listing, rename and the hierarchical namespace.","go":"storage-01-object-storage","a":"#t1>div>ul>li:nth-of-type(2)>a"},{"i":"p00lnl","s":5,"k":"def","h":"Parquet internals","t":"Inside the file: row groups, column chunks, pages, encodings and the footer.","go":"storage-02-parquet-internals","a":"#t1>div>ul>li:nth-of-type(3)>a"},{"i":"prwzlu","s":5,"k":"def","h":"Iceberg deep dive","t":"Writes, deletes and maintenance: delete files, compaction and snapshot expiry.","go":"storage-03-iceberg-deep-dive","a":"#t1>div>ul>li:nth-of-type(4)>a"},{"i":"pgfu2h","s":5,"k":"def","h":"Delta Lake internals","t":"The transaction log: JSON commits, checkpoints and optimistic concurrency.","go":"storage-04-delta-lake-log","a":"#t1>div>ul>li:nth-of-type(5)>a"},{"i":"pst447","s":5,"k":"def","h":"Table formats compared","t":"Iceberg vs Delta vs Hudi vs Paimon: commit protocols, deletes, merge-on-read and cost.","go":"storage-05-table-formats-compared","a":"#t1>div>ul>li:nth-of-type(6)>a"},{"i":"pdrdr7","s":5,"k":"def","h":"Small files and compaction","t":"Why small files slow scans, how to pick target file sizes, and how Iceberg, Delta and Hudi compact.","go":"storage-06-small-files-compaction","a":"#t1>div>ul>li:nth-of-type(7)>a"},{"i":"pzwx99","s":5,"k":"text","h":"Data processing engines","t":"Prerequisites: Track 1.","a":"#t2>div>p"},{"i":"pt6sph","s":5,"k":"def","h":"Spark internals: Catalyst, Tungsten and AQE","t":"Driver and executors, the DAG, stages and tasks, Catalyst, Tungsten and AQE.","go":"engines-01-spark-internals","a":"#t2>div>ul>li:nth-of-type(1)>a"},{"i":"phn23m","s":5,"k":"def","h":"Spark shuffle, memory and spill","t":"Shuffle files, unified memory and what happens when it spills to disk.","go":"engines-02-spark-shuffle-memory","a":"#t2>div>ul>li:nth-of-type(2)>a"},{"i":"plxnah","s":5,"k":"def","h":"The Beam model and the Dataflow runner","t":"PCollections and transforms, the shuffle service, Streaming Engine and autoscaling.","go":"engines-03-beam-dataflow","a":"#t2>div>ul>li:nth-of-type(3)>a"},{"i":"p0qjht","s":5,"k":"def","h":"Flink state and checkpoints","t":"Keyed state, state backends, checkpoint barriers and alignment.","go":"engines-04-flink-state","a":"#t2>div>ul>li:nth-of-type(4)>a"},{"i":"passr4","s":5,"k":"def","h":"Vectorized engines: Photon, Velox and DataFusion","t":"Columnar batches, SIMD execution and why native engines beat the JVM row loop.","go":"engines-05-vectorized-engines","a":"#t2>div>ul>li:nth-of-type(5)>a"},{"i":"p90rci","s":5,"k":"def","h":"Managed Spark compared","t":"EMR vs Dataproc vs Databricks vs Fabric: startup, autoscaling, shuffle and what you pay for.","go":"engines-06-managed-spark","a":"#t2>div>ul>li:nth-of-type(6)>a"},{"i":"pw1v55","s":5,"k":"text","h":"Query engines & warehouses","t":"Prerequisites: Track 1. Track 2 helps for shuffle and slots.","a":"#t3>div>p"},{"i":"pjyrkx","s":5,"k":"def","h":"BigQuery internals: Dremel, Capacitor and slots","t":"Columnar Capacitor files, the Dremel execution tree, slots and the in-memory shuffle tier.","go":"query-01-bigquery","a":"#t3>div>ul>li:nth-of-type(1)>a"},{"i":"pwwxc5","s":5,"k":"def","h":"Snowflake: micro-partitions, virtual warehouses and caching","t":"Micro-partition pruning metadata, compute that scales apart from storage, and the three cache layers.","go":"query-02-snowflake","a":"#t3>div>ul>li:nth-of-type(2)>a"},{"i":"pqg3lb","s":5,"k":"def","h":"Redshift vs Fabric Warehouse vs BigQuery","t":"Three warehouses compared mechanism by mechanism: storage, compute, concurrency and what you pay for.","go":"query-03-warehouses-compared","a":"#t3>div>ul>li:nth-of-type(3)>a"},{"i":"p2798t","s":5,"k":"def","h":"Trino: federated query execution","t":"Connectors, splits and pipelined stages that query many sources in one SQL statement.","go":"query-04-trino","a":"#t3>div>ul>li:nth-of-type(4)>a"},{"i":"p6gdxf","s":5,"k":"def","h":"DuckDB: an analytics database inside your process","t":"An analytical engine with no server: morsel-driven parallelism and vectorized pipelines.","go":"query-05-duckdb","a":"#t3>div>ul>li:nth-of-type(5)>a"},{"i":"pw9afc","s":5,"k":"text","h":"Streaming & CDC","t":"Prerequisites: Tracks 1 and 2. Track 5 helps for CDC.","a":"#t4>div>p"},{"i":"pamat3","s":5,"k":"def","h":"Kafka log internals: segments, replication and ISR","t":"Partitions as append-only segment files, offset and time indexes, leader replication and the in-sync replica set.","go":"stream-01-kafka-log","a":"#t4>div>ul>li:nth-of-type(1)>a"},{"i":"p7g34k","s":5,"k":"def","h":"Pub/Sub vs Kinesis vs Event Hubs","t":"Three managed streams compared: partitions and shards, ordering, retention, replay and what you pay for.","go":"stream-02-pubsub-kinesis-eventhubs","a":"#t4>div>ul>li:nth-of-type(2)>a"},{"i":"pnq75l","s":5,"k":"def","h":"Watermarks, windows and triggers","t":"Event time vs processing time, how watermarks advance, late data and allowed lateness.","go":"stream-03-watermarks","a":"#t4>div>ul>li:nth-of-type(3)>a"},{"i":"pdze6x","s":5,"k":"def","h":"Exactly-once, end to end","t":"Idempotent producers, transactions and two-phase sink commits that hold across a failure.","go":"stream-04-exactly-once","a":"#t4>div>ul>li:nth-of-type(4)>a"},{"i":"pujkve","s":5,"k":"def","h":"Change data capture: Debezium, Datastream and DMS","t":"Reading the database log: snapshots, binlog and WAL positions, schema changes and delivery to the lake.","go":"stream-05-cdc","a":"#t4>div>ul>li:nth-of-type(5)>a"},{"i":"p1f8r5","s":5,"k":"text","h":"Operational databases","t":"Prerequisites: Track 1.","a":"#t5>div>p"},{"i":"ptxvhd","s":5,"k":"def","h":"Spanner and TrueTime","t":"Commit wait, Paxos groups and external consistency.","go":"oltp-01-spanner","a":"#t5>div>ul>li:nth-of-type(1)>a"},{"i":"pypq6r","s":5,"k":"def","h":"Bigtable and LSM trees","t":"LSM trees, tablets and row-key design.","go":"oltp-02-bigtable","a":"#t5>div>ul>li:nth-of-type(2)>a"},{"i":"p6vbu8","s":5,"k":"def","h":"DynamoDB partitions","t":"Partition keys, adaptive capacity and hot spots.","go":"oltp-03-dynamodb","a":"#t5>div>ul>li:nth-of-type(3)>a"},{"i":"p1wn19","s":5,"k":"def","h":"Cosmos DB consistency","t":"Five consistency levels and what each one costs.","go":"oltp-04-cosmosdb","a":"#t5>div>ul>li:nth-of-type(4)>a"},{"i":"pn5hk9","s":5,"k":"def","h":"AlloyDB vs Aurora","t":"Disaggregated storage, log-shipping and the columnar engine.","go":"oltp-05-alloydb-aurora","a":"#t5>div>ul>li:nth-of-type(5)>a"},{"i":"pbb1aq","s":5,"k":"text","h":"Ingestion & orchestration","t":"Prerequisites: Tracks 2 and 3.","a":"#t6>div>p"},{"i":"psr4yj","s":5,"k":"def","h":"Airflow scheduler internals","t":"The scheduler loop, executors and DAG parsing, on Composer and MWAA.","go":"orch-01-airflow","a":"#t6>div>ul>li:nth-of-type(1)>a"},{"i":"p6j4i2","s":5,"k":"def","h":"ADF vs Glue vs Data Fusion","t":"Managed ingestion compared: runtimes, connectors and what you pay for.","go":"orch-02-adf-glue-datafusion","a":"#t6>div>ul>li:nth-of-type(2)>a"},{"i":"p4t6ne","s":5,"k":"def","h":"dbt internals","t":"The DAG, incremental models and state-based selection.","go":"orch-03-dbt","a":"#t6>div>ul>li:nth-of-type(3)>a"},{"i":"p3o8qc","s":5,"k":"def","h":"Data modelling: grain, facts and history","t":"One member moves, and last quarter's report changes. Facts, dimensions, dated rows and grain.","go":"orch-04-data-modelling","a":"#t6>div>ul>li:nth-of-type(4)>a"},{"i":"poh4a9","s":5,"k":"text","h":"Governance & quality","t":"Prerequisites: Tracks 3 and 6.","a":"#t7>div>p"},{"i":"pq52rl","s":5,"k":"def","h":"Unity Catalog vs Knowledge Catalog vs Lake Formation vs Purview","t":"Unity Catalog vs Knowledge Catalog vs Lake Formation vs Purview.","go":"gov-01-catalogs","a":"#t7>div>ul>li:nth-of-type(1)>a"},{"i":"pm59mj","s":5,"k":"def","h":"Lineage with OpenLineage","t":"Run events, facets and how lineage graphs get stitched.","go":"gov-02-lineage","a":"#t7>div>ul>li:nth-of-type(2)>a"},{"i":"pmpaq9","s":5,"k":"def","h":"Data quality and contracts","t":"Checks, expectations and contracts enforced at the boundary.","go":"gov-03-quality-contracts","a":"#t7>div>ul>li:nth-of-type(3)>a"},{"i":"pyky4o","s":5,"k":"text","h":"Backend engineering","t":"Prerequisites: Basic Python. Track 5 helps for 8.3.","a":"#t8>div>p"},{"i":"p1gp8c","s":5,"k":"def","h":"HTTP APIs with FastAPI","t":"What one request goes through: routing, validation, status codes, timeouts and safe retries.","go":"be-01-http-api","a":"#t8>div>ul>li:nth-of-type(1)>a"},{"i":"pic1sz","s":5,"k":"def","h":"Concurrency: async, threads and pools","t":"The event loop, blocking calls, connection pools and why a service stalls under load.","go":"be-02-concurrency","a":"#t8>div>ul>li:nth-of-type(2)>a"},{"i":"pop10p","s":5,"k":"def","h":"Transactions, indexes and caching","t":"Isolation, locks, query plans, N+1 queries, migrations and cache invalidation.","go":"be-03-data-access","a":"#t8>div>ul>li:nth-of-type(3)>a"},{"i":"p7p5wc","s":5,"k":"def","h":"Background jobs and live streaming","t":"Queues, retries, dead letters and the outbox, plus token streaming with SSE.","go":"be-04-queues-streaming","a":"#t8>div>ul>li:nth-of-type(4)>a"},{"i":"pd98p6","s":5,"k":"def","h":"App sign-in and permissions","t":"Sessions, JWT, OAuth 2.0 and OIDC, role and row checks, and tenant isolation.","go":"be-05-app-auth","a":"#t8>div>ul>li:nth-of-type(5)>a"},{"i":"pulhhe","s":5,"k":"def","h":"Testing a service","t":"Unit, integration, contract and end-to-end tests, and why a stand-in database stays green while production fails.","go":"be-07-testing","a":"#t8>div>ul>li:nth-of-type(6)>a"},{"i":"pbc7n0","s":5,"k":"def","h":"Ship a service: containers to production","t":"Images, CI/CD, Cloud Run and Kubernetes, health checks, rollbacks and telemetry.","go":"be-06-ship-service","a":"#t8>div>ul>li:nth-of-type(7)>a"},{"i":"po97uw","s":5,"k":"text","h":"Cloud security & networking","t":"Prerequisites: Track 8, or some experience running a service.","a":"#t9>div>p"},{"i":"p308co","s":5,"k":"def","h":"IAM: who can do what","t":"Principals, roles and policies, and how each cloud decides allow or deny.","go":"cloud-01-iam","a":"#t9>div>ul>li:nth-of-type(1)>a"},{"i":"pukf3z","s":5,"k":"def","h":"Workload identity, secrets and keys","t":"Service accounts, short-lived tokens, federation without keys, secret stores and KMS.","go":"cloud-02-workload-identity","a":"#t9>div>ul>li:nth-of-type(2)>a"},{"i":"pff8ku","s":5,"k":"def","h":"Cloud networking: VPC to load balancer","t":"Subnets, routes, firewalls, NAT, DNS and load balancers, following one packet.","go":"cloud-03-networking","a":"#t9>div>ul>li:nth-of-type(3)>a"},{"i":"p2yl4r","s":5,"k":"def","h":"Private access and perimeters","t":"Private endpoints, hybrid links, egress control and data-exfiltration perimeters.","go":"cloud-04-private-access","a":"#t9>div>ul>li:nth-of-type(4)>a"},{"i":"p2dk1z","s":5,"k":"def","h":"Infrastructure as code: plan, state and drift","t":"Plan, apply, state, locks and drift, with Terraform, OpenTofu, CloudFormation, CDK and Bicep.","go":"cloud-06-infrastructure-as-code","a":"#t9>div>ul>li:nth-of-type(5)>a"},{"i":"pkufww","s":5,"k":"def","h":"Threat models, audit and secure delivery","t":"Threat modelling, encryption, audit logs, supply chain, policy as code and review packs.","go":"cloud-05-secure-delivery","a":"#t9>div>ul>li:nth-of-type(6)>a"},{"i":"ph4pul","s":5,"k":"text","h":"Machine learning","t":"Prerequisites: Track 3.","a":"#t10>div>p"},{"i":"py3mtd","s":5,"k":"def","h":"How a model learns: loss, gradients and overfitting","t":"Loss, gradient descent, train and test splits, overfitting, leakage and picking a threshold.","go":"ml-01-how-models-learn","a":"#t10>div>ul>li:nth-of-type(1)>a"},{"i":"pp3gp1","s":5,"k":"def","h":"Gradient boosted trees: XGBoost and LightGBM","t":"Split finding, histograms, residuals and shrinkage: why trees still win on tables.","go":"ml-02-boosted-trees","a":"#t10>div>ul>li:nth-of-type(2)>a"},{"i":"pbb815","s":5,"k":"def","h":"Neural networks and embeddings: from one neuron to a vector","t":"A bend, a middle layer, vanishing corrections, and how matched pairs turn text into places on a map.","go":"ml-05-neural-networks-embeddings","a":"#t10>div>ul>li:nth-of-type(3)>a"},{"i":"ps6muy","s":5,"k":"def","h":"Feature stores and point-in-time joins","t":"As-of joins, offline and online stores, materialization and training-serving skew.","go":"ml-03-feature-stores","a":"#t10>div>ul>li:nth-of-type(4)>a"},{"i":"p2l5i2","s":5,"k":"def","h":"MLOps: registry, rollout and drift","t":"Pipelines, model registry, shadow and canary rollout, drift detection and retraining.","go":"ml-04-mlops-drift","a":"#t10>div>ul>li:nth-of-type(5)>a"},{"i":"ppyoic","s":5,"k":"text","h":"GenAI","t":"Prerequisites: Track 10.1 for the basics of training. Tracks 3 and 8 help for vector search and serving.","a":"#t11>div>p"},{"i":"p545pg","s":5,"k":"def","h":"Inside the transformer: tokens, attention and sampling","t":"Tokens, embeddings, attention heads, the next-token distribution and what temperature really does.","go":"genai-06-transformer","a":"#t11>div>ul>li:nth-of-type(1)>a"},{"i":"psyxyl","s":5,"k":"def","h":"Prompts and context: what goes into one model call","t":"What goes into one model call, why a rule in a long prompt gets ignored, and how to cut, order and test a prompt.","go":"genai-10-prompts-context","a":"#t11>div>ul>li:nth-of-type(2)>a"},{"i":"p8ydmy","s":5,"k":"def","h":"Embeddings and vector indexes","t":"Embeddings, HNSW, IVF and product quantization.","go":"genai-01-vector-indexes","a":"#t11>div>ul>li:nth-of-type(3)>a"},{"i":"p6dzty","s":5,"k":"def","h":"Document ingestion: from PDF to text you can trust","t":"Why tables, columns and scans break on the way in, and how layout reading, OCR and fixed ids fix it.","go":"genai-11-document-ingestion","a":"#t11>div>ul>li:nth-of-type(4)>a"},{"i":"pe9y2u","s":5,"k":"def","h":"RAG end to end","t":"Chunking, retrieval, reranking and grounding.","go":"genai-02-rag","a":"#t11>div>ul>li:nth-of-type(5)>a"},{"i":"png4t9","s":5,"k":"def","h":"LLM serving: KV cache and batching","t":"KV cache, continuous batching and quantization.","go":"genai-03-llm-serving","a":"#t11>div>ul>li:nth-of-type(6)>a"},{"i":"pue4sk","s":5,"k":"def","h":"Agents and tool calling","t":"The loop, tool schemas, state and where it goes wrong.","go":"genai-04-agents","a":"#t11>div>ul>li:nth-of-type(7)>a"},{"i":"pk8zx0","s":5,"k":"def","h":"Vertex AI vs Bedrock vs Azure AI Foundry","t":"Vertex AI vs Bedrock vs Azure AI Foundry.","go":"genai-05-platforms","a":"#t11>div>ul>li:nth-of-type(8)>a"},{"i":"pk2ca2","s":5,"k":"def","h":"Fine-tuning: LoRA, QLoRA and DPO","t":"What training changes in the weights, low-rank adapters, preference tuning and when to use RAG instead.","go":"genai-07-fine-tuning","a":"#t11>div>ul>li:nth-of-type(9)>a"},{"i":"pklkok","s":5,"k":"def","h":"LLM evals and tracing","t":"Golden sets, graders, LLM judges and their bias, confidence intervals, release gates and traces.","go":"genai-08-llm-evals","a":"#t11>div>ul>li:nth-of-type(10)>a"},{"i":"ph1q51","s":5,"k":"def","h":"Text-to-SQL and semantic layers","t":"Schema linking, semantic models, validation with dry runs, and why valid SQL can still be wrong.","go":"genai-09-text-to-sql","a":"#t11>div>ul>li:nth-of-type(11)>a"},{"i":"ph6prk","s":5,"k":"text","h":"Forward deployed engineer","t":"Prerequisites: Tracks 8, 9 and 11. This is where everything comes together.","a":"#t12>div>p"},{"i":"pqgp6r","s":5,"k":"def","h":"Discovery: from vague ask to scoped use case","t":"Stakeholders, baseline, success measure, constraints and an eval set agreed first.","go":"fde-01-discovery","a":"#t12>div>ul>li:nth-of-type(1)>a"},{"i":"pr7eg2","s":5,"k":"def","h":"Run the engagement: plan, RAID, cadence","t":"A ten-week plan with ranged estimates, a RAID log, a weekly cadence and change control.","go":"fde-12-run-the-engagement","a":"#t12>div>ul>li:nth-of-type(2)>a"},{"i":"pm6ui7","s":5,"k":"def","h":"The agent app, end to end","t":"UI, streaming API, agent runtime, tools, state, skills and multi-agent calls.","go":"fde-02-agent-app","a":"#t12>div>ul>li:nth-of-type(3)>a"},{"i":"pf1fe4","s":5,"k":"def","h":"The front end of the agent app","t":"Streaming, loading and error states, a Pay button that cannot charge twice, auth and hosting.","go":"fde-11-front-end","a":"#t12>div>ul>li:nth-of-type(4)>a"},{"i":"pnso9s","s":5,"k":"def","h":"Connect the customer's data","t":"Connectors, MCP, permission-aware retrieval and acting on behalf of a user.","go":"fde-03-connect-data","a":"#t12>div>ul>li:nth-of-type(5)>a"},{"i":"pimcfn","s":5,"k":"def","h":"Secure the agent","t":"Agent identity, gateways, injection defence, perimeters and human approval.","go":"fde-04-secure-agents","a":"#t12>div>ul>li:nth-of-type(6)>a"},{"i":"pbs0g8","s":5,"k":"def","h":"Pass the review: privacy and deletion","t":"Find every copy of one customer's data, delete it for real, and bring the board six papers.","go":"fde-09-pass-the-review","a":"#t12>div>ul>li:nth-of-type(7)>a"},{"i":"p5l6xe","s":5,"k":"def","h":"Evaluate and optimize","t":"Autoraters, hill climbing, coding agents and cost per answer.","go":"fde-05-evaluate-optimize","a":"#t12>div>ul>li:nth-of-type(8)>a"},{"i":"p12v1j","s":5,"k":"def","h":"Ship and operate","t":"Infrastructure as code, release gates, rollout, tracing, SLOs and incidents.","go":"fde-06-ship-operate","a":"#t12>div>ul>li:nth-of-type(9)>a"},{"i":"prviqb","s":5,"k":"def","h":"Write back to the system of record","t":"Post approved credits to the ERP, survive its limits and silences, and prove every night that both books agree.","go":"fde-10-system-of-record","a":"#t12>div>ul>li:nth-of-type(10)>a"},{"i":"pa8vwa","s":5,"k":"def","h":"Land it: pilot, readout and handover","t":"Demo, pilot, adoption, executive readout, runbook and handover.","go":"fde-07-land-it","a":"#t12>div>ul>li:nth-of-type(11)>a"},{"i":"pcjq18","s":5,"k":"def","h":"Capstone: build the whole app","t":"One customer, one working GenAI app, six checkpoints and a rubric.","go":"fde-08-capstone","a":"#t12>div>ul>li:nth-of-type(12)>a"}],"terms":{},"quiz":[]}</script><script type="application/json" id="lbq-cfg">{"course":"ask-course.js?v=cc7e61cdd3"}</script><script>/* LBAsk: answers questions from the course pages. No model, no network.
    Everything it shows is cut straight out of the page's knowledge file (kb/<slug>.json).
    LBAsk.create({page, course}) -> { ask(text, state), suggest(), setCourse(list) }
 
@@ -2722,5 +2567,5 @@ setMode(mem.mode);D.body.appendChild(host);
 if(/^#ask=/.test(location.hash)){if(D.readyState==='complete')setTimeout(arrive,60);else W.addEventListener('load',function(){setTimeout(arrive,60)})}
 })();
 </script><!--edu-ask:end-->
-<!--lb-learner:start--><script defer src="lb-map.js?v=808082b130"></script><script defer src="lb-learner.js?v=7008899cf7"></script><!--lb-learner:end--></body>
+<!--lb-learner:start--><script defer src="lb-map.js?v=fae1148293"></script><script defer src="lb-learner.js?v=eb9ae6df04"></script><!--lb-learner:end--></body>
 </html>

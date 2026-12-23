@@ -121,3 +121,13 @@ The running story: a normal day, what broke, the repair. Static; no script neede
 - Composite or illustrative stories say so in the text. Numbers that come from a source link to it.
 - Only opacity is animated, and nothing is under `prefers-reduced-motion: reduce`.
 - Hidden panels and answers print.
+- Print shows every step, with the full numbered list.
+- A control that is about to be disabled or removed hands keyboard focus on first.
+
+## Folded reference sections
+
+`lb-learner.js` folds `#clouds`, `#numbers`, `#incidents` and `#interview` on lesson pages to the heading and a button. Page HTML does not change: the section gets the class `lb-fold` (plus `lb-folded` while closed) and nothing is wrapped, so section anchors still match.
+
+- A section with an `input`, `select`, `textarea`, `canvas` or `.simctl` stays open. `#lab` is never folded.
+- It opens from a link or hash to it or anything inside it, when the learner scrolls or focuses there (`LBLearner.openFold(node)`), and before printing.
+- Without JS everything is open. Folding hides on screen only, so print shows all.

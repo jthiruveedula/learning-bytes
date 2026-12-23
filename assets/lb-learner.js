@@ -6,7 +6,7 @@
   'use strict';
   var LB = root.LBLearner = root.LBLearner || {};
 
-  var PRE = 'lb:v1:', SCHEMA = 1, LOG_MAX = 2000, LOG_TRIM = 500, MB = 1048576, BIG = 1e15;
+  var PRE = 'lb:v1:', HINTED = 'lb-hinted:', SCHEMA = 1, LOG_MAX = 2000, LOG_TRIM = 500, MB = 1048576, BIG = 1e15;
   var KEYS = ['meta', 'lesson', 'cards', 'skill', 'log', 'prefs'];
   var STATS = ['firstN', 'firstOk', 'dueN', 'dueOk'];
   var TYPES = ['quiz_answer', 'predict', 'sim_touch', 'mission_won', 'sim_fail_reached',
@@ -424,6 +424,7 @@
       },
       importData: importData,
       clearAll: clearAll,
+      hinted: hinted,
       mode: function () {
         if (newer()) return 'readonly';
         if (dead) return 'ok';
@@ -564,6 +565,18 @@
       return { ok: true };
     }
 
+    // Questions hinted but not yet answered, per lesson, for this tab: a reload must not forget them.
+    function hinted(slug, ids) {
+      var out = {};
+      try {
+        if (!ids) (JSON.parse(session.getItem(HINTED + slug)) || []).forEach(function (id) { out[id] = true; });
+        else if (dead) return ids;
+        else if (Object.keys(ids).length) session.setItem(HINTED + slug, JSON.stringify(Object.keys(ids)));
+        else session.removeItem(HINTED + slug);
+      } catch (e) { /* blocked */ }
+      return ids || out;
+    }
+
     function clearAll() {
       dead = true;
       overlay = {};
@@ -575,7 +588,13 @@
         }
         keys.forEach(function (key) { storage.removeItem(key); });
       } catch (e) { ok = false; }
-      try { session.removeItem('edu-trip'); } catch (e) { /* blocked */ }
+      try {
+        session.removeItem('edu-trip');
+        for (i = session.length - 1; i >= 0; i--) {
+          k = session.key(i);
+          if (k.indexOf(HINTED) === 0) session.removeItem(k);
+        }
+      } catch (e) { /* blocked */ }
       return { ok: ok };
     }
   }
@@ -599,7 +618,7 @@
     for (k = i - 1; k >= 0 && !prev; k--) if (stops[k].live === true) prev = to(stops[k]);
     for (k = i + 1; k < stops.length && !next; k++) if (stops[k].live === true) next = to(stops[k]);
     return { stop: stops[i].stop, of: stops.length, verb: stops[i].verb, team: stops[i].team || null,
-      prev: prev || { slug: null, href: 'index.html#trip', text: i ? stops[i - 1].line : 'the trip on the home page' },
+      prev: prev || { slug: null, href: 'index.html#trip', text: i ? stops[i - 1].line : 'the lift on the home page' },
       next: next };
   };
 
@@ -684,6 +703,7 @@
     if (!view.slug) return null;
     var id = cardId(view.slug, question);
     view.hinted[id] = true;
+    LB.app.hinted(view.slug, view.hinted);
     LB.app.hint(view.slug, id.slice(-8));
     return id;
   };
@@ -711,6 +731,7 @@
     function webStorage(name) { try { return root[name]; } catch (e) { return null; } }
     var app = LB.app = create({ storage: webStorage('localStorage'), session: webStorage('sessionStorage'), map: map });
     var trusted = false, once = {}, touched = {}, sectionsSeen = {}, wasBad = new WeakSet();
+    var VERDICT = LB.VERDICT = '.verd,[data-verdict]'; // a simulator's verdict line
 
     function safe(fn) {
       return function () {
@@ -728,6 +749,10 @@
       var id = cardId(r.slug, r.question), away = r.slug !== view.slug;
       var res = app.answer({ slug: r.slug, question: r.question, correct: r.correct, at: r.at,
         hinted: view.hinted[id] === true, away: away });
+      if (view.hinted[id]) {
+        delete view.hinted[id];
+        app.hinted(view.slug, view.hinted);
+      }
       var detail = Object.assign({ id: id, away: away, scheduled: res.scheduled, due: res.due }, r);
       if (!away) {
         if (r.source === 'page' && !view.tally[id]) view.tally[id] = detail;
@@ -833,7 +858,7 @@
           button.classList.contains('term') || button.closest('h1,h2,h3,h4')) return;
       if (view.slug && button.closest('section#quiz') && (button.classList.contains('rst') || button.id === 'xs-retry')) {
         view.tally = {};
-        view.hinted = {};
+        view.hinted = app.hinted(view.slug, {});
         emit('reset', {});
         return;
       }
@@ -855,7 +880,7 @@
       var key = ['data-m', 'data-mission', 'data-mi', 'data-i', 'data-inc', 'data-c'].map(function (n) {
         return el.getAttribute(n);
       }).filter(function (v) { return v !== null; })[0];
-      if (key === undefined) key = String(indexIn(el, el.closest('section[id]') || document, 'button'));
+      if (key === undefined) key = String(indexIn(el, el.closest('section[id]') || document, 'button:not([data-lrn])'));
       if (first('mission:' + key) && trusted) app.missionWon(view.slug, key);
     }
 
@@ -875,10 +900,10 @@
           return;
         }
         var cls = el.classList, old = ' ' + (change.oldValue || '') + ' ';
-        if (!cls.contains('verd')) return;
+        if (!el.matches(VERDICT)) return;
         var sec = el.closest('section[id]');
         if (!sec || !touched[sec.id]) return; // load state is never an event
-        var id = el.id || sec.id + ':' + indexIn(el, sec, '.verd');
+        var id = el.id || sec.id + ':' + indexIn(el, sec, VERDICT);
         if (old.indexOf(' bad ') >= 0 || cls.contains('bad')) wasBad.add(el);
         if (cls.contains('bad') && old.indexOf(' bad ') < 0 && first('fail:' + id)) {
           app.event('sim_fail_reached', view.slug, id, 1);
@@ -913,6 +938,7 @@
         view.slug = kb.slug;
         view.ix = LB.index(kb.slug, kb.quiz, kb.secs);
         app.open(kb.slug);
+        view.hinted = app.hinted(kb.slug);
       }
     })();
     document.addEventListener('click', safe(onClick), true);
@@ -961,8 +987,11 @@
     '.lrn-hint .lrn-c{margin:8px 0 0;padding:10px 14px}',
     '.lrn-hint .lrn-c:empty,.lrn-hint .lrn-note:empty{display:none}',
     '.lrn-back{margin:8px 0}',
+    '@media screen{.lb-folded>:not(.lb-keep),.lb-folded .lb-path>:not(.lb-keep){display:none!important}}',
+    'button.lrn-btn.lb-foldbtn:not(#_){margin:4px 0 8px;max-width:100%}',
+    '@media print{button.lrn-btn.lb-foldbtn:not(#_){display:none}}',
     '.lrn-why{margin:10px 0 0;font-size:14.5px;line-height:1.5;color:var(--ink2,#334155)}',
-    '.lrn-why a{display:inline-block;margin-left:10px;padding:10px 0}',
+    '.lrn-why a{display:inline-block;box-sizing:border-box;min-height:44px;margin-left:10px;padding:11px 0}',
     '.lrn-lab{display:block;margin-top:auto;font:700 12.5px/1.4 var(--sans,system-ui,sans-serif);color:#475569}',
     '.lrn-follow{margin:0 0 12px}',
     'button.lrn-btn.lrn-follow:not(#_){margin:4px 0 12px}',
@@ -1020,13 +1049,86 @@
   function titleOf(slug) { return own(root.LB_MAP.title, slug) ? root.LB_MAP.title[slug] : slug; }
   function scrollTo(node, block) {
     var calm = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    openFold(node);
     node.scrollIntoView({ behavior: calm ? 'instant' : 'smooth', block: block || 'start' });
   }
   function focusOn(node) {
+    openFold(node);
     if (!node.matches('a[href],button,input,summary,[tabindex]')) node.setAttribute('tabindex', '-1');
     node.classList.add('lrn-target');
     node.focus({ preventScroll: true });
   }
+
+  // Reference sections fold to their heading. A class on the section hides the rest: nothing is
+  // wrapped, so the chat's section anchors still match. Screen only, so print shows everything.
+  var FOLD = {
+    clouds: 'the same job on each cloud', numbers: 'limits, defaults and prices',
+    incidents: 'what goes wrong and how to spot it', interview: 'questions you may be asked'
+  };
+
+  function setFold(sec, open) {
+    var button = sec.querySelector('button.lb-foldbtn');
+    sec.classList.toggle('lb-folded', !open);
+    button.setAttribute('aria-expanded', String(open));
+    button.textContent = open ? 'Hide this section' : 'Show: ' + FOLD[sec.id];
+  }
+  function openFold(node) {
+    var sec = node && node.closest && node.closest('.lb-fold');
+    if (sec) setFold(sec, true);
+  }
+  function byHash(hash) { return hash ? document.getElementById(hash.slice(1)) : null; }
+
+  function fold() {
+    var made = [];
+    Object.keys(FOLD).forEach(function (id) {
+      var sec = document.getElementById(id);
+      // A section with a simulator or a form stays open.
+      if (!sec || sec.classList.contains('lb-fold') || sec.querySelector('input,select,textarea,canvas,.simctl')) return;
+      var h2 = sec.querySelector('h2'), n, before;
+      if (!h2) return;
+      for (n = h2; n !== sec; n = n.parentElement) { // keep the way to the heading, and what is above it
+        n.classList.add('lb-keep');
+        if (n !== h2) n.classList.add('lb-path');
+        for (before = n.previousElementSibling; before; before = before.previousElementSibling) before.classList.add('lb-keep');
+      }
+      var button = btn('', function () { setFold(sec, sec.classList.contains('lb-folded')); });
+      button.classList.add('lb-foldbtn');
+      button.classList.add('lb-keep');
+      h2.after(button);
+      sec.classList.add('lb-fold');
+      setFold(sec, false);
+      made.push(sec);
+    });
+    // The chat finds its passage itself and cannot see into a fold, so open every fold first:
+    // before its "show on page" handler runs, and when a link arrives with #ask=.
+    function openAll() {
+      list(document.querySelectorAll('button.lb-foldbtn[aria-expanded="false"]')).forEach(function (b) { b.click(); });
+    }
+    document.addEventListener('click', guard(function (e) {
+      var path = e.composedPath ? e.composedPath() : [];
+      if (path.some(function (n) { return n.id === 'lbq-host'; }) &&
+          path.some(function (n) { return n.classList && n.classList.contains('src'); })) openAll();
+    }), true);
+    function fromAsk() { if (/^#ask=/.test(root.location.hash)) openAll(); }
+    fromAsk();
+    root.addEventListener('hashchange', guard(fromAsk), true); // capture: ahead of the chat's listener
+    function fromLink() {
+      var node = byHash(root.location.hash);
+      if (!node) return;
+      openFold(node);
+      node.scrollIntoView(); // folding moved the page
+    }
+    fromLink();
+    root.addEventListener('hashchange', guard(fromLink));
+    // A link to the hash already in the address bar fires no hashchange.
+    document.addEventListener('click', guard(function (e) {
+      var a = e.target.closest && e.target.closest('a[href^="#"]');
+      if (a) openFold(byHash(a.getAttribute('href')));
+    }), true);
+    root.addEventListener('beforeprint', guard(function () { made.forEach(function (sec) { setFold(sec, true); }); }));
+  }
+  LB.fold = fold;
+  LB.openFold = openFold;
 
   // The part of the lesson that teaches a question. Most knowledge bases file every question
   // under the quiz section, so rank the other sections by the words of the question and all
@@ -1048,7 +1150,7 @@
     var docs = [];
     view.ix.secs.forEach(function (sec, i) {
       var node = own(TEACH, sec.kind) && find(sec.a);
-      if (!node || !node.getClientRects().length) return;
+      if (!node || !(node.closest('.lb-folded') || node).getClientRects().length) return;
       var tf = Object.create(null), all = words(node.textContent);
       all.forEach(function (w) { tf[w] = (tf[w] || 0) + 1; });
       docs.push({ i: i, sec: sec, node: node, tf: tf, len: all.length || 1 });
@@ -1184,19 +1286,26 @@
         if (missed.firstChild) add(wrap, el('p', '', 'Reread:'), missed);
         add(wrap, el('p', '', 'Missed questions come back sooner, as reviews.'));
       }
-      var next = LB.app.recommend({ current: view.slug }), row = el('div', 'lrn-row'), after = null;
-      if (next.kind === 'review') add(row, link(next.href, 'Review ' + plural(next.count, 'due question', 'due questions')));
-      else if (next.href) {
-        add(row, link(next.href, (next.kind === 'prereq' ? 'Start with ' : 'Next: ') + titleOf(next.slug)));
-        after = el('p', '', next.reason);
-      } else {
-        var page = document.querySelector('nav#edufoot a.ef-next');
-        if (page) add(row, link(page.getAttribute('href'), page.textContent.replace(/\s+/g, ' ').trim()));
-        else after = el('p', '', next.reason);
-      }
-      add(wrap, row, after);
+      add.apply(null, [wrap].concat(onward(LB.app.recommend({ current: view.slug }))));
     }), 60);
   }
+
+  // Where to go after the quiz: the recommendation, and the next lesson too when the
+  // recommendation points back (a review or a prerequisite).
+  function onward(next) {
+    var row = el('div', 'lrn-row'), after = null;
+    var page = document.querySelector('nav#edufoot a.ef-next');
+    function pageLink() { add(row, link(page.getAttribute('href'), page.textContent.replace(/\s+/g, ' ').trim())); }
+    if (next.kind === 'review') add(row, link(next.href, 'Review ' + plural(next.count, 'due question', 'due questions')));
+    else if (next.href) {
+      add(row, link(next.href, (next.kind === 'prereq' ? 'Start with ' : 'Next: ') + titleOf(next.slug)));
+      after = el('p', '', next.reason);
+    } else if (page) pageLink();
+    else after = el('p', '', next.reason);
+    if ((next.kind === 'review' || next.kind === 'prereq') && page && page.getAttribute('href') !== next.href) pageLink();
+    return [row, after];
+  }
+  LB.onward = onward;
 
   // One strip at the top of a lesson. Every page: "Before this:" prerequisites. A live story stop
   // adds where order 4217 is, in the same box and landmark. A page may hold its own .thread box
@@ -1218,7 +1327,7 @@
     }
     if (!story) return add(el('div', 'wrapc lrn-before'), p);
     function text(t) { return document.createTextNode(t); }
-    var where = add(el('p', 'lrn-where'), text('Order 4217 · now: '), el('strong', '', story.verb),
+    var where = add(el('p', 'lrn-where'), text('Order 4217 · floor ' + story.stop + ' of ' + story.of + ' · now: '), el('strong', '', story.verb),
       story.team && text(' · team: ' + story.team),
       text(' · previous stop: '), link(story.prev.href, story.prev.text),
       story.next && text(' · next stop: '), story.next && link(story.next.href, story.next.text));
@@ -1260,6 +1369,7 @@
     var foot = document.querySelector('nav#edufoot');
     if (foot) foot.after(add(el('p', 'lrn-mydata'), link('index.html#lb-data', 'Your data')));
     if (!view.slug) return;
+    guard(fold)();
     guard(beforeThis)();
     var quiz = document.querySelector('section#quiz');
     if (quiz) {
@@ -1627,11 +1737,28 @@
     guard(fromHash)();
   });
 
+  // Many quizzes disable the answered button, which drops keyboard focus to the page. Put it on
+  // the explanation, or on the question block when there is none.
+  function keepFocus(block) {
+    var at = document.activeElement;
+    if (at && at !== document.body && !at.disabled) return;
+    // A redrawn block is gone: take the quiz itself, not another question's explanation.
+    var gone = !block || !block.isConnected;
+    if (gone) block = document.querySelector('section#quiz');
+    if (!block) return;
+    var why = !gone && list(block.querySelectorAll('.why,.xs-why,.ans,[aria-live]')).filter(function (n) {
+      return n.textContent.trim() && n.getClientRects().length;
+    })[0];
+    focusOn(why || block);
+  }
+  LB.keepFocus = keepFocus;
+
   LB.on('answer', function (d) {
     if (d.away || !view.slug) return;
     answered[d.id] = true;
     var hint = document.querySelector('.lrn-hint[data-q="' + d.id + '"]');
     if (hint) hint.remove();
+    keepFocus(d.block);
     endCard();
   });
 
