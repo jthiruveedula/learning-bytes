@@ -4,6 +4,10 @@ All notable changes to Learning Bytes. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+## [1.7.2] - 2026-12-30
+### Fixed
+- The track list on the home page shows its cards, badges and page counts again. The v1.7.0 rebuild had dropped their styles. A new test fails if home page markup uses a class that no stylesheet defines.
+
 ## [1.7.1] - 2026-12-30
 ### Changed
 - Course nav, code block and chat code is loaded from seven shared files instead of being copied into every page, about 197 KB less per lesson and cached after the first one. `scripts/stamp_shared.py` stamps their versions and fails the build if a page misses one (#46)
@@ -91,7 +95,8 @@ All notable changes to Learning Bytes. The format follows [Keep a Changelog](htt
 ### Added
 - First release: 73 lessons across 12 tracks plus the Iceberg 101 primer
 
-[Unreleased]: https://github.com/jthiruveedula/learning-bytes/compare/v1.7.1...HEAD
+[Unreleased]: https://github.com/jthiruveedula/learning-bytes/compare/v1.7.2...HEAD
+[1.7.2]: https://github.com/jthiruveedula/learning-bytes/compare/v1.7.1...v1.7.2
 [1.7.1]: https://github.com/jthiruveedula/learning-bytes/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/jthiruveedula/learning-bytes/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/jthiruveedula/learning-bytes/compare/v1.5.0...v1.6.0
