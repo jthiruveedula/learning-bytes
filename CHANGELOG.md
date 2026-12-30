@@ -3,6 +3,8 @@
 All notable changes to Learning Bytes. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/) as described in [docs/RELEASING.md](docs/RELEASING.md).
 
 ## [Unreleased]
+### Changed
+- Course nav, code block and chat code is loaded from seven shared files instead of being copied into every page, about 197 KB less per lesson and cached after the first one. `scripts/stamp_shared.py` stamps their versions and fails the build if a page misses one (#46)
 
 ## [1.7.0] - 2026-12-23
 ### Added
