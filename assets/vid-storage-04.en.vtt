@@ -1,0 +1,37 @@
+WEBVTT
+
+00:00.000 --> 00:06.000
+[Silent video] Both jobs succeeded.
+Order 4217 returns 0 rows.
+
+00:06.000 --> 00:16.000
+In _delta_log/, creating the next
+numbered JSON file is the commit.
+
+00:16.000 --> 00:22.000
+Jobs A and B both read version 6
+and write their Parquet files.
+
+00:22.000 --> 00:28.000
+Both see no 7.json,
+so both prepare one.
+
+00:28.000 --> 00:36.000
+Both PUTs return 200 OK.
+Only the last write is kept.
+
+00:36.000 --> 00:40.000
+Pause: which commit won?
+Guess now.
+
+00:40.000 --> 00:48.000
+Job B's. Job A's files are still in the
+folder, but no version lists them.
+
+00:48.000 --> 00:52.000
+Stop the second writer.
+Re-run job A's batch from source.
+
+00:52.000 --> 01:00.000
+Pick one way to commit for every writer.
+Never mix them on one table.

@@ -1,0 +1,6 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Video stage (open with ?scene=trailer or ?scene=explainer, then call seek(seconds))</title>
+<body style="margin:0"><canvas id="c" width="1280" height="720"></canvas>
+<script src="lib.js"></script>
+<script>document.write('<script src="' + (new URLSearchParams(location.search).get('scene') === 'explainer' ? 'explainer' : 'trailer') + '.js"><\/script>')</script>

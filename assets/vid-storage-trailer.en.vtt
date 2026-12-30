@@ -1,0 +1,33 @@
+WEBVTT
+
+00:00.000 --> 00:04.000
+[Silent video] One order.
+Where does it actually live?
+
+00:04.000 --> 00:09.000
+01 Object storage: a table is files
+in a bucket (S3, GCS, ADLS Gen2).
+
+00:09.000 --> 00:13.300
+02 Parquet: row groups, column chunks
+and a footer.
+
+00:13.300 --> 00:18.200
+03 Iceberg: a metadata tree
+makes files a table.
+
+00:18.200 --> 00:22.300
+04 Delta Lake: 7.json is replaced,
+and order 4217 drops out of the table.
+
+00:22.300 --> 00:24.200
+05 Iceberg, Delta, Hudi, Paimon:
+same idea, four machines.
+
+00:24.200 --> 00:26.000
+06 Compaction: many small files
+become a few big ones.
+
+00:26.000 --> 00:30.000
+Six lessons.
+Find out where 4217 went.
