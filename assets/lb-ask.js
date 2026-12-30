@@ -52,8 +52,9 @@ function getPage(slug){
   return script(CFG.course.replace(/[^\/]*$/,'ask-kb-'+slug+'.js?v='+p.h))}).then(function(){var k=(W.LBAskShards||{})[slug];if(!k||k.slug!==slug)throw new Error('empty');eng().addPage(k)}).catch(function(e){delete pages[slug];throw e}))}
 function kbOf(slug){if(slug===KB.slug||!slug)return KB;return(W.LBAskShards||{})[slug]||null}
 
-/* the section being read: the last one that starts above the upper part of the window. Read when asked, never kept. */
-function reading(){var at=null,line=W.innerHeight*.4;list(KB.secs).forEach(function(s){var n=s.id&&s.h&&D.getElementById(s.id);if(n&&n.getClientRects().length&&(!at||n.getBoundingClientRect().top<=line))at=s});return at}
+/* the section being read: the lowest one on the page that starts above the upper part of the window, else the first below it.
+   Compares positions, because stories are filed last but sit near the top. Read when asked, never kept. */
+function reading(){var at=null,best=0,line=W.innerHeight*.4;list(KB.secs).forEach(function(s){var n=s.id&&s.h&&D.getElementById(s.id);if(!n||!n.getClientRects().length)return;var t=n.getBoundingClientRect().top;if(!at||(t<=line?best>line||t>=best:t<best)){at=s;best=t}});return at}
 
 /* ---------- frame ---------- */
 var host=el('div');host.id='lbq-host';

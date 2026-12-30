@@ -3,6 +3,8 @@
 All notable changes to Learning Bytes. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/) as described in [docs/RELEASING.md](docs/RELEASING.md).
 
 ## [Unreleased]
+### Fixed
+- "Explain this" in the chat explains the section on screen. On lessons with a "True about what?" story it always explained the story. (#57)
 
 ## [1.8.0] - 2026-12-30
 ### Added
