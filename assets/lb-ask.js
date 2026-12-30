@@ -33,15 +33,27 @@ function save(){mem.turns=mem.turns.slice(-KEEP);
 
 /* ---------- engine, and the rest of the course when it's needed ---------- */
 var engine=null,course=null,loading=null;
-function eng(){if(!engine){engine=W.LBAsk.create({page:KB,course:[]});if(course)engine.setCourse(course)}return engine}
+function eng(){if(!engine){engine=W.LBAsk.create({page:KB});if(course)engine.setCourse(course)}return engine}
+function script(src){return new Promise(function(ok,no){
+ var s=D.createElement('script');s.src=src;
+ function fail(){clearTimeout(t);s.remove();no(new Error('missing'))}
+ var t=setTimeout(fail,30000); /* a request that never answers must not leave the chat waiting */
+ s.onload=function(){clearTimeout(t);s.remove();ok()};
+ s.onerror=fail;
+ D.head.appendChild(s)})}
+/* the course index, then only the lessons a question needs */
 function getCourse(){
  if(course)return Promise.resolve(course);
- return loading||(loading=new Promise(function(ok,no){
-  var s=D.createElement('script');s.src=CFG.course;
-  s.onload=function(){s.remove();var c=W.LBAskCourse;if(!Array.isArray(c))return no(new Error('empty'));course=c;eng().setCourse(c);ok(c)};
-  s.onerror=function(){s.remove();no(new Error('missing'))};
-  D.head.appendChild(s)}).catch(function(e){loading=null;throw e}))}
-function kbOf(slug){if(slug===KB.slug||!slug)return KB;return(course||[]).filter(function(k){return k.slug===slug})[0]||null}
+ return loading||(loading=script(CFG.course).then(function(){var c=W.LBAskCourse;if(!c||!c.pages)throw new Error('empty');course=c;eng().setCourse(c);return c}).catch(function(e){loading=null;throw e}))}
+var pages={};
+function getPage(slug){
+ return pages[slug]||(pages[slug]=Promise.resolve().then(function(){
+  var p=course.pages.filter(function(x){return x.slug===slug})[0];
+  return script(CFG.course.replace(/[^\/]*$/,'ask-kb-'+slug+'.js?v='+p.h))}).then(function(){var k=(W.LBAskShards||{})[slug];if(!k||k.slug!==slug)throw new Error('empty');eng().addPage(k)}).catch(function(e){delete pages[slug];throw e}))}
+function kbOf(slug){if(slug===KB.slug||!slug)return KB;return(W.LBAskShards||{})[slug]||null}
+
+/* the section being read: the last one that starts above the upper part of the window. Read when asked, never kept. */
+function reading(){var at=null,line=W.innerHeight*.4;list(KB.secs).forEach(function(s){var n=s.id&&s.h&&D.getElementById(s.id);if(n&&n.getClientRects().length&&(!at||n.getBoundingClientRect().top<=line))at=s});return at}
 
 /* ---------- frame ---------- */
 var host=el('div');host.id='lbq-host';
@@ -187,7 +199,7 @@ function answer(T,fresh){
  if(near.length){var f=el('div','fol near');add(f,el('p','','Nearest topics'),chips(near.slice(0,4).map(function(x){return[x.label,x.ask||x.label,x.src&&x.src.slug!==KB.slug?x.src.title:'']})));box.appendChild(f)}
  else if(!close.length&&list(a.follow).length&&!hasQuiz){var f2=el('div','fol next');add(f2,el('p','',none?'You can ask':'Ask next'),chips(a.follow.slice(0,3).map(function(x){return[x,x]})));box.appendChild(f2)}
  return box}
-function chips(L){var u=el('div','chips');L.forEach(function(x){var b=btn('chip','',function(){if(x[3]&&mem.mode==='page'&&!HOME)setMode('course');ask(x[1]);if(!phone.matches)box.focus({preventScroll:true})});add(b,el('span','',x[0]+(x[2]?' ('+x[2]+')':'')),icon('go',16,2.4));u.appendChild(b)});return u}
+function chips(L){var u=el('div','chips');L.forEach(function(x){var b=btn('chip','',function(){if(x[3]&&mem.mode==='page'&&!HOME)setMode('course');ask(x[1],x[4]);if(!phone.matches)box.focus({preventScroll:true})});add(b,el('span','',x[0]+(x[2]?' ('+x[2]+')':'')),icon('go',16,2.4));u.appendChild(b)});return u}
 
 /* ---------- quiz round ---------- */
 function quiz(p,T,fresh){
@@ -234,31 +246,35 @@ function hello(old){
  if(old){var u=el('div','undo');add(u,el('span','','Conversation cleared.'),btn('lk','Undo',function(){mem.turns=old.turns;mem.state=old.state;save();build();toLast();box.focus()}));h.appendChild(u)}
  var s=[];try{s=list(eng().suggest()).map(function(x){return typeof x==='string'?[x,x]:[x&&(x.label||x.ask),x&&(x.ask||x.label)]}).filter(function(x){return x[0]})}catch(e){}
  var G={Learn:[],Check:[],Fix:[]};s.forEach(function(x){var t=x[1];G[/quiz|test me|check my|self.?test/i.test(t)?'Check':/wrong|fail|error|mistake|fix|debug|pitfall|trouble|break/i.test(t)?'Fix':'Learn'].push(x)});
+ var here=!HOME&&reading();if(here)G.Learn.unshift(['Explain \u201c'+(here.h.length>40?here.h.slice(0,38).trim()+'\u2026':here.h)+'\u201d','Explain this section',null,false,here.id]);
  var cap=phone.matches?3:6,left=cap;
  if(!HOME){if(!G.Check.length)G.Check.push(['Quiz me','Quiz me']);if(!G.Fix.length)G.Fix.push(['What can go wrong?','What can go wrong?']);if(!G.Learn.length)G.Learn.push(['What is this page about?','What is this page about?'])}
  ['Learn','Check','Fix'].forEach(function(k){var m=G[k].slice(0,Math.max(1,Math.min(2,left)));if(!m.length||left<1)return;left-=m.length;var w=el('div','sg');add(w,el('p','gh',k),chips(m));h.appendChild(w)});
  var hw=el('div','sg');add(hw,el('p','gh','Not sure?'),chips([['What can you do?','What can you do?']]));h.appendChild(hw);
  log.appendChild(h)}
 function toLast(){var t=turnsEl.lastElementChild;if(t)log.scrollTop=t===turnsEl.firstElementChild?0:t.offsetTop+1}
-function askEngine(text){
- var prev=mem.state&&typeof mem.state==='object'?mem.state:{},st={};for(var k in prev)st[k]=prev[k];st.scope=mem.mode;
+function askEngine(text,at){
+ var prev=mem.state&&typeof mem.state==='object'?mem.state:{},st={};for(var k in prev)st[k]=prev[k];st.scope=mem.mode;var sec=at||(reading()||{}).id;if(sec)st.here=sec;
  function fresh(){return JSON.parse(JSON.stringify(st))}
- function run(){return eng().ask(text,fresh())}
  function bad(e){if(W.console)console.warn('Ask: the answer failed',e);return{kind:'none',level:'none',lead:'That question tripped the search. Try it in other words.',parts:[]}}
- var r;
- if(mem.mode==='page'){try{r=run()}catch(e){return Promise.resolve([bad(e)])}
-  if(course||!(r&&(r.level==='none'&&r.tryCourse!==false||r.needCourse)))return Promise.resolve([r])}
+ function run(local){try{return eng().ask(text,fresh(),{local:local})}catch(e){return bad(e)}}
+ /* the engine lists the lessons it still needs until it has enough to answer */
+ function whole(){var a=run();return a.need?Promise.all(a.need.map(getPage)).then(whole):a}
+ var r=null;
+ if(mem.mode==='page'){r=run();
+  if(!r.need&&(course||!(r.level==='none'&&r.tryCourse!==false||r.needCourse)))return Promise.resolve([r]);
+  if(r.need)r=run(true)}
  var slow=setTimeout(function(){waitBtn.hidden=!r;wait.hidden=false;toLast()},250);
- var load=getCourse().then(function(){clearTimeout(slow);try{return[run()]}catch(e){return[bad(e)]}},function(){clearTimeout(slow);try{return[r||run(),true]}catch(e){return[bad(e)]}});
+ var load=getCourse().then(whole).then(function(a){clearTimeout(slow);return[a]},function(){clearTimeout(slow);return[r||run(true),true]});
  if(!r)return load;
  return Promise.race([load,new Promise(function(ok){stopWait=function(){clearTimeout(slow);ok([r])}})])}
 var wait=el('p','lead'),stopWait=null,waitBtn=btn('lk','Use this page only',function(){if(stopWait)stopWait()});
 wait.setAttribute('role','status');add(wait,el('span','','Opening the rest of the course… '),waitBtn);
-function ask(text){
+function ask(text,at){
  text=String(text).replace(/\r/g,'').trim();if(!text||busy)return;busy=true;
  var T={q:text.length>1500?text.slice(0,1500)+'…':text},h=log.querySelector('.hello');if(h)h.remove();
  var t=turnBox(T,true);turnsEl.appendChild(t);wait.hidden=true;t.appendChild(wait);toLast();clear.hidden=false;
- return askEngine(text.slice(0,8000)).then(function(r){
+ return askEngine(text.slice(0,8000),at).then(function(r){
   stopWait=null;wait.remove();var a=r[0]||{level:'none',lead:"This page doesn't cover that.",parts:[]};
   T.a={kind:a.kind,level:a.level,lead:a.lead,parts:a.parts,sources:a.sources,near:a.near,follow:a.follow,about:a.about,fixed:a.fixed,closest:list(a.closest).slice(0,4)};if(r[1]&&(a.level==='none'||mem.mode==='course'))T.miss=1;
   var n;try{n=answer(T,true)}catch(e){T.a={level:'none',lead:'That answer could not be shown.',parts:[]};n=answer(T,true)}
@@ -275,7 +291,7 @@ function ask(text){
 /* ---------- open, close, peek ---------- */
 var openNow=false,from=null;
 function open(){
- if(!built)build();openNow=true;panel.hidden=false;scrim.hidden=false;launch.hidden=true;back.hidden=true;launch.setAttribute('aria-expanded','true');
+ if(!built)build();else{var h=log.querySelector('.hello');if(h&&!h.querySelector('.undo')){h.remove();hello()}}openNow=true;panel.hidden=false;scrim.hidden=false;launch.hidden=true;back.hidden=true;launch.setAttribute('aria-expanded','true');
  panel.setAttribute('aria-modal',String(phone.matches));toLast();
  if(phone.matches)h2.focus({preventScroll:true});else box.focus({preventScroll:true})}
 function close(){openNow=false;panel.hidden=true;scrim.hidden=true;back.hidden=true;launch.hidden=false;launch.setAttribute('aria-expanded','false');launch.focus({preventScroll:true})}

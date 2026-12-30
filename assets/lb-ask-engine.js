@@ -204,7 +204,7 @@ function build(kb, home) { // one page -> its searchable pieces
   return { kb, docs, names, byId, asks };
 }
 const W = { name: 3.2, q: 2.4, h: 1.7, sec: .5, cols: .5, title: .35 };
-function makeIndex(books) {
+function makeIndex(books, course) { // course: part of the whole course, so titles count
   const docs = books.flatMap(b => b.docs), post = new Map(), names = new Map(), heads = new Set();
   docs.forEach((d, i) => {
     const tf = new Map(); const put = (s, w) => { for (const t of toks(s)) heads.add(t), tf.set(t, (tf.get(t) || 0) + w); };
@@ -212,13 +212,15 @@ function makeIndex(books) {
     for (const t of body) tf.set(t, (tf.get(t) || 0) + 1);
     const norm = 1 / (.55 + .45 * Math.min(4, body.length / 34)); tf.forEach((v, t) => tf.set(t, v * norm));
     put(d.name, d.label ? 2 : W.name); put(d.q, W.q); (d.alsoQ || []).forEach(q => put(q, W.q)); if (d.h !== d.name) put(d.h, W.h); if (d.sec.h !== d.h) put(d.sec.h, W.sec); if (d.cols) put(d.cols, W.cols);
-    if (books.length > 1) put(d.kb.title, W.title);
+    if (course || books.length > 1) put(d.kb.title, W.title);
     tf.forEach((v, t) => { let a = post.get(t); if (!a) post.set(t, a = []); a.push(i, v); });
   });
   books.forEach(b => b.names.forEach((v, k) => { if (!names.has(k)) names.set(k, []); names.get(k).push(...v); }));
   return { books, docs, post, names, heads, N: docs.length, seen: new Map() };
 }
-const idf = (ix, t) => { const a = ix.post.get(t), n = a ? a.length / 2 : 0; return Math.log(1 + (ix.N - n + .5) / (n + .5)); };
+// how many passages use a word: counted over the whole course, even when only some pages are loaded
+const df = (ix, t) => ix.df ? ix.df.get(t) || 0 : (ix.post.get(t) || []).length / 2;
+const idf = (ix, t) => { const n = df(ix, t); return Math.log(1 + (ix.N - n + .5) / (n + .5)); };
 
 // Damerau distance with an early stop.
 function dist(a, b, max) {
@@ -239,13 +241,47 @@ function dist(a, b, max) {
 // ---------------------------------------------------------------- the engine
 function create(opts) {
   const page = opts.page; const mine = build(page); const here = makeIndex([mine]);
-  let courseList = [], everywhere = null;
-  function setCourse(l) { courseList = (l || []).filter(k => k && k.slug && k.slug !== page.slug); everywhere = null; }
+  const homes = new Map();
+  // The course is an index of every page (course statistics and what each page holds) plus the pages
+  // fetched so far. A step that wants a page not fetched yet puts it in `need`, and ask() returns that list.
+  const READ = 16; // pages a course-wide search reads
+  let courseList = [], everywhere = null, idx = null; const got = new Map(), need = new Set();
+  const want = slug => { if (slug !== page.slug && !got.has(slug)) need.add(slug); };
+  function setCourse(c) {
+    courseList = []; everywhere = null; idx = null; got.clear(); homes.clear(); if (!c || !c.words) return;
+    const words = new Map(), sum = new Map(), heads = [];
+    c.words.split('\n').forEach(l => { const [t, n, at] = l.split(' '); sum.set(t, parseInt(n, 10)); if (n.endsWith('!')) heads.push(t); words.set(t, at); });
+    c.raw.split(' ').forEach(pieces); // typo mending searches every word of the course
+    idx = { n: c.n, pages: c.pages, df: sum, heads, words, names: new Map(c.names.split('\n').map(l => l.split('\t'))) };
+    courseList = c.pages.filter(k => k.slug !== page.slug);
+  }
+  function addPage(kb) { if (kb && kb.slug !== page.slug) { got.set(kb.slug, build(kb)); everywhere = null; homes.clear(); } }
+  const all = () => {
+    if (!courseList.length) return here;
+    if (!everywhere) { everywhere = makeIndex([mine, ...courseList.map(k => got.get(k.slug)).filter(Boolean)], true); Object.assign(everywhere, { df: idx.df, N: idx.n, route }); idx.heads.forEach(t => everywhere.heads.add(t)); }
+    return everywhere;
+  };
+  const postings = t => (idx.words.get(t) || '').split(',').filter(Boolean).map(x => x.split('.').map(n => parseInt(n, 36)));
+  // which pages can hold the best passages: score each page by its best passage for every word
+  function route(q) {
+    const sum = new Map();
+    for (const term of q.terms) {
+      const best = new Map();
+      for (const [seq, w] of term.alts) {
+        let hits = null;
+        for (const t of seq) { const m = new Map(postings(t).map(([i, v]) => [i, v / 10])); if (hits) m.forEach((v, i) => hits.has(i) ? m.set(i, Math.min(v, hits.get(i))) : m.delete(i)); hits = m; }
+        if (hits) hits.forEach((v, i) => { const x = w * v / (1.1 + v); if (x > (best.get(i) || [0])[0]) best.set(i, [x, w]); });
+      }
+      best.forEach(([x, w], i) => { let e = sum.get(i); if (!e) sum.set(i, e = { s: 0, c: 0 }); e.s += x * term.w; e.c += term.w * Math.min(1, w + .25); });
+    }
+    const hard = q.hard.map(x => x.t);
+    const rank = [...sum].map(([i, e]) => { const k = idx.pages[i], ti = ' ' + toks(k.title).join(' ') + ' ', n = hard.filter(t => ti.includes(' ' + t + ' ')).length; return [k.slug, e.s * (.35 + .65 * (q.total ? e.c / q.total : 0)) * (k.slug === 'index' ? .6 : n ? 1.3 + .3 * n / hard.length : 1)]; });
+    rank.sort((a, b) => b[1] - a[1]).slice(0, READ).forEach(x => want(x[0]));
+  }
   setCourse(opts.course);
-  const all = () => everywhere || (courseList.length ? everywhere = makeIndex([mine, ...courseList.map(k => build(k))]) : here);
 
   // ---- question -> weighted terms
-  function known(ix, t) { return ix.post.has(t); }
+  function known(ix, t) { return (ix.df || ix.post).has(t); }
   function mend(w, ixs) { // typo -> nearest word we teach
     if (w.length < 4 || PLAIN.has(w) || TAUGHT.has(stem(w)) || /\d/.test(w)) return null;
     const max = w.length < 9 ? 1 : 2;
@@ -255,7 +291,7 @@ function create(opts) {
       split.forEach((st, raw) => {
         const t = raw.toLowerCase(); if (st.length > 1 || t.length < 4 || Math.abs(t.length - w.length) > max || t[0] !== w[0] && t[1] !== w[0] && t.slice(1) !== w.slice(1) || !known(ix, st[0])) return;
         const d = dist(w, t, max); if (d > max) return;
-        const sc = d - Math.min(.6, Math.log(1 + ix.post.get(st[0]).length / 2) / 9); if (!best || sc < best.sc) best = { t: st[0], sc };
+        const sc = d - Math.min(.6, Math.log(1 + df(ix, st[0])) / 9); if (!best || sc < best.sc) best = { t: st[0], sc };
       });
       ix.seen.set(w, best && best.t); if (best) return best.t;
     }
@@ -306,6 +342,7 @@ function create(opts) {
   const stemsOf = d => d.st || (d.st = ' ' + toks([d.name, d.q, d.h, d.body].join(' . ')).join(' ') + ' ');
   function search(q, intent, ix, o) {
     o = o || {}; const sc = new Map(); const fit = FIT[intent] || FIT.any;
+    if (ix.route) ix.route(q);
     for (const term of q.terms) {
       const got = new Map();
       for (const [seq, w] of term.alts) {
@@ -346,10 +383,13 @@ function create(opts) {
   let tt = null; const titles = () => tt || (tt = new Set([page, ...courseList].flatMap(k => toks(k.title))));
   // "what is X": X is the name of something we define.
   function named(str, ix) {
-    const k = key(str); if (!k) return null; let cut = '', v = ix.names.get(k) || ix.names.get(k.replace(/ /g, ''));
-    if (!v) { const ks = k.split(' '); for (const a of SYN[ks.join(' ')] || []) { v = ix.names.get(a[0].filter(x => x).join(' ')); if (v && a[1] > .9) break; v = null; } }
-    if (!v && k.includes(' ')) { const ks = k.split(' '); if (ks.length < 4) for (let i = 0; i < ks.length && !v; i++) { const w = ks[i]; if ((PLAINHEAD.has(w) || ix.post.has(w) && (idf(ix, w) < 2 || titles().has(w))) && !/^(un|non|no)$/.test(w)) if (v = ix.names.get(ks.filter((_, j) => j !== i).join(' '))) cut = w; } }
-    if (!v || v.every(d => d.k === 'row' || d.k === 'list')) { const bk = [mine, ...ix.books].find(b => b.byId.about && k.length > 2 && (' ' + key(b.kb.title) + ' ').startsWith(' ' + k + ' ')); if (bk && ix.docs.includes(bk.byId.about)) return bk.byId.about; }
+    const k = key(str); if (!k) return null;
+    const get = x => { if (ix.route) (idx.names.get(x) || '').split(',').filter(Boolean).forEach(i => want(idx.pages[i].slug)); return ix.names.get(x); };
+    let cut = '', v = get(k) || get(k.replace(/ /g, ''));
+    if (!v) { const ks = k.split(' '); for (const a of SYN[ks.join(' ')] || []) { v = get(a[0].filter(x => x).join(' ')); if (v && a[1] > .9) break; v = null; } }
+    if (!v && k.includes(' ')) { const ks = k.split(' '); if (ks.length < 4) for (let i = 0; i < ks.length && !v; i++) { const w = ks[i]; if ((PLAINHEAD.has(w) || known(ix, w) && (idf(ix, w) < 2 || titles().has(w))) && !/^(un|non|no)$/.test(w)) if (v = get(ks.filter((_, j) => j !== i).join(' '))) cut = w; } }
+    if (!v || v.every(d => d.k === 'row' || d.k === 'list')) { const titled = b => k.length > 2 && (' ' + key(b.title) + ' ').startsWith(' ' + k + ' '); if (ix.route) { const t = [page, ...courseList].find(titled); if (t) want(t.slug); }
+      const bk = [mine, ...ix.books].find(b => b.byId.about && titled(b.kb)); if (bk && ix.docs.includes(bk.byId.about)) return bk.byId.about; }
     if (!v) return null;
     const fits = d => !cut || PLAINHEAD.has(cut) || (ix === here ? toks(d.body + ' ' + d.kb.title) : toks(d.name + ' ' + d.kb.title)).includes(cut); v = v.filter(fits); if (!v.length) return null;
     const score = d => (d.p.go ? -6 : 0) + ({ term: 6.5, def: 4, about: 3, text: 2, list: 2, row: 1 }[d.k] || 1) + (d.k === 'def' && d.sec.kind === 'pieces' ? 1.5 : 0) + (d.kb === page ? 3 : 0) + (key(d.kb.title).includes(k) ? 4 : 0) + (key(d.name) === k ? 2 : 0) + (cut && !PLAINHEAD.has(cut) ? (key(d.kb.title).split(' ').includes(cut) ? 6 : toks(d.body).includes(cut) ? 2 : -4) : 0) - (d.k === 'def' && d.sec.kind === 'options' ? .5 : 0);
@@ -454,13 +494,13 @@ function create(opts) {
       const nm = res.about && here.names.has(key(res.about)) ? ' ' + key(res.about) + ' ' : null;
       if (nm) { const d = mine.docs.find(d => d.p.k === 'qa' && d.q.length < 100 && /\?$/.test(d.q) && !res.parts.some(p => p.src.p === d.p.i) && (' ' + toks(d.q).join(' ') + ' ').includes(nm)); if (d) push(d.q); }
       TOPIC.forEach(([k, s]) => { if (hasKind[k] && k !== intent) push(s); });
-    } else { const b = all().books.find(x => x.kb.slug === res.sources[0].slug); if (b) b.docs.filter(d => d.k === 'term' && txt.includes(' ' + key(d.name) + ' ') && !named.has(key(d.name))).slice(0, 2).forEach(d => push(askAbout(d))); push('Summarise this page'); }
+    } else { const b = book(res.sources[0].slug); if (b) b.docs.filter(d => d.k === 'term' && txt.includes(' ' + key(d.name) + ' ') && !named.has(key(d.name))).slice(0, 2).forEach(d => push(askAbout(d))); push('Summarise this page'); }
     return out.slice(0, 3);
   }
-  const quick = s => { const r = answer(s, {}, { dry: true }); return r.level; };
+  const quick = s => { const whole = courseList; courseList = []; const r = answer(s, {}, { dry: true }); courseList = whole; return r.level; }; // starter chips never fetch
 
   // ---- fixed pages of the conversation
-  const book = slug => slug === page.slug ? mine : all().books.find(b => b.kb.slug === slug);
+  const book = slug => { if (slug === page.slug) return mine; const ix = all(); if (ix !== here) want(slug); return ix.books.find(b => b.kb.slug === slug); };
   const firstOf = (b, f) => b.docs.find(f);
   function summary(b) {
     const parts = []; const about = b.byId.about; const intro = firstOf(b, d => d.sec.kind === 'intro' && d.k === 'text' && d.body.length > 90);
@@ -502,6 +542,7 @@ function create(opts) {
     const last = qb.terms[qb.terms.length - 1]; [qa, qb].forEach((q, i) => { const own = q.hard.filter(x => !(i ? qa : qb).terms.some(y => y.t === x.t) && !(i && x === last && qb.hard.length > qa.hard.length)); if (own.length) q.hard = own; });
     const both = parse(a + ' ' + b, ix); const A = key(a), B = key(b);
     const inIt = (s, q) => { const t = ' ' + toks(s).join(' ') + ' '; const h = q.hard.length ? q.hard : q.terms; return h.length && h.every(x => x.alts.some(([seq]) => seq.every(y => t.includes(' ' + y + ' ')))); };
+    if (ix.route) courseList.forEach(k => { if (inIt(k.title, qa) || inIt(k.title, qb)) want(k.slug); });
     const books = ix === here ? [mine] : [mine, ...ix.books.filter(x => x !== mine && (inIt(x.kb.title, qa) || inIt(x.kb.title, qb)))];
     let bestT = null;
     for (const bk of books) { const tbs = new Map(); bk.docs.forEach(d => { if (d.p.k === 'row') { if (!tbs.has(d.p.tb)) tbs.set(d.p.tb, []); tbs.get(d.p.tb).push(d); } });
@@ -526,7 +567,7 @@ function create(opts) {
   }
 
   // two or three questions at once: each part answered, then pulled toward the lesson the others share
-  const homes = new Map(); const homeIx = slugs => { const k = [...slugs].sort().join(' '); if (!homes.has(k)) homes.set(k, makeIndex([...slugs].map(book).filter(Boolean))); return homes.get(k); };
+  const homeIx = slugs => { const k = [...slugs].sort().join(' '); if (!homes.has(k)) homes.set(k, makeIndex([...slugs].map(book).filter(Boolean))); return homes.get(k); };
   const textOf = p => [p.text, p.name, p.code, (p.items || []).join(' '), (p.rows || []).map(r => r.join(' ')).join(' '), p.src && p.src.title].join(' ');
   const covers = (s, ps) => { const q = parse(s, all()), h = q.hard.length ? q.hard : q.terms, w = h.reduce((a, x) => a + x.w, 0); if (!w) return 1; const t = ' ' + toks(ps.map(textOf).join(' ')).join(' ') + ' '; return h.reduce((a, x) => a + (x.alts.some(([seq]) => seq.every(y => t.includes(' ' + y + ' '))) ? x.w : 0), 0) / w; };
   function multi(qs, text, st) {
@@ -594,6 +635,23 @@ function create(opts) {
     return result('nav', lead, [{ type: 'links', h: hitTrack ? hitTrack.name : 'Lessons', items }], 'high', { about: hitTrack ? hitTrack.name : undefined, follow: k0 && k0.slug !== page.slug ? ['What is ' + k0.title.split(/[:,]/)[0].replace(/^(how|why|what) /i, '') + '?'].filter(x => x.length < 60) : [] });
   }
 
+  // ---------------------------------------------------------------- the section being read
+  // "What is this section about?", "explain this": only when the question names no topic of its own.
+  // "it" and "that" mean the last answer, when there is one.
+  const HERE = /^\s*(?:(?:ok|so|and|please|pls|can you|could you)[, ]+)*(?:what(?:'?s| is| does)? (this|that|the current) (?:section|part)(?: (?:all )?(?:about|mean|say|cover))?|(?:explain|summari[sz]e|recap) (this|that|it|the current (?=section|part))(?: ?(?:section|part))?(?: (?:to me|simply|again|in (?:simple|plain) (?:terms|english)))?|what(?:'?s| is) this(?: about)?|what am i (?:reading|looking at))(?: here)?(?: please)?\s*[?.!]*$/i;
+  function section(text, st) {
+    const i = page.secs.findIndex(x => x.id === st.here); if (i < 0) return null;
+    const more = st.intent === 'section' && FOLLOW.more.test(text), m = HERE.exec(text);
+    if (!more && (!m || st.about && /^(that|it)$/i.test(m[2] || ''))) return null;
+    const sec = page.secs[i], seen = more && st.shown || [];
+    const own = mine.docs.filter(d => d.sec === sec && !/^(quiz|about)$/.test(d.k) && !seen.includes(d.p.i)), prose = own.filter(d => !/^(code|term)$/.test(d.k));
+    const ds = prose.length || more ? prose : own;
+    const parts = compose(ds.map(d => ({ d, s: 1, cov: 1 })), parse('', here), 'summary', { want: 3 });
+    const n = (page.quiz || []).findIndex(q => q.s === i); if (!parts.length && !more && n >= 0) parts.push(quizPart(n, mine));
+    const h = sec.h || page.title;
+    return result('section', parts.length ? 'From the section you are reading, *' + h + '*:' : (more ? 'That is all of the section *' : 'You are reading *') + h + (more ? '*.' : '*. It has no text to quote.'), parts, 'high', { about: h });
+  }
+
   // ---------------------------------------------------------------- ask
   function answer(text, st, o) {
     o = o || {}; text = (text || '').replace(/\s+/g, ' ').trim(); if (!text) return result('help', 'Ask me anything this page teaches.', [], 'none', { follow: o.dry ? [] : suggest() });
@@ -601,6 +659,7 @@ function create(opts) {
     let long = false, full = text;
     if (text.length > 420) { const qs = text.match(/[^.?!]*\?/g); long = true; if (qs && qs[qs.length - 1].trim().length < 260 && qs[qs.length - 1].trim().length > 12) text = qs[qs.length - 1].trim(); }
     text = text.replace(/\b\d{2}(?=[A-Z][a-z])/g, ''); // a pasted card number: "09Lineage backend"
+    const read = st.here && section(text, st); if (read) return read;
     let intent = intentOf(text); const wide = st.scope === 'course' || page.slug === 'index';
 
     // small talk and fixed pages
@@ -659,7 +718,7 @@ function create(opts) {
     if (v.length < 2) { const m = /^(.{8,}?)[,;]? (?:and|also|then) ((?:what|why|how|when|where|which|who|can|does|is)\b.{6,})$/i.exec(t.replace(/\?+$/, '')); v = m && !CMP.some(r => r.test(t)) && /^(what|why|how|when|where|which|who|explain|define|tell|show)/i.test(m[1]) ? [m[1], m[2]] : v; }
     return v.slice(0, 3).map(s => s.replace(/^(and|also|then)\s+/i, '')); }
 
-  function pageFor(s) { const q = toks(s).filter(t => !STOP.has(t)); const all1 = all().books.map(b => b.kb).filter(k => k.slug !== 'index'); let best = null; all1.forEach(k => { const t = toks(k.title); const n = q.filter(x => t.includes(x)).length / (q.length || 1) - t.length / 400; if (n > .6 && (!best || n > best.n)) best = { n, k }; }); return best && best.k; }
+  function pageFor(s) { const q = toks(s).filter(t => !STOP.has(t)); const all1 = [page, ...courseList].filter(k => k.slug !== 'index'); let best = null; all1.forEach(k => { const t = toks(k.title); const n = q.filter(x => t.includes(x)).length / (q.length || 1) - t.length / 400; if (n > .6 && (!best || n > best.n)) best = { n, k }; }); return best && best.k; }
   function nextUp(text) {
     const aft = /\bafter (?:the |reading |finishing )?(?!this)(.+?)(?: page| lesson)?[?.!]*$/i.exec(text || ''); const ab = aft && pageFor(aft[1]); const nx = (ab || page).nav && (ab || page).nav.next; const parts = [];
     if (nx) parts.push({ type: 'text', text: nx.title, h: 'Next page', src: { slug: nx.slug, title: nx.title, sec: 'top', h: nx.title, a: 'body', p: '' } });
@@ -690,7 +749,9 @@ function create(opts) {
       if (rows.length) { const t = rowTable(rows.filter(d => d.p.tb === rows[0].p.tb).slice(0, 6), q, { cols: h => CLOUDQ[o.cloud].test(h) || CLOUDS[o.cloud].test(h) }); return done([t], 'high', 'On ' + CLOUDNAME[o.cloud] + ', from *' + t.src.h + '*:', { about: st.about }); }
     }
     const g = gist(text); let cur = null; // a phrasing someone wrote down for this passage
-    if (g.length && !o.skip) for (const b of ix.books) for (const a of b.asks) { const n = a.w.filter(x => g.includes(x)).length, s = n / (a.w.length + g.length - n); if (s > .74 && (!cur || s > cur.s)) cur = { s, ds: a.ds }; }
+    const said = a => { const n = a.filter(x => g.includes(x)).length; return n / (a.length + g.length - n); };
+    if (g.length && ix.route) courseList.forEach(k => { if ((k.asks || []).some(a => said(a) > .74)) want(k.slug); });
+    if (g.length && !o.skip) for (const b of ix.books) for (const a of b.asks) { const s = said(a.w); if (s > .74 && (!cur || s > cur.s)) cur = { s, ds: a.ds }; }
     if (cur) return done(compose(cur.ds.map(d => ({ d, s: 99, cov: 1, hit: 9 })), q, intent, { want: 3, cloud: o.cloud }), 'high', 'From *' + (cur.ds[0].sec.h || cur.ds[0].kb.title) + '*:', { about: q.hard.map(x => x.raw).join(' ') || cur.ds[0].name });
     const subj0 = subject(text); const head = subj0.replace(/\s+(do|does|did|in|on|for|within|inside|with|using|work|works|actually)\b.*$/i, '').trim();
     let subj = subj0, ent = subj && !(o.skip && intent !== 'code') ? named(subj, ix) : null;
@@ -763,7 +824,7 @@ function create(opts) {
     return ds.slice(0, 2).map(d => part(d, q, intent)).flat();
   }
   const words = new Map(); // stem -> a word as written on the page, for "I read X as Y"
-  function nice(t, ix) { if (!words.size) here.docs.forEach(d => (clean([d.name, d.h, d.body].join(' ')).match(WORD) || []).forEach(w => { const s = stem(w.toLowerCase()); if (!words.has(s) || words.get(s).length > w.length) words.set(s, w); })); if (words.has(t)) return words.get(t).toLowerCase(); const a = ix.post.get(t); if (!a) return t; const m = (clean(ix.docs[a[0]].body + ' ' + ix.docs[a[0]].name).match(WORD) || []).find(w => stem(w.toLowerCase()) === t); return (m || t).toLowerCase(); }
+  function nice(t, ix) { if (!words.size) here.docs.forEach(d => (clean([d.name, d.h, d.body].join(' ')).match(WORD) || []).forEach(w => { const s = stem(w.toLowerCase()); if (!words.has(s) || words.get(s).length > w.length) words.set(s, w); })); if (words.has(t)) return words.get(t).toLowerCase(); const a = ix.post.get(t); if (ix.route) { const p = postings(t)[0]; if (p) want(idx.pages[p[0]].slug); } if (!a) return t; const m = (clean(ix.docs[a[0]].body + ' ' + ix.docs[a[0]].name).match(WORD) || []).find(w => stem(w.toLowerCase()) === t); return (m || t).toLowerCase(); }
   function subject(t) { // what the question is about, with the question taken off
     let s = t.replace(/[?!.]+\s*$/, '').replace(/\([^)]*\)/g, ' ').trim(); for (let i = 0; i < 4; i++) s = s.replace(/^(so|and|but|ok(ay)?|hey|hi|um+|please|pls|can|could|would|you|do|does|i|just|quickly|me|to|what'?s?|wat|whats|who|is|are|was|an?|the|define|explain|describe|meaning|definition|of|tell|show|give|about|mean(ing)? of|need|want|know|understand|where|which|how|why|when|in simple (terms|words)|simply|eli5)\b[\s,:]*/i, '');
     s = s.replace(/\b(in (simple|plain|easy|layman'?s?)\s?(terms|words|english)?|simply|please|pls|exactly|actually|to me|for (beginners?|dummies)|like i'?m (a |an )?\w+( years? old)?|mean(s|ing)?|stands? for|do(es)?|work(s|ing)?|used for|here|on this page|in this (page|context)|on (aws|gcp|azure)|again|and why.*|matter)\s*$/i, '').trim(); return s.replace(/\b(mean(s)?|stands? for|do(es)?|works?|matter)$/i, '').trim();
@@ -795,7 +856,11 @@ function create(opts) {
     return suggest.c = out;
   }
 
-  function ask(text, state) {
+  function ask(text, state, opt) {
+    const whole = courseList; if (opt && opt.local) courseList = []; need.clear();
+    try { const r = reply(text, state); return need.size ? { need: [...need] } : r; } finally { courseList = whole; }
+  }
+  function reply(text, state) {
     const st = Object.assign({}, state || {}); const r = answer(text, st, {}); const keepTopic = /^(hello|thanks|help|quiz)$/.test(r.kind) || r.level === 'none';
     const shown = r.parts.flatMap(p => [...(p.ids || []), p.src && p.src.p]).filter(Boolean); r.parts.forEach(p => { delete p.ids; });
     const items = r.parts.flatMap(p => p.type === 'list' ? p.items : p.type === 'table' ? p.rows.map(x => x[0]) : []);
@@ -805,9 +870,9 @@ function create(opts) {
     if ((r.level === 'none' || r.level === 'medium') && !r.closest && !/^(hello|thanks|help|quiz)$/.test(r.kind) && !(r.linked && r.level === 'none')) { const c = closest(text || '', r.linked ? st.about : ''); if (c.length) r.closest = c; }
     r.about = r.state.about || undefined; delete r.linked; delete r.soft; delete r.quiz; if (r.about === undefined) delete r.about; return r;
   }
-  return { ask, suggest: () => suggest().slice(), setCourse };
+  return { ask, suggest: () => suggest().slice(), setCourse, addPage };
 }
 
-const api = { create, _: { stem, dist } };
+const api = { create, _: { stem, dist, build, makeIndex, split } };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.LBAsk = api;
 })(typeof self !== 'undefined' ? self : this);
