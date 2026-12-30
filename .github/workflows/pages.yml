@@ -29,8 +29,23 @@ jobs:
         with:
           path: _site
 
+  # Runs next to build. Accessibility and best practices block the deploy;
+  # performance only warns (see scripts/lighthouse.mjs).
+  lighthouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Build flat site
+        run: ./scripts/build.sh _site
+      - name: Mobile Lighthouse, home and pilot lessons
+        run: node scripts/lighthouse.mjs _site
+
   deploy:
-    needs: [build]
+    needs: [build, lighthouse]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:

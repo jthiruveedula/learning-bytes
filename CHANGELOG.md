@@ -6,6 +6,14 @@ All notable changes to Learning Bytes. The format follows [Keep a Changelog](htt
 ### Added
 - Two short videos with captions and a transcript: a 30 s Storage track trailer on the object storage lesson and a 60 s "Which commit won?" explainer on the Delta Lake lesson. Nothing downloads until play; `node video/render.mjs` re-renders them (#33)
 
+### Changed
+
+- Deploys wait for a mobile Lighthouse check of the home page and the three pilot lessons: accessibility and best practices must score 90 or more, and a repeated accessibility failure blocks. Performance only warns.
+
+### Fixed
+
+- Dimmed code lines and the vector index setting cards keep readable contrast, and the Delta log figure keeps its title for screen readers.
+
 ## [1.7.2] - 2026-12-30
 ### Fixed
 - The track list on the home page shows its cards, badges and page counts again. The v1.7.0 rebuild had dropped their styles. A new test fails if home page markup uses a class that no stylesheet defines.

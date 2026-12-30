@@ -19,7 +19,7 @@
 .cb-l.cbq-p .cbq-g{color:var(--cb-a);font-weight:800;font-size:13px}
 .cb-l code{all:unset;display:block;white-space:pre-wrap;overflow-wrap:anywhere;padding-left:calc(var(--i,0)*1ch + 2ch);text-indent:calc(var(--i,0)*-1ch - 2ch);min-height:1.62em}
 .cb-l:hover{background:#f8fafc}
-.cb-l.cbq-w{opacity:.72}
+.cb-l.cbq-w{filter:saturate(.35)}
 .cbq-note,.cb-ch>button,.cb-ch .cbq-say{user-select:none;-webkit-user-select:none}.cb-l .cbq-note{grid-column:2;font:560 13px/1.4 ui-sans-serif,system-ui,-apple-system,sans-serif;color:#854d0e;padding:0 0 4px calc(var(--i,0)*1ch)}
 .cb-l .cbq-note::before{content:"\2191\00a0";color:#b45309}
 .cb-l.cbq-c code{color:#475569;font:560 13px/1.5 ui-sans-serif,system-ui,-apple-system,sans-serif}
