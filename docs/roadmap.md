@@ -325,7 +325,7 @@ Events allowed: quiz completed (per lesson), review started, next-step recommend
 
 ## 5. Phase 3 spec: storytelling
 
-Status: the three pilots shipped in 1.6.0. The other nine stops and the home page lift are done and unreleased, so order 4217 now has all twelve. The spec below is the pilot spec, kept as written. Still open: chat indexing of the story sections, and checks at phone widths, in print, without JavaScript and with a screen reader on the new pages. Lighthouse has not been run.
+Status: the three pilots shipped in 1.6.0. The other nine stops and the home page lift shipped in 1.7.0, so order 4217 now has all twelve. The spec below is the pilot spec, kept as written. Still open: chat indexing of the story sections, and checks at phone widths, in print, without JavaScript and with a screen reader on the new pages. CI now runs mobile Lighthouse (`scripts/lighthouse.mjs`) on the home page and the storage-04, engines-06 and genai-01 lessons, median of three runs, 90 minimum: accessibility and best practices block the deploy (as does any failing accessibility audit), performance only warns. No other page is measured.
 
 ### Narrative frame
 
