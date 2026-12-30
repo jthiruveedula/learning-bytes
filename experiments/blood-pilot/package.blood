@@ -1,0 +1,5 @@
+Package {
+    name: "blood_pilot"
+    version: "0.1.0"
+    entry: "blood_pilot.main"
+}

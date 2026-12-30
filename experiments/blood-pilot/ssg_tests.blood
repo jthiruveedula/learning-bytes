@@ -1,0 +1,39 @@
+namespace blood_pilot
+
+test "split then build reproduces each page" {
+    provide { std.sys.MemFs } {
+        let a = "<style>.shared { color: red }</style><p>one</p>"
+        let b = "<style>.shared { color: red }</style><p>two ✓</p><script>own()</script>"
+        std.sys.Fs.make_dir_all("src")?
+        std.sys.write_text("src/a.html", a)?
+        std.sys.write_text("src/b.html", b)?
+        assert split("src", "work")? == 0
+        assert build("work", "out")? == 2
+        assert std.sys.Fs.read_text("out/a.html")? == a
+        assert std.sys.Fs.read_text("out/b.html")? == b
+    }
+}
+
+test "shared blocks become markers and render back" {
+    let a = "<style>body{}</style><p>a</p>"
+    let b = "<p>b</p><style>body{}</style>"
+    let shared = shared_blocks([a, b.clone()], 3)
+    assert shared.len() == 1
+    assert extract(b, shared) == "<p>b</p><style><!--@@p0@@--></style>"
+    let parts = Map.new<str, str>()
+    parts.insert("p0", "body{}")
+    let got = try render(extract(b, shared), parts)
+    assert got is .Ok(_)
+    assert (got.ok() ?? "") == b
+}
+
+test "a style tag inside a script is not a block" {
+    let found = blocks("<script>x = '<style>'</script><style>y</style>")
+    assert found.len() == 2
+    assert found[1].end - found[1].start == 1
+}
+
+test "unknown partial is an error" {
+    let got = try render("<!--@@nope@@-->", Map.new<str, str>())
+    assert got.is_err()
+}
