@@ -905,3 +905,18 @@ test('every quiz question names the section that teaches it, or says none does',
     }
   }
 });
+
+test('the chat finds the section on screen, whatever order the sections are filed in', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'assets', 'lb-ask.js'), 'utf8');
+  const fn = src.match(/^function reading\(\)\{.*\}$/m)[0];
+  const secs = ['one', 'two', 'three', 'story'].map((id) => ({ id, h: id }));
+  const at = (tops) => new Function('W', 'D', 'KB', 'list', `${fn};return reading()`)(
+    { innerHeight: 1000 },
+    { getElementById: (id) => ({ getClientRects: () => [1], getBoundingClientRect: () => ({ top: tops[id] }) }) },
+    { secs }, (x) => x).id;
+  // On the page the story comes first, though it is filed last.
+  assert.equal(at({ story: 500, one: 1500, two: 2500, three: 3500 }), 'story');
+  assert.equal(at({ story: 100, one: 900, two: 1900, three: 2900 }), 'story');
+  assert.equal(at({ story: -900, one: 100, two: 1100, three: 2100 }), 'one');
+  assert.equal(at({ story: -2900, one: -1900, two: -900, three: 100 }), 'three');
+});
