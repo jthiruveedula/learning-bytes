@@ -887,3 +887,21 @@ test('the section being read answers "this", and a named topic wins over it', ()
   assert.equal(named.kind, 'define');
   assert.match(named.parts[0].text, /ID/);
 });
+
+test('every quiz question names the section that teaches it, or says none does', () => {
+  const dir = path.join(ROOT, 'tracks');
+  const kinds = ['pieces', 'beat', 'sim', 'options', 'compare', 'clouds', 'numbers', 'recap', 'lab', 'incidents'];
+  for (const d of fs.readdirSync(dir)) {
+    for (const f of fs.readdirSync(path.join(dir, d)).filter((x) => x.endsWith('.html'))) {
+      const html = fs.readFileSync(path.join(dir, d, f), 'utf8');
+      const kb = JSON.parse(html.match(/id="lbq-kb">([\s\S]*?)<\/script>/)[1]);
+      kb.quiz.forEach((q, i) => {
+        const at = `${f} question ${i + 1}`;
+        assert.ok(Number.isInteger(q.t), `${at} has no "t"`);
+        if (q.t === -1) return;
+        assert.ok(kb.secs[q.t], `${at} names a missing section`);
+        assert.ok(kinds.includes(kb.secs[q.t].kind), `${at} points at a ${kb.secs[q.t].kind} section`);
+      });
+    }
+  }
+});
