@@ -3,19 +3,19 @@
 All notable changes to Learning Bytes. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/) as described in [docs/RELEASING.md](docs/RELEASING.md).
 
 ## [Unreleased]
+
+## [1.8.0] - 2026-12-30
 ### Added
 - Two short videos with captions and a transcript: a 30 s Storage track trailer on the object storage lesson and a 60 s "Which commit won?" explainer on the Delta Lake lesson. Nothing downloads until play; `node video/render.mjs` re-renders them (#33)
-- The chat knows which section you are reading: ask "Explain this" or "What is this section about?", or use the new suggestion chip.
+- The chat knows which section you are reading: ask "Explain this" or "What is this section about?", or use the new suggestion chip (#32)
 
 ### Changed
-
-- Deploys wait for a mobile Lighthouse check of the home page and the three pilot lessons: accessibility and best practices must score 90 or more, and a repeated accessibility failure blocks. Performance only warns.
-- A course-wide chat question loads a small index and only the lessons it needs, about half the download it was. Answers are unchanged on a 220-question comparison.
+- Deploys wait for a mobile Lighthouse check of the home page and the three pilot lessons: accessibility and best practices must score 90 or more, and a repeated accessibility failure blocks. Performance only warns (#34)
+- A course-wide chat question loads a small index and only the lessons it needs, about half the download it was. Answers are unchanged on a 220-question comparison (#32)
 
 ### Fixed
-
 - Dimmed code lines and the vector index setting cards keep readable contrast, and the Delta log figure keeps its title for screen readers.
-- Hint and Reread open the section that teaches the answer. Each quiz question now names its section, so the choice no longer depends on word matching, motion settings or page load. Where no section teaches it, Hint says so.
+- Hint and Reread open the section that teaches the answer. Each quiz question now names its section, so the choice no longer depends on word matching, motion settings or page load. Where no section teaches it, Hint says so (#35)
 
 ## [1.7.2] - 2026-12-30
 ### Fixed
@@ -108,7 +108,8 @@ All notable changes to Learning Bytes. The format follows [Keep a Changelog](htt
 ### Added
 - First release: 73 lessons across 12 tracks plus the Iceberg 101 primer
 
-[Unreleased]: https://github.com/jthiruveedula/learning-bytes/compare/v1.7.2...HEAD
+[Unreleased]: https://github.com/jthiruveedula/learning-bytes/compare/v1.8.0...HEAD
+[1.8.0]: https://github.com/jthiruveedula/learning-bytes/compare/v1.7.2...v1.8.0
 [1.7.2]: https://github.com/jthiruveedula/learning-bytes/compare/v1.7.1...v1.7.2
 [1.7.1]: https://github.com/jthiruveedula/learning-bytes/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/jthiruveedula/learning-bytes/compare/v1.6.0...v1.7.0
