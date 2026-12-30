@@ -1,5 +1,6 @@
 // Tests for assets/lb-learner.js and the generated data. No packages needed:
 //   node scripts/test_learner.mjs
+import { createRequire } from 'node:module';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -835,4 +836,54 @@ test('home page: every class in its markup has a style rule', () => {
   const plain = new Set(['tct', 'fbox', 'en-prev', 'en-next', 'ef-prev']); // styled through another class or their parent
   assert.ok(used.has('track') && used.has('card'));
   assert.deepEqual([...used].filter((c) => !defined.has(c) && !plain.has(c)), []);
+});
+
+// ---- the on-page chat: course files fetched by need, and the section being read
+const asks = createRequire(import.meta.url)('../assets/lb-ask-engine.js');
+const askData = (name) => { const window = {}; new Function('window', file('assets/' + name))(window); return window; };
+const askPage = (slug) => askData(`ask-kb-${slug}.js`).LBAskShards[slug];
+const askCourse = askData('ask-course.js').LBAskCourse;
+
+function askWith(slug, question, every) {
+  const engine = asks.create({ page: askPage(slug) });
+  engine.setCourse(askCourse);
+  const fetched = [];
+  const add = (s) => { fetched.push(s); engine.addPage(askPage(s)); };
+  if (every) askCourse.pages.forEach((p) => add(p.slug));
+  let answer;
+  while ((answer = engine.ask(question, { scope: 'course' })).need) answer.need.forEach(add);
+  return { answer, fetched };
+}
+
+test('a course question fetches only some lessons and answers as if all were loaded', () => {
+  for (const q of ['What is idempotency?', 'How does a Spark shuffle work?', 'compare Kafka and Pub/Sub', 'which lessons cover streaming?', 'how do I bake sourdough bread']) {
+    const some = askWith('index', q);
+    assert.deepEqual(some.answer, askWith('index', q, true).answer, q);
+    assert.ok(some.fetched.length < askCourse.pages.length / 2, `${q}: ${some.fetched.length} lessons`);
+  }
+});
+
+test('with no course loaded, or when told to stay on the page, the engine asks for no lessons', () => {
+  const engine = asks.create({ page: askPage('be-01-http-api') });
+  assert.equal(engine.ask('What is Delta Lake?', { scope: 'course' }).need, undefined);
+  engine.setCourse(askCourse);
+  assert.ok(engine.ask('What is Delta Lake?', { scope: 'course' }).need.length);
+  assert.equal(engine.ask('What is Delta Lake?', { scope: 'course' }, { local: true }).need, undefined);
+  engine.suggest();
+  asks.create({ page: askPage('be-01-http-api'), course: [] }).suggest();
+});
+
+test('the section being read answers "this", and a named topic wins over it', () => {
+  const engine = asks.create({ page: askPage('be-01-http-api') });
+  const here = { scope: 'page', here: 'incidents' };
+  for (const q of ['What is this section about?', 'Explain this']) {
+    const a = engine.ask(q, here);
+    assert.equal(a.kind, 'section', q);
+    assert.ok(a.parts.length && a.sources.every((s) => s.sec === 'incidents'), q);
+    assert.equal(a.state.here, undefined, 'the position is not kept');
+    assert.equal(engine.ask(q, { scope: 'page' }).kind === 'section', false, q);
+  }
+  const named = engine.ask('What is idempotency?', here);
+  assert.equal(named.kind, 'define');
+  assert.match(named.parts[0].text, /ID/);
 });
