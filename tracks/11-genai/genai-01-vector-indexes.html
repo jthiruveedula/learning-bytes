@@ -539,7 +539,7 @@ pre.sch{margin:0 0 6px;padding:8px 10px;background:#fff;border:1.5px solid #c7d2
 .pc.mini .pcb{display:flex;flex-direction:column;gap:6px;padding:0 11px 11px}
 .pc.mini .pcb[hidden]{display:none}
 .pc .gi.sm{width:26px;height:26px;font-size:9.5px;border-radius:7px}
-.pills li small{display:block;margin-top:3px;font:600 10px/1 var(--mono);opacity:.75;text-transform:none;letter-spacing:0}
+.pills li small{display:block;margin-top:3px;font:600 10px/1 var(--mono);opacity:.9;text-transform:none;letter-spacing:0}
 .stepcap{margin:10px 2px 0;padding:8px 12px;border-left:4px solid var(--hi-d);background:#fffbeb;border-radius:0 10px 10px 0;font:600 clamp(14px,1.25vw,16px)/1.45 var(--sans);color:var(--ink);min-height:2.9em}
 .stepcap:empty::before{content:"Each step is explained here as it plays.";color:var(--ink3);font-weight:500}
 .meter .big small{font:700 12px/1 var(--sans);color:var(--ink3);letter-spacing:0;margin:0 4px 0 0}
@@ -647,8 +647,7 @@ input[type=range]:disabled{opacity:.4}
 .kc .def{font:700 11px/1 var(--sans);color:var(--ink3)}
 .kc .nouse{margin:0;font:650 12px/1.35 var(--sans);color:#475569;background:#f1f5f9;border:1.5px dashed #94a3b8;border-radius:8px;padding:4px 8px}
 .kc .nouse[hidden]{display:none}
-.kc.off{opacity:.6}
-.kc.off:hover,.kc.off:focus-within{opacity:1}
+.kc.off:not(:hover):not(:focus-within){filter:saturate(.45);background:#f8fafc;border-color:#cbd5e1;box-shadow:none}
 .kmeta{font-size:12px;color:var(--ink3);margin:0}
 /* clouds grid */
 .vgrid{margin-top:16px;display:grid;grid-template-columns:minmax(130px,.8fr) repeat(4,minmax(0,1fr));border:2px solid #cbd5e1;border-radius:14px;overflow:hidden;background:#fff;box-shadow:4px 5px 0 #cbd5e1;font-size:12.8px;line-height:1.38}
@@ -697,8 +696,7 @@ input[type=range]:disabled{opacity:.4}
 .slotbar{fill:none;stroke:#be123c;stroke-width:3;opacity:0}
 .slotbar.on{animation:sbar 1s var(--ease)}
 @keyframes sbar{0%{opacity:0}30%{opacity:1}100%{opacity:.35}}
-.kgrid.intro .kc:not(#kc-efs){opacity:.55}
-.kgrid.intro .kc:not(#kc-efs):hover,.kgrid.intro .kc:not(#kc-efs):focus-within{opacity:1}
+.kgrid.intro .kc:not(#kc-efs):not(:hover):not(:focus-within){filter:saturate(.45);background:#f8fafc;border-color:#cbd5e1;box-shadow:none}
 .kgrid.intro #kc-efs{outline:3px solid #f59e0b;outline-offset:3px}
 .starthere{display:none;margin:0;font:800 12.5px/1.2 var(--sans);color:#92400e;background:#fef3c7;border:2px solid #d97706;border-radius:8px;padding:5px 8px;width:max-content;max-width:100%}
 .kgrid.intro .starthere{display:block;animation:nudge 1.4s ease-in-out 3}
@@ -3126,7 +3124,7 @@ const PRESETS = {
 <nav id="edufoot" aria-label="Previous and next page"><a class="ef-prev" href="genai-10-prompts-context.html"><small>&larr; Previous</small>Prompts and context</a><a class="ef-home" href="index.html"><small>Course map</small>Home</a><a class="ef-next" href="genai-11-document-ingestion.html"><small>Next &rarr;</small>Document ingestion: PDF to trusted text</a></nav>
 <script id="edunav-js" src="lb-nav.js?v=40b45eae90"></script>
 <!--edu-foot:end-->
-<!--edu-code:start--><link rel="stylesheet" href="lb-code.css?v=cd2ba30928"><script type="application/json" id="cb-notes">{"lang": {"#8": "sh"}, "file": {"#1": "lab.py", "#9": "index.json"}}</script><script src="lb-code.js?v=d41fff1387"></script><!--edu-code:end-->
+<!--edu-code:start--><link rel="stylesheet" href="lb-code.css?v=cd894efa73"><script type="application/json" id="cb-notes">{"lang": {"#8": "sh"}, "file": {"#1": "lab.py", "#9": "index.json"}}</script><script src="lb-code.js?v=d41fff1387"></script><!--edu-code:end-->
 <!--edu-ask:start--><style id="lbq-page">/*page*/
 #edufoot{margin-bottom:104px}
 #lbq-host{position:absolute!important;top:0!important;left:0!important;width:0!important;height:0!important;margin:0!important;padding:0!important;border:0!important;display:block!important}
