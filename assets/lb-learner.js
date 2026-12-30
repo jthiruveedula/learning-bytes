@@ -1130,8 +1130,8 @@
   LB.fold = fold;
   LB.openFold = openFold;
 
-  // The part of the lesson that teaches a question. Most knowledge bases file every question
-  // under the quiz section, so rank the other sections by the words of the question and all
+  // The part of the lesson that teaches a question. Each question names it in "t" (-1: no section
+  // teaches it). Without "t", most questions are filed under the quiz, so rank the other sections by the words of the question and all
   // of its options (never the right one alone, so the choice gives nothing away).
   var TEACH = { pieces: 1.1, beat: 1.25, sim: 1, options: 1, compare: 1, clouds: 1, numbers: 1, recap: 1, lab: 0.8, incidents: 0.8 };
   var STOP = {};
@@ -1174,13 +1174,14 @@
     return best;
   }
 
-  // {node, id, h} for quiz item i, or null.
+  // {node, id, h} for quiz item i, or null when no section teaches it.
   function teaching(i) {
     if (own(taught, i)) return taught[i];
     var item = view.ix.quiz[i], filed = item && view.ix.secs[item.s];
-    if (!item) return null;
-    var found = null;
-    if (filed && filed.kind !== 'quiz') found = { i: item.s, sec: filed, node: find(filed.a) };
+    if (!item || item.t === -1) return null;
+    var found = null, named = view.ix.secs[item.t];
+    if (named) found = { i: item.t, sec: named, node: find(named.a) };
+    if ((!found || !found.node) && filed && filed.kind !== 'quiz') found = { i: item.s, sec: filed, node: find(filed.a) };
     if (!found || !found.node) found = rank(item);
     if (!found) found = filed && { i: item.s, sec: filed, node: find(filed.a) };
     if (!found || !found.node) return null;
@@ -1225,10 +1226,14 @@
         return;
       }
       var i = view.ix.byQ[norm(question)], place = i === undefined ? null : teaching(i);
-      if (!place) return;
-      LB.markHinted(question);
+      if (i === undefined) return;
       open.setAttribute('aria-expanded', 'true');
       var card = el('div', 'lrn-c');
+      if (!place) {
+        note.appendChild(add(card, el('p', '', 'No section covers this one directly. Pick an answer to see why.')));
+        return;
+      }
+      LB.markHinted(question);
       add(card, el('p', '', 'Look again at: ' + place.h + '.'),
         add(el('div', 'lrn-row'), btn('Show me where', function () { showMe(place, open); })));
       note.appendChild(card);

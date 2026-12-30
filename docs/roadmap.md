@@ -242,7 +242,7 @@ Everything runs and stays in the browser. No account, no PII, no free text in le
 |---|---|---|
 | `lb:v1:meta` | `{schema, created, updated}` | drives migrations |
 | `lb:v1:lesson` | `slug -> {opened, furthestSection, done, t}` | `edu-seen` migrates to `opened`, not `done` |
-| `lb:v1:cards` | `slug:hash(question) -> {stability, difficulty, due, reps, lapses, last}` | FNV-1a hash of question text; quiz items have no id (`q,o,a,why,s,at` only), and a text hash survives option shuffling |
+| `lb:v1:cards` | `slug:hash(question) -> {stability, difficulty, due, reps, lapses, last}` | FNV-1a hash of question text; quiz items have no id (`q,o,a,why,s,at,t` only; `t` is the section that teaches the answer, -1 for none), and a text hash survives option shuffling |
 | `lb:v1:skill` | `slug -> {p, evidence, weakSection}` | lesson-level mastery |
 | `lb:v1:log` | ring buffer of about 2,000 `[t, type, slug, itemKey, value]` | capped |
 | `lb:v1:prefs` | `{route, analyticsOptOut}` | |
@@ -276,6 +276,8 @@ The starting parameters are choices to be checked against on-device results, not
 6. One "Before this" strip per lesson, from the same prerequisite map.
 
 ### Chat bot upgrade
+
+Shipped in v1.8.0, except MiniSearch, which was not needed. The plan was:
 
 - Pass the learner's position, `{section, missedQuestion}`, to `askEngine` ([index.html:2566](../index.html?plain=1#L2566)); add the chips "Explain this section" and "Hint for the question I missed".
 - Move the inlined engine (about 98 KB) into one deferred file.

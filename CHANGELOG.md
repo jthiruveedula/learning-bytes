@@ -15,6 +15,7 @@ All notable changes to Learning Bytes. The format follows [Keep a Changelog](htt
 ### Fixed
 
 - Dimmed code lines and the vector index setting cards keep readable contrast, and the Delta log figure keeps its title for screen readers.
+- Hint and Reread open the section that teaches the answer. Each quiz question now names its section, so the choice no longer depends on word matching, motion settings or page load. Where no section teaches it, Hint says so.
 
 ## [1.7.2] - 2026-12-30
 ### Fixed
