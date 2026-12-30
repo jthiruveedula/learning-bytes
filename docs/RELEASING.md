@@ -6,7 +6,7 @@
 - Patch: fixes to facts, links, layout or bugs.
 
 ## Flow
-1. Each piece of work has an issue, labelled by type and roadmap phase, in a milestone named for the release (for example `v1.6.0`).
+1. Each piece of work has an issue, labelled by type and roadmap phase, in a milestone named for the release and what it delivers (for example `v1.7.1: lighter lesson pages`).
 2. Work goes on a feature branch and a pull request that says `Closes #N` and adds a line under `## [Unreleased]` in CHANGELOG.md.
 3. CI builds and tests every pull request. Deploy to GitHub Pages runs only after the build job passes.
 4. When every issue in the milestone is closed and merged to `main`:

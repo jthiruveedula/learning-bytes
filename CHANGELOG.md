@@ -3,6 +3,8 @@
 All notable changes to Learning Bytes. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/) as described in [docs/RELEASING.md](docs/RELEASING.md).
 
 ## [Unreleased]
+### Added
+- Two short videos with captions and a transcript: a 30 s Storage track trailer on the object storage lesson and a 60 s "Which commit won?" explainer on the Delta Lake lesson. Nothing downloads until play; `node video/render.mjs` re-renders them (#33)
 
 ## [1.7.2] - 2026-12-30
 ### Fixed

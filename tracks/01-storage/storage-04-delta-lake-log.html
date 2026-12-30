@@ -677,6 +677,28 @@ assert not missing, missing</pre>
    <p class="thread-next"><a href="#beat2">Watch the two writes in scene 2.</a> Writer A is job A, and Writer B is job B. Run 1 is a store that refuses the second write. Run 2 is the night at 22:15: where it says “200 OK (but lost)”, job A printed “Job succeeded.”</p>
   </div>
 
+  <style>.lbvid{margin:20px 0;max-width:780px}.lbvid figcaption{margin:0 0 8px;font-weight:800;color:var(--ink)}.lbvid video{display:block;width:100%;height:auto;aspect-ratio:16/9;border:1.5px solid var(--line);border-radius:12px;background:var(--bg)}.lbvid summary{padding:11px 0;cursor:pointer;font-weight:700;color:var(--ink2)}.lbvid ol{margin:0;padding-left:20px;max-width:74ch;color:var(--ink2)}.lbvid video:focus-visible,.lbvid summary:focus-visible{outline:3px solid #4338ca;outline-offset:2px}</style>
+  <figure class="lbvid">
+   <figcaption id="vid-04-label">Watch: “Which commit won?” in 60 seconds · silent, with captions · shows the answer</figcaption>
+   <video controls preload="none" playsinline width="1280" height="720" poster="vid-storage-04.jpg" aria-labelledby="vid-04-label">
+    <source src="vid-storage-04.av1.mp4" type='video/mp4; codecs="av01.0.05M.08"'>
+    <source src="vid-storage-04.h264.mp4" type='video/mp4; codecs="avc1.64001f"'>
+    <track kind="captions" srclang="en" label="English" src="vid-storage-04.en.vtt" default>
+   </video>
+   <details><summary>Transcript</summary>
+    <ol>
+     <li><b>0:00</b> The video has no sound. Job A and job B both report “Job succeeded.” A query for order 4217 returns 0 rows, and about 0.3% of yesterday’s orders are gone. A composite case with illustrative figures.</li>
+     <li><b>0:06</b> In orders/_delta_log/, a commit is the creation of the next numbered JSON file. After 00000000000000000006.json comes 00000000000000000007.json. Each line in a commit is an action, such as adding or removing a file.</li>
+     <li><b>0:16</b> Two Spark clusters append to orders on S3. Job A holds order 4217; job B holds other new orders. Both read version 6, write Parquet files, see no 7.json and prepare one.</li>
+     <li><b>0:28</b> Both PUTs return 200 OK. S3, not told to refuse overwrites, keeps only the last write. The old default S3 log store is safe inside one driver, not across two clusters.</li>
+     <li><b>0:36</b> Pause card: “Which commit won? Guess now.”</li>
+     <li><b>0:40</b> Job B’s commit replaced job A’s. Version 7 lists only job B’s files. Job A’s Parquet files, including the one with 4217, are still in the folder. VACUUM would delete them after the retention window (7 days by default), so recover first.</li>
+     <li><b>0:48</b> Repair: stop the second writer, so only one job writes until every writer commits safely. Re-run job A’s batch from source as a new commit, and 4217 comes back, counted once.</li>
+     <li><b>0:52</b> Then pick one way to commit on S3, for every writer: S3 writes with If-None-Match: * (delta-rs, or delta-spark 4.5.0+ on Hadoop 3.4.2+); S3DynamoDBLogStore with the same DynamoDB table and region; or a catalog that ratifies each commit. Never mix them on one table.</li>
+    </ol>
+   </details>
+  </figure>
+
   <p class="sent">A Delta table is a folder of Parquet files that never change, plus <code>_delta_log/</code>: numbered JSON files, one per version. Read them in order and you get the table. Meet the pieces, watch three scenes built from real file names and SQL, then drive the log yourself. Any <span style="text-decoration:underline dotted;text-underline-offset:.18em">dotted word</span> explains itself on hover, tap or focus.</p>
   <p class="story-nav"><a href="stream-04-exactly-once.html#story">&larr; Floor 3: sent</a><a href="engines-06-managed-spark.html#story">Floor 5: read &rarr;</a></p>
  </div>

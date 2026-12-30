@@ -458,6 +458,30 @@ summary{padding-top:10px;padding-bottom:10px}
 </header>
 <main>
 
+<div class="wrapc">
+  <style>.lbvid{margin:20px 0;max-width:780px}.lbvid figcaption{margin:0 0 8px;font-weight:800;color:var(--ink)}.lbvid video{display:block;width:100%;height:auto;aspect-ratio:16/9;border:1.5px solid var(--line);border-radius:12px;background:var(--bg)}.lbvid summary{padding:11px 0;cursor:pointer;font-weight:700;color:var(--ink2)}.lbvid ol{margin:0;padding-left:20px;max-width:74ch;color:var(--ink2)}.lbvid video:focus-visible,.lbvid summary:focus-visible{outline:3px solid #4338ca;outline-offset:2px}</style>
+  <figure class="lbvid">
+   <figcaption id="vid-trailer-label">Watch: the Storage track in 30 seconds · silent, with captions</figcaption>
+   <video controls preload="none" playsinline width="1280" height="720" poster="vid-storage-trailer.jpg" aria-labelledby="vid-trailer-label">
+    <source src="vid-storage-trailer.av1.mp4" type='video/mp4; codecs="av01.0.05M.08"'>
+    <source src="vid-storage-trailer.h264.mp4" type='video/mp4; codecs="avc1.64001f"'>
+    <track kind="captions" srclang="en" label="English" src="vid-storage-trailer.en.vtt" default>
+   </video>
+   <details><summary>Transcript</summary>
+    <ol>
+     <li><b>0:00</b> The video has no sound. A ticket for order 4217, 129.00. “One order. Where does it actually live?”</li>
+     <li><b>0:04</b> 01 Object storage. A camera flies past three buckets, S3, GCS and ADLS Gen2. A table is files in a bucket.</li>
+     <li><b>0:09</b> 02 Parquet. Inside one file: row groups, column chunks and the footer.</li>
+     <li><b>0:13</b> 03 Iceberg. Up the metadata tree: data files, manifests, manifest list, metadata.json, catalog pointer.</li>
+     <li><b>0:18</b> 04 Delta Lake. Commit files 4.json to 7.json in _delta_log/. 7.json is replaced and the block holding 4217 drops out.</li>
+     <li><b>0:22</b> 05 Table formats. Iceberg, Delta, Hudi and Paimon stand side by side: same idea, four machines.</li>
+     <li><b>0:24</b> 06 Small files. Compaction merges many small files into three big ones.</li>
+     <li><b>0:26</b> “Six lessons. Find out where 4217 went.”</li>
+    </ol>
+   </details>
+  </figure>
+</div>
+
 <!-- ============ MEET THE PIECES ============ -->
 <section class="cast" id="pieces" aria-labelledby="h-cast">
  <div class="wrapc">
