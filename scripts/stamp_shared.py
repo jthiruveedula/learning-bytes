@@ -7,6 +7,8 @@
 The map comes from TRACKS and ROUTES in index.html, scripts/lb_prereqs.json,
 scripts/lb_story.json (the order 4217 thread) and each page's quiz data. Each
 script tag carries a content hash, so rerun this after editing any of them.
+The shared files in SHARED (course nav, code blocks, chat) get the same hash
+wherever a page links them; every page must link each one exactly once.
 """
 import glob
 import hashlib
@@ -22,6 +24,11 @@ TRACK_RE = re.compile(r'\{t:(%s),d:%s,f:"([a-z0-9-]+)\.html"' % (JS, JS))
 ROUTE_RE = re.compile(r'name:"([^"]+)".*?files:\[([^\]]*)\]', re.S)
 KB_RE = re.compile(r'<script type="application/json" id="lbq-kb">(.*?)</script>', re.S)
 STAMP_RE = re.compile(r"<!--lb-learner:start-->.*?<!--lb-learner:end-->", re.S)
+
+# Shared by every page; the home page has no code blocks, so it skips LESSON_ONLY.
+SHARED = ("lb-nav.css", "lb-nav.js", "lb-code.css", "lb-code.js",
+          "lb-ask.css", "lb-ask-engine.js", "lb-ask.js")
+LESSON_ONLY = ("lb-code.css", "lb-code.js")
 
 
 def read(path):
@@ -136,6 +143,18 @@ def version(text):
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:10]
 
 
+def stamp_assets(html, page, versions):
+    """Point the page's shared CSS and JS links at the current content hashes."""
+    for name, ver in versions.items():
+        if page == "index.html" and name in LESSON_ONLY:
+            continue
+        html, n = re.subn(r'((?:src|href)="%s)(?:\?v=[^"]*)?"' % re.escape(name),
+                          lambda m: '%s?v=%s"' % (m.group(1), ver), html)
+        if n != 1:
+            fail("expected one link to %s in %s, found %d" % (name, page, n))
+    return html
+
+
 def main():
     check = "--check" in sys.argv[1:]
     map_text = build_map()
@@ -143,6 +162,8 @@ def main():
     block = ('<!--lb-learner:start--><script defer src="lb-map.js?v=%s"></script>'
              '<script defer src="lb-learner.js?v=%s"></script><!--lb-learner:end-->'
              % (version(map_text), version(learner)))
+
+    versions = {name: version(read(os.path.join(ROOT, "assets", name))) for name in SHARED}
 
     changed = {}
     if not os.path.exists(MAP) or read(MAP) != map_text:
@@ -155,6 +176,7 @@ def main():
             if html.count("</body>") != 1:
                 fail("expected one </body> in " + os.path.relpath(path, ROOT))
             new = html.replace("</body>", block + "</body>")
+        new = stamp_assets(new, os.path.relpath(path, ROOT), versions)
         if new != html:
             changed[path] = new
 
