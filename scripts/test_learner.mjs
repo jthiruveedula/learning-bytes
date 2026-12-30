@@ -824,3 +824,15 @@ test('the step buttons hand focus on before they are disabled', () => {
   prev.onclick();
   assert.deepEqual([document.activeElement === next, prev.disabled, next.disabled], [true, true, false]);
 });
+
+test('home page: every class in its markup has a style rule', () => {
+  const html = file('index.html');
+  const styles = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n')
+    + fs.readdirSync(path.join(ROOT, 'assets')).filter((f) => f.endsWith('.css')).map((f) => file(`assets/${f}`)).join('\n');
+  const defined = new Set([...styles.matchAll(/\.([a-zA-Z][\w-]*)/g)].map((m) => m[1]));
+  const markup = html.replace(/<style[^>]*>[\s\S]*?<\/style>/g, '');
+  const used = new Set([...markup.matchAll(/class="([^"'<>]*)/g)].flatMap((m) => m[1].match(/[a-zA-Z][\w-]*/g) || []));
+  const plain = new Set(['tct', 'fbox', 'en-prev', 'en-next', 'ef-prev']); // styled through another class or their parent
+  assert.ok(used.has('track') && used.has('card'));
+  assert.deepEqual([...used].filter((c) => !defined.has(c) && !plain.has(c)), []);
+});
