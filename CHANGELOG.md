@@ -3,6 +3,9 @@
 All notable changes to Learning Bytes. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/) as described in [docs/RELEASING.md](docs/RELEASING.md).
 
 ## [Unreleased]
+### Fixed
+- The chat finds two-word terms other lessons teach. "How do Kafka consumer groups work" was refused because the words were read only as `consumergroup`.
+- "Explain this" explains a short section at the top of the screen instead of the one after it.
 
 ## [1.8.1] - 2026-12-30
 ### Fixed

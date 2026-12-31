@@ -300,11 +300,12 @@ function create(opts) {
   function parse(text, ix, keep) {
     const ixs = ix === here ? [here] : [here, ix]; const terms = [], fixed = [];
     let words = (clean(text).match(WORD) || []);
-    // "big query" -> bigquery, "time out" -> timeout, when only the joined form is taught
-    for (let i = 0; i + 1 < words.length; i++) { const j = (words[i] + words[i + 1]).toLowerCase(); if (j.length > 5 && !STOP.has(words[i].toLowerCase()) && known(ix, stem(j)) && (STOP.has(words[i + 1].toLowerCase()) || !(known(here, stem(words[i].toLowerCase())) && known(here, stem(words[i + 1].toLowerCase()))))) words.splice(i, 2, j); }
+    // "big query" -> bigquery, "time out" -> timeout; a passage that writes it as two words still counts
+    const split = new Map();
+    for (let i = 0; i + 1 < words.length; i++) { const j = (words[i] + words[i + 1]).toLowerCase(); if (j.length > 5 && !STOP.has(words[i].toLowerCase()) && known(ix, stem(j)) && (STOP.has(words[i + 1].toLowerCase()) || !(known(here, stem(words[i].toLowerCase())) && known(here, stem(words[i + 1].toLowerCase()))))) { split.set(stem(j), [words[i], words[i + 1]].map(x => stem(x.toLowerCase()))); words.splice(i, 2, j); } }
     const add = (raw, t, how) => {
       if (terms.some(x => x.t === t)) return; const low = raw.toLowerCase();
-      const soft = SOFT.has(low) || STOP.has(low) && !keep; const alts = PLAIN.has(low) && !ix.heads.has(t) ? [] : [[[t], 1]].concat((SYN[t] || []).filter(a => a[0].every(x => known(ix, x))));
+      const soft = SOFT.has(low) || STOP.has(low) && !keep; const alts = PLAIN.has(low) && !ix.heads.has(t) ? [] : [[[t], 1]].concat((SYN[t] || []).filter(a => a[0].every(x => known(ix, x))), split.has(t) && split.get(t).every(x => known(ix, x) && idf(ix, x) > 1.5) ? [[split.get(t), .9]] : []);
       const has = alts.filter(a => a[0].every(x => known(ix, x)));
       let w = has.length && known(ix, t) ? Math.min(6, .6 + idf(ix, t)) : has.length ? 4 : 8;
       if (soft) w *= .22; terms.push({ t, raw, w, soft, alts: has, gone: !has.length, how });

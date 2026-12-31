@@ -919,4 +919,17 @@ test('the chat finds the section on screen, whatever order the sections are file
   assert.equal(at({ story: 100, one: 900, two: 1900, three: 2900 }), 'story');
   assert.equal(at({ story: -900, one: 100, two: 1100, three: 2100 }), 'one');
   assert.equal(at({ story: -2900, one: -1900, two: -900, three: 100 }), 'three');
+  // A short section at the top of the screen wins over the next one, which already reaches the reading line.
+  assert.equal(at({ story: -900, one: 80, two: 300, three: 1300 }), 'one');
+  assert.equal(at({ story: -900, one: -300, two: 300, three: 1300 }), 'two');
+});
+
+test('the chat finds a two-word term another lesson teaches, even where the joined form is also used', () => {
+  for (const q of ['how do kafka consumer groups work', 'What is a Kafka consumer group?']) {
+    const e = asks.create({ page: askPage('storage-04-delta-lake-log'), course: askCourse });
+    let r;
+    for (let i = 0; i < 8 && (r = e.ask(q, {})).need; i++) r.need.forEach((s) => e.addPage(askPage(s)));
+    assert.equal(r.level, 'high', q);
+    assert.equal(r.sources[0].slug, 'stream-01-kafka-log', q);
+  }
 });

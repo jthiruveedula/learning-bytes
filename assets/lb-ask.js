@@ -54,7 +54,7 @@ function kbOf(slug){if(slug===KB.slug||!slug)return KB;return(W.LBAskShards||{})
 
 /* the section being read: the lowest one on the page that starts above the upper part of the window, else the first below it.
    Compares positions, because stories are filed last but sit near the top. Read when asked, never kept. */
-function reading(){var at=null,best=0,line=W.innerHeight*.4;list(KB.secs).forEach(function(s){var n=s.id&&s.h&&D.getElementById(s.id);if(!n||!n.getClientRects().length)return;var t=n.getBoundingClientRect().top;if(!at||(t<=line?best>line||t>=best:t<best)){at=s;best=t}});return at}
+function reading(){var at=null,best=0,line=W.innerHeight*.4;list(KB.secs).forEach(function(s){var n=s.id&&s.h&&D.getElementById(s.id);if(!n||!n.getClientRects().length)return;var t=n.getBoundingClientRect().top;if(!at||(t>line?t<best:best>line||(t<0?best<0&&t>=best:best<0||t<=best))){at=s;best=t}});return at}
 
 /* ---------- frame ---------- */
 var host=el('div');host.id='lbq-host';
