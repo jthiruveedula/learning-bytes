@@ -3,6 +3,8 @@
 All notable changes to Learning Bytes. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/) as described in [docs/RELEASING.md](docs/RELEASING.md).
 
 ## [Unreleased]
+
+## [1.8.3] - 2026-12-30
 ### Fixed
 - Every quiz question's Hint and Reread now lead to the text that teaches the answer, opening the "Go deeper" fold when it sits inside one. Eight questions had no section before; three lessons gained a sentence that was missing.
 - The chat's "Talking about" label writes two-word terms as you typed them, not joined together.
@@ -123,7 +125,8 @@ All notable changes to Learning Bytes. The format follows [Keep a Changelog](htt
 ### Added
 - First release: 73 lessons across 12 tracks plus the Iceberg 101 primer
 
-[Unreleased]: https://github.com/jthiruveedula/learning-bytes/compare/v1.8.2...HEAD
+[Unreleased]: https://github.com/jthiruveedula/learning-bytes/compare/v1.8.3...HEAD
+[1.8.3]: https://github.com/jthiruveedula/learning-bytes/compare/v1.8.2...v1.8.3
 [1.8.2]: https://github.com/jthiruveedula/learning-bytes/compare/v1.8.1...v1.8.2
 [1.8.1]: https://github.com/jthiruveedula/learning-bytes/compare/v1.8.0...v1.8.1
 [1.8.0]: https://github.com/jthiruveedula/learning-bytes/compare/v1.7.2...v1.8.0
