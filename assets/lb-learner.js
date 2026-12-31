@@ -1075,6 +1075,7 @@
   function openFold(node) {
     var sec = node && node.closest && node.closest('.lb-fold');
     if (sec) setFold(sec, true);
+    for (var d = node && node.closest && node.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) d.open = true;
   }
   function byHash(hash) { return hash ? document.getElementById(hash.slice(1)) : null; }
 
@@ -1131,7 +1132,7 @@
   LB.openFold = openFold;
 
   // The part of the lesson that teaches a question. Each question names it in "t" (-1: no section
-  // teaches it). Without "t", most questions are filed under the quiz, so rank the other sections by the words of the question and all
+  // teaches it), and "h" names the heading or bullet when it sits inside a "Go deeper" fold. Without "t", most questions are filed under the quiz, so rank the other sections by the words of the question and all
   // of its options (never the right one alone, so the choice gives nothing away).
   var TEACH = { pieces: 1.1, beat: 1.25, sim: 1, options: 1, compare: 1, clouds: 1, numbers: 1, recap: 1, lab: 0.8, incidents: 0.8 };
   var STOP = {};
@@ -1174,6 +1175,12 @@
     return best;
   }
 
+  // The block under a heading, or the bullet with this bold lead-in, inside a section.
+  function spot(sec, name) {
+    var at = list(sec.querySelectorAll('h3,li>b')).filter(function (n) { return n.textContent.trim() === name; })[0];
+    return at ? at.parentElement : null;
+  }
+
   // {node, id, h} for quiz item i, or null when no section teaches it.
   function teaching(i) {
     if (own(taught, i)) return taught[i];
@@ -1185,9 +1192,10 @@
     if (!found || !found.node) found = rank(item);
     if (!found) found = filed && { i: item.s, sec: filed, node: find(filed.a) };
     if (!found || !found.node) return null;
-    var node = found.node, head = node.querySelector('h2,h3');
-    if (!node.id) node.id = 'lrn-s' + found.i;
-    var text = String((head && head.textContent) || found.sec.h || 'this section').replace(/\s+/g, ' ').trim();
+    var inner = item.h && found.i === item.t ? spot(found.node, item.h) : null;
+    var node = inner || found.node, head = node.querySelector('h2,h3');
+    if (!node.id) node.id = 'lrn-s' + found.i + (inner ? '-q' + i : '');
+    var text = String((inner && item.h.replace(/\.$/, '')) || (head && head.textContent) || found.sec.h || 'this section').replace(/\s+/g, ' ').trim();
     return (taught[i] = { node: node, id: node.id, h: text });
   }
 

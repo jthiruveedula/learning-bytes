@@ -301,14 +301,14 @@ function create(opts) {
     const ixs = ix === here ? [here] : [here, ix]; const terms = [], fixed = [];
     let words = (clean(text).match(WORD) || []);
     // "big query" -> bigquery, "time out" -> timeout; a passage that writes it as two words still counts
-    const split = new Map();
-    for (let i = 0; i + 1 < words.length; i++) { const j = (words[i] + words[i + 1]).toLowerCase(); if (j.length > 5 && !STOP.has(words[i].toLowerCase()) && known(ix, stem(j)) && (STOP.has(words[i + 1].toLowerCase()) || !(known(here, stem(words[i].toLowerCase())) && known(here, stem(words[i + 1].toLowerCase()))))) { split.set(stem(j), [words[i], words[i + 1]].map(x => stem(x.toLowerCase()))); words.splice(i, 2, j); } }
+    const split = new Map(), typed = new Map(); // typed: the joined word as the reader wrote it, for labels
+    for (let i = 0; i + 1 < words.length; i++) { const j = (words[i] + words[i + 1]).toLowerCase(); if (j.length > 5 && !STOP.has(words[i].toLowerCase()) && known(ix, stem(j)) && (STOP.has(words[i + 1].toLowerCase()) || !(known(here, stem(words[i].toLowerCase())) && known(here, stem(words[i + 1].toLowerCase()))))) { split.set(stem(j), [words[i], words[i + 1]].map(x => stem(x.toLowerCase()))); typed.set(j, words[i] + ' ' + words[i + 1]); words.splice(i, 2, j); } }
     const add = (raw, t, how) => {
       if (terms.some(x => x.t === t)) return; const low = raw.toLowerCase();
       const soft = SOFT.has(low) || STOP.has(low) && !keep; const alts = PLAIN.has(low) && !ix.heads.has(t) ? [] : [[[t], 1]].concat((SYN[t] || []).filter(a => a[0].every(x => known(ix, x))), split.has(t) && split.get(t).every(x => known(ix, x) && idf(ix, x) > 1.5) ? [[split.get(t), .9]] : []);
       const has = alts.filter(a => a[0].every(x => known(ix, x)));
       let w = has.length && known(ix, t) ? Math.min(6, .6 + idf(ix, t)) : has.length ? 4 : 8;
-      if (soft) w *= .22; terms.push({ t, raw, w, soft, alts: has, gone: !has.length, how });
+      if (soft) w *= .22; terms.push({ t, raw, as: typed.get(raw) || raw, w, soft, alts: has, gone: !has.length, how });
     };
     words.forEach(raw => {
       const low = raw.toLowerCase(); if (STOP.has(low) && !keep && !(raw.length < 4 && raw === raw.toUpperCase() && raw.length > 1 && words.length < 4 && known(ix, low))) return;
@@ -753,7 +753,7 @@ function create(opts) {
     const said = a => { const n = a.filter(x => g.includes(x)).length; return n / (a.length + g.length - n); };
     if (g.length && ix.route) courseList.forEach(k => { if ((k.asks || []).some(a => said(a) > .74)) want(k.slug); });
     if (g.length && !o.skip) for (const b of ix.books) for (const a of b.asks) { const s = said(a.w); if (s > .74 && (!cur || s > cur.s)) cur = { s, ds: a.ds }; }
-    if (cur) return done(compose(cur.ds.map(d => ({ d, s: 99, cov: 1, hit: 9 })), q, intent, { want: 3, cloud: o.cloud }), 'high', 'From *' + (cur.ds[0].sec.h || cur.ds[0].kb.title) + '*:', { about: q.hard.map(x => x.raw).join(' ') || cur.ds[0].name });
+    if (cur) return done(compose(cur.ds.map(d => ({ d, s: 99, cov: 1, hit: 9 })), q, intent, { want: 3, cloud: o.cloud }), 'high', 'From *' + (cur.ds[0].sec.h || cur.ds[0].kb.title) + '*:', { about: q.hard.map(x => x.as).join(' ') || cur.ds[0].name });
     const subj0 = subject(text); const head = subj0.replace(/\s+(do|does|did|in|on|for|within|inside|with|using|work|works|actually)\b.*$/i, '').trim();
     let subj = subj0, ent = subj && !(o.skip && intent !== 'code') ? named(subj, ix) : null;
     if (!ent && head && head !== subj0 && head.length > 2 && !(o.skip && intent !== 'code')) { ent = named(head, ix); if (ent) subj = head; }
@@ -813,8 +813,8 @@ function create(opts) {
     }
     q.cue = /^(why|trouble|howto)$/.test(intent); const parts = compose(enough, q, intent, { want, cloud: o.cloud });
     if (!parts.length) return none(q);
-    const s = hits[0].d; const about = ent ? ent.name : q.hard.filter(x => !x.gone).slice(0, 4).map(x => x.how === 'fix' ? nice(x.t, ix) : x.raw).join(' ') || s.name;
-    const at = s.sec.h || s.kb.title; const lead = o.long ? 'That’s a long one, so I looked for ' + q.hard.filter(x => !x.gone).slice(0, 4).map(x => '*' + x.raw + '*').join(', ') + ':' : level === 'medium' ? 'The closest this page gets, from *' + at + '*:' : s.p.go ? 'The page for that is *' + s.name + '*:' : intent === 'where' ? 'Look in *' + at + '*:' : 'From *' + at + '*:';
+    const s = hits[0].d; const about = ent ? ent.name : q.hard.filter(x => !x.gone).slice(0, 4).map(x => x.how === 'fix' ? nice(x.t, ix) : x.as).join(' ') || s.name;
+    const at = s.sec.h || s.kb.title; const lead = o.long ? 'That’s a long one, so I looked for ' + q.hard.filter(x => !x.gone).slice(0, 4).map(x => '*' + x.as + '*').join(', ') + ':' : level === 'medium' ? 'The closest this page gets, from *' + at + '*:' : s.p.go ? 'The page for that is *' + s.name + '*:' : intent === 'where' ? 'Look in *' + at + '*:' : 'From *' + at + '*:';
     return done(parts, level, lead, { about, soft: level === 'medium' });
   }
   const linkedOnly = st => !!st.about;

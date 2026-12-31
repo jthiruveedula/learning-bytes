@@ -177,7 +177,7 @@ function seek(t) {
   });
   alpha(rise(t, 26.1, 0.5), () => {
     text('STORAGE TRACK', 640, 80, 40, { align: 'center', color: TEAL, weight: 800 });
-    text('Six lessons.', 640, 186, 92, { align: 'center', weight: 800 });
+    text('Seven lessons.', 640, 186, 92, { align: 'center', weight: 800 });
     text('Find out where 4217 went.', 640, 296, 70, { align: 'center', weight: 800, color: BLUE, max: 1200 });
     ticket(640, 460, 0.9);
   });
