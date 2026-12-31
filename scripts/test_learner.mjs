@@ -888,9 +888,18 @@ test('the section being read answers "this", and a named topic wins over it', ()
   assert.match(named.parts[0].text, /ID/);
 });
 
-test('every quiz question names the section that teaches it, or says none does', () => {
+test('the chat label keeps the words as typed, and a follow-up still works', () => {
+  const { answer } = askWith('be-01-http-api', 'how do kafka consumer groups commit offsets', true);
+  assert.equal(answer.state.about, 'kafka consumer groups commit offsets');
+  const engine = asks.create({ page: askPage('stream-01-kafka-log') });
+  const next = engine.ask('why?', { ...answer.state, scope: 'page' });
+  assert.notEqual(next.kind, 'none');
+  assert.ok(next.parts.length);
+});
+
+test('every quiz question names the section that teaches it', () => {
   const dir = path.join(ROOT, 'tracks');
-  const kinds = ['pieces', 'beat', 'sim', 'options', 'compare', 'clouds', 'numbers', 'recap', 'lab', 'incidents'];
+  const kinds = ['pieces', 'beat', 'sim', 'options', 'compare', 'clouds', 'numbers', 'recap', 'lab', 'incidents', 'deeper'];
   for (const d of fs.readdirSync(dir)) {
     for (const f of fs.readdirSync(path.join(dir, d)).filter((x) => x.endsWith('.html'))) {
       const html = fs.readFileSync(path.join(dir, d, f), 'utf8');
@@ -898,9 +907,14 @@ test('every quiz question names the section that teaches it, or says none does',
       kb.quiz.forEach((q, i) => {
         const at = `${f} question ${i + 1}`;
         assert.ok(Number.isInteger(q.t), `${at} has no "t"`);
-        if (q.t === -1) return;
         assert.ok(kb.secs[q.t], `${at} names a missing section`);
         assert.ok(kinds.includes(kb.secs[q.t].kind), `${at} points at a ${kb.secs[q.t].kind} section`);
+        // "Go deeper" is a long fold, so the question also names the heading or bullet inside it.
+        if (kb.secs[q.t].kind === 'deeper') assert.ok(q.h, `${at} has no "h"`);
+        if (q.h) {
+          const lead = q.h.replace(/&/g, '&amp;');
+          assert.ok(html.includes(`<h3>${lead}</h3>`) || html.includes(`<li><b>${lead}</b>`), `${at} names a missing heading: ${q.h}`);
+        }
       });
     }
   }

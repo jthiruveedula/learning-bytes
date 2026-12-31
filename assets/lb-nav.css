@@ -45,3 +45,5 @@ html{scroll-padding-top:64px}
 @media (max-width:760px){#edufoot{grid-template-columns:1fr}#edufoot .ef-next{text-align:left}}
 @media (prefers-reduced-motion:reduce){#edunav *,#edufoot *{transition:none!important}}
 @media print{#edunav,#edufoot{display:none}}
+/* Smallest phones: long code names and header rows wrap instead of scrolling the page sideways. */
+@media (max-width:360px){body .mono,body .tg{overflow-wrap:anywhere}body .kick{flex-wrap:wrap}body .kc h3{flex-wrap:wrap}body .kgrid{grid-template-columns:minmax(0,1fr)}}

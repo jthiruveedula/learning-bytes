@@ -389,7 +389,7 @@ Check licence text and prices at the source before adopting; they were read thro
 | 13-18 s | 3D flyover | Climbs the Iceberg metadata tree (storage-03) |
 | 18-22 s | 3D flyover | Follows numbered `_delta_log` commit files (storage-04); one order block disappears |
 | 22-26 s | 3D flyover, pull back | Formats side by side, then small files merging (storage-05, 06) |
-| 26-30 s | End card | "Six lessons. Find out where 4217 went." |
+| 26-30 s | End card | "Seven lessons. Find out where 4217 went." |
 
 3D rules: camera on a `THREE.CatmullRomCurve3`, position computed only from timeline time (`hf-seek`), no `Math.random` or wall clock, flat materials, original geometry.
 

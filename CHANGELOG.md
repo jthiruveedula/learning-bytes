@@ -3,6 +3,12 @@
 All notable changes to Learning Bytes. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/) as described in [docs/RELEASING.md](docs/RELEASING.md).
 
 ## [Unreleased]
+### Fixed
+- Every quiz question's Hint and Reread now lead to the text that teaches the answer, opening the "Go deeper" fold when it sits inside one. Eight questions had no section before; three lessons gained a sentence that was missing.
+- The chat's "Talking about" label writes two-word terms as you typed them, not joined together.
+- Diagram labels no longer collide or spill out of their boxes in nine lessons, and the Spanner commit-wait diagram no longer starts with its labels piled up at the left edge.
+- The Iceberg 101 footer links are styled, and the Storage trailer says seven lessons, matching the menu.
+- Five lessons no longer scroll sideways on the smallest phones (320 px).
 
 ## [1.8.2] - 2026-12-30
 ### Fixed
